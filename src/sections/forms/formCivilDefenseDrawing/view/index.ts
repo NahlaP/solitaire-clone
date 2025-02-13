@@ -1,0 +1,1 @@
+export * from './formCivilDefenseDrawing-create-view';

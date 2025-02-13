@@ -1,0 +1,82 @@
+import * as React from "react"
+import {memo, useEffect, useRef, useState} from "react";
+import { ReactSVGPanZoom, UncontrolledReactSVGPanZoom, pan } from 'react-svg-pan-zoom';
+
+import Box from '@mui/material/Box';
+import Card from "@mui/material/Card"
+import CardHeader from "@mui/material/CardHeader";
+import CardContent from "@mui/material/CardContent";
+
+import { paths } from 'src/routes/paths';
+import {useRouter} from "src/routes/hooks";
+
+import { SvgFormId } from "src/types/rddFlow";
+import {Iconify} from "../../components/iconify";
+import SvgComponent from "./rdd-svg-v6";
+
+type Props = {
+  parentHeight: number | undefined;
+  parentWidth: number | undefined;
+  panX: number;
+  panY: number;
+  zoomLevel: number;
+}
+
+function RddFlow({parentHeight, parentWidth, panX, panY, zoomLevel}: Props) {
+  const router = useRouter();
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const Viewer = useRef<ReactSVGPanZoom>(null);
+
+  const handleMouseOver = (event: React.MouseEvent<SVGGElement, MouseEvent>) => {
+    setHoveredId(event.currentTarget.id);
+  };
+
+  const handleMouseOut = () => {
+    setHoveredId(null);
+  };
+
+  const handleClick = (event: React.MouseEvent<SVGGElement, MouseEvent>) => {
+    // alert(`Clicked on SVG object with ID: ${event.currentTarget.id}`);
+    router.push(paths.form.formKOM.new('test'));
+  };
+
+  useEffect(
+    () => {
+      if (Viewer.current) {
+        Viewer.current.pan(panX, panY);
+      }
+    }, [panX, panY]
+  )
+
+ return (
+   <>
+       { parentWidth || parentHeight ? (
+         <UncontrolledReactSVGPanZoom
+     ref={Viewer}
+     width={parentWidth || 0}
+     height={(parentHeight || 100) - 100}
+     background="#fff"
+     tool="auto"
+     detectAutoPan={false}
+     toolbarProps={{
+       position: 'none'
+     }}
+   >
+
+   <Box
+    component="svg"
+    width="100%"
+    height="100%"
+    //  viewBox="0 0 3016 968"
+    viewBox="0 0 2750 1100"
+    preserveAspectRatio="none"
+    xmlSpace="preserve"
+    xmlns="http://www.w3.org/2000/svg"
+   >
+    <SvgComponent />
+   </Box>
+   </UncontrolledReactSVGPanZoom>) : null }</>
+ )
+}
+
+export default RddFlow;

@@ -1,0 +1,1 @@
+export * from './formKOM-invite-create-view';

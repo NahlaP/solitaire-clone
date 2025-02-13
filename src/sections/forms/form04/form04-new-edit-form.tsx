@@ -1,0 +1,324 @@
+import { useMemo, useCallback } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+
+// mui
+import Box from '@mui/material/Box';
+import Card from '@mui/material/Card';
+import Stack from '@mui/material/Stack';
+import Divider from '@mui/material/Divider';
+import Typography from '@mui/material/Typography';
+import CardHeader from '@mui/material/CardHeader';
+import LoadingButton from '@mui/lab/LoadingButton';
+
+// routes
+import { paths } from 'src/routes/paths';
+import { useRouter } from 'src/routes/hooks';
+
+// components
+import { toast } from 'src/components/snackbar';
+import { Form, Field } from 'src/components/hook-form';
+
+// types
+import { SetFormDefaultValues } from 'src/types/forms/form';
+import { type IForm04, Form04Schema, type Form04SchemaType } from 'src/types/forms/form04';
+
+type Props = {
+  currentForm04?: IForm04;
+  unitNo?: string;
+};
+
+export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
+  const defaultValues = useMemo(
+    () => ({
+      ...SetFormDefaultValues(currentForm04),
+      ...{
+        fields: currentForm04?.fields || {
+          file: '',
+          checklist1: false,
+          checklist2: false,
+          checklist3: false,
+          checklist4: false,
+          checklist5: false,
+          checklist6: false,
+          checklist7: false,
+          checklist8: false,
+          checklist9: false,
+          others: '',
+          checklist10: false,
+          checklist11: false,
+          checklist12: false,
+          checklist13: false,
+          checklist14: false,
+          checklist15: false,
+          checklist16: false,
+          checklist17: false,
+          checklist18: false,
+          rddComments: '',
+          tarApprovalDate: '',
+        },
+      },
+    }),
+    [currentForm04]
+  );
+
+  const methods = useForm<Form04SchemaType>({
+    resolver: zodResolver(Form04Schema),
+    defaultValues,
+  });
+
+  const router = useRouter();
+
+  const {
+    reset,
+    handleSubmit,
+    setValue,
+    formState: { isSubmitting },
+  } = methods;
+
+  const handleDrop = useCallback(
+    (acceptedFiles: File[]) => {
+      const file = acceptedFiles[0];
+
+      const newFile = Object.assign(file, { preview: URL.createObjectURL(file) });
+
+      if (file) {
+        setValue('fields.file', newFile as any, { shouldValidate: true });
+      }
+    },
+    [setValue]
+  );
+
+  const handleRemoveFile = useCallback(() => {
+    // setValue('photoReference', null)
+  }, []);
+
+  const onSubmit = handleSubmit(async (data) => {
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      reset();
+      toast.success(currentForm04 ? 'Update success!' : 'Create success!');
+      router.push(paths.dashboard.product.root);
+      console.info('DATA', data);
+    } catch (error) {
+      console.error(error);
+    }
+  });
+
+  const renderLease = (
+    <Card>
+      <CardHeader title="UNIT DETAILS" subheader="Unit Information" sx={{ mb: 3 }} />
+      <Divider />
+
+      <Stack spacing={3} sx={{ p: 3 }}>
+        <Box
+          columnGap={2}
+          rowGap={3}
+          display="grid"
+          gridTemplateColumns={{
+            xs: 'repeat(1, 1fr)',
+            md: 'repeat(2, 1fr)',
+          }}
+        >
+          <Field.Text name="tenantDetails.shop" label="Shop Name" disabled />
+          <Field.Text name="unitDetails.unitNumber" label="Unit Number" disabled />
+
+          <Field.Text name="unitDetails.floor" label="Location" disabled />
+          <Field.DatePicker name="Date" label="Date" />
+        </Box>
+      </Stack>
+    </Card>
+  );
+
+  const renderFileUpload = (
+    <Card>
+      <CardHeader title="CONCEPT DESIGN UPLOAD" sx={{ mb: 3 }} />
+      <Divider />
+
+      <Field.Upload
+        name="photoReference"
+        multiple
+        maxSize={3145728}
+        onDrop={handleDrop}
+        onDelete={handleRemoveFile}
+      />
+    </Card>
+  );
+
+  const renderSubmittalChecklist = (
+    <Card>
+      <CardHeader title="SUBMITTAL CHECKLIST" sx={{ mb: 3 }} />
+      <Divider />
+
+      <Stack spacing={3} sx={{ p: 3 }}>
+        <Typography variant="subtitle2" sx={{ color: 'text.primary' }}>
+          Conditions:
+        </Typography>
+        <Typography variant="subtitle2" sx={{ color: 'text.primary' }}>
+          1. Minimum requirements as indicated by an asterisk (*) for a submission to be accepted as
+          per Lease.
+        </Typography>
+        <Typography variant="subtitle2" sx={{ color: 'text.primary' }}>
+          2. All changes on revised submission to be highlighted.
+        </Typography>
+
+        <Divider />
+
+        <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
+          Standard Format Required
+        </Typography>
+
+        <Field.Checkbox
+          name="fields.checklist1"
+          label="1 Set of all drawings (hard copy) on A3 size & 1 soft copy in PDF"
+        />
+
+        <Field.Checkbox
+          name="fields.checklist2"
+          label="All Drawings are fully dimensioned (metric)"
+        />
+
+        <Field.Checkbox
+          name="fields.checklist3"
+          label="All Drawings are fully referenced in English"
+        />
+
+        <Field.Checkbox
+          name="fields.checklist4"
+          label="Line shops and restaurants use: 1/50 scale"
+        />
+
+        <Field.Checkbox name="fields.checklist5" label="Anchors and mini-majors : 1/100 scale" />
+
+        <Field.Checkbox
+          name="fields.checklist6"
+          label="Materials are clearly referenced on drawings"
+        />
+
+        <Field.Checkbox
+          name="fields.checklist7"
+          label="Names of materials manufactures to be included"
+        />
+
+        <Field.Checkbox
+          name="fields.checklist8"
+          label="Photos of actual materials sample to be included"
+        />
+
+        <Field.Checkbox name="fields.checklist9" label="Others - please indicate here:" />
+
+        <Field.Text name="fields.others" label="Others" multiline rows={4} />
+
+        <Divider sx={{ borderStyle: 'dashed' }} />
+
+        <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
+          Checklist of Required Submission
+        </Typography>
+
+        <Field.Checkbox
+          name="fields.checklist10"
+          label="Furniture layout plan with merchandising & services*"
+        />
+
+        <Field.Checkbox name="fields.checklist11" label="Flooring Plan*" />
+
+        <Field.Checkbox
+          name="fields.checklist12"
+          label="Reflected Ceiling Plan with lighting and AC Diffuser layout*"
+        />
+
+        <Field.Checkbox
+          name="fields.checklist13"
+          label="Interior section elevation (at least 2)*"
+        />
+
+        <Field.Checkbox name="fields.checklist14" label="Shopfront elevation with SIGNAGE*" />
+
+        <Field.Checkbox
+          name="fields.checklist15"
+          label="Shopfront section (at least 1 through entrance and 1 through window display)*"
+        />
+
+        <Field.Checkbox
+          name="fields.checklist16"
+          label="Photos of previous shops or anything that helps explain the concept*"
+        />
+
+        <Field.Checkbox
+          name="fields.checklist17"
+          label="3D rendered perspective of Shopfront with Signage minimum 3 views*"
+        />
+
+        <Field.Checkbox
+          name="fields.checklist18"
+          label="3D Interior rendered perspectives with minimum 3 views*"
+        />
+      </Stack>
+    </Card>
+  );
+
+  const renderTARRequest = (
+    <Card>
+      <CardHeader title="SUBMITTED BY" sx={{ mb: 3 }} />
+      <Divider />
+
+      <Stack spacing={3} sx={{ p: 3 }}>
+        <Box
+          columnGap={2}
+          rowGap={3}
+          display="grid"
+          gridTemplateColumns={{
+            xs: 'repeat(1, 1fr)',
+            md: 'repeat(2, 1fr)',
+          }}
+        >
+          <Field.Text name="TARName" label="Tenant Authorized Representative(TAR)" disabled />
+          <Field.Text name="TARDesignation" label="Designation" disabled />
+
+          <Field.Autocomplete
+            name="ConfirmationStatus"
+            label="Confirmation Status"
+            autoHighlight
+            options={['Approved', 'Not Approved']}
+          />
+
+          <Field.DatePicker name="fields.tarApprovalDate" label="Date" />
+        </Box>
+      </Stack>
+    </Card>
+  );
+
+  const renderRDDComments = (
+    <Card>
+      <CardHeader title="RDD COMMENTS/ REVIEW STATUS" sx={{ mb: 3 }} />
+      <Divider />
+
+      <Stack spacing={3} sx={{ p: 3 }}>
+        <Field.Text name="fields.rddComments" label="Comments/Remarks" multiline rows={4} />
+      </Stack>
+    </Card>
+  );
+
+  const renderActions = (
+    <Box sx={{ width: '100%' }}>
+      <Stack spacing={3} direction="column" alignItems="flex-end" flexWrap="wrap">
+        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting}>
+          {!currentForm04 ? 'Submit' : 'Save changes'}
+        </LoadingButton>
+      </Stack>
+    </Box>
+  );
+
+  return (
+    <Form methods={methods} onSubmit={onSubmit}>
+      <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
+        {renderLease}
+        {renderFileUpload}
+        {renderSubmittalChecklist}
+        {renderTARRequest}
+        {renderRDDComments}
+        {renderActions}
+      </Stack>
+    </Form>
+  );
+}
