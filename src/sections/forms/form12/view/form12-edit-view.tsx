@@ -1,5 +1,35 @@
 'use client'
 
-export function Form12EditView(){
-  return (<div>edit form 12</div>);
+import { paths } from 'src/routes/paths';
+
+import { DashboardContent } from 'src/layouts/dashboard';
+
+import { CustomBreadcrumbs } from "src/components/custom-breadcrumbs";
+
+import FORM12DATA from "@units/GF-09/FORM12.json";
+
+import  Form12NewEditForm  from '../form12-new-edit-form';
+import Chip from 'src/components/custom-chip/Chips';
+
+
+type Props = {
+  unitId: string;
+}
+
+export function Form12EditView ({unitId}: Props){
+  return (
+    <DashboardContent>
+      <CustomBreadcrumbs  
+        heading="FORM 12 - SERVICE CONNECTION/ENERGIZATION REQUEST"
+        links={[
+          { name: 'Dashboard', href: paths.dashboard.root },
+          { name: 'Form 12' },
+        ]}
+        sx={{ mb: { xs: 3, md: 5 } }}
+        action={FORM12DATA?.recordStatus === "APPROVED" && <Chip />}
+      />
+
+        <Form12NewEditForm unitNo={unitId} currentForm12={FORM12DATA}/>
+    </DashboardContent>
+  );
 }

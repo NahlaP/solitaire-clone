@@ -28,6 +28,8 @@ import { useRouter } from 'src/routes/hooks';
 
 import { useBoolean } from 'src/hooks/use-boolean';
 
+import DATA from "@units/GF-09/FORM01.json";
+
 // components
 import { toast } from 'src/components/snackbar';
 import { Form, Field } from 'src/components/hook-form';
@@ -41,35 +43,35 @@ const MERCHANDISE_LIST_MOCK = [
   {
     id: 1,
     photoReference: [],
-    merchandise: 'Merchandise Description 01',
+    merchandise: 'Bracelet',
     uploadDate: Date(),
     status: 'New',
   },
   {
     id: 2,
     photoReference: [],
-    merchandise: 'Merchandise Description 02',
+    merchandise: 'Ballet Shoes',
     uploadDate: Date(),
     status: 'Approved',
   },
   {
     id: 3,
     photoReference: [],
-    merchandise: 'Merchandise Description 03',
+    merchandise: 'Tote Bag',
     uploadDate: Date(),
     status: 'New',
   },
   {
     id: 4,
     photoReference: [],
-    merchandise: 'Merchandise Description 04',
+    merchandise: 'Perfume',
     uploadDate: Date(),
     status: 'Approved',
   },
   {
     id: 5,
     photoReference: [],
-    merchandise: 'Merchandise Description 05',
+    merchandise: 'Leather Goods',
     uploadDate: Date(),
     status: 'New',
   },
@@ -178,19 +180,19 @@ export default function FormTenantMerchandiseNewEditForm({
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Unit No.:
           </Box>
-          {}
+          {DATA.unitId}
         </Stack>
         <Stack direction="row">
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Unit Name:
           </Box>
-          {}
+          {DATA.tenantDetails.shop}
         </Stack>
         <Stack direction="row">
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Location:
           </Box>
-          {}
+          {DATA.unitDetails.floor}
         </Stack>
       </Stack>
       <Stack sx={{ typography: 'body2' }}>
@@ -198,7 +200,7 @@ export default function FormTenantMerchandiseNewEditForm({
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Date:
           </Box>
-          {}
+          {DATA.metaData.dateCreated}
         </Stack>
       </Stack>
     </Box>

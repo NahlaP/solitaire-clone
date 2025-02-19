@@ -4,12 +4,15 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 // mui
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import Stack from '@mui/material/Stack';
 import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
 import CardHeader from '@mui/material/CardHeader';
 import LoadingButton from '@mui/lab/LoadingButton';
+
+import { useBoolean } from 'src/hooks/use-boolean';
 
 // routes
 import { paths } from 'src/routes/paths';
@@ -21,80 +24,109 @@ import { Form, Field } from 'src/components/hook-form';
 
 import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IForm11, Form11Schema, type Form11SchemaType } from 'src/types/forms/form11';
+import { RDD_VALUE, TAR_VALUE } from '@units/GF-09/default';
 
 type Props = {
   currentForm11?: IForm11;
   unitNo?: string;
+  onClose?: VoidFunction;
 };
 
-export default function Form11NewEditForm({ currentForm11, unitNo }: Props) {
+export default function Form11NewEditForm({ currentForm11, unitNo, onClose }: Props) {
+  const loadingSave = useBoolean();
   const defaultValues = useMemo(
     () => ({
       ...SetFormDefaultValues(currentForm11),
       ...{
         fields: currentForm11?.fields || {
-          civilChecklist1: false,
-          civilChecklist2: false,
-          civilChecklist3: false,
-          civilChecklist4: false,
-          civilChecklist5: false,
-          civilChecklist6: false,
-          civilChecklist7: false,
-          civilChecklist8: false,
-          civilChecklist9: false,
-          civilChecklist10: false,
-          civilChecklist11: false,
-          civilChecklist12: false,
-          civilChecklist13: false,
-          civilChecklist14: false,
-          civilChecklist15: false,
-          civilChecklist16: false,
-          civilChecklist17: false,
-          civilChecklist18: false,
-          civilComments1: '',
-          civilComments2: '',
-          civilComments3: '',
-          civilComments4: '',
-          civilComments5: '',
-          civilComments6: '',
-          civilComments7: '',
-          civilComments8: '',
-          civilComments9: '',
-          civilComments10: '',
-          civilComments11: '',
-          civilComments12: '',
-          civilComments13: '',
-          civilComments14: '',
-          civilComments15: '',
-          civilComments16: '',
-          civilComments17: '',
-          civilComments18: '',
-          fireFightingSystemChecklist1: false,
-          fireFightingSystemChecklist2: false,
-          fireFightingSystemChecklist3: false,
-          fireFightingSystemChecklist4: false,
-          fireFightingSystemChecklist5: false,
-          fireFightingSystemChecklist6: false,
-          fireFightingSystemChecklist7: false,
-          fireFightingSystemChecklist8: false,
-          fireFightingSystemChecklist9: false,
-          fireFightingSystemChecklist10: false,
-          fireFightingSystemChecklist11: false,
-          fireFightingSystemChecklist12: false,
-          fireFightingSystemChecklist13: false,
-          fireFightingSystemComments1: '',
-          fireFightingSystemComments2: '',
-          fireFightingSystemComments3: '',
-          fireFightingSystemComments4: '',
-          fireFightingSystemComments5: '',
-          fireFightingSystemComments6: '',
-          fireFightingSystemComments7: '',
-          fireFightingSystemComments8: '',
-          fireFightingSystemComments9: '',
-          fireFightingSystemComments10: '',
-          fireFightingSystemComments11: '',
-          fireFightingSystemComments12: '',
-          fireFightingSystemComments13: '',
+          generalChecklist1: false,
+          generalChecklist2: false,
+          generalChecklist3: false,
+          generalChecklist4: false,
+          generalChecklist5: false,
+          generalComments1: '',
+          generalComments2: '',
+          generalComments3: '',
+          generalComments4: '',
+          generalComments5: '',
+          powerAndLightingChecklist1: false,
+          powerAndLightingChecklist2: false,
+          powerAndLightingChecklist3: false,
+          powerAndLightingChecklist4: false,
+          powerAndLightingChecklist5: false,
+          powerAndLightingChecklist6: false,
+          powerAndLightingChecklist7: false,
+          powerAndLightingChecklist8: false,
+          powerAndLightingChecklist9: false,
+          powerAndLightingChecklist10: false,
+          powerAndLightingChecklist11: false,
+          powerAndLightingChecklist12: false,
+          powerAndLightingChecklist13: false,
+          powerAndLightingChecklist14: false,
+          powerAndLightingChecklist15: false,
+          powerAndLightingComments1: '',
+          powerAndLightingComments2: '',
+          powerAndLightingComments3: '',
+          powerAndLightingComments4: '',
+          powerAndLightingComments5: '',
+          powerAndLightingComments6: '',
+          powerAndLightingComments7: '',
+          powerAndLightingComments8: '',
+          powerAndLightingComments9: '',
+          powerAndLightingComments10: '',
+          powerAndLightingComments11: '',
+          powerAndLightingComments12: '',
+          powerAndLightingComments13: '',
+          powerAndLightingComments14: '',
+          powerAndLightingComments15: '',
+          fireAlarmChecklist1: false,
+          fireAlarmChecklist2: false,
+          fireAlarmChecklist3: false,
+          fireAlarmChecklist4: false,
+          fireAlarmChecklist5: false,
+          fireAlarmChecklist6: false,
+          fireAlarmChecklist7: false,
+          fireAlarmChecklist8: false,
+          fireAlarmChecklist9: false,
+          fireAlarmChecklist10: false,
+          fireAlarmChecklist11: false,
+          fireAlarmChecklist12: false,
+          fireAlarmChecklist13: false,
+          fireAlarmComments1: '',
+          fireAlarmComments2: '',
+          fireAlarmComments3: '',
+          fireAlarmComments4: '',
+          fireAlarmComments5: '',
+          fireAlarmComments6: '',
+          fireAlarmComments7: '',
+          fireAlarmComments8: '',
+          fireAlarmComments9: '',
+          fireAlarmComments10: '',
+          fireAlarmComments11: '',
+          fireAlarmComments12: '',
+          fireAlarmComments13: '',
+          communicationsChecklist1: false,
+          communicationsChecklist2: false,
+          communicationsChecklist3: false,
+          communicationsChecklist4: false,
+          communicationsChecklist5: false,
+          communicationsChecklist6: false,
+          communicationsComments1: '',
+          communicationsComments2: '',
+          communicationsComments3: '',
+          communicationsComments4: '',
+          communicationsComments5: '',
+          communicationsComments6: '',
+          fireFightingChecklist1: false,
+          fireFightingChecklist2: false,
+          fireFightingChecklist3: false,
+          fireFightingChecklist4: false,
+          fireFightingChecklist5: false,
+          fireFightingComments1: '',
+          fireFightingComments2: '',
+          fireFightingComments3: '',
+          fireFightingComments4: '',
+          fireFightingComments5: '',
           hvacChecklist1: false,
           hvacChecklist2: false,
           hvacChecklist3: false,
@@ -109,15 +141,6 @@ export default function Form11NewEditForm({ currentForm11, unitNo }: Props) {
           hvacChecklist12: false,
           hvacChecklist13: false,
           hvacChecklist14: false,
-          hvacChecklist15: false,
-          hvacChecklist16: false,
-          hvacChecklist17: false,
-          hvacChecklist18: false,
-          hvacChecklist19: false,
-          hvacChecklist20: false,
-          hvacChecklist21: false,
-          hvacChecklist22: false,
-          hvacChecklist23: false,
           hvacComments1: '',
           hvacComments2: '',
           hvacComments3: '',
@@ -132,41 +155,35 @@ export default function Form11NewEditForm({ currentForm11, unitNo }: Props) {
           hvacComments12: '',
           hvacComments13: '',
           hvacComments14: '',
-          hvacComments15: '',
-          hvacComments16: '',
-          hvacComments17: '',
-          hvacComments18: '',
-          hvacComments19: '',
-          hvacComments20: '',
-          hvacComments21: '',
-          hvacComments22: '',
-          hvacComments23: '',
-          powerAndLightingChecklist1: false,
-          powerAndLightingChecklist2: false,
-          powerAndLightingChecklist3: false,
-          powerAndLightingChecklist4: false,
-          powerAndLightingChecklist5: false,
-          powerAndLightingChecklist6: false,
-          powerAndLightingChecklist7: false,
-          powerAndLightingChecklist8: false,
-          powerAndLightingChecklist9: false,
-          powerAndLightingComments1: '',
-          powerAndLightingComments2: '',
-          powerAndLightingComments3: '',
-          powerAndLightingComments4: '',
-          powerAndLightingComments5: '',
-          powerAndLightingComments6: '',
-          powerAndLightingComments7: '',
-          powerAndLightingComments8: '',
-          powerAndLightingComments9: '',
+          waterSupplyChecklist1: false,
+          waterSupplyChecklist2: false,
+          waterSupplyChecklist3: false,
+          waterSupplyChecklist4: false,
+          waterSupplyComments1: '',
+          waterSupplyComments2: '',
+          waterSupplyComments3: '',
+          waterSupplyComments4: '',
+          testingCertificatesChecklist1: false,
+          testingCertificatesChecklist2: false,
+          testingCertificatesChecklist3: false,
+          testingCertificatesChecklist4: false,
+          testingCertificatesChecklist5: false,
+          testingCertificatesComments1: '',
+          testingCertificatesComments2: '',
+          testingCertificatesComments3: '',
+          testingCertificatesComments4: '',
+          testingCertificatesComments5: '',
           rddComments: '',
-          rddInspectionDate: '',
           tarAcknowledgementDate: '',
+          rddInspectionDate: '',
+          landLordApprovalDate: '',
         },
       },
     }),
     [currentForm11]
   );
+
+  const isApproved = currentForm11?.recordStatus === "APPROVED";
 
   const methods = useForm<Form11SchemaType>({
     resolver: zodResolver(Form11Schema),
@@ -178,6 +195,21 @@ export default function Form11NewEditForm({ currentForm11, unitNo }: Props) {
     handleSubmit,
     formState: { isSubmitting },
   } = methods;
+
+  const handleSaveAsDraft = handleSubmit(async (data) => {
+    loadingSave.onTrue();
+
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      reset();
+      loadingSave.onFalse();
+      router.push(paths.dashboard.invoice.root);
+      console.info('DATA', JSON.stringify(data, null, 2));
+    } catch (error) {
+      console.error(error);
+      loadingSave.onFalse();
+    }
+  });
 
   const router = useRouter();
 
@@ -195,7 +227,7 @@ export default function Form11NewEditForm({ currentForm11, unitNo }: Props) {
 
   const renderLease = (
     <Card>
-      <CardHeader title="Unit Details" subheader="Unit Information" sx={{ mb: 3 }} />
+      <CardHeader title="UNIT DETAILS" subheader="Unit Information" sx={{ mb: 3 }} />
       <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
@@ -208,507 +240,633 @@ export default function Form11NewEditForm({ currentForm11, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="tenantDetails.shop" label="Shop Name" disabled />
-          <Field.Text name="unitDetails.unitNumber" label="Unit Number" disabled />
+          <Field.Text disabled={isApproved} name="tenantDetails.shop" label="Shop Name" />
+          <Field.Text disabled={isApproved} name="unitDetails.unitNumber" label="Unit Number" />
 
-          <Field.Text name="unitDetails.floor" label="Location" disabled />
+          <Field.Text disabled={isApproved} name="unitDetails.floor" label="Location" />
         </Box>
       </Stack>
     </Card>
   );
 
-  const renderHandoverChecklist = (
+  const renderChecklist = (
     <Card>
-      <CardHeader
-        title="Ceiling Closure Inspection Checklist"
-        subheader="Items in asterisk (*) are material specifications and will be inspected progressively."
-        sx={{ mb: 3 }}
-      />
+      <CardHeader title="CHECKLIST" sx={{ mb: 3 }} />
       <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
-          Civil
+          General
         </Typography>
 
-        <Field.Checkbox
-          name="fields.civilChecklist1"
-          label="1. Ceiling Smoke detector location as per Civil Defense approved drawing"
+        <Field.Checkbox disabled={isApproved}
+          name="fields.generalChecklist1"
+          label="1. Access platform for the land lord services (FF supervisory valve, IFU, CHW.Stub-out, Ceiling void detectors, Fire dampers, Power Isolator, ONTC, etc), FCU/AHU filter & Valve pacakge, Power Isolators, Fire dampers, Water heater, Ecology unit, FAHU, VAVs, Control Panels, etc."
         />
-        <Field.Text name="fields.civilComments1" label="Comments" multiline rows={1} />
+        <Field.Text disabled={isApproved} name="fields.generalComments1" label="Comments" multiline rows={1} />
 
-        <Field.Checkbox
-          name="fields.civilChecklist2"
-          label="2. Void (above ceiling) smoke detectors with LED indicator in the location as per
-                approved drawing"
+        <Field.Checkbox disabled={isApproved}
+          name="fields.generalChecklist2"
+          label="2. Identification tags provided for all systems / services with flow direction (If applicable)"
         />
-        <Field.Text name="fields.civilComments2" label="Comments" multiline rows={1} />
+        <Field.Text disabled={isApproved} name="fields.generalComments2" label="Comments" multiline rows={1} />
 
-        <Field.Checkbox
-          name="fields.civilChecklist3"
-          label="3. Coverage of Smoke detector is 81 sq.m"
+        <Field.Checkbox disabled={isApproved}
+          name="fields.generalChecklist3"
+          label="3. Tenant MEP design consultant confirmation that all installation are in accordance to tenant design intent. "
         />
-        <Field.Text name="fields.civilComments3" label="Comments" multiline rows={1} />
+        <Field.Text disabled={isApproved} name="fields.generalComments3" label="Comments" multiline rows={1} />
 
-        <Field.Checkbox
-          name="fields.civilChecklist4"
-          label="4. Smoke detectors provided in show windows, fitting rooms and based on ceiling
-                profiles"
+        <Field.Checkbox disabled={isApproved}
+          name="fields.generalChecklist4"
+          label="4. Above ceiling condition, cleanliness, wall & slab gap sealed"
         />
-        <Field.Text name="fields.civilComments4" label="Comments" multiline rows={1} />
+        <Field.Text disabled={isApproved} name="fields.generalComments4" label="Comments" multiline rows={1} />
 
-        <Field.Checkbox
-          name="fields.civilChecklist5"
-          label="5. End of resistor / capacitor provided at break glass and sounder circuit"
-        />
-        <Field.Text name="fields.civilComments5" label="Comments" multiline rows={1} />
-
-        <Field.Checkbox
-          name="fields.civilChecklist6"
-          label="6. The installed fire devices are the manufacturer same as the base build supplier /
-                MODON approved*"
-        />
-        <Field.Text name="fields.civilComments6" label="Comments" multiline rows={1} />
-
-        <Field.Checkbox
-          name="fields.civilChecklist7"
-          label="7. Void (above ceiling) detector fixed directly to the soffit"
-        />
-        <Field.Text name="fields.civilComments7" label="Comments" multiline rows={1} />
-
-        <Field.Checkbox
-          name="fields.civilChecklist8"
-          label="8. Fire resistant cables,directly fixed to the soffit, utilizing fire rate coated
-                copper P clips and fire rated glands*"
-        />
-        <Field.Text name="fields.civilComments8" label="Comments" multiline rows={1} />
-
-        <Field.Checkbox
-          name="fields.civilChecklist9"
-          label="9. Heat detectors installed in hot kitchen area"
-        />
-        <Field.Text name="fields.civilComments9" label="Comments" multiline rows={1} />
-
-        <Field.Checkbox
-          name="fields.civilChecklist10"
-          label="10. Fire resistant cables provided for the following*"
-        />
-        <Field.Text name="fields.civilComments10" label="Comments" multiline rows={1} />
-
-        <Field.Checkbox
-          name="fields.civilChecklist11"
-          label="11. Smoke detector and sounder circuit*"
-        />
-        <Field.Text name="fields.civilComments11" label="Comments" multiline rows={1} />
-
-        <Field.Checkbox name="fields.civilChecklist12" label="12. Music system*" />
-        <Field.Text name="fields.civilComments12" label="Comments" multiline rows={1} />
-
-        <Field.Checkbox name="fields.civilChecklist13" label="13. Smoke Curtain*" />
-        <Field.Text name="fields.civilComments13" label="Comments" multiline rows={1} />
-
-        <Field.Checkbox name="fields.civilChecklist14" label="14. Hood fire suppression system*" />
-        <Field.Text name="fields.civilComments14" label="Comments" multiline rows={1} />
-
-        <Field.Checkbox name="fields.civilChecklist15" label="15. LPG gas panel*" />
-        <Field.Text name="fields.civilComments15" label="Comments" multiline rows={1} />
-
-        <Field.Checkbox
-          name="fields.civilChecklist16"
-          label="16. Fire resistant zone control valve*"
-        />
-        <Field.Text name="fields.civilComments16" label="Comments" multiline rows={1} />
-
-        <Field.Checkbox
-          name="fields.civilChecklist17"
-          label="17. Fire signal cable from the anchor store FACP to the tenant IFU*"
-        />
-        <Field.Text name="fields.civilComments17" label="Comments" multiline rows={1} />
-
-        <Field.Checkbox
-          name="fields.civilChecklist18"
-          label="18. FAHU, FCU, A/C DB, Smoke extraction fan and etc*"
-        />
-        <Field.Text name="fields.civilComments18" label="Comments" multiline rows={1} />
-
-        <Field.Checkbox
-          name="fields.fireFightingSystemChecklist1"
-          label="19. Fire resistant white colour cable provided for emergency and exit light (Cable
-                fixed directly to the soffit by utilizing fire coated P clips and Fire resistant
-                glands)"
-        />
-        <Field.Text name="fields.fireFightingSystemComments1" label="Comments" multiline rows={1} />
+        <Field.Checkbox disabled={isApproved} name="fields.generalChecklist5" label="5. Ceiling grids installed" />
+        <Field.Text disabled={isApproved} name="fields.generalComments5" label="Comments" multiline rows={1} />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
         <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
-          Fire Fighting System
+          Power, Lighting & Emergency Lighting
         </Typography>
 
-        <Field.Checkbox
-          name="fields.fireFightingSystemChecklist2"
-          label="1. Pipe sizes, sprinkler head locations are as per Civil Defence approved drawings"
-        />
-        <Field.Text
-          name="fields.fireFightingSystemComments2"
-          label="Comments/Remarks"
-          multiline
-          rows={1}
-        />
-
-        <Field.Checkbox
-          name="fields.fireFightingSystemChecklist3"
-          label="2. Pipe material: GI ASTM A 53 Grade B, Sch. 40, UL*"
-        />
-        <Field.Text
-          name="fields.fireFightingSystemComments3"
-          label="Comments/Remarks"
-          multiline
-          rows={1}
-        />
-
-        <Field.Checkbox
-          name="fields.fireFightingSystemChecklist4"
-          label="3. Sprinkler Head make: as per MEP specification*"
-        />
-        <Field.Text
-          name="fields.fireFightingSystemComments4"
-          label="Comments/Remarks"
-          multiline
-          rows={1}
-        />
-
-        <Field.Checkbox
-          name="fields.fireFightingSystemChecklist5"
-          label="4. Below ceiling sprinkler head: Recessed pendant quick response, 68*C, 3mm red bulb"
-        />
-        <Field.Text
-          name="fields.fireFightingSystemComments5"
-          label="Comments/Remarks"
-          multiline
-          rows={1}
-        />
-
-        <Field.Checkbox
-          name="fields.fireFightingSystemChecklist6"
-          label="5. Above ceiling sprinkler head: Recessed pendant quick response, 68*C, 3mm red bulb"
-        />
-        <Field.Text
-          name="fields.fireFightingSystemComments6"
-          label="Comments/Remarks"
-          multiline
-          rows={1}
-        />
-
-        <Field.Checkbox
-          name="fields.fireFightingSystemChecklist7"
-          label="6. Coverage of sprinkler head 12 sq.m."
-        />
-        <Field.Text
-          name="fields.fireFightingSystemComments7"
-          label="Comments/Remarks"
-          multiline
-          rows={1}
-        />
-
-        <Field.Checkbox
-          name="fields.fireFightingSystemChecklist8"
-          label="7. Sprinkler heads provided in show windows, fitting rooms and based on ceiling
-                profiles"
-        />
-        <Field.Text
-          name="fields.fireFightingSystemComments8"
-          label="Comments/Remarks"
-          multiline
-          rows={1}
-        />
-
-        <Field.Checkbox
-          name="fields.fireFightingSystemChecklist9"
-          label="8. Piping installation as per NFP13 (Return bends / no direct tapping from bottom of
-                the pipe)"
-        />
-        <Field.Text
-          name="fields.fireFightingSystemComments9"
-          label="Comments/Remarks"
-          multiline
-          rows={1}
-        />
-
-        <Field.Checkbox
-          name="fields.fireFightingSystemChecklist10"
-          label="9. Sprinkler heads are installed and pressured tested at 12 bar"
-        />
-        <Field.Text
-          name="fields.fireFightingSystemComments10"
-          label="Comments/Remarks"
-          multiline
-          rows={1}
-        />
-
-        <Field.Checkbox
-          name="fields.fireFightingSystemChecklist11"
-          label="10. Piping and location of the fire hose cabinet as per approved drawing"
-        />
-        <Field.Text
-          name="fields.fireFightingSystemComments11"
-          label="Comments/Remarks"
-          multiline
-          rows={1}
-        />
-
-        <Field.Checkbox
-          name="fields.fireFightingSystemChecklist12"
-          label="11. Zone control valve assembly installed (BF valve, check valve & flow switch)"
-        />
-        <Field.Text
-          name="fields.fireFightingSystemComments12"
-          label="Comments/Remarks"
-          multiline
-          rows={1}
-        />
-
-        <Field.Checkbox
-          name="fields.fireFightingSystemChecklist13"
-          label="12. Drain pipe and valve provided"
-        />
-        <Field.Text
-          name="fields.fireFightingSystemComments13"
-          label="Comments/Remarks"
-          multiline
-          rows={1}
-        />
-
-        <Divider sx={{ borderStyle: 'dashed' }} />
-
-        <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
-          hvac
-        </Typography>
-
-        <Field.Checkbox
-          name="fields.hvacCheklist1"
-          label="1. FCU supply and installation as per approved technical submission drawing"
-        />
-        <Field.Text name="fields.hvacComments1" label="Comments/Remarks" multiline rows={1} />
-
-        <Field.Checkbox
-          name="fields.hvacCheklist2"
-          label="2. hvac duct installation (pre-insulated)"
-        />
-        <Field.Text name="fields.hvacComments2" label="Comments/Remarks" multiline rows={1} />
-
-        <Field.Checkbox
-          name="fields.hvacCheklist3"
-          label="3. PID duct material, Phenolic, PID duct acceptable, PIR duct not acceptable*"
-        />
-        <Field.Text name="fields.hvacComments3" label="Comments/Remarks" multiline rows={1} />
-
-        <Field.Checkbox name="fields.hvacCheklist4" label="4. Flexi duct length ≤ 1200 MM" />
-        <Field.Text name="fields.hvacComments4" label="Comments/Remarks" multiline rows={1} />
-
-        <Field.Checkbox name="fields.hvacCheklist5" label="5. FCU maintenance platform" />
-        <Field.Text name="fields.hvacComments5" label="Comments/Remarks" multiline rows={1} />
-
-        <Field.Checkbox
-          name="fields.hvacCheklist6"
-          label="6. VCDs are installed at duct branches"
-        />
-        <Field.Text name="fields.hvacComments6" label="Comments/Remarks" multiline rows={1} />
-
-        <Field.Checkbox
-          name="fields.hvacCheklist7"
-          label="7. GI duct used for fresh and extract air duct"
-        />
-        <Field.Text name="fields.hvacComments7" label="Comments/Remarks" multiline rows={1} />
-
-        <Field.Checkbox
-          name="fields.hvacCheklist8"
-          label="8. Fire rated duct used for smoked extract air duct ( Anchor area ≥ 2800 sq.m.)"
-        />
-        <Field.Text name="fields.hvacComments8" label="Comments/Remarks" multiline rows={1} />
-
-        <Field.Checkbox
-          name="fields.hvacCheklist9"
-          label="9. Thermostat cable dropped / provided"
-        />
-        <Field.Text name="fields.hvacComments9" label="Comments/Remarks" multiline rows={1} />
-
-        <Field.Checkbox
-          name="fields.hvacCheklist10"
-          label="10. Duct installation thickness checked (Fibre glass: 40mm and Elastomeric : 25mm)*"
-        />
-        <Field.Text name="fields.hvacComments10" label="Comments/Remarks" multiline rows={1} />
-
-        <Field.Checkbox
-          name="fields.hvacCheklist11"
-          label="11. Chilled water pipe material: Black steel ASTM A 53 Grade B, Sch. 40*"
-        />
-        <Field.Text name="fields.hvacComments11" label="Comments/Remarks" multiline rows={1} />
-
-        <Field.Checkbox
-          name="fields.hvacCheklist12"
-          label="12. Chilled water piping work completion (valves and accessories pressure tested)"
-        />
-        <Field.Text name="fields.hvacComments12" label="Comments/Remarks" multiline rows={1} />
-
-        <Field.Checkbox
-          name="fields.hvacCheklist13"
-          label="13. Condensate piping is provided for chilled water"
-        />
-        <Field.Text name="fields.hvacComments13" label="Comments/Remarks" multiline rows={1} />
-
-        <Field.Checkbox
-          name="fields.hvacCheklist14"
-          label="14. Chilled water pipe insulation thickness elastomeric insulation 32 mm*"
-        />
-        <Field.Text name="fields.hvacComments14" label="Comments/Remarks" multiline rows={1} />
-
-        <Field.Checkbox
-          name="fields.hvacCheklist15"
-          label="15. Fresh air and extract duct work specifications"
-        />
-        <Field.Text name="fields.hvacComments15" label="Comments/Remarks" multiline rows={1} />
-
-        <Field.Checkbox name="fields.hvacCheklist16" label="15.1. Material 1.2mm thick SS duct*" />
-        <Field.Text name="fields.hvacComments16" label="Comments/Remarks" multiline rows={1} />
-
-        <Field.Checkbox name="fields.hvacCheklist17" label="15.2. Flanged joints are used*" />
-        <Field.Text name="fields.hvacComments17" label="Comments/Remarks" multiline rows={1} />
-
-        <Field.Checkbox
-          name="fields.hvacCheklist18"
-          label="15.3. Ceramic wall gasket between flange and fire sealant longitudinal joint*"
-        />
-        <Field.Text name="fields.hvacComments18" label="Comments/Remarks" multiline rows={1} />
-
-        <Field.Checkbox
-          name="fields.hvacCheklist19"
-          label="15.4. Rock wall insulation used-high density not less than 100kg/m3*"
-        />
-        <Field.Text name="fields.hvacComments19" label="Comments/Remarks" multiline rows={1} />
-
-        <Field.Checkbox
-          name="fields.hvacCheklist20"
-          label="15.5. Fresh air duct is used for GI material not less than 1mm thickness"
-        />
-        <Field.Text name="fields.hvacComments20" label="Comments/Remarks" multiline rows={1} />
-
-        <Field.Checkbox
-          name="fields.hvacCheklist21"
-          label="15.6. Rigid duct connected to the hood spigots (No flexible duct acceptable)*"
-        />
-        <Field.Text name="fields.hvacComments21" label="Comments/Remarks" multiline rows={1} />
-
-        <Field.Checkbox
-          name="fields.hvacCheklist22"
-          label="15.7. Kitchen hood supported with C channel frame ( not threaded rod)"
-        />
-        <Field.Text name="fields.hvacComments22" label="Comments/Remarks" multiline rows={1} />
-
-        <Field.Checkbox
-          name="fields.hvacCheklist23"
-          label="15.8. Kitchen extract and ecology unit"
-        />
-        <Field.Text name="fields.hvacComments23" label="Comments/Remarks" multiline rows={1} />
-
-        <Divider sx={{ borderStyle: 'dashed' }} />
-
-        <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
-          Power and Lighting
-        </Typography>
-
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.powerAndLightingChecklist1"
-          label="1. Plug in type ceiling roses are used, dropped at just above ceiling not fixed to
-                soffit"
+          label="1. Existing emergency lights not damaged or altered"
         />
-        <Field.Text
+        <Field.Text disabled={isApproved}
           name="fields.powerAndLightingComments1"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox name="fields.powerAndLightingChecklist2" label="2. LSF cable used*" />
-        <Field.Text
+        <Field.Checkbox disabled={isApproved}
+          name="fields.powerAndLightingChecklist2"
+          label="2. Containment from Base Build Isolator to Tenant SMDB/DB i.e cable try/trunking, EMT conduits"
+        />
+        <Field.Text disabled={isApproved}
           name="fields.powerAndLightingComments2"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.powerAndLightingChecklist3"
-          label="3. IP 65 Power sockets in wet and below kitchen hood area*"
+          label="3. Cable termination from mall Isolator to Tenant SMDB/DB"
         />
-        <Field.Text
+        <Field.Text disabled={isApproved}
           name="fields.powerAndLightingComments3"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.powerAndLightingChecklist4"
-          label="4. Heat resistant cables used for light fixtures (105 degrees)"
+          label="4. Containment & cabling to power points, lighting, EM light - EMT conduits with flexible mettalic conduits (if applicable)"
         />
-        <Field.Text
+        <Field.Text disabled={isApproved}
           name="fields.powerAndLightingComments4"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.powerAndLightingChecklist5"
-          label="5. Pipe in pipe used for LPG pipe above ceiling"
+          label="5. Isolator provided for FCU/AHU/FAHU/Equipment"
         />
-        <Field.Text
+        <Field.Text disabled={isApproved}
           name="fields.powerAndLightingComments5"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.powerAndLightingChecklist6"
-          label="6. Hilti, Fischer Rawl plug make anchors used for support*"
+          label="6. Plug in type ceiling roses are used, dropped at just above ceiling (not fixed to soffit) for lighting"
         />
-        <Field.Text
+        <Field.Text disabled={isApproved}
           name="fields.powerAndLightingComments6"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.powerAndLightingChecklist7"
-          label="7. Access panel for the landlord services (FF valve & IFU), duct dumpers, water meter."
+          label="7. Provision of isolator for signage (with timer)"
         />
-        <Field.Text
+        <Field.Text disabled={isApproved}
           name="fields.powerAndLightingComments7"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.powerAndLightingChecklist8"
-          label="8. Access panel for the fan coil units- 2 nos."
+          label="8. LSF cables/wires used for power cabling"
         />
-        <Field.Text
+        <Field.Text disabled={isApproved}
           name="fields.powerAndLightingComments8"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.powerAndLightingChecklist9"
-          label="9. Fire sealant around penetrations"
+          label="9. FP cables/wires used for emergency lighting cabling"
         />
-        <Field.Text
+        <Field.Text disabled={isApproved}
           name="fields.powerAndLightingComments9"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.powerAndLightingChecklist10"
+          label="10. Heat resistant cables used for light fixtures (105 degrees)"
+        />
+        <Field.Text disabled={isApproved}
+          name="fields.powerAndLightingComments10"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.powerAndLightingChecklist11"
+          label="11. Approved make of Transformers Used and mounted on Inverted cable tray for proper ventilation"
+        />
+        <Field.Text disabled={isApproved}
+          name="fields.powerAndLightingComments11"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.powerAndLightingChecklist12"
+          label="12. LED strip light transformers located at accessible location"
+        />
+        <Field.Text disabled={isApproved}
+          name="fields.powerAndLightingComments12"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.powerAndLightingChecklist13"
+          label="13. Monitoring panel for emergency lighting system used. Location as per approved Civil Defence drawings."
+        />
+        <Field.Text disabled={isApproved}
+          name="fields.powerAndLightingComments13"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.powerAndLightingChecklist14"
+          label="14. EM/EX Light Fixtures with 3 Hrs Battery Pack"
+        />
+        <Field.Text disabled={isApproved}
+          name="fields.powerAndLightingComments14"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.powerAndLightingChecklist15"
+          label="15. EM/EX Light Fixtures location as per approved Civil defence drawings."
+        />
+        <Field.Text disabled={isApproved}
+          name="fields.powerAndLightingComments15"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
+
+        <Divider sx={{ borderStyle: 'dashed' }} />
+
+        <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
+          Fire Alarm
+        </Typography>
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.fireAlarmChecklist1"
+          label="1. Existing mall smoke detectors not damaged or altered"
+        />
+        <Field.Text disabled={isApproved} name="fields.fireAlarmComments1" label="Comments/Remarks" multiline rows={1} />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.fireAlarmChecklist2"
+          label="2. FP cable drop down for remote LED indicator for mall void detectors"
+        />
+        <Field.Text disabled={isApproved} name="fields.fireAlarmComments2" label="Comments/Remarks" multiline rows={1} />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.fireAlarmChecklist3"
+          label="3. Smoke Detectors below ceiling - Qty/Location/Installation as per Civil Defense approved drawing"
+        />
+        <Field.Text disabled={isApproved} name="fields.fireAlarmComments3" label="Comments/Remarks" multiline rows={1} />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.fireAlarmChecklist4"
+          label="4. BGU/Flasher/ Hooter - Acceptable Location/Installation - Entrance & Exits"
+        />
+        <Field.Text disabled={isApproved} name="fields.fireAlarmComments4" label="Comments/Remarks" multiline rows={1} />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.fireAlarmChecklist5"
+          label="5. FACP location shall be near to the Exit / Entrance"
+        />
+        <Field.Text disabled={isApproved} name="fields.fireAlarmComments5" label="Comments/Remarks" multiline rows={1} />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.fireAlarmChecklist6"
+          label="6. Smoke detectors provided in show windows, fitting rooms and based on ceiling profiles"
+        />
+        <Field.Text disabled={isApproved} name="fields.fireAlarmComments6" label="Comments/Remarks" multiline rows={1} />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.fireAlarmChecklist7"
+          label="7. Heat detectors installed in hot kitchen area, Steam and sauna areas"
+        />
+        <Field.Text disabled={isApproved} name="fields.fireAlarmComments7" label="Comments/Remarks" multiline rows={1} />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.fireAlarmChecklist8"
+          label="8. Interface with Ceiling mounted Smoke/Heat Detectors, Manual Call Point, Sounder, FCUs, Firefighting Supervisory Valve, IFUs (Interface unit), FAHU & Ecology unit, Fire suppression, Access control system, LPG panel, Smoke curtains, Roller shutter, Mall FACP, etc."
+        />
+        <Field.Text disabled={isApproved} name="fields.fireAlarmComments8" label="Comments/Remarks" multiline rows={1} />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.fireAlarmChecklist9"
+          label="9. All cooking appliances below the kitchen hood that requires power point provisions such as salamander, and all other cooking appliance - Interface"
+        />
+        <Field.Text disabled={isApproved} name="fields.fireAlarmComments9" label="Comments/Remarks" multiline rows={1} />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.fireAlarmChecklist10"
+          label="10. Music system interface with mall IFUs - control module"
+        />
+        <Field.Text disabled={isApproved} name="fields.fireAlarmComments10" label="Comments/Remarks" multiline rows={1} />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.fireAlarmChecklist11"
+          label="11. Fire resistant cables & EMT conduits installed"
+        />
+        <Field.Text disabled={isApproved} name="fields.fireAlarmComments11" label="Comments/Remarks" multiline rows={1} />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.fireAlarmChecklist12"
+          label="12. Verify wire sizes: 1.5mm for Fire alarm detectors looping. 2.5mm for Speakers. 2.5mm for Emergency lighting (Fire rated White color)."
+        />
+        <Field.Text disabled={isApproved} name="fields.fireAlarmComments12" label="Comments/Remarks" multiline rows={1} />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.fireAlarmChecklist13"
+          label="13. Existing ceiling void detector covers removed"
+        />
+        <Field.Text disabled={isApproved} name="fields.fireAlarmComments13" label="Comments/Remarks" multiline rows={1} />
+
+        <Divider sx={{ borderStyle: 'dashed' }} />
+
+        <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
+          CCTV, BGM, Telephone, Data & WIFI
+        </Typography>
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.communicationsChecklist1"
+          label="1. Junction Box secured and properly wired"
+        />
+        <Field.Text disabled={isApproved}
+          name="fields.communicationsComments1"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.communicationsChecklist2"
+          label="2. Telephone Points - Proper Containment Provided"
+        />
+        <Field.Text disabled={isApproved}
+          name="fields.communicationsComments2"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.communicationsChecklist3"
+          label="3. Telephone Points - Proper Cabling Provided"
+        />
+        <Field.Text disabled={isApproved}
+          name="fields.communicationsComments3"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.communicationsChecklist4"
+          label="4. Location of CCTV, Speakers, Telephone, DATA & WiFi points provided as per approved drawings"
+        />
+        <Field.Text disabled={isApproved}
+          name="fields.communicationsComments4"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.communicationsChecklist5"
+          label="5. CCTVs should not be focus on Change rooms"
+        />
+        <Field.Text disabled={isApproved}
+          name="fields.communicationsComments5"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.communicationsChecklist6"
+          label="6. Speakers at BOH areas are provided and BGM system is compatible with Building Voice and Evacution system."
+        />
+        <Field.Text disabled={isApproved}
+          name="fields.communicationsComments6"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
+
+        <Divider sx={{ borderStyle: 'dashed' }} />
+
+        <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
+          Fire Fighting
+        </Typography>
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.fireFightingSystemChecklist1"
+          label="1. Pipe sizes, sprinkler head locations are as per Civil Defence approved drawing."
+        />
+        <Field.Text disabled={isApproved}
+          name="fields.fireFightingSystemComments1"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.fireFightingSystemChecklist2"
+          label="2. Sprinkler heads  provided in show windows, fittings rooms and based on ceiling profiles"
+        />
+        <Field.Text disabled={isApproved}
+          name="fields.fireFightingSystemComments2"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.fireFightingSystemChecklist3"
+          label="3. Sprinkler heads are installed and pressure tested at 12 bar"
+        />
+        <Field.Text disabled={isApproved}
+          name="fields.fireFightingSystemComments3"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.fireFightingSystemChecklist4"
+          label="4. Piping   and   location of the   fire hose cabinet as per CD approved drawing."
+        />
+        <Field.Text disabled={isApproved}
+          name="fields.fireFightingSystemComments4"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.fireFightingSystemChecklist5"
+          label="5. Drain pipe and valve provided"
+        />
+        <Field.Text disabled={isApproved}
+          name="fields.fireFightingSystemComments5"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
+
+        <Divider sx={{ borderStyle: 'dashed' }} />
+
+        <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
+          HVAC
+        </Typography>
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.hvacChecklist1"
+          label="1. FCU supply and installation as per approved technical submission drawing."
+        />
+        <Field.Text disabled={isApproved} name="fields.hvacComments1" label="Comments/Remarks" multiline rows={1} />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.hvacChecklist2"
+          label="2. Vibration Isolator springs, Lock nuts provided for FCU/FAHU/AHU & Ecology unit supports."
+        />
+        <Field.Text disabled={isApproved} name="fields.hvacComments2" label="Comments/Remarks" multiline rows={1} />
+
+        <Field.Checkbox disabled={isApproved} name="fields.hvacChecklist3" label="3. Flexi duct length < 1200 MM" />
+        <Field.Text disabled={isApproved} name="fields.hvacComments3" label="Comments/Remarks" multiline rows={1} />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.hvacChecklist4"
+          label="4. VCDs are installed at duct branches"
+        />
+        <Field.Text disabled={isApproved} name="fields.hvacComments4" label="Comments/Remarks" multiline rows={1} />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.hvacChecklist5"
+          label="5. Fire  rated duct used for smoke extract duct and provided as per CD approved layout"
+        />
+        <Field.Text disabled={isApproved} name="fields.hvacComments5" label="Comments/Remarks" multiline rows={1} />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.hvacChecklist6"
+          label="6. Thermostat cable dropped / provided"
+        />
+        <Field.Text disabled={isApproved} name="fields.hvacComments6" label="Comments/Remarks" multiline rows={1} />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.hvacChecklist7"
+          label="7. Duct insulation thickness checked (Fibre glass : 40 mm and Elastomeric : 25 mm)*"
+        />
+        <Field.Text disabled={isApproved} name="fields.hvacComments7" label="Comments/Remarks" multiline rows={1} />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.hvacChecklist8"
+          label="8. Chilled  water piping work completion (valves and accessories pressure tested)"
+        />
+        <Field.Text disabled={isApproved} name="fields.hvacComments8" label="Comments/Remarks" multiline rows={1} />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.hvacChecklist9"
+          label="9. Chilled water piping pressure tested at 14 bar, flushing and chemical dosing completed"
+        />
+        <Field.Text disabled={isApproved} name="fields.hvacComments9" label="Comments/Remarks" multiline rows={1} />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.hvacChecklist10"
+          label="10. Condensate piping is provided for chilled water, tap with building CDP line/stubout"
+        />
+        <Field.Text disabled={isApproved} name="fields.hvacComments10" label="Comments/Remarks" multiline rows={1} />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.hvacChecklist11"
+          label="11. SS duct provided for Kitchen extract duct"
+        />
+        <Field.Text disabled={isApproved} name="fields.hvacComments11" label="Comments/Remarks" multiline rows={1} />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.hvacChecklist12"
+          label="12. Rigid duct connected to the hood spigots (No flexible duct acceptable)* with vibration pads/vibration isolation"
+        />
+        <Field.Text disabled={isApproved} name="fields.hvacComments12" label="Comments/Remarks" multiline rows={1} />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.hvacChecklist13"
+          label="13. Kitchen hood supported  with  C channel frame  ( not threaded rod)* with vibration pads/ vibration isolation"
+        />
+        <Field.Text disabled={isApproved} name="fields.hvacComments13" label="Comments/Remarks" multiline rows={1} />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.hvacChecklist14"
+          label="14. KMAU and Ecology unit model & location followed as per approved submittals"
+        />
+        <Field.Text disabled={isApproved} name="fields.hvacComments14" label="Comments/Remarks" multiline rows={1} />
+
+        <Divider sx={{ borderStyle: 'dashed' }} />
+
+        <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
+          Water Supply
+        </Typography>
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.waterSupplyChecklist1"
+          label="1. Water supply piping provided as per approved drawings. No PEX pipe drops allowed"
+        />
+        <Field.Text disabled={isApproved}
+          name="fields.waterSupplyComments1"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.waterSupplyChecklist2"
+          label="2. Water hammer arrestor provided "
+        />
+        <Field.Text disabled={isApproved}
+          name="fields.waterSupplyComments2"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.waterSupplyChecklist3"
+          label="3. Isolation valves provided at Water heaters, Filters, RO system, etc."
+        />
+        <Field.Text disabled={isApproved}
+          name="fields.waterSupplyComments3"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.waterSupplyChecklist4"
+          label="4. Water piping pressure tested at 12 bar, flushing and chlorination completed"
+        />
+        <Field.Text disabled={isApproved}
+          name="fields.waterSupplyComments4"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
+
+        <Divider sx={{ borderStyle: 'dashed' }} />
+
+        <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
+          Testing Certificates
+        </Typography>
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.testingCertificatesChecklist1"
+          label="1. Test report for fire fighting pressure testing"
+        />
+        <Field.Text disabled={isApproved}
+          name="fields.testingCertificatesComments1"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.testingCertificatesChecklist2"
+          label="2. Test report for CHW pressure testing"
+        />
+        <Field.Text disabled={isApproved}
+          name="fields.testingCertificatesComments2"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.testingCertificatesChecklist3"
+          label="3. Test report for CHW pressure testing"
+        />
+        <Field.Text disabled={isApproved}
+          name="fields.testingCertificatesComments3"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.testingCertificatesChecklist4"
+          label="4. Certificates for anti-theft system from Authority"
+        />
+        <Field.Text disabled={isApproved}
+          name="fields.testingCertificatesComments4"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
+
+        <Field.Checkbox disabled={isApproved}
+          name="fields.testingCertificatesChecklist5"
+          label="5. Certificate for 3rd water chlorination report"
+        />
+        <Field.Text disabled={isApproved}
+          name="fields.testingCertificatesComments5"
           label="Comments/Remarks"
           multiline
           rows={1}
@@ -719,7 +877,7 @@ export default function Form11NewEditForm({ currentForm11, unitNo }: Props) {
 
   const renderApprovalInspection = (
     <Card>
-      <CardHeader title="Ceiling Closure Inspection Approval Status" sx={{ mb: 3 }} />
+      <CardHeader title="CEILING CLOSURE INSPECTION APPROVAL STATUS" sx={{ mb: 3 }} />
       <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
@@ -727,7 +885,7 @@ export default function Form11NewEditForm({ currentForm11, unitNo }: Props) {
           Comments
         </Typography>
 
-        <Field.Text name="RDDComments" label="Comments/ Remarks" multiline rows={4} />
+        <Field.Text disabled={isApproved} name="RDDComments" label="Comments/ Remarks" multiline rows={4} />
 
         <Box
           columnGap={2}
@@ -761,15 +919,17 @@ export default function Form11NewEditForm({ currentForm11, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="RDDName" label="RDD MEP Manager" disabled />
+          <Field.Text disabled={isApproved} name="RDDName" value={RDD_VALUE} label="RDD MEP Manager" />
           <Field.Autocomplete
             name="ConfirmationStatus"
             label="Confirmation Status"
             autoHighlight
+            value="Approved"
+            disabled
             options={['Approved', 'Not Approved']}
           />
 
-          <Field.DatePicker name="fields.rddInspectionDate" label="Inspection Date" />
+          <Field.DatePicker name="fields.rddInspectionDate" label="Inspection Date" disabled />
         </Box>
 
         <Divider sx={{ borderStyle: 'dashed' }} />
@@ -787,15 +947,17 @@ export default function Form11NewEditForm({ currentForm11, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="TARName" label="TAR" disabled />
+          <Field.Text disabled={isApproved} name="TARName" value={TAR_VALUE} label="TAR"  />
           <Field.Autocomplete
             name="ConfirmationStatus"
             label="Confirmation Status"
             autoHighlight
+            value="Approved"
+            disabled
             options={['Approved', 'Not Approved']}
           />
 
-          <Field.DatePicker name="fields.tarAcknowledgementDate" label="Acknowledgement Date" />
+          <Field.DatePicker name="fields.tarAcknowledgementDate" label="Acknowledgement Date" disabled />
         </Box>
       </Stack>
     </Card>
@@ -803,8 +965,20 @@ export default function Form11NewEditForm({ currentForm11, unitNo }: Props) {
 
   const renderActions = (
     <Box sx={{ width: '100%' }}>
-      <Stack spacing={3} direction="column" alignItems="flex-end" flexWrap="wrap">
-        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting}>
+      <Stack spacing={3} direction="row" justifyContent="flex-end" flexWrap="wrap">
+        {/* <Button color="inherit" variant="outlined" onClick={onClose}>
+          Cancel
+        </Button>
+        <LoadingButton
+          color="inherit"
+          size="large"
+          variant="outlined"
+          loading={loadingSave.value && isSubmitting}
+          onClick={handleSaveAsDraft}
+        >
+          Save as draft
+        </LoadingButton> */}
+        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting} disabled={isApproved}>
           {!currentForm11 ? 'Submit' : 'Save changes'}
         </LoadingButton>
       </Stack>
@@ -815,7 +989,7 @@ export default function Form11NewEditForm({ currentForm11, unitNo }: Props) {
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
         {renderLease}
-        {renderHandoverChecklist}
+        {renderChecklist}
         {renderApprovalInspection}
         {renderActions}
       </Stack>

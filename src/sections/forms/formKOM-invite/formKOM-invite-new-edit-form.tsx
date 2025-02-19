@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 // mui
@@ -37,6 +37,9 @@ import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
 import { IInviteModel } from 'src/types/forms/types';
 import { type IMaterialSample } from 'src/types/forms/formMaterialSample';
 import NewMaterialDialog from './formKOM-invite-new-item-dialog';
+import EmailInput from './email-input';
+import { FormKOMInviteSchema, IFormKOMInvite } from 'src/types/forms/formKOM-invite';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 const INVITE_MOCK:IInviteModel[] = [
   {
@@ -117,7 +120,7 @@ const columns: GridColDef[] = [
 ];
 
 type Props = {
-  currentFormMaterialSample?: IMaterialSample;
+  currentFormMaterialSample?: IFormKOMInvite;
   unitNo?: string;
 };
 
@@ -129,11 +132,23 @@ export default function FormKOMInviteNewEditForm({
   const addEditMaterialList = useBoolean();
   const [selectedRowIds, setSelectedRowIds] = useState<GridRowSelectionModel>([]);
   const [inviteList, setInviteList] = useState<IInviteModel[]>(INVITE_MOCK);
+  const [emails,setEmails] = useState<string[]>([]);
+  const [cc, setCC] = useState<string[]>([]);
+  const [bcc, setBCC] = useState<string[]>([]);
 
   const methods = useForm({
-    // resolver: zodResolver(Form14Schema),
-    // defaultValues
+    resolver: zodResolver(FormKOMInviteSchema),
+    defaultValues: currentFormMaterialSample,
   });
+
+  useEffect(() => {
+    if (currentFormMaterialSample?.fields.to) {
+      setEmails(currentFormMaterialSample.fields.to);
+    }
+    if (currentFormMaterialSample?.fields.cc) {
+      setCC(currentFormMaterialSample.fields.cc);
+    }
+  }, [currentFormMaterialSample]);
 
   const {
     reset,
@@ -195,87 +210,63 @@ export default function FormKOMInviteNewEditForm({
     </Box>
   );
 
-  const renderDataGrid = (
-    <DataGrid
-      columns={columns}
-      rows={inviteList}
-      checkboxSelection
-      disableRowSelectionOnClick
-      pageSizeOptions={[5, 10, 25]}
-      onRowSelectionModelChange={(newSelectionMode) => {
-        setSelectedRowIds(newSelectionMode);
-      }}
-      slots={{
-        toolbar: () => (
-          <>
-            <GridToolbarContainer>
-              <Stack
-                direction="row"
-                textAlign="center"
-                justifyContent="space-between"
-                spacing={1}
-                sx={{ flexGrow: 1 }}
-              >
-                <Typography variant="h6">KOM Invite List</Typography>
-                <Stack direction="row" spacing={1}>
-                  <Button
-                    size="small"
-                    startIcon={<Iconify icon="mingcute:add-line" />}
-                    onClick={addEditMaterialList.onTrue}
-                  >
-                    Add
-                  </Button>
+  const renderEmailHeader = (
+    <Card>
+      <CardHeader title="RECIPIENT DETAILS" sx={{ mb: 3 }} />
+      <Divider />
+      <Stack spacing={3} sx={{ p: 3 }}>
+        <EmailInput label='to:' value={emails} onChange={setEmails} />
+        <EmailInput label='cc:' value={cc} onChange={setCC} />
+        <EmailInput label='bcc:' value={emails} onChange={setEmails} />
+      </Stack>
+    </Card>
+  )
 
-                  {!!selectedRowIds.length && (
-                    <Button
-                      size="small"
-                      startIcon={<Iconify icon="solar:trash-bin-trash-bold" />}
-                      color="error"
-                      onClick={confirmDeleteRows.onTrue}
-                    >
-                      Delete ({selectedRowIds.length})
-                    </Button>
-                  )}
-                  <GridToolbarColumnsButton />
-                  <GridToolbarFilterButton />
-                  <GridToolbarExport />
-                </Stack>
-              </Stack>
-            </GridToolbarContainer>
-          </>
-        ),
-      }}
-    />
-  );
+  const renderMeetingDetails = (
+    <Card>
+      <CardHeader title="RECIPIENT DETAILS" sx={{ mb: 3 }} />
+      <Divider />
+      <Stack spacing={3} sx={{ p: 3 }}>
+        <Stack direction="row" spacing={3}>
+          {/* <Field.DatePicker
+            name='Date'
+          /> */}
+          <Field.Text 
+            name='fields.meetingLink'
+            label='Meeting Link'
+          />
+          <Field.MobileDateTimePicker
+            name='fields.meetingTime'
+            label='Time'
+          />
+        </Stack>
+        <Field.Text name="fields.message" label="Message" multiline rows={4} />
+      </Stack>
+    </Card>
+  )
+
+  const renderComment = (
+    <Card>
+      <CardHeader title="RECIPIENT DETAILS" sx={{ mb: 3 }} />
+      <Divider />
+      <Stack spacing={3} sx={{ p: 3 }}>
+        <Field.Text name="fields.remarks" label="Comment" multiline rows={4} />
+      </Stack>
+    </Card>
+  )
 
   return (
-    <>
-      <Form methods={methods} onSubmit={onSubmit}>
-        <Card>
-          <CardHeader title="Unit Details" />
+    <Form methods={methods} onSubmit={onSubmit}>
+      <Stack direction="column" spacing={4}>
+        {/* <Card>
+          <CardHeader title="INVITE COMMENT" />
           {renderUnitDetails}
-          <Divider sx={{ borderStyle: 'dashed' }} />
-          {renderDataGrid}
         </Card>
-      </Form>
-      <ConfirmDialog
-        title="Delete"
-        open={confirmDeleteRows.value}
-        onClose={confirmDeleteRows.onFalse}
-        content={
-          <>
-            Are you sure you want to delete <strong> {selectedRowIds.length} </strong> items?
-          </>
-        }
-        action={<Button color="error">Delete</Button>}
-      />
-      <NewMaterialDialog
-        open={addEditMaterialList.value}
-        onClose={addEditMaterialList.onFalse}
-        onEditCreate={() => null}
-        newId={0}
-        setInviteList={setInviteList}
-      />
-    </>
+        <Divider sx={{ borderStyle: 'dashed' }} /> */}
+        {renderEmailHeader}
+        {renderMeetingDetails}
+        {renderComment}
+      </Stack>
+    </Form>
   );
 }

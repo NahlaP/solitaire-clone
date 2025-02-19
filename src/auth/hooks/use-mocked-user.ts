@@ -17,7 +17,7 @@ export function useMockedUser() {
     id: '8864c717-587d-472a-929a-8e5f298024da-0',
     displayName: 'Jaydon Frankie',
     email: 'demo@minimals.cc',
-    photoURL: _mock.image.avatar(24),
+    photoURL: "/assets/images/placeholder-man.jpg",
     phoneNumber: _mock.phoneNumber(1),
     country: _mock.countryNames(1),
     address: '90210 Broadway Blvd',

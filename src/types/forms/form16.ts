@@ -10,10 +10,15 @@ export type IForm16 = IBaseForm & {
   };
 }
 
+export type photoReferenceModel = {
+  id: number;
+  photoItem: string;
+}
+
 export type archFinalSnagItem = {
   id: number;
   itemDescription: string;
-  photoReference: string;
+  photoReference: photoReferenceModel[];
   status: string;
 }
 
@@ -22,7 +27,10 @@ export const Form16Schema = FormBaseSchema.merge(zod.object({
     archFinalSnagList: zod.array(zod.object({
       id: zod.number(),
       itemDescription: zod.string(),
-      photoReference: zod.string(),
+      photoReference: zod.array(zod.object({
+        id: zod.number(),
+        photoItem: zod.string()
+      })),
       status: zod.string(),
     })
     ),

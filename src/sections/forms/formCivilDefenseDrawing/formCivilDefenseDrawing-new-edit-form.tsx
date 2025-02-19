@@ -28,6 +28,8 @@ import { useRouter } from 'src/routes/hooks';
 
 import { useBoolean } from 'src/hooks/use-boolean';
 
+import DATA from '@units/GF-09/CIVDEFDRAWING.json';
+
 // components
 import { toast } from 'src/components/snackbar';
 import { Form, Field } from 'src/components/hook-form';
@@ -82,6 +84,7 @@ const columns: GridColDef[] = [
     flex: 1,
     minWidth: 160,
     filterable: false,
+    renderCell: (params) => (<a href={params.value} target='_blank'>{params.value}</a>)
     // renderCell: (params) => <RenderCellPhotoRef params={params} />,
   },
   {
@@ -178,19 +181,19 @@ export default function FormCivilDefenseDrawingNewEditForm({
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Unit No.:
           </Box>
-          {}
+          {DATA.unitId}
         </Stack>
         <Stack direction="row">
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Unit Name:
           </Box>
-          {}
+          {DATA.tenantDetails.shop}
         </Stack>
         <Stack direction="row">
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Location:
           </Box>
-          {}
+          {DATA.unitDetails.floor}
         </Stack>
       </Stack>
       <Stack sx={{ typography: 'body2' }}>
@@ -198,7 +201,7 @@ export default function FormCivilDefenseDrawingNewEditForm({
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Date:
           </Box>
-          {}
+          {DATA.metaData.dateCreated}
         </Stack>
       </Stack>
     </Box>
@@ -207,7 +210,7 @@ export default function FormCivilDefenseDrawingNewEditForm({
   const renderDataGrid = (
     <DataGrid
       columns={columns}
-      rows={DOCUMENT_LIST_MOCK}
+      rows={currentFormCivilDefenseDrawing?.fields.documentList || []}
       checkboxSelection
       disableRowSelectionOnClick
       pageSizeOptions={[5, 10, 25]}

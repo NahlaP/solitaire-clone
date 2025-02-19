@@ -21,6 +21,7 @@ import { useRouter } from 'src/routes/hooks';
 // components
 import { toast } from 'src/components/snackbar';
 import { Form, Field } from 'src/components/hook-form';
+import { Button } from '@mui/material';
 
 type Props = {
   currentFormHGI?: IFormHGI;
@@ -101,7 +102,7 @@ export default function FormCivilDefenseNewEditForm({ currentFormHGI, unitNo }: 
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="tenantDetails.Shop" label="Shop Name" disabled />
+          <Field.Text name="tenantDetails.shop" label="Shop Name" disabled />
           <Field.Text name="unitDetails.unitNumber" label="Unit Number" disabled />
 
           <Field.Text name="unitDetails.floor" label="Location" disabled />
@@ -125,13 +126,21 @@ export default function FormCivilDefenseNewEditForm({ currentFormHGI, unitNo }: 
 
         <Stack spacing={1.5}>
           <Typography variant="subtitle2">Photo Reference</Typography>
-          <Field.Upload
+          {!currentFormHGI && <Field.Upload
             name="photoReference"
             multiple
             maxSize={3145728}
             onDrop={handleDrop}
             onDelete={handleRemoveFile}
-          />
+          />}
+          {currentFormHGI && (
+            <Button
+              color="primary"
+              href='/assets/GF09/drawings/20240620_GF09 Tory Burch Project - Solitaire Mall Ceiling Closure Inspection Request.msg'
+            >
+              Download File
+            </Button>
+          )}
         </Stack>
       </Stack>
     </Card>

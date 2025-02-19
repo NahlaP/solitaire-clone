@@ -68,6 +68,8 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
     [currentForm12]
   );
 
+  const isApproved = currentForm12?.recordStatus === "APPROVED";
+
   const methods = useForm<Form12SchemaType>({
     resolver: zodResolver(Form12Schema),
     defaultValues,
@@ -116,10 +118,12 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
             name="TenancyType"
             label="Tenancy Type"
             autoHighlight
+            value="Line"
+            disabled={isApproved}
             options={['Line', 'F&B', 'Anchor']}
           />
 
-          <Field.DatePicker name="Date" label="Date" />
+          <Field.DatePicker name="Date" label="Date" disabled={isApproved} />
         </Box>
       </Stack>
     </Card>
@@ -139,26 +143,26 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
           REQUIREMENTS (To Attach with LL-PM/FM Approved Form 10)
         </Typography>
 
-        <Field.Checkbox name="fields.drainageConnectionChecklist" label="Drainage Connection" />
+        <Field.Checkbox disabled={isApproved} name="fields.drainageConnectionChecklist" label="Drainage Connection" />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.drainageConnectionSubChecklist1"
           label="Drainage pipe network photos"
         />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.drainageConnectionSubChecklist2"
           label="Gravity and flow test report for 24 hours with time stamped before & after photos"
         />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.drainageConnectionSubChecklist3"
           label="Drainage & Water Undertaking letter on Tenant's letterhead"
         />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.waterSupplyConnectionChecklist"
           label={
             <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
@@ -167,105 +171,105 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
           }
         />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.waterSupplyConnectionSubChecklist1"
           label="Pressure test report @ 10 Bar for 24 hours with time stamped before & after photos"
         />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.waterSupplyConnectionSubChecklist2"
           label="Pressure gauge photos"
         />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.waterSupplyConnectionSubChecklist3"
           label="Calibration Certificate for Pressure Gauge"
         />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.waterSupplyConnectionSubChecklist4"
           label="Chlorination Lab test report / certificate"
         />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
-        <Field.Checkbox name="fields.energisingTenantDBChecklist" label="Energising Tenant's DB" />
+        <Field.Checkbox disabled={isApproved} name="fields.energisingTenantDBChecklist" label="Energising Tenant's DB" />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.energisingTenantDBSubChecklist1"
           label="Megger/Cold test report"
         />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.energisingTenantDBSubChecklist2"
           label="Insulation Resistance and Continuity Test Certificate"
         />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
-        <Field.Checkbox name="fields.fireAlarmConnectionChecklist" label="Fire Alarm Connection" />
+        <Field.Checkbox disabled={isApproved} name="fields.fireAlarmConnectionChecklist" label="Fire Alarm Connection" />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.fireAlarmConnectionSubChecklist1"
           label="Fire Alarm Continuity test"
         />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.fireAlarmConnectionSubChecklist2"
           label="Programming, testing and commissioning certificate from service provider"
         />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.fireFightingChecklist"
           label="Fire Fighting - SPR Connection ZCV Valve Opening"
         />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.fireFightingSubChecklist1"
           label="Pressure test report @ 12 Bar for 24 hours with time stamped before & photos"
         />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.fireFightingSubChecklist2"
           label="Calibrations Certificate for Pressure Gauge"
         />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.chilledWaterConnectionChecklist"
           label="Chilled Water Connection CHW Valve Opening"
         />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.chilledWaterConnectionSubChecklist1"
           label="Pressure test report @ 14 Bar for 24 hours with time stamped before and after photos"
         />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.chilledWaterConnectionSubChecklist2"
           label="Calibration Certificate for Pressure Gauge"
         />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.chilledWaterConnectionSubChecklist3"
           label="Chilled Water Network Flushing Analysis Report by LL service provider"
         />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
-        <Field.Checkbox name="fields.lpgChecklist" label="lpg" />
+        <Field.Checkbox disabled={isApproved} name="fields.lpgChecklist" label="lpg" />
 
-        <Field.Checkbox name="fields.lpgSubChecklist1" label="CD Certificate / Mall NOC" />
+        <Field.Checkbox disabled={isApproved} name="fields.lpgSubChecklist1" label="CD Certificate / Mall NOC" />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.lpgSubChecklist2"
           label="Pressure Test Certificate from 3rd party"
         />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.lpgSubChecklist3"
           label="Copy of Tenant lpg supply agreement"
         />
@@ -294,10 +298,12 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
             name="ConfirmationStatus"
             label="Confirmation Status"
             autoHighlight
+            value="Approved"
+            disabled={isApproved}
             options={['Approved', 'Not Approved']}
           />
 
-          <Field.DatePicker name="fields.rddConfirmationDate" label="Confirmation Date" />
+          <Field.DatePicker name="fields.rddConfirmationDate" label="Confirmation Date" disabled={isApproved} />
         </Box>
       </Stack>
     </Card>
@@ -323,9 +329,11 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
             name="ConfirmationStatus"
             label="Confirmation Status"
             autoHighlight
+            value={"Approved"}
+            disabled={isApproved}
             options={['Approved', 'Not Approved']}
           />
-          <Field.DatePicker name="fields.landlordConfirmationDate" label="Confirmation Date" />
+          <Field.DatePicker name="fields.landlordConfirmationDate" label="Confirmation Date" disabled={isApproved} />
         </Box>
       </Stack>
     </Card>
@@ -334,7 +342,7 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
   const renderActions = (
     <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="column" alignItems="flex-end" flexWrap="wrap">
-        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting}>
+        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting} disabled={isApproved}>
           {!currentForm12 ? 'Submit' : 'Save changes'}
         </LoadingButton>
       </Stack>

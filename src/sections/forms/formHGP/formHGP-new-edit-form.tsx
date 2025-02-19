@@ -101,7 +101,7 @@ export default function FormHGPNewEditForm({ currentFormHGP, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="tenantDetails.Shop" label="Shop Name" disabled />
+          <Field.Text name="tenantDetails.shop" label="Shop Name" disabled />
           <Field.Text name="unitDetails.unitNumber" label="Unit Number" disabled />
 
           <Field.Text name="unitDetails.floor" label="Location" disabled />
@@ -120,7 +120,7 @@ export default function FormHGPNewEditForm({ currentFormHGP, unitNo }: Props) {
         <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
           Conditions:
         </Typography>
-        <Typography variant="subtitle2" sx={{ mb: 0.5, textAlign: 'justify' }}>
+        {/* <Typography variant="subtitle2" sx={{ mb: 0.5, textAlign: 'justify' }}>
           <ul>
             <li>1.</li>
             <li>2. </li>
@@ -128,17 +128,26 @@ export default function FormHGPNewEditForm({ currentFormHGP, unitNo }: Props) {
           </ul>
         </Typography>
 
-        <Divider />
+        <Divider /> */}
 
         <Stack spacing={1.5}>
           <Typography variant="subtitle2">Photo Reference</Typography>
-          <Field.Upload
+          {!currentFormHGP && <Field.Upload
             name="photoReference"
             multiple
             maxSize={3145728}
             onDrop={handleDrop}
             onDelete={handleRemoveFile}
-          />
+          />}
+
+          {currentFormHGP && (
+            <iframe
+              title="Photo Reference"
+              src={currentFormHGP?.fields.photoReference + "#toolbar=0"}
+              width="100%"
+              height="500"
+            />
+          )}
         </Stack>
       </Stack>
     </Card>

@@ -24,6 +24,7 @@ import { type IForm06, Form06Schema, type Form06SchemaType } from 'src/types/for
 // components
 import { toast } from 'src/components/snackbar';
 import { Form, Field } from 'src/components/hook-form';
+import { TAR_DESIGNATION, TAR_VALUE } from '@units/GF-09/default';
 
 type Props = {
   currentForm06?: IForm06;
@@ -85,6 +86,8 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
     [currentForm06]
   );
 
+  const isApproved = currentForm06?.recordStatus === "APPROVED";
+
   const methods = useForm<Form06SchemaType>({
     resolver: zodResolver(Form06Schema),
     defaultValues,
@@ -145,11 +148,11 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="tenantDetails.Shop" label="Shop Name" disabled />
+          <Field.Text name="tenantDetails.shop" label="Shop Name" disabled />
           <Field.Text name="unitDetails.unitNumber" label="Unit Number" disabled />
 
           <Field.Text name="unitDetails.floor" label="Location" disabled />
-          <Field.DatePicker name="Date" label="Date" />
+          <Field.DatePicker name="Date" label="Date" disabled />
         </Box>
       </Stack>
     </Card>
@@ -186,26 +189,26 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
 
         <Divider />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.checklist1"
           label="1 Set of all drawings soft copy in PDF format"
         />
 
-        <Field.Checkbox name="fields.checklist2" label="1 Set of Arch. Drawings" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist2" label="1 Set of Arch. Drawings" />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.checklist3"
           label="All Drawings are fully dimensioned (metric) with grid lines"
         />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.checklist4"
           label="Line shops and restaurants use: 1/50 scale"
         />
 
-        <Field.Checkbox name="fields.checklist5" label="Anchors and mini-majors : 1/100 scale" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist5" label="Anchors and mini-majors : 1/100 scale" />
 
-        <Field.Checkbox name="fields.checklist6" label="Drawings are clearly referenced" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist6" label="Drawings are clearly referenced" />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
@@ -213,49 +216,49 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
           Common drawings required for all unit
         </Typography>
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.checklist7"
           label="Coordinated Reflected Ceiling Layout (incl. all above ceiling layout)"
         />
 
-        <Field.Checkbox name="fields.checklist8" label="Small Power Layout*" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist8" label="Small Power Layout*" />
 
-        <Field.Checkbox name="fields.checklist9" label="Lighting layout*" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist9" label="Lighting layout*" />
 
-        <Field.Checkbox name="fields.checklist10" label="Power Load Distribution Schedule*" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist10" label="Power Load Distribution Schedule*" />
 
-        <Field.Checkbox name="fields.checklist11" label="Power Single Line diagram*" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist11" label="Power Single Line diagram*" />
 
-        <Field.Checkbox name="fields.checklist12" label="Emergency Lighting Layout*" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist12" label="Emergency Lighting Layout*" />
 
-        <Field.Checkbox name="fields.checklist13" label="Telephone and Data layout *" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist13" label="Telephone and Data layout *" />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.checklist14"
           label="Fire Alarm Layout - below & above ceiling*"
         />
 
-        <Field.Checkbox name="fields.checklist15" label="Fire alarm schematic" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist15" label="Fire alarm schematic" />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.checklist16"
           label="Firefighting Layout - below & above ceiling *"
         />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.checklist17"
           label="HVAC Layout* including FCU/AHU chilled water ducting"
         />
 
-        <Field.Checkbox name="fields.checklist18" label="Heat Load Calculation*" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist18" label="Heat Load Calculation*" />
 
-        <Field.Checkbox name="fields.checklist19" label="Water Piping layout*" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist19" label="Water Piping layout*" />
 
-        <Field.Checkbox name="fields.checklist20" label="Drainage Piping layout*" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist20" label="Drainage Piping layout*" />
 
-        <Field.Checkbox name="fields.checklist21" label="Others" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist21" label="Others" />
 
-        <Field.Checkbox name="fields.checklist22" label="TVR (Form 07)* (if any)" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist22" label="TVR (Form 07)* (if any)" />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
@@ -263,22 +266,22 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
           For F&B/Café Units (in addition to above)
         </Typography>
 
-        <Field.Checkbox name="fields.checklist23" label="Heat Load for kitchen*" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist23" label="Heat Load for kitchen*" />
 
-        <Field.Checkbox name="fields.checklist24" label="Kitchen hood drawing and calculations*" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist24" label="Kitchen hood drawing and calculations*" />
 
-        <Field.Checkbox name="fields.checklist25" label="Ventilation layout*" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist25" label="Ventilation layout*" />
 
-        <Field.Checkbox name="fields.checklist26" label="Ventilation Schematic Diagram*" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist26" label="Ventilation Schematic Diagram*" />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.checklist27"
           label="Kitchen hood fire suppression system layout*"
         />
 
-        <Field.Checkbox name="fields.checklist28" label="LPG Piping distribution layout*" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist28" label="LPG Piping distribution layout*" />
 
-        <Field.Checkbox name="fields.checklist29" label="Kitchen equipment layout*" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist29" label="Kitchen equipment layout*" />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
@@ -286,42 +289,42 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
           Roof Access units and Anchors units only (in addition to above)
         </Typography>
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.checklist30"
           label="Chilled water piping layout inside unit *"
         />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.checklist31"
           label="Essential Power/ Central Battery system Layout*"
         />
 
-        <Field.Checkbox name="fields.checklist32" label="Roof small power layout*" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist32" label="Roof small power layout*" />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.checklist33"
           label="Roof HVAC Layout* (ducting and chilled water)"
         />
 
-        <Field.Checkbox name="fields.checklist34" label="Smoke extract distribution layout*" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist34" label="Smoke extract distribution layout*" />
 
-        <Field.Checkbox name="fields.checklist35" label="Security/CCTV/PAVA System Layout" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist35" label="Security/CCTV/PAVA System Layout" />
 
-        <Field.Checkbox name="fields.checklist36" label="HVAC Equipment selections*" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist36" label="HVAC Equipment selections*" />
 
-        <Field.Checkbox name="fields.checklist37" label="Electrical Equipment technical details" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist37" label="Electrical Equipment technical details" />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.checklist38"
           label="Firefighting Equipment technical specs submissions"
         />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.checklist39"
           label="Fire Alarm Equipment technical specs submissions*"
         />
 
-        <Field.Checkbox name="fields.checklist40" label="Others" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist40" label="Others" />
       </Stack>
     </Card>
   );
@@ -347,7 +350,7 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
       <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
-        <Field.Text name="fields.rddComments" label="Comments/Remarks" multiline rows={4} />
+        <Field.Text disabled name="fields.rddComments" label="Comments/Remarks" multiline rows={4} />
       </Stack>
     </Card>
   );
@@ -367,17 +370,19 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="TARName" label="Tenant Authorized Representative(TAR)" disabled />
-          <Field.Text name="TARDesignation" label="Designation" disabled />
+          <Field.Text name="TARName" value={TAR_VALUE} label="Tenant Authorized Representative(TAR)" disabled />
+          <Field.Text name="TARDesignation" value={TAR_DESIGNATION} label="Designation" disabled />
 
           <Field.Autocomplete
             name="ConfirmationStatus"
             label="Confirmation Status"
             autoHighlight
+            disabled
+            value={"Approved"}
             options={['Approved', 'Not Approved']}
           />
 
-          <Field.DatePicker name="fields.tarApprovalDate" label="Approval Date" />
+          <Field.DatePicker name="fields.tarApprovalDate" label="Approval Date" disabled />
         </Box>
       </Stack>
     </Card>
@@ -386,7 +391,7 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
   const renderActions = (
     <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="column" alignItems="flex-end" flexWrap="wrap">
-        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting}>
+        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting} disabled={isApproved}>
           {!currentForm06 ? 'Submit' : 'Save changes'}
         </LoadingButton>
       </Stack>

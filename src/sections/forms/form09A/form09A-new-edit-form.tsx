@@ -23,6 +23,7 @@ import { Form, Field } from 'src/components/hook-form';
 import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IForm09A, Form09ASchema, type Form09ASchemaType } from 'src/types/forms/form09A';
 import UploadFile from '../shared/UploadFile';
+import { RDD_VALUE } from '@units/GF-09/default';
 
 type Props = {
   currentForm09A?: IForm09A;
@@ -42,6 +43,8 @@ export default function Form09ANewEditForm({ currentForm09A, unitNo }: Props) {
     }),
     [currentForm09A]
   );
+  
+  const isApproved = currentForm09A?.recordStatus === "APPROVED";
 
   const methods = useForm<Form09ASchemaType>({
     resolver: zodResolver(Form09ASchema),
@@ -94,10 +97,12 @@ export default function Form09ANewEditForm({ currentForm09A, unitNo }: Props) {
             name="TenancyType"
             label="Tenancy Type"
             autoHighlight
+            value="Line"
+            disabled={isApproved}
             options={['Line', 'F&B', 'Anchor']}
           />
 
-          <Field.DatePicker name="Date" label="Date" />
+          <Field.DatePicker disabled={isApproved} name="Date" label="Date" />
         </Box>
       </Stack>
     </Card>
@@ -141,7 +146,7 @@ export default function Form09ANewEditForm({ currentForm09A, unitNo }: Props) {
           Sincerely,
         </Typography>
 
-        <Field.Text name="RDDName" label="RDD-Tenancy Delivery Manager" disabled />
+        <Field.Text name="RDDName" value={RDD_VALUE} label="RDD-Tenancy Delivery Manager" disabled />
       </Stack>
     </Card>
   );
@@ -162,6 +167,7 @@ export default function Form09ANewEditForm({ currentForm09A, unitNo }: Props) {
           }}
         >
           <Field.Text
+            disabled={isApproved}
             name="fields.landlordName"
             label="Landlord`s Representative-PM/FM/Mall Management"
           />
@@ -170,10 +176,12 @@ export default function Form09ANewEditForm({ currentForm09A, unitNo }: Props) {
             name="ConfirmationStatus"
             label="Confirmation Status"
             autoHighlight
+            disabled={isApproved}
+            value="Approved"
             options={['Approved', 'Not Approved']}
           />
 
-          <Field.DatePicker name="fields.landlordApprovalDate" label="Approval Date" />
+          <Field.DatePicker disabled={isApproved} name="fields.landlordApprovalDate" label="Approval Date" />
         </Box>
 
         <Divider sx={{ borderStyle: 'dashed' }} />
@@ -192,7 +200,7 @@ export default function Form09ANewEditForm({ currentForm09A, unitNo }: Props) {
   const renderActions = (
     <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="column" alignItems="flex-end" flexWrap="wrap">
-        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting}>
+        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting} disabled={isApproved}>
           {!currentForm09A ? 'Submit' : 'Save changes'}
         </LoadingButton>
       </Stack>

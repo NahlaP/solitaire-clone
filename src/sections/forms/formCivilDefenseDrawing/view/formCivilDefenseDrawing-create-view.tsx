@@ -6,6 +6,8 @@ import { DashboardContent } from 'src/layouts/dashboard';
 
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
+import DATA from "@units/GF-09/CIVDEFDRAWING.json"
+
 import FormCivilDefenseDrawingNewEditForm from 'src/sections/forms/formCivilDefenseDrawing/formCivilDefenseDrawing-new-edit-form';
 
 type Props = {
@@ -25,7 +27,7 @@ export function CivilDefenseDrawingCreateView({ unitId }: Props) {
         sx={{ mb: { xs: 3, md: 5 } }}
       />
 
-      <FormCivilDefenseDrawingNewEditForm unitNo={unitId} />
+      <FormCivilDefenseDrawingNewEditForm unitNo={unitId} currentFormCivilDefenseDrawing={DATA} />
     </DashboardContent>
   );
 }

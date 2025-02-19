@@ -7,7 +7,10 @@ import { Scrollbar } from "src/components/scrollbar";
 import { TableHeadCustom } from "src/components/table";
 import { type IHeaderLabel } from "src/types/common";
 
+import DATA from "@units/GF-09/FORM03.json";
+
 import MilestoneRow from './milestone-row';
+
 
 
 type Props = {
@@ -52,17 +55,13 @@ export default function DesignTab({ headerLabels }: Props){
             <TableCell>8</TableCell><TableCell>*Fit-out period as per the lease</TableCell><TableCell>14</TableCell><TableCell>test due date</TableCell>
           </TableRow> */}
 
-          <MilestoneRow number={1} title="Received Proposal to Lease Form (PTLF)" days={14} date="test due date" />
+          <MilestoneRow number={1} title="Received Proposal to Lease Form (PTLF)" date="" />
 
-          <MilestoneRow number={2} title="Kick Off Meeting Invite" days={14} date="test due date" />
-
-          <MilestoneRow number={3} title="Tenant Project Team Nomination" days={14} date="test due date" />
-
-          <MilestoneRow number={4} title="Minutes of the Meetings (Form 02)" days={14} date="test due date" />
+          <MilestoneRow number={2} title="Kick Off Meeting Invite" date={DATA.fields.komDate} />
           
-          <MilestoneRow number={5} title="Concept Design (Form 04)" days={14} date="test due date" />
+          <MilestoneRow number={4} title="Concept Design (Form 04)" date={DATA.fields.conceptDesignSubmissionDate} />
 
-          <MilestoneRow number={6} title="Arch Details (Form 05)" days={14} date="test due date" />
+          <MilestoneRow number={5} title="Arch Details (Form 05)" date={DATA.fields.archDetailCompliantSubmissionDate} />
                    
 
         </TableBody>

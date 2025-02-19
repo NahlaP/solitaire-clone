@@ -24,6 +24,7 @@ import { Form, Field } from 'src/components/hook-form';
 // types
 import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IForm09, Form09Schema, type Form09SchemaType } from 'src/types/forms/form09';
+import { RDD_VALUE, TAR_VALUE } from '@units/GF-09/default';
 
 type Props = {
   currentForm09?: IForm09;
@@ -57,6 +58,8 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
     }),
     [currentForm09]
   );
+
+  const isApproved = currentForm09?.recordStatus === "APPROVED";
 
   const methods = useForm<Form09SchemaType>({
     resolver: zodResolver(Form09Schema),
@@ -109,10 +112,11 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
             name="TenancyType"
             label="Tenancy Type"
             autoHighlight
+            disabled
+            value="Line"            
             options={['Line', 'F&B', 'Anchor']}
           />
-
-          <Field.DatePicker name="Date" label="Date" />
+          <Field.DatePicker disabled  name="Date" label="Date" />
         </Box>
       </Stack>
     </Card>
@@ -128,46 +132,46 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
       <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
-        <Field.Checkbox name="fields.checklist1" label="Design Approval" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist1" label="Design Approval" />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.checklist2"
           label="Undated Fit-out Security cheque SAR 25K (Line units) / SAR 35K (FB & Units with WD)
                 SAR 50K (Anchor) issued by Main Contractor in the name of AL MARQAB INVESTMENT COMPANY"
         />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.checklist3"
           label="Contractor`s All Risks Insurance with 5M TPL and Workmen`s compensation Certificate Copy"
         />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.checklist4"
           label="Temporary Power and Water connection Fees (if applicable)"
         />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.checklist5"
           label="Fit-out Work Method Statement and Risks Assessment - MSRA (full scope)"
         />
 
-        <Field.Checkbox name="fields.checklist6" label="HSE Safety Induction Certificate" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist6" label="HSE Safety Induction Certificate" />
 
-        <Field.Checkbox name="fields.checklist7" label="Contractor`s HSE Plan" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist7" label="Contractor`s HSE Plan" />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.checklist8"
           label="HSE Certified Personel`s Valid ID or Certificate"
         />
 
-        <Field.Checkbox name="fields.checklist9" label="Program of Works" />
+        <Field.Checkbox disabled={isApproved} name="fields.checklist9" label="Program of Works" />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.checklist10"
           label="Landlord`s Work Permit Application (Fit-out Work Permit and Hot-work Permit)"
         />
 
-        <Field.Checkbox
+        <Field.Checkbox disabled={isApproved}
           name="fields.checklist11"
           label="Municipality/Civil Defense Approved Drawings (Submission Reference No./Proof of
                 Application)"
@@ -193,16 +197,17 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="TARName" label="Tenant Authorized Representative(TAR)" disabled />
+          <Field.Text name="TARName" value={TAR_VALUE} label="Tenant Authorized Representative(TAR)" disabled={isApproved} />
 
           <Field.Autocomplete
             name="ConfirmationStatus"
             label="Confirmation Status"
             autoHighlight
+            disabled={isApproved}
+            value="Approved"
             options={['Approved', 'Not Approved']}
           />
-
-          <Field.DatePicker name="fields.tarConfirmationDate" label="Confirmation Date" />
+          <Field.DatePicker name="fields.tarConfirmationDate" label="Confirmation Date" disabled={isApproved} />
         </Box>
       </Stack>
     </Card>
@@ -223,16 +228,17 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="RDDName" label="RDD Representative" disabled />
+          <Field.Text name="RDDName" value={RDD_VALUE} label="RDD Representative" disabled />
 
           <Field.Autocomplete
             name="ConfirmationStatus"
             label="Confirmation Status"
             autoHighlight
+            disabled={isApproved}
+            value="Approved"
             options={['Approved', 'Not Approved']}
           />
-
-          <Field.DatePicker name="fields.rddConfirmationDate" label="Confirmation Date" />
+          <Field.DatePicker name="fields.rddConfirmationDate" label="Confirmation Date" disabled />
         </Box>
       </Stack>
     </Card>
@@ -241,7 +247,7 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
   const renderActions = (
     <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="column" alignItems="flex-end" flexWrap="wrap">
-        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting}>
+        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting} disabled={isApproved}>
           {!currentForm09 ? 'Submit' : 'Save changes'}
         </LoadingButton>
       </Stack>
