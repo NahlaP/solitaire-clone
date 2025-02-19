@@ -58,6 +58,10 @@ export default function DesignTab({ headerLabels }: Props){
           <MilestoneRow number={1} title="Received Proposal to Lease Form (PTLF)" date="" />
 
           <MilestoneRow number={2} title="Kick Off Meeting Invite" date={DATA.fields.komDate} />
+
+          <MilestoneRow number={3} title="Tenant Authorized Rep (TAR) Appointment (Form 02)" date={DATA.fields.tarAppointmentDate} />
+
+        <MilestoneRow number={4} title="Designer Appointment (Form 02)" date={DATA.fields.designerAppointmentDate} />
           
           <MilestoneRow number={4} title="Concept Design (Form 04)" date={DATA.fields.conceptDesignSubmissionDate} />
 
