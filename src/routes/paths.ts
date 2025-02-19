@@ -2,6 +2,7 @@ import { paramCase } from 'src/utils/change-case';
 
 import { _id, _postTitles } from 'src/_mock/assets';
 import { create } from 'domain';
+import { idID } from '@mui/material/locale';
 
 // ----------------------------------------------------------------------
 
@@ -97,111 +98,147 @@ export const paths = {
   form: {
     form01: {
       new: (id: string) => `${ROOTS.FORMS}/form01/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/form01/${id}/edit`,
     },
     form02: {
       new: (id: string) => `${ROOTS.FORMS}/form02/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/form02/${id}/edit`,
     },
     form03: {
       new: (id: string) => `${ROOTS.FORMS}/form03/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/form03/${id}/edit`,
     },
     form04: {
       new: (id: string) => `${ROOTS.FORMS}/form04/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/form04/${id}/edit`,
     },
     form05: {
       new: (id: string) => `${ROOTS.FORMS}/form05/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/form05/${id}/edit`,
     },
     form05A: {
       new: (id: string) => `${ROOTS.FORMS}/form05A/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/form05A/${id}/edit`,
     },
     form06: {
       new: (id: string) => `${ROOTS.FORMS}/form06/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/form06/${id}/edit`,
     },
     form07: {
       new: (id: string) => `${ROOTS.FORMS}/form07/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/form07/${id}/edit`,
     },
     form08: {
       new: (id: string) => `${ROOTS.FORMS}/form08/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/form08/${id}/edit`,
     },
     form09: {
       new: (id: string) => `${ROOTS.FORMS}/form09/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/form09/${id}/edit`,
     },
     form09A: {
       new: (id: string) => `${ROOTS.FORMS}/form09A/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/form09A/${id}/edit`,
     },
     form09B: {
       new: (id: string) => `${ROOTS.FORMS}/form09B/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/form09B/${id}/edit`,
     },
     form10: {
       new: (id: string) => `${ROOTS.FORMS}/form10/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/form10/${id}/edit`,
     },
     form11: {
       new: (id: string) => `${ROOTS.FORMS}/form11/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/form11/${id}/edit`,
     },
     form12: {
       new: (id: string) => `${ROOTS.FORMS}/form12/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/form12/${id}/edit`,
     },
     form13: {
       new: (id: string) => `${ROOTS.FORMS}/form13/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/form13/${id}/edit`,
     },
     form13A: {
       new: (id: string) => `${ROOTS.FORMS}/form13A/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/form13A/${id}/edit`,
     },
     form14: {
       new: (id: string) => `${ROOTS.FORMS}/form14/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/form14/${id}/edit`,
     },
     form15: {
       new: (id: string) => `${ROOTS.FORMS}/form15/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/form15/${id}/edit`,
     },
     form16: {
       new: (id: string) => `${ROOTS.FORMS}/form16/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/form16/${id}/edit`,
     },
     form17: {
       new: (id: string) => `${ROOTS.FORMS}/form17/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/form17/${id}/edit`,
     },
     form18: {
       new: (id: string) => `${ROOTS.FORMS}/form18/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/form18/${id}/edit`,
     },
     form19: {
       new: (id: string) => `${ROOTS.FORMS}/form19/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/form19/${id}/edit`,
     },
     form20: {
       new: (id: string) => `${ROOTS.FORMS}/form20/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/form20/${id}/edit`,
     },
     form21: {
       new: (id: string) => `${ROOTS.FORMS}/form21/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/form21/${id}/edit`,
     },
     formKOM: {
       new: (id: string) => `${ROOTS.FORMS}/formKOM/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/formKOM/${id}/edit`,
     },
     formKOM2: {
       new: (id: string) => `${ROOTS.FORMS}/formKOM2/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/formKOM2/${id}/edit`,
     },
     formMaterialSample: {
       new: (id: string) => `${ROOTS.FORMS}/formMaterialSample/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/formMaterialSample/${id}/edit`,
     },
     formHGP: {
       new: (id: string) => `${ROOTS.FORMS}/formHGP/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/formHGP/${id}/edit`,
     },
     formHGI: {
       new: (id: string) => `${ROOTS.FORMS}/formHGI/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/formHGI/${id}/edit`,
     },
     formHGR: {
       new: (id: string) => `${ROOTS.FORMS}/formHGR/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/formHGR/${id}/edit`,
     },
     formTenantMerchandise: {
       new: (id: string) => `${ROOTS.FORMS}/formTenantMerchandise/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/formTenantMerchandise/${id}/edit`,
     },
     formCivilDefenseDrawing: {
       new: (id: string) => `${ROOTS.FORMS}/formCivilDefenseDrawing/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/formCivilDefenseDrawing/${id}/edit`,
     },
     formAuthorityCompletionCertificates: {
       new: (id: string) => `${ROOTS.FORMS}/formAuthorityCompletionCertificates/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/formAuthorityCompletionCertificates/${id}/edit`,
     },
     formCivilDefense: {
       new: (id:string) => `${ROOTS.FORMS}/formCivilDefense/${id}/create`,
+      edit: (id:string) => `${ROOTS.FORMS}/formCivilDefense/${id}/edit`,
     },
     formKOMInvite: {
       new: (id:string) => `${ROOTS.FORMS}/formKOMInvite/${id}/create`,
+      edit: (id:string) => `${ROOTS.FORMS}/formKOMInvite/${id}/edit`,
     }
   },
   // DASHBOARD

@@ -24,7 +24,6 @@ export function FormKOMInviteCreateView({ unitId }: Props) {
         ]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />
-
       <FormKOMInviteNewEditForm unitNo={unitId} />
     </DashboardContent>
   );

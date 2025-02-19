@@ -9,12 +9,13 @@ import CardHeader from "@mui/material/CardHeader";
 import { Label } from 'src/components/label';
 import {Iconify} from "src/components/iconify";
 import {Scrollbar} from "src/components/scrollbar";
+import { Typography } from '@mui/material';
 
 const TASKS = [
-    {unit: 'GF#01', form: 'FORM#02', task: 'Submit Tar, Designer and Contractor Appointment Approval', status: 'new'},
-    {unit: 'GF#01', form: 'FORM#03', task: "Submit Tenant's Fit-Out Program Milestone", status: 'in-progress'},
-    {unit: 'GF#01', form: 'FORM#05', task: 'Submit ARCH Detail Design', status: 'due'},
-    {unit: 'GF#01', form: 'FORM#06', task: 'Submit MEP Detail Design', status: 'overdue'},
+    // {unit: 'GF#01', form: 'FORM#02', task: 'Submit Tar, Designer and Contractor Appointment Approval', status: 'new'},
+    // {unit: 'GF#01', form: 'FORM#03', task: "Submit Tenant's Fit-Out Program Milestone", status: 'in-progress'},
+    // {unit: 'GF#01', form: 'FORM#05', task: 'Submit ARCH Detail Design', status: 'due'},
+    // {unit: 'GF#01', form: 'FORM#06', task: 'Submit MEP Detail Design', status: 'overdue'},
 ]
 
 export default function TaskListWidget(){
@@ -22,7 +23,7 @@ export default function TaskListWidget(){
       <Card sx={{minHeight: 300}}>
             <CardHeader
               title="Tasks"
-              subheader="You have 4 Tasks"
+              subheader="You have 0 Tasks"
               sx={{ mb: 3 }}
               action={
                 <Button endIcon={<Iconify icon="eva:arrow-ios-forward-fill" width={18} sx={{ ml: -0.5 }} />}>View All</Button>
@@ -32,7 +33,7 @@ export default function TaskListWidget(){
             <Scrollbar>
               <Stack divider={ <Divider sx={{borderStyle: 'dashed'}} /> }>
 
-                  {TASKS.map(
+                  {/* {TASKS.map(
                       (item) => (
                         <Box
                           sx={{
@@ -56,7 +57,11 @@ export default function TaskListWidget(){
                             {item.status}
                           </Label>
                         </Box>
-                  ))}
+                  ))} */}
+
+                  <Typography variant="subtitle1" align="center" justifySelf={"center"}>
+                    No tasks available
+                  </Typography>
 
               </Stack>
             </Scrollbar>

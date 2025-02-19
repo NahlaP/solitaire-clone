@@ -1,11 +1,14 @@
+import { FormKOM2EditView } from 'src/sections/forms/formKOM2/view';
+
 export const metadata = {
-  title: 'Edit Form KOM2',
+  title: 'MOM | Tory Burch',
 };
 
 type Props = {
   params: { id: string };
 };
 
-export default function Page({ params }: Props) {
-  return <div>Form KOM2 edit page</div>;
+export default function FormKOM2EditPage({ params }: Props) {
+  const { id } = params;
+  return <FormKOM2EditView  unitId={id} />;
 }

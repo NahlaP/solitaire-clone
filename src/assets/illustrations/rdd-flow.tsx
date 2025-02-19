@@ -37,7 +37,17 @@ function RddFlow({parentHeight, parentWidth, panX, panY, zoomLevel}: Props) {
 
   const handleClick = (event: React.MouseEvent<SVGGElement, MouseEvent>) => {
     // alert(`Clicked on SVG object with ID: ${event.currentTarget.id}`);
-    router.push(paths.form.formKOM.new('test'));
+    const formId = event.currentTarget.id.split(".")[1];
+
+    
+
+    const formPath = paths.form[formId as keyof typeof paths.form];
+    if (formPath) {
+      
+      router.push(formPath.edit("GF09"));
+    } else {
+      console.error(`No path found for ID: ${event.currentTarget.id}`);
+    }
   };
 
   useEffect(
@@ -73,7 +83,7 @@ function RddFlow({parentHeight, parentWidth, panX, panY, zoomLevel}: Props) {
     xmlSpace="preserve"
     xmlns="http://www.w3.org/2000/svg"
    >
-    <SvgComponent />
+    <SvgComponent onClick={handleClick} />
    </Box>
    </UncontrolledReactSVGPanZoom>) : null }</>
  )

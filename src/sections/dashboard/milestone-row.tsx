@@ -3,7 +3,7 @@ import { TableRow, TableCell } from "@mui/material";
 interface Props {
   number: number;
   title: string;
-  days: number;
+  days?: number;
   date: string;  
 }
 

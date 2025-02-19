@@ -34,6 +34,7 @@ import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
 
 import { type IForm17 } from 'src/types/forms/form17';
+import { RDD_VALUE, TAR_VALUE } from '@units/GF-09/default';
 
 import NewItemDialog from './form17-new-item-dialog';
 
@@ -114,6 +115,7 @@ export default function Form17NewEditForm({ currentForm17, unitNo }: Props) {
   const {
     reset,
     watch,
+    getValues,
     setValue,
     control,
     handleSubmit,
@@ -145,19 +147,19 @@ export default function Form17NewEditForm({ currentForm17, unitNo }: Props) {
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Unit No.:
           </Box>
-          {}
+          {currentForm17?.unitId}
         </Stack>
         <Stack direction="row">
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Unit Name:
           </Box>
-          {}
+          {currentForm17?.tenantDetails.shop}
         </Stack>
         <Stack direction="row">
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Location:
           </Box>
-          {}
+          {currentForm17?.unitDetails.floor}
         </Stack>
       </Stack>
       <Stack sx={{ typography: 'body2' }}>
@@ -165,7 +167,7 @@ export default function Form17NewEditForm({ currentForm17, unitNo }: Props) {
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Date:
           </Box>
-          {}
+          {currentForm17?.metaData.dateCreated}
         </Stack>
       </Stack>
     </Box>
@@ -174,7 +176,7 @@ export default function Form17NewEditForm({ currentForm17, unitNo }: Props) {
   const renderDataGrid = (
     <DataGrid
       columns={columns}
-      rows={SNAG_LIST_MOCK}
+      rows={currentForm17?.fields.snagItems|| SNAG_LIST_MOCK}
       checkboxSelection
       disableRowSelectionOnClick
       pageSizeOptions={[5, 10, 25]}
@@ -253,6 +255,8 @@ export default function Form17NewEditForm({ currentForm17, unitNo }: Props) {
             name="ApprovalStatus"
             label="Approval Status"
             autoHighlight
+            value="Approved"
+            disabled
             options={['Approved', 'For Revision']}
           />
         </Box>
@@ -272,15 +276,17 @@ export default function Form17NewEditForm({ currentForm17, unitNo }: Props) {
             md: 'repeat(3, 1fr)',
           }}
         >
-          <Field.Text name="RDDName" label="RDD Design Manager" disabled />
+          <Field.Text name="RDDName" value={RDD_VALUE} label="RDD Design Manager" disabled />
           <Field.Autocomplete
             name="ApprovalStatus"
             label="Approval Status"
             autoHighlight
+            value={"Approved"}
+            disabled
             options={['Approved', 'For Revision']}
           />
 
-          <Field.DatePicker name="fields.rddDesignInspectionDate" label="Inspection Date" />
+          <Field.DatePicker name="fields.rddDesignInspectionDate" label="Inspection Date" disabled />
         </Box>
 
         <Divider sx={{ borderStyle: 'dashed' }} />
@@ -298,15 +304,17 @@ export default function Form17NewEditForm({ currentForm17, unitNo }: Props) {
             md: 'repeat(3, 1fr)',
           }}
         >
-          <Field.Text name="TARName" label="TAR" disabled />
+          <Field.Text name="TARName" value={TAR_VALUE} label="TAR" disabled />
           <Field.Autocomplete
             name="ApprovalStatus"
             label="Approval Status"
             autoHighlight
+            value="Approved"
+            disabled
             options={['Approved', 'For Revision']}
           />
 
-          <Field.DatePicker name="fields.tarAcknowledgementDate" label="Acknowledgement Date" />
+          <Field.DatePicker name="fields.tarAcknowledgementDate" label="Acknowledgement Date" disabled />
         </Box>
       </Stack>
     </Card>
@@ -315,7 +323,7 @@ export default function Form17NewEditForm({ currentForm17, unitNo }: Props) {
   const renderActions = (
     <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="column" alignItems="flex-end" flexWrap="wrap">
-        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting}>
+        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting} disabled>
           {!currentForm17 ? 'Submit' : 'Save changes'}
         </LoadingButton>
       </Stack>

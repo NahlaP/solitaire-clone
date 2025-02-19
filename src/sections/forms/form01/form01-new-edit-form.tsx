@@ -34,6 +34,7 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
   const defaultValues = useMemo(
     () => ({
       ...SetFormDefaultValues(currentForm01),
+      
       ...{
         fields: currentForm01?.fields || {
           permittedUse: '',
@@ -60,6 +61,8 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
     }),
     [currentForm01]
   );
+
+  const isApproved = defaultValues.recordStatus === "APPROVED"
 
   const methods = useForm<Form01SchemaType>({
     resolver: zodResolver(Form01Schema),
@@ -108,7 +111,7 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
       <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
-        <Field.Text name="development" label="Development" disabled />
+        <Field.Text name="tenantDetails.shop" label="Development" disabled={isApproved} />
 
         <Box
           columnGap={2}
@@ -119,20 +122,27 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="unitDetails.unitNumber" label="Unit Number" />
-          <Field.Text name="unitDetails.area" label="Unit Area(sqm)" />
-          <Field.Text name="unitDetails.floor" label="Unit Floor" />
-          <Field.Text name="unitDetails.zone" label="Unit Zone" />
-          <Field.Autocomplete
-            name="UnitCategory"
+          <Field.Text disabled={isApproved} name="unitDetails.unitNumber" label="Unit Number" />
+          <Field.Text disabled={isApproved} name="unitDetails.area" label="Unit Area(sqm)" />
+          <Field.Text disabled={isApproved} name="unitDetails.floor" label="Unit Floor" />
+          <Field.Text disabled={isApproved} name="unitDetails.zone" label="Unit Zone" />
+          <Field.Select
+            placeholder='Select Category'
+            name="unitDetails.category"
             label="Unit Category"
-            autoHighlight
-            options={['Line', 'F&B', 'Anchor']}
-          />
-          <Field.Text name="subCategory" label="Sub-Category" />
+            disabled={isApproved}
+            
+          >
+            {["F&B", "Line Shop", "Anchor"].map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </Field.Select>
+          <Field.Text disabled={isApproved} name="unitDetails.subCategory" label="Sub-Category" />
         </Box>
 
-        <Field.Text name="fields.areaComment" label="Area / Comment" multiline rows={4} />
+        <Field.Text disabled={isApproved} name="fields.areaComment" label="Area / Comment" multiline rows={4} />
       </Stack>
     </Card>
   );
@@ -147,7 +157,7 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
       <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
-        <Field.Text name="ParentCompany" label="Parent Company/ Group" disabled />
+        <Field.Text disabled={isApproved} name="tenantDetails.retailerGroup" label="Parent Company/ Group" />
 
         <Box
           columnGap={2}
@@ -158,12 +168,12 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="CompanyName" label="Proposed Tenant's Company Name" />
-          <Field.Text name="CompanyCode" label="Company Code" />
+          <Field.Text disabled={isApproved} name="tenantDetails.parentCompany" label="Proposed Tenant's Company Name" />
+          <Field.Text disabled={isApproved} name="CompanyCode" label="Company Code" />
         </Box>
 
-        <Field.Text name="ShopName" label="Proposed Shop / Trade Name" />
-        <Field.Text name="fields.PermittedUse" label="Permitted Use" multiline rows={4} />
+        <Field.Text disabled={isApproved} name="tenantDetails.shop" label="Proposed Shop / Trade Name" />
+        <Field.Text disabled={isApproved} name="fields.permittedUse" label="Permitted Use" multiline rows={4} />
 
         <Box
           columnGap={2}
@@ -174,10 +184,10 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="leasingContact1" label="Leasing Contact Person" />
-          <Field.Text name="leasing1Designation" label="Designation" />
-          <Field.Text name="leasing1Phone" label="Telephone / Mobile Number" />
-          <Field.Text name="leasing1Email" label="Email" />
+          <Field.Text disabled={isApproved} name="tenantDetails.leasingContactName1" label="Leasing Contact Person" />
+          <Field.Text disabled={isApproved} name="tenantDetails.leasingContactDesignation1" label="Designation" />
+          <Field.Text disabled={isApproved} name="tenantDetails.leasingContactNumber1" label="Telephone / Mobile Number" />
+          <Field.Text disabled={isApproved} name="tenantDetails.leasingContactEmail1" label="Email" />
         </Box>
 
         <Box
@@ -189,14 +199,14 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="leasingContact2" label="Leasing Contact Person" />
-          <Field.Text name="leasing2Designation" label="Designation" />
-          <Field.Text name="leasing2Phone" label="Telephone / Mobile Number" />
-          <Field.Text name="leasing2Email" label="Email" />
+          <Field.Text disabled={isApproved} name="tenantDetails.leasingContactName2" label="Leasing Contact Person" />
+          <Field.Text disabled={isApproved} name="tenantDetails.leasingContactDesignation2" label="Designation" />
+          <Field.Text disabled={isApproved} name="tenantDetails.leasingContactNumber2" label="Telephone / Mobile Number" />
+          <Field.Text disabled={isApproved} name="tenantDetails.leasingContactEmail2" label="Email" />
         </Box>
 
-        <Field.Text name="officeAddress" label="Office Address" multiline rows={4} />
-        <Field.Text name="contactComments" label="Comments" multiline rows={4} />
+        <Field.Text disabled={isApproved} name="tenantDetails.officeAddress" label="Office Address" multiline rows={4} />
+        <Field.Text disabled={isApproved} name="tenantDetails.contactComments" label="Comments" multiline rows={4} />
       </Stack>
     </Card>
   );
@@ -220,8 +230,8 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="term" label="Term" />
-          <Field.Text
+          <Field.Text disabled={isApproved} name="term" label="Term" />
+          <Field.Text disabled={isApproved}
             name="fitOutPeriodDays"
             label="Fit Out Period (Days)"
             placeholder="0"
@@ -240,28 +250,29 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
           }}
         >
           <Field.DatePicker
+          disabled={isApproved}
             name="fields.commencementDate"
             label="Estimated Fit Out Commencement Date"
           />
-          <Field.Text name="CommencementComment" label="Comment" />
+          <Field.Text disabled={isApproved} name="CommencementComment" label="Comment" />
 
-          <Field.DatePicker name="fields.estimatedOpeningDate" label="Estimated Opening Date" />
-          <Field.Text name="EstimatedOpeningComment" label="Comment" />
+          <Field.DatePicker disabled={isApproved} name="fields.estimatedOpeningDate" label="Estimated Opening Date" />
+          <Field.Text disabled={isApproved} name="fields.estimatedOpeningComment" label="Comment" />
 
-          <Field.DatePicker name="fields.leaseExpiryDate" label="Lease Expiry Date" />
-          <Field.Text name="LeaseExpiryComment" label="Comment" />
+          <Field.DatePicker disabled={isApproved} name="fields.leaseExpiryDate" label="Lease Expiry Date" />
+          <Field.Text disabled={isApproved} name="fields.leaseExpiryComment" label="Comment" />
 
-          <Field.DatePicker name="fields.buildingOpeningDate" label="Building Opening Date" />
-          <Field.Text name="BuildingOpeningComment" label="Comment" />
+          <Field.DatePicker disabled={isApproved} name="fields.buildingOpeningDate" label="Building Opening Date" />
+          <Field.Text disabled={isApproved} name="fields.buildingOpeningComment" label="Comment" />
 
-          <Field.DatePicker name="fields.handOverDate" label="Date of Handover" />
-          <Field.Text name="HandoverComment" label="Comment" />
+          <Field.DatePicker disabled={isApproved} name="fields.handOverDate" label="Date of Handover" />
+          <Field.Text disabled={isApproved} name="fields.handoverComment" label="Comment" />
 
-          <Field.DatePicker name="fields.conceptDesignDate" label="Concept Design Submission" />
-          <Field.Text name="ConceptDesignComment" label="Comment" />
+          <Field.DatePicker disabled={isApproved} name="fields.conceptDesignDate" label="Concept Design Submission" />
+          <Field.Text disabled={isApproved} name="fields.conceptDesignComment" label="Comment" />
 
-          <Field.DatePicker name="fields.detailedDesignDate" label="Detailed Design Submission" />
-          <Field.Text name="DetailedDesignComment" label="Comment" />
+          <Field.DatePicker disabled={isApproved} name="fields.detailedDesignDate" label="Detailed Design Submission" />
+          <Field.Text disabled={isApproved} name="fields.detailedDesignComment" label="Comment" />
         </Box>
       </Stack>
     </Card>
@@ -273,7 +284,7 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
       <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
-        <Field.Editor name="Notes" sx={{ color: 'text.secondary', textAlign: 'justify' }} />
+        <Field.Editor editable={isApproved} name="Notes" sx={{ color: 'text.secondary', textAlign: 'justify' }}  />
       </Stack>
     </Card>
   );
@@ -288,9 +299,9 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
       <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
-        <Field.Text name="LeasingAdminDetails.Name" label="Leasing Admin" />
-        <Field.DatePicker name="fields.dateIssued" label="Date Issued" />
-        <Field.Text name="LeasingDetails.Name" label="Approved - Leasing" />
+        <Field.Text disabled={isApproved} name="fields.leasingAdminName" label="Leasing Admin" />
+        <Field.DatePicker disabled={isApproved} name="fields.dateIssued" label="Date Issued" />
+        <Field.Text disabled={isApproved} name="fields.approvedLeasingName" label="Approved - Leasing" />
       </Stack>
     </Card>
   );
@@ -305,8 +316,8 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
       <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
-        <Field.Text name="Fields.NotifiedBy" label="Notified By" />
-        <Field.DatePicker name="fields.dateContacted" label="Date Contacted" />
+        <Field.Text disabled={isApproved} name="Fields.NotifiedBy" label="Notified By" />
+        <Field.DatePicker disabled={isApproved} name="fields.dateContacted" label="Date Contacted" />
       </Stack>
     </Card>
   );
@@ -320,10 +331,11 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
           variant="outlined"
           loading={loadingSave.value && isSubmitting}
           onClick={handleSaveAsDraft}
+          disabled={isApproved}
         >
           Save as draft
         </LoadingButton>
-        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting}>
+        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting} disabled={isApproved}>
           {!currentForm01 ? 'Submit' : 'Save changes'}
         </LoadingButton>
       </Stack>

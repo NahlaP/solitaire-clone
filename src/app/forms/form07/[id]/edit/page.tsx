@@ -1,11 +1,13 @@
+import { Form07EditView } from "src/sections/forms/form07/view";
+
 export const metadata = {
-    title: 'Edit Form 07'
+    title: 'Form 07 | Tory Burch'
   };
   
   type Props = {
     params: {id: string};
   };
   
-  export default function Page( { params }: Props ){
-    return <div>form 07 edit page</div>;
+  export default function Page( { params:{id} }: Props ){
+    return <Form07EditView unitId={id} />;
   }

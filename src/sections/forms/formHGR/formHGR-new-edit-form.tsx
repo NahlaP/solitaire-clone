@@ -101,11 +101,11 @@ export default function FormHGRNewEditForm({ currentFormHGR, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="tenantDetails.Shop" label="Shop Name" disabled />
+          <Field.Text name="tenantDetails.shop" label="Shop Name" disabled />
           <Field.Text name="unitDetails.unitNumber" label="Unit Number" disabled />
 
           <Field.Text name="unitDetails.floor" label="Location" disabled />
-          <Field.DatePicker name="Date" label="Date" />
+          <Field.DatePicker name="Date" label="Date" disabled />
         </Box>
       </Stack>
     </Card>
@@ -125,13 +125,21 @@ export default function FormHGRNewEditForm({ currentFormHGR, unitNo }: Props) {
 
         <Stack spacing={1.5}>
           <Typography variant="subtitle2">Photo Reference</Typography>
-          <Field.Upload
+          {!currentFormHGR &&<Field.Upload
             name="photoReference"
             multiple
             maxSize={3145728}
             onDrop={handleDrop}
             onDelete={handleRemoveFile}
-          />
+          />}
+          {currentFormHGR && (
+            <iframe
+              title="Photo Reference"
+              src={currentFormHGR?.fields.photoReference + "#toolbar=0"}
+              width="100%"
+              height="500"
+            />
+          )}
         </Stack>
       </Stack>
     </Card>

@@ -22,6 +22,7 @@ import { Form, Field } from 'src/components/hook-form';
 // types
 import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IForm07, Form07Schema, type Form07SchemaType } from 'src/types/forms/form07';
+import { RDD_VALUE, TAR_DESIGNATION, TAR_VALUE } from '@units/GF-09/default';
 
 type Props = {
   currentForm07?: IForm07;
@@ -52,6 +53,8 @@ export default function Form07NewEditForm({ currentForm07, unitNo }: Props) {
     }),
     [currentForm07]
   );
+
+  const isApproved = currentForm07?.recordStatus === "APPROVED";
 
   const methods = useForm<Form07SchemaType>({
     resolver: zodResolver(Form07Schema),
@@ -96,11 +99,11 @@ export default function Form07NewEditForm({ currentForm07, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="tenantDetails.shop" label="Shop Name" disabled />
-          <Field.Text name="unitDetails.unitNumber" label="Unit Number" disabled />
+          <Field.Text disabled={isApproved} name="tenantDetails.shop" label="Shop Name" />
+          <Field.Text disabled={isApproved} name="unitDetails.unitNumber" label="Unit Number" />
 
-          <Field.Text name="unitDetails.floor" label="Location" disabled />
-          <Field.DatePicker name="Date" label="Date" />
+          <Field.Text disabled={isApproved} name="unitDetails.floor" label="Location" />
+          <Field.DatePicker disabled name="Date" label="Date" />
         </Box>
       </Stack>
     </Card>
@@ -133,16 +136,18 @@ export default function Form07NewEditForm({ currentForm07, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="TARName" label="Tenant Authorized Representative(TAR)" />
+          <Field.Text disabled={isApproved} name="TARName" value={TAR_VALUE} label="Tenant Authorized Representative(TAR)" />
 
           <Field.Autocomplete
+            disabled
             name="ConfirmationStatus"
             label="Confirmation Status"
             autoHighlight
+            value="Approved"
             options={['Approved', 'Not Approved']}
           />
 
-          <Field.DatePicker name="fields.tarProposalApprovalDate" label="Approval Date" />
+          <Field.DatePicker disabled name="fields.tarProposalApprovalDate" label="Approval Date" />
         </Box>
       </Stack>
     </Card>
@@ -161,8 +166,8 @@ export default function Form07NewEditForm({ currentForm07, unitNo }: Props) {
         <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
           Feasibility of TVR:
         </Typography>
-        <Field.Checkbox name="feasibiltyYes" label="Yes" />
-        <Field.Checkbox name="feasibiltyYesNo" label="No" />
+        <Field.Checkbox disabled name="feasibiltyYes" label="Yes" />
+        <Field.Checkbox disabled name="feasibiltyYesNo" label="No" />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
@@ -175,7 +180,7 @@ export default function Form07NewEditForm({ currentForm07, unitNo }: Props) {
             md: 'repeat(3, 1fr)',
           }}
         >
-          <Field.Text name="fields.costVariation" label="Cost of Variation" />
+          <Field.Text disabled={isApproved} name="fields.costVariation" label="Cost of Variation" />
         </Box>
 
         <Box
@@ -187,7 +192,7 @@ export default function Form07NewEditForm({ currentForm07, unitNo }: Props) {
             md: 'repeat(3, 1fr)',
           }}
         >
-          <Field.Text name="fields.vat" label="VAT" disabled />
+          <Field.Text disabled={isApproved} name="fields.vat" label="VAT" />
         </Box>
 
         <Box
@@ -199,7 +204,7 @@ export default function Form07NewEditForm({ currentForm07, unitNo }: Props) {
             md: 'repeat(3, 1fr)',
           }}
         >
-          <Field.Text name="fields.totalCost" label="Total Cost" />
+          <Field.Text disabled={isApproved} name="fields.totalCost" label="Total Cost" />
         </Box>
 
         <Divider sx={{ borderStyle: 'dashed' }} />
@@ -213,16 +218,17 @@ export default function Form07NewEditForm({ currentForm07, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="LandlordName" label="Landlord" />
+          <Field.Text disabled={isApproved} name="LandlordName" label="Landlord" />
 
           <Field.Autocomplete
+            disabled
             name="ConfirmationStatus"
             label="Confirmation Status"
             autoHighlight
             options={['Approved', 'Not Approved']}
           />
 
-          <Field.DatePicker name="fields.landlordApprovalDate" label="Approval Date" />
+          <Field.DatePicker disabled name="fields.landlordApprovalDate" label="Approval Date" />
         </Box>
       </Stack>
     </Card>
@@ -254,17 +260,19 @@ export default function Form07NewEditForm({ currentForm07, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="TARName" label="Tenant Authorized Representative(TAR)" />
-          <Field.Text name="TARDesignation" label="Designation" />
+          <Field.Text disabled={isApproved} name="TARName" value={TAR_VALUE} label="Tenant Authorized Representative(TAR)" />
+          <Field.Text disabled={isApproved} name="TARDesignation" value={TAR_DESIGNATION} label="Designation" />
 
           <Field.Autocomplete
+            disabled
             name="ConfirmationStatus"
             label="Confirmation Status"
             autoHighlight
+            value="Approved"
             options={['Approved', 'Not Approved']}
           />
 
-          <Field.DatePicker name="fields.tarConfirmationDate" label="Confirmation Date" />
+          <Field.DatePicker disabled name="fields.tarConfirmationDate" label="Confirmation Date" />
         </Box>
       </Stack>
     </Card>
@@ -310,30 +318,34 @@ export default function Form07NewEditForm({ currentForm07, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.DatePicker name="fields.tvrCompletionDate" label="TVR Completion Date" />
+          <Field.DatePicker disabled name="fields.tvrCompletionDate" label="TVR Completion Date" />
 
-          <Field.DatePicker name="fields.tvrWorkClosureDate" label="TVR Work Closure Date" />
+          <Field.DatePicker disabled name="fields.tvrWorkClosureDate" label="TVR Work Closure Date" />
 
-          <Field.Text name="LandlordName" label="LL PM/FM Representative Name" />
-          <Field.Text name="RDDName" label="RDD Representative Name" />
+          <Field.Text disabled={isApproved} name="LandlordName" label="LL PM/FM Representative Name" />
+          <Field.Text disabled={isApproved} name="RDDName" value={RDD_VALUE} label="RDD Representative Name" />
 
           <Field.Autocomplete
+            disabled
             name="ConfirmationStatus"
             label="Confirmation Status"
             autoHighlight
+            value="Approved"
             options={['Approved', 'Not Approved']}
           />
 
           <Field.Autocomplete
+            disabled
             name="ConfirmationStatus"
             label="Confirmation Status"
             autoHighlight
+            value="Approved"
             options={['Approved', 'Not Approved']}
           />
 
-          <Field.DatePicker name="fields.floorManagerConfirmationDate" label="Confirmation Date" />
+          <Field.DatePicker disabled name="fields.floorManagerConfirmationDate" label="Confirmation Date" />
 
-          <Field.DatePicker name="fields.rddConfirmationDate" label="Confirmation Date" />
+          <Field.DatePicker disabled name="fields.rddConfirmationDate" label="Confirmation Date" />
         </Box>
       </Stack>
     </Card>
@@ -342,7 +354,7 @@ export default function Form07NewEditForm({ currentForm07, unitNo }: Props) {
   const renderActions = (
     <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="column" alignItems="flex-end" flexWrap="wrap">
-        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting}>
+        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting} disabled={isApproved}>
           {!currentForm07 ? 'Submit' : 'Save changes'}
         </LoadingButton>
       </Stack>

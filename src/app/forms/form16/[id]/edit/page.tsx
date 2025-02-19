@@ -1,5 +1,7 @@
+import { Form16EditView } from "src/sections/forms/form16/view/form16-edit-view";
+
 export const metadata = {
-    title: 'Edit Form 16'
+    title: 'Form 16 | Tory Burch'
   };
   
   type Props = {
@@ -7,5 +9,5 @@ export const metadata = {
   };
   
   export default function Page( { params }: Props ){
-    return <div>Form 16 edit page</div>;
+    return <Form16EditView unitId={params.id} />;
   }

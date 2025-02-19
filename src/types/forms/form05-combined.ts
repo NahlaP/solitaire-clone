@@ -84,8 +84,31 @@ export type IForm05 = IBaseForm & {
     comments38: string;
     comments39: string;
     comments40: string;
+    // SECTION A
+    checklist41: boolean,
+    checklist42: boolean,
+    checklist43: boolean,
+    checklist44: boolean,
+    checklist45: boolean,
+    checklist46: boolean,
+    checklist47: boolean,
+    checklist48: boolean,
+    checklist49: boolean,
+    checklist50: boolean,
+    checklist51: boolean,
+    checklist52: boolean,
+    checklist53: boolean,
+    checklist54: boolean,
+    checklist55: boolean,
+    checklist56: boolean,
+    checklist57: boolean,
+    checklist58: boolean,
+    checklist59: boolean,
+    checklist60: boolean,
+    checklist61: boolean,
     rddComments: string;
     tarApprovalDate: string;
+    files?: File[]
   };
 }
 
@@ -195,6 +218,7 @@ export const Form05Schema = FormBaseSchema.merge(zod.object({
     checklist61: zod.boolean(),
     rddComments: zod.string(),
     tarApprovalDate: zod.string(),
+    file: zod.array(zod.instanceof(File)).optional()
   })
 }));
 

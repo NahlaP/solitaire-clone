@@ -22,6 +22,7 @@ import { Form, Field } from 'src/components/hook-form';
 
 import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IForm19, Form19Schema, type Form19SchemaType } from 'src/types/forms/form19';
+import { TAR_VALUE } from '@units/GF-09/default';
 
 type Props = {
   currentForm19?: IForm19;
@@ -56,6 +57,8 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
     }),
     [currentForm19]
   );
+
+  const isApproved = currentForm19?.recordStatus === 'APPROVED';
 
   const methods = useForm<Form19SchemaType>({
     resolver: zodResolver(Form19Schema),
@@ -100,11 +103,11 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="tenantDetails.shop" label="Shop Name" disabled />
-          <Field.Text name="unitDetails.unitNumber" label="Unit Number" disabled />
+          <Field.Text disabled={isApproved} name="tenantDetails.shop" label="Shop Name"/>
+          <Field.Text disabled={isApproved} name="unitDetails.unitNumber" label="Unit Number"/>
 
-          <Field.Text name="unitDetails.floor" label="Location" disabled />
-          <Field.DatePicker name="Date" label="Date" />
+          <Field.Text disabled={isApproved} name="unitDetails.floor" label="Location"/>
+          <Field.DatePicker disabled={isApproved} name="Date" label="Date"/>
         </Box>
       </Stack>
     </Card>
@@ -139,7 +142,7 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
             md: 'repeat(5, 1fr)',
           }}
         >
-          <Field.Text
+          <Field.Text disabled={isApproved}
             name="fields.lateOpeningPenalty"
             label="Late Opening Penalty"
             placeholder="0.00"
@@ -172,7 +175,7 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
             md: 'repeat(5, 1fr)',
           }}
         >
-          <Field.Text
+          <Field.Text disabled={isApproved}
             name="fields.otherAmount"
             label="Other Amount"
             placeholder="0.00"
@@ -205,7 +208,7 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
             md: 'repeat(5, 1fr)',
           }}
         >
-          <Field.Text
+          <Field.Text disabled={isApproved}
             name="fields.total"
             label="Total"
             placeholder="0.00"
@@ -220,7 +223,6 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
                 </InputAdornment>
               ),
             }}
-            disabled
           />
         </Box>
 
@@ -254,14 +256,16 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="tenantName" label="Tenant/ TAR" disabled />
+          <Field.Text disabled={isApproved} name="tenantName" value={TAR_VALUE} label="Tenant/ TAR"/>
           <Field.Autocomplete
             name="ConfirmationStatus"
             label="Confirmation Status"
             autoHighlight
+            disabled={isApproved}
+            value="Approved"
             options={['Approved', 'Not Approved']}
           />
-          <Field.DatePicker name="fields.tarApprovalDate" label="Approval Date" />
+          <Field.DatePicker disabled={isApproved} name="fields.tarApprovalDate" label="Approval Date" />
         </Box>
       </Stack>
     </Card>
@@ -282,14 +286,16 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="RDDName" label="Retail Design & Delivery Department" disabled />
+          <Field.Text disabled={isApproved} name="RDDName" label="Retail Design & Delivery Department"/>
           <Field.Autocomplete
             name="ConfirmationStatus"
             label="Confirmation Status"
             autoHighlight
+            disabled={isApproved}
+            value="Approved"
             options={['Approved', 'Not Approved']}
           />
-          <Field.DatePicker name="fields.rddApprovalDate" label="Approval Date" />
+          <Field.DatePicker disabled={isApproved} name="fields.rddApprovalDate" label="Approval Date" />
         </Box>
 
         <Divider sx={{ borderStyle: 'dashed' }} />
@@ -303,18 +309,20 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text
+          <Field.Text disabled={isApproved}
             name="fields.facilitiesManagementName"
             label="Facilities Management"
-            disabled
+            
           />
           <Field.Autocomplete
             name="ConfirmationStatus"
             label="Confirmation Status"
             autoHighlight
+            disabled={isApproved}
+            value="Approved"
             options={['Approved', 'Not Approved']}
           />
-          <Field.DatePicker name="fields.facilitiesManagementApprovalDate" label="Approval Date" />
+          <Field.DatePicker disabled={isApproved} name="fields.facilitiesManagementApprovalDate" label="Approval Date" />
         </Box>
 
         <Divider sx={{ borderStyle: 'dashed' }} />
@@ -328,14 +336,16 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="fields.financeDepartmentName" label="Finance Department" disabled />
+          <Field.Text disabled={isApproved} name="fields.financeDepartmentName" label="Finance Department"/>
           <Field.Autocomplete
             name="ConfirmationStatus"
             label="Confirmation Status"
             autoHighlight
+            disabled={isApproved}
+            value="Approved"
             options={['Approved', 'Not Approved']}
           />
-          <Field.DatePicker name="fields.financeDepartmentApprovalDate" label="Approval Date" />
+          <Field.DatePicker disabled={isApproved} name="fields.financeDepartmentApprovalDate" label="Approval Date" />
         </Box>
 
         <Divider sx={{ borderStyle: 'dashed' }} />
@@ -349,14 +359,16 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="fields.leasingDepartmentName" label="Leasing Department" disabled />
+          <Field.Text disabled={isApproved} name="fields.leasingDepartmentName" label="Leasing Department"/>
           <Field.Autocomplete
             name="ConfirmationStatus"
             label="Confirmation Status"
             autoHighlight
+            disabled={isApproved}
+            value="Approved"
             options={['Approved', 'Not Approved']}
           />
-          <Field.DatePicker name="fields.leasingDepartmentApprovalDate" label="Approval Date" />
+          <Field.DatePicker disabled={isApproved} name="fields.leasingDepartmentApprovalDate" label="Approval Date" />
         </Box>
 
         <Divider sx={{ borderStyle: 'dashed' }} />
@@ -370,14 +382,16 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="fields.retailRelationshipName" label="Retail Relationship" disabled />
+          <Field.Text disabled={isApproved} name="fields.retailRelationshipName" label="Retail Relationship"/>
           <Field.Autocomplete
             name="ConfirmationStatus"
             label="Confirmation Status"
             autoHighlight
+            disabled={isApproved}
+            value="Approved"
             options={['Approved', 'Not Approved']}
           />
-          <Field.DatePicker name="fields.retailRelationshipApprovalDate" label="Approval Date" />
+          <Field.DatePicker disabled={isApproved} name="fields.retailRelationshipApprovalDate" label="Approval Date" />
         </Box>
       </Stack>
     </Card>
@@ -401,17 +415,19 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="fields.generalManagerName" label="General Manager" disabled />
+          <Field.Text disabled={isApproved} name="fields.generalManagerName" label="General Manager"/>
           <Field.Autocomplete
             name="ConfirmationStatus"
             label="Confirmation Status"
             autoHighlight
+            disabled={isApproved}
+            value="Approved"
             options={['Approved', 'Not Approved']}
           />
-          <Field.DatePicker name="fields.generalManagerApprovalDate" label="Approval Date" />
+          <Field.DatePicker disabled={isApproved} name="fields.generalManagerApprovalDate" label="Approval Date" />
         </Box>
 
-        <Field.Text name="fields.remarks" label="Comments/Remarks" multiline rows={4} />
+        <Field.Text disabled={isApproved} name="fields.remarks" label="Comments/Remarks" multiline rows={4} />
       </Stack>
     </Card>
   );
@@ -419,7 +435,7 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
   const renderActions = (
     <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="column" alignItems="flex-end" flexWrap="wrap">
-        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting}>
+        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting} disabled={isApproved}>
           {!currentForm19 ? 'Submit' : 'Save changes'}
         </LoadingButton>
       </Stack>

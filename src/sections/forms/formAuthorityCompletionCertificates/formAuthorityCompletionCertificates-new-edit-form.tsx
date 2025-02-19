@@ -37,6 +37,8 @@ import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
 import { type IAuthorityCompletionCertificates } from 'src/types/forms/formAuthorityCompletionCertificates';
 import NewDocumentDialog from './formAuthorityCompletionCertificates-new-item-dialog';
 
+import DATA from "@units/GF-09/FORMAUTH.json";
+
 const DOCUMENT_LIST_MOCK = [
   {
     id: 1,
@@ -180,19 +182,19 @@ export default function FormAuthorityCompletionCertificatesNewEditForm({
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Unit No.:
           </Box>
-          {}
+          {DATA.unitId}
         </Stack>
         <Stack direction="row">
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Unit Name:
           </Box>
-          {}
+          {DATA.tenantDetails.shop}
         </Stack>
         <Stack direction="row">
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Location:
           </Box>
-          {}
+          {DATA.unitDetails.floor}
         </Stack>
       </Stack>
       <Stack sx={{ typography: 'body2' }}>
@@ -200,7 +202,7 @@ export default function FormAuthorityCompletionCertificatesNewEditForm({
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Date:
           </Box>
-          {}
+          {DATA.metaData.dateCreated}
         </Stack>
       </Stack>
     </Box>
@@ -209,7 +211,7 @@ export default function FormAuthorityCompletionCertificatesNewEditForm({
   const renderDataGrid = (
     <DataGrid
       columns={columns}
-      rows={DOCUMENT_LIST_MOCK}
+      rows={DATA.fields.documentList}
       checkboxSelection
       disableRowSelectionOnClick
       pageSizeOptions={[5, 10, 25]}

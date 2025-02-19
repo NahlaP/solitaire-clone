@@ -33,8 +33,9 @@ import { Form, Field } from 'src/components/hook-form';
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
 
-import { type IForm16 } from 'src/types/forms/form16';
+import { photoReferenceModel, type IForm16 } from 'src/types/forms/form16';
 
+import { RDD_VALUE, TAR_VALUE } from '@units/GF-09/default';
 import NewItemDialog from './form16-new-item-dialog';
 
 const SNAG_LIST_MOCK = [
@@ -68,6 +69,13 @@ const columns: GridColDef[] = [
     flex: 1,
     minWidth: 160,
     filterable: false,
+    renderCell: (params) => (
+      <Stack direction="column" justifyItems="center">
+        {(Array.isArray(params.value) && params.value.length > 0) && params.value.map((item:photoReferenceModel) => (
+          <Typography>{item.photoItem}</Typography>
+        ))}
+      </Stack>
+    )
     // renderCell: (params) => <RenderCellPhotoRef params={params} />,
   },
   {
@@ -111,6 +119,8 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
     // defaultValues
   });
 
+  const isApproved = currentForm16?.recordStatus === "APPROVED";
+
   const {
     reset,
     watch,
@@ -119,6 +129,8 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
     handleSubmit,
     formState: { isSubmitting },
   } = methods;
+
+
 
   const router = useRouter();
 
@@ -140,24 +152,25 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
       gridTemplateColumns={{ xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' }}
       sx={{ m: 4 }}
     >
+      
       <Stack spacing={1.5} sx={{ typography: 'body2', mb: 1.5 }}>
         <Stack direction="row">
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Unit No.:
           </Box>
-          {}
+          {currentForm16?.unitId}
         </Stack>
         <Stack direction="row">
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Unit Name:
           </Box>
-          {}
+          {currentForm16?.tenantDetails.shop}
         </Stack>
         <Stack direction="row">
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Location:
           </Box>
-          {}
+          {currentForm16?.unitDetails.floor}
         </Stack>
       </Stack>
       <Stack sx={{ typography: 'body2' }}>
@@ -165,7 +178,7 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Date:
           </Box>
-          {}
+          {currentForm16?.metaData.dateCreated}
         </Stack>
       </Stack>
     </Box>
@@ -174,7 +187,7 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
   const renderDataGrid = (
     <DataGrid
       columns={columns}
-      rows={SNAG_LIST_MOCK}
+      rows={currentForm16?.fields.archFinalSnagList || SNAG_LIST_MOCK}
       checkboxSelection
       disableRowSelectionOnClick
       pageSizeOptions={[5, 10, 25]}
@@ -253,6 +266,8 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
             name="ApprovalStatus"
             label="Approval Status"
             autoHighlight
+            disabled={isApproved}
+            value="Approved"
             options={['Approved', 'For Revision']}
           />
         </Box>
@@ -272,15 +287,17 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
             md: 'repeat(3, 1fr)',
           }}
         >
-          <Field.Text name="RDDName" label="RDD Design Manager" disabled />
+          <Field.Text name="RDDName" value={RDD_VALUE} label="RDD Design Manager" disabled />
           <Field.Autocomplete
             name="ApprovalStatus"
             label="Approval Status"
             autoHighlight
+            disabled={isApproved}
+            value="Approved"
             options={['Approved', 'For Revision']}
           />
 
-          <Field.DatePicker name="fields.rddDesignInspectionDate" label="Inspection Date" />
+          <Field.DatePicker disabled={isApproved} name="fields.rddDesignInspectionDate" label="Inspection Date" />
         </Box>
 
         <Divider sx={{ borderStyle: 'dashed' }} />
@@ -298,15 +315,17 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
             md: 'repeat(3, 1fr)',
           }}
         >
-          <Field.Text name="TARName" label="TAR" disabled />
+          <Field.Text name="TARName" value={TAR_VALUE} label="TAR" disabled={isApproved} />
           <Field.Autocomplete
             name="ApprovalStatus"
             label="Approval Status"
             autoHighlight
+            disabled={isApproved}
+            value="Approved"
             options={['Approved', 'For Revision']}
           />
 
-          <Field.DatePicker name="fields.tarAcknowledgementDate" label="Acknowledgement Date" />
+          <Field.DatePicker disabled={isApproved} name="fields.tarAcknowledgementDate" label="Acknowledgement Date" />
         </Box>
       </Stack>
     </Card>
@@ -315,7 +334,7 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
   const renderActions = (
     <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="column" alignItems="flex-end" flexWrap="wrap">
-        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting}>
+        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting} disabled={isApproved}>
           {!currentForm16 ? 'Submit' : 'Save changes'}
         </LoadingButton>
       </Stack>

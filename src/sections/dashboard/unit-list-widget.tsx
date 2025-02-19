@@ -10,9 +10,7 @@ import {Iconify} from "src/components/iconify";
 import {Scrollbar} from "src/components/scrollbar";
 
 const UNITS = [
-  { unit: 'GF#01', shop: 'Drop Kick'},
-  { unit: 'GF#02', shop: 'Adidas'},
-  { unit: 'GF#03', shop: 'Nike'},
+  { unit: 'GF#09', shop: 'Tory Burch'},
 ]
 
 export default function UnitListWidget(){
@@ -20,11 +18,11 @@ export default function UnitListWidget(){
       <Card sx={{minHeight: 300}}>
         <CardHeader
           title="Units"
-          subheader="You have 3 Units"
+          subheader={`You have ${UNITS.length} Units`}
           sx={{ mb: 3 }}
-          action={
-            <Button endIcon={<Iconify icon="eva:arrow-ios-forward-fill" width={18} sx={{ ml: -0.5 }} />}>View All</Button>
-          }
+          // action={
+          //   <Button endIcon={<Iconify icon="eva:arrow-ios-forward-fill" width={18} sx={{ ml: -0.5 }} />}>View All</Button>
+          // }
         />
 
         <Scrollbar>
@@ -39,6 +37,7 @@ export default function UnitListWidget(){
                     py: 1.5,
                     display: 'flex',
                   }}
+                  bgcolor={"rgba(0,0,0,0.05)"}
                 >
                   <Link color='inherit' sx={{ cursor: 'pointer', pr:1}} > {item.shop} ({item.unit}) </Link>
                 </Box>
