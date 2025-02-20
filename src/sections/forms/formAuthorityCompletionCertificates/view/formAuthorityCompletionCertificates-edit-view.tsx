@@ -18,7 +18,7 @@ type Props = {
 export function FormAuthorityCompletionCertificatesEditView({ unitId }: Props) {
   return (
     <DashboardContent>
-      <div style={{ position: 'fixed', top: '64px', width: '100%', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
+      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
         <CustomBreadcrumbs
           heading="Authority Completion Certificates Document List"
           links={[
@@ -30,7 +30,7 @@ export function FormAuthorityCompletionCertificatesEditView({ unitId }: Props) {
           action={FORMAUTHDATA.recordStatus === "APPROVED" && <Chip />}
         />
       </div>
-      <div style={{ marginTop: '100px' }}>
+      <div style={{ marginTop: '16px' }}>
         <FormAuthorityCompletionCertificatesNewEditForm unitNo={unitId} currentFormAuthorityCompletionCertificates={FORMAUTHDATA} />
       </div>
     </DashboardContent>

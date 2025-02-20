@@ -18,7 +18,7 @@ type Props = {
 export function Form03EditView({ unitId }: Props) {
   return (
     <DashboardContent>
-      <div style={{ position: 'fixed', top: '64px', width: '100%', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
+      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
         <CustomBreadcrumbs
           heading="FORM 03- TENANT'S FIT-OUT PROGRAMME MILESTONE"
           links={[
@@ -29,7 +29,7 @@ export function Form03EditView({ unitId }: Props) {
           action={FORM03DATA?.recordStatus === "APPROVED" && <Chip />}
         />
       </div>
-      <div style={{ marginTop: '100px' }}>
+      <div style={{ marginTop: '16px' }}>
         <Form03NewEditForm unitNo={unitId} currentForm03={FORM03DATA} />
       </div>
     </DashboardContent>

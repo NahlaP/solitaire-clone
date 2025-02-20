@@ -21,16 +21,16 @@ type Props = {
 }
 
 const versions:IVersionList[] = [
-  { version: 'Version 1', submitted: '12/12/2021', reviewed:"12/13/2021", status: 'rejected', link: "/forms/form04/GF09/edit?version=2" },
-  { version: 'Version 2', submitted: '01/15/2022', reviewed:"01/16/2021", status: 'rejected', link: "/forms/form04/GF09/edit?version=1" },
-  { version: 'Version 3', submitted: '03/10/2022', reviewed:"01/16/2021", status: 'approved', link: "/forms/form04/GF09/edit" },
+  { version: 'Version 1', submitted: '12/12/2021', reviewed:"12/13/2021", status: 'REJECTED', link: "/forms/form04/GF09/edit?version=2" },
+  { version: 'Version 2', submitted: '01/15/2022', reviewed:"01/16/2021", status: 'REJECTED', link: "/forms/form04/GF09/edit?version=1" },
+  { version: 'Version 3', submitted: '03/10/2022', reviewed:"01/16/2021", status: 'APPROVED', link: "/forms/form04/GF09/edit" },
 ];
 
 export function Form04EditView ({unitId}: Props){
 
   
-  const searchParams = useSearchParams();
   const [versionList, setVersionList] = useState(false);
+  const searchParams = useSearchParams();
   const version = searchParams.get('version');
 
   // return current form04 data
@@ -39,7 +39,7 @@ export function Form04EditView ({unitId}: Props){
 
   return (
     <DashboardContent>
-      <div style={{ position: 'fixed', top: '64px', width: '100%', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
+      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
         <CustomBreadcrumbs  
           heading="FORM 04 - CONCEPT DESIGN SUBMISSION LIST"
           links={[
@@ -51,7 +51,7 @@ export function Form04EditView ({unitId}: Props){
         />
         <VersionList isOpen={versionList} setIsOpen={setVersionList} data={versions} />
       </div>
-      <div style={{ marginTop: '130px' }}>
+      <div style={{ marginTop: '16px' }}>
       <Form04NewEditForm unitNo={unitId} currentForm04={currentForm}/>
       </div>
     </DashboardContent>

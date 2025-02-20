@@ -7,7 +7,7 @@ interface Props {
 
 const Chip:React.FC<Props> = ({
   type = "success",
-  message
+  message = "APPROVED"
 }) => {
   return (
     <ChipMain

@@ -19,7 +19,7 @@ type Props = {
 export function Form11EditView({ unitId }: Props) {
   return (
     <DashboardContent>
-      <div style={{ position: 'fixed', top: '64px', width: '100%', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
+      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
         <CustomBreadcrumbs
           heading="FORM 11 - MEP 1ST FIX CEILING CLOSURE INSPECTION REPORT"
           links={[
@@ -30,7 +30,7 @@ export function Form11EditView({ unitId }: Props) {
           action={<Chip />}
         />
       </div>
-      <div style={{ marginTop: '100px' }}>
+      <div style={{ marginTop: '16px' }}>
         <Form11NewEditForm unitNo={unitId} currentForm11={DATA as unknown as IForm11} />
       </div>
     </DashboardContent>

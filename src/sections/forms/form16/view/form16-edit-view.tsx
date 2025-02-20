@@ -17,7 +17,7 @@ type Props = {
 export function Form16EditView({ unitId }: Props) {
   return (
     <DashboardContent>
-      <div style={{ position: 'fixed', top: '64px', width: '100%', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
+      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
         <CustomBreadcrumbs
           heading="FORM 16 - ARCHITECTURAL FINAL SNAG LIST"
           links={[
@@ -28,7 +28,7 @@ export function Form16EditView({ unitId }: Props) {
           action={FORM16DATA.recordStatus === "APPROVED" && <Chip />}
         />
       </div>
-      <div style={{ marginTop: '100px' }}>
+      <div style={{ marginTop: '16px' }}>
         <Form16NewEditForm unitNo={unitId} currentForm16={FORM16DATA} />
       </div>
     </DashboardContent>

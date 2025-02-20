@@ -18,7 +18,7 @@ type Props = {
 export function Form02EditView({ unitId }: Props) {
   return (
     <DashboardContent>
-      <div style={{ position: 'fixed', top: '64px', width: '100%', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
+      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
         <CustomBreadcrumbs
           heading="FORM 02- TAR, DESIGNER & CONTRACTOR APPOINTMENT APPROVAL"
           links={[
@@ -28,7 +28,7 @@ export function Form02EditView({ unitId }: Props) {
           sx={{ mb: { xs: 0, md: 2 } }}
         />
       </div>
-      <div style={{ marginTop: '100px' }}>
+      <div style={{ marginTop: '16px' }}>
         <Form02NewEditForm unitId={unitId} currentForm02={FORM02DATA} />
       </div>
     </DashboardContent>

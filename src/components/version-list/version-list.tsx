@@ -24,12 +24,6 @@ const VersionList: React.FC<Props> = ({ isOpen, setIsOpen, data }) => {
 
   const router = useRouter();
 
-  const versions = [
-    { version: 'Version 1', date: '12/12/2021', status: 'rejected', link: "/forms/form04/GF09/edit?version=2" },
-    { version: 'Version 2', date: '01/15/2022', status: 'rejected', link: "/forms/form04/GF09/edit?version=1" },
-    { version: 'Version 3', date: '03/10/2022', status: 'approved', link: "/forms/form04/GF09/edit" },
-  ];
-
   return (
     <>
       <Box sx={{  }}>
@@ -90,7 +84,7 @@ const VersionList: React.FC<Props> = ({ isOpen, setIsOpen, data }) => {
                     <TableCell>{item.reviewed}</TableCell>
                     <TableCell>
                       <Chip
-                        type={item.status === 'approved' ? 'success' : 'error'}
+                        type={item.status === 'APPROVED' ? 'success' : 'error'}
                         message={item.status}
                       />
                     </TableCell>

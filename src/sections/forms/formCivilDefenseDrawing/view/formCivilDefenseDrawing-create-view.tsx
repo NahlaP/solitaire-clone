@@ -17,7 +17,7 @@ type Props = {
 export function CivilDefenseDrawingCreateView({ unitId }: Props) {
   return (
     <DashboardContent>
-      <div style={{ position: 'fixed', top: '64px', width: '100%', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
+      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
         <CustomBreadcrumbs
           heading="Civil Defense Drawing Document List"
           links={[
@@ -28,7 +28,7 @@ export function CivilDefenseDrawingCreateView({ unitId }: Props) {
           sx={{ mb: { xs: 3, md: 3 } }}
         />
       </div>
-      <div style={{ marginTop: '100px' }}>
+      <div style={{ marginTop: '16px' }}>
         <FormCivilDefenseDrawingNewEditForm unitNo={unitId} currentFormCivilDefenseDrawing={DATA} />
       </div>
     </DashboardContent>

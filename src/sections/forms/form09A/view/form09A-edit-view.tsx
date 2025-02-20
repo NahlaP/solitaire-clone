@@ -17,7 +17,7 @@ type Props = {
 export function Form09AEditView({ unitId }: Props) {
   return (
     <DashboardContent>
-      <div style={{ position: 'fixed', top: '64px', width: '100%', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
+      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
         <CustomBreadcrumbs
           heading="FORM 09A - SITE MOBILIZATION NOC NOTIFICATION"
           links={[
@@ -28,7 +28,7 @@ export function Form09AEditView({ unitId }: Props) {
           action={FORM09ADATA?.recordStatus === "APPROVED" && <Chip />}
         />
       </div>
-      <div style={{ marginTop: '100px' }}>
+      <div style={{ marginTop: '16px' }}>
         <Form09ANewEditForm unitNo={unitId} currentForm09A={FORM09ADATA} />
       </div>
     </DashboardContent>
