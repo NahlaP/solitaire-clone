@@ -51,7 +51,7 @@ export const navData = [
     subheader: 'Overview',
     items: [
       { title: 'Dashboard', path: paths.dashboard.root, icon: ICONS.dashboard },
-      { title: 'Master Tracker', path: paths.dashboard.general.ecommerce, icon: ICONS.analytics },
+      { title: 'Master Tracker', path: '/report/masterTracker', icon: ICONS.analytics },
     ],
   },
 
