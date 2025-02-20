@@ -33,18 +33,21 @@ export function Form04EditView ({unitId}: Props){
 
   return (
     <DashboardContent>
-      <CustomBreadcrumbs  
-        heading="FORM 04 - CONCEPT DESIGN SUBMISSION LIST"
-        links={[
-          { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'New Form 04' },
-        ]}
-        sx={{ mb: { xs: 3, md: 5 } }}
-        action={<Chip type={currentForm.recordStatus === "APPROVED" ? "success":"error"} message={currentForm.recordStatus} />}
-      />
-      <VersionList isOpen={versionList} setIsOpen={setVersionList} />
-
-        <Form04NewEditForm unitNo={unitId} currentForm04={currentForm}/>
+      <div style={{ position: 'fixed', top: '64px', width: '100%', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
+        <CustomBreadcrumbs  
+          heading="FORM 04 - CONCEPT DESIGN SUBMISSION LIST"
+          links={[
+            { name: 'Dashboard', href: paths.dashboard.root },
+            { name: 'New Form 04' },
+          ]}
+          sx={{ mb: { xs: 0, md: 2 } }}
+          action={<Chip type={currentForm.recordStatus === "APPROVED" ? "success":"error"} message={currentForm.recordStatus} />}
+        />
+        <VersionList isOpen={versionList} setIsOpen={setVersionList} />
+      </div>
+      <div style={{ marginTop: '130px' }}>
+      <Form04NewEditForm unitNo={unitId} currentForm04={currentForm}/>
+      </div>
     </DashboardContent>
   );
 }

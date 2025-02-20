@@ -24,7 +24,7 @@ const VersionList: React.FC<Props> = ({ isOpen, setIsOpen }) => {
 
   return (
     <>
-      <Box mb={4} sx={{ display: 'inline-block' }}>
+      <Box sx={{  }}>
         <Button
           variant="outlined"
           onClick={() => setIsOpen(true)}

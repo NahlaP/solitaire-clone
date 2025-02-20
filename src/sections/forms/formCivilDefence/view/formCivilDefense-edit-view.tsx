@@ -17,16 +17,19 @@ type Props = {
 export function FormCivilDefenseEditView({ unitId }: Props) {
   return (
     <DashboardContent>
-      <CustomBreadcrumbs
-        heading="Civil Defense Form NOC"
-        links={[
-          { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'Civil Defense Form NOC' },
-        ]}
-        sx={{ mb: { xs: 3, md: 5 } }}
-      />
-
-      <FormCivilDefenseNewEditForm unitNo={unitId} currentFormHGI={DATA} />
+      <div style={{ position: 'fixed', top: '64px', width: '100%', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
+        <CustomBreadcrumbs
+          heading="Civil Defense Form NOC"
+          links={[
+            { name: 'Dashboard', href: paths.dashboard.root },
+            { name: 'Civil Defense Form NOC' },
+          ]}
+          sx={{ mb: { xs: 3, md: 3 } }}
+        />
+      </div>
+      <div style={{ marginTop: '100px' }}>
+        <FormCivilDefenseNewEditForm unitNo={unitId} currentFormHGI={DATA} />
+      </div>
     </DashboardContent>
   );
 }

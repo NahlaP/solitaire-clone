@@ -17,15 +17,19 @@ type Props = {
 export function FormHGIEditView({ unitId }: Props) {
   return (
     <DashboardContent>
-      <CustomBreadcrumbs
-        heading="HOARDING GRAPHICS INSTALLATION"
-        links={[
-          { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'Form Hoarding Graphics Installation' },
-        ]}
-        sx={{ mb: { xs: 3, md: 5 } }}
-      />
-      <FormHGINewEditForm unitNo={unitId} currentFormHGI={DATA} />
+      <div style={{ position: 'fixed', top: '64px', width: '100%', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
+        <CustomBreadcrumbs
+          heading="HOARDING GRAPHICS INSTALLATION"
+          links={[
+            { name: 'Dashboard', href: paths.dashboard.root },
+            { name: 'Form Hoarding Graphics Installation' },
+          ]}
+          sx={{ mb: { xs: 3, md: 3 } }}
+        />
+      </div>
+      <div style={{ marginTop: '100px' }}>
+        <FormHGINewEditForm unitNo={unitId} currentFormHGI={DATA} />
+      </div>
     </DashboardContent>
   );
 }
