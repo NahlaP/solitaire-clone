@@ -6,13 +6,21 @@ import { CloseIcon } from "yet-another-react-lightbox";
 import Chip from "../custom-chip/Chips";
 import { useRouter } from "next/navigation";
 
+export interface IVersionList {
+  version: string;
+  submitted: string;
+  reviewed: string;
+  status: string;
+  link: string;
+}
 
 interface Props {
   isOpen: boolean;
   setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  data: IVersionList[];
 }
 
-const VersionList: React.FC<Props> = ({ isOpen, setIsOpen }) => {
+const VersionList: React.FC<Props> = ({ isOpen, setIsOpen, data }) => {
 
   const router = useRouter();
 
@@ -60,12 +68,13 @@ const VersionList: React.FC<Props> = ({ isOpen, setIsOpen }) => {
               <TableHead sx={{ backgroundColor: 'transparent' }}>
                 <TableRow>
                   <TableCell><Typography>Version</Typography></TableCell>
-                  <TableCell><Typography>Date</Typography></TableCell>
+                  <TableCell><Typography>Submitted</Typography></TableCell>
+                  <TableCell><Typography>Reviewed</Typography></TableCell>
                   <TableCell align="center"><Typography>Status</Typography></TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
-                {versions.map((item, index) => (
+                {data.map((item, index) => (
                   <TableRow
                     key={index}
                     onClick={() => {router.push(item.link); setIsOpen(false);}}
@@ -77,7 +86,8 @@ const VersionList: React.FC<Props> = ({ isOpen, setIsOpen }) => {
                     }}
                   >
                     <TableCell>{item.version}</TableCell>
-                    <TableCell>{item.date}</TableCell>
+                    <TableCell>{item.submitted}</TableCell>
+                    <TableCell>{item.reviewed}</TableCell>
                     <TableCell>
                       <Chip
                         type={item.status === 'approved' ? 'success' : 'error'}
