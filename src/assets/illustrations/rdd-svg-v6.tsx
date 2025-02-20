@@ -9,7 +9,11 @@ const ITEM_COLORS = {
   neutral: "rgb(229,228,220)"
 } as const;
 
-const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
+interface Props {
+  onClick: (event:React.MouseEvent<SVGGElement, MouseEvent>) => void
+}
+
+const SvgComponent = (props: Props) => (
   <>
     <g
       id="Background"
@@ -37,7 +41,7 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
           }}
         />
       </g>
-      <g id="P5.form13" transform="matrix(0.99842,0,0,1,2431.03,602.053)">
+      <g id="P5.form13" style={{cursor: "pointer"}} onClick={props.onClick} transform="matrix(0.99842,0,0,1,2431.03,602.053)">
         <g
           id="P5.form13.box"
           transform="matrix(0.807476,0,0,1.4353,-587.053,288.171)"
@@ -167,7 +171,7 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
           </text>
         </g>
       </g>
-      <g id="P5.form19" transform="matrix(0.918087,0,0,1,2499.39,872.148)">
+      <g id="P5.form19" style={{cursor: "pointer"}} onClick={props.onClick} transform="matrix(0.918087,0,0,1,2499.39,872.148)">
         <g transform="matrix(0.87813,0,0,1.4353,-146.479,-451.924)">
           <path
             d="M229.589,51.401L229.589,101.565C229.589,103.103 227.366,104.352 224.627,104.352L23.685,104.352C20.946,104.352 18.723,103.103 18.723,101.565L18.723,51.401C18.723,49.863 20.946,48.614 23.685,48.614L224.627,48.614C227.366,48.614 229.589,49.863 229.589,51.401Z"
@@ -241,7 +245,8 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
       </g>
       <g id="P5.completion.certs" />
       <g
-        id="P5.relevant.auth"
+        id="P5.formAuthorityCompletionCertificates"
+        style={{cursor: "pointer"}} onClick={props.onClick}
         transform="matrix(0.918087,0,0,1,2221.77,384.744)"
       >
         <g
@@ -324,7 +329,7 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
           </text>
         </g>
       </g>
-      <g id="P5.form17" transform="matrix(0.99842,0,0,1,2672.81,495.633)">
+      <g id="P5.form17" style={{cursor: "pointer"}} onClick={props.onClick} transform="matrix(0.99842,0,0,1,2672.81,495.633)">
         <g transform="matrix(0.807476,0,0,1.4353,-568.799,-205.409)">
           <path
             d="M229.589,51.401L229.589,101.565C229.589,103.103 227.366,104.352 224.627,104.352L23.685,104.352C20.946,104.352 18.723,103.103 18.723,101.565L18.723,51.401C18.723,49.863 20.946,48.614 23.685,48.614L224.627,48.614C227.366,48.614 229.589,49.863 229.589,51.401Z"
@@ -395,7 +400,7 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
           </text>
         </g>
       </g>
-      <g id="P5.form16" transform="matrix(0.99842,0,0,1,2489.7,423.724)">
+      <g id="P5.form16" style={{cursor: "pointer"}} onClick={props.onClick} transform="matrix(0.99842,0,0,1,2489.7,423.724)">
         <g transform="matrix(0.807476,0,0,1.4353,-385.407,-263.5)">
           <path
             d="M229.589,51.401L229.589,101.565C229.589,103.103 227.366,104.352 224.627,104.352L23.685,104.352C20.946,104.352 18.723,103.103 18.723,101.565L18.723,51.401C18.723,49.863 20.946,48.614 23.685,48.614L224.627,48.614C227.366,48.614 229.589,49.863 229.589,51.401Z"
@@ -469,7 +474,7 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
           </text>
         </g>
       </g>
-      <g id="P5.form18" transform="matrix(0.918087,0,0,1,2499.82,673.095)">
+      <g id="P5.form18" style={{cursor: "pointer"}} onClick={props.onClick} transform="matrix(0.918087,0,0,1,2499.82,673.095)">
         <g transform="matrix(0.87813,0,0,1.4353,-146.955,-512.871)">
           <path
             d="M229.589,51.401L229.589,101.565C229.589,103.103 227.366,104.352 224.627,104.352L23.685,104.352C20.946,104.352 18.723,103.103 18.723,101.565L18.723,51.401C18.723,49.863 20.946,48.614 23.685,48.614L224.627,48.614C227.366,48.614 229.589,49.863 229.589,51.401Z"
@@ -544,7 +549,7 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
           </text>
         </g>
       </g>
-      <g id="P5.merchandise" transform="matrix(0.918087,0,0,1,2754.12,721.229)">
+      <g id="P5.formTenantMerchandise" onClick={props.onClick} style={{cursor: "pointer"}} transform="matrix(0.918087,0,0,1,2754.12,721.229)">
         <g
           id="P5.merchandise.box"
           transform="matrix(0.87813,0,0,1.4353,-423.941,-431.005)"
@@ -605,7 +610,9 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
         </g>
       </g>
       <g
-        id="P5.hoarding.removal"
+        id="P5.formHGR"
+        style={{cursor: "pointer"}}
+        onClick={props.onClick}
         transform="matrix(0.99842,0,0,1,2905.05,681.333)"
       >
         <g
@@ -1003,7 +1010,7 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
           }}
         />
       </g>
-      <g id="P4.form15" transform="matrix(0.99842,0,0,1,1951.69,631.753)">
+      <g id="P4.form15"  style={{cursor: "pointer"}} onClick={props.onClick} transform="matrix(0.99842,0,0,1,1951.69,631.753)">
         <g
           id="P4.form15.box"
           transform="matrix(0.807476,0,0,1.4353,-307.267,-211.529)"
@@ -1078,7 +1085,7 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
           </text>
         </g>
       </g>
-      <g id="P4.form14" transform="matrix(0.99842,0,0,1,1941.69,530.535)">
+      <g id="P4.form14" style={{cursor: "pointer"}} onClick={props.onClick} transform="matrix(0.99842,0,0,1,1941.69,530.535)">
         <g
           id="P4.form14.box"
           transform="matrix(0.807476,0,0,1.4353,-297.251,-240.311)"
@@ -1148,7 +1155,7 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
           </text>
         </g>
       </g>
-      <g id="P4.form12" transform="matrix(0.918087,0,0,1,1958.02,385.097)">
+      <g id="P4.form12" style={{cursor: "pointer"}} onClick={props.onClick} transform="matrix(0.918087,0,0,1,1958.02,385.097)">
         <g
           id="P4.form12.box"
           transform="matrix(0.87813,0,0,1.4353,-341.052,-224.873)"
@@ -1310,7 +1317,7 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
           </text>
         </g>
       </g>
-      <g id="P4.form11" transform="matrix(0.99842,0,0,1,1801.03,457.053)">
+      <g id="P4.form11" style={{cursor: "pointer"}} onClick={props.onClick} transform="matrix(0.99842,0,0,1,1801.03,457.053)">
         <g
           id="P4.form11.box"
           transform="matrix(0.807476,0,0,1.4353,-416.784,-36.8292)"
@@ -1387,7 +1394,7 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
           </text>
         </g>
       </g>
-      <g id="P4.civildef.noc" transform="matrix(0.99842,0,0,1,1801.03,327.053)">
+      <g id="P4.formCivilDefense" style={{cursor: "pointer"}} onClick={props.onClick} transform="matrix(0.99842,0,0,1,1801.03,327.053)">
         <g
           id="P4.civildef.noc.box"
           transform="matrix(0.807476,0,0,1.4353,-416.784,-36.8292)"
@@ -1450,7 +1457,7 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
           </text>
         </g>
       </g>
-      <g id="P4.form10" transform="matrix(0.99842,0,0,1,1684.6,390.634)">
+      <g id="P4.form10" style={{cursor: "pointer"}} onClick={props.onClick} transform="matrix(0.99842,0,0,1,1684.6,390.634)">
         <g
           id="P4.form10.box"
           transform="matrix(0.807476,0,0,1.4353,-300.171,-230.41)"
@@ -1761,7 +1768,7 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
           }}
         />
       </g>
-      <g id="P3.form09a" transform="matrix(0.99842,0,0,1,1412.7,389.409)">
+      <g id="P3.form09a" style={{cursor: "pointer"}} onClick={props.onClick} transform="matrix(0.99842,0,0,1,1412.7,389.409)">
         <g
           id="P3.form09a.box"
           transform="matrix(0.807476,0,0,1.4353,-368.375,-229.185)"
@@ -1836,7 +1843,7 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
           </text>
         </g>
       </g>
-      <g id="P3.form08" transform="matrix(0.99842,0,0,1,901.233,654.961)">
+      <g id="P3.form08" style={{cursor: "pointer"}} onClick={props.onClick} transform="matrix(0.99842,0,0,1,901.233,654.961)">
         <g
           id="P3.form08.box"
           transform="matrix(0.807476,0,0,1.4353,-116.512,-234.737)"
@@ -1907,7 +1914,7 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
           </text>
         </g>
       </g>
-      <g id="P3.form09" transform="matrix(0.99842,0,0,1,1049.17,434.83)">
+      <g id="P3.form09" style={{cursor: "pointer"}} onClick={props.onClick} transform="matrix(0.99842,0,0,1,1049.17,434.83)">
         <g
           id="P3.form09.box"
           transform="matrix(0.807476,0,0,1.4353,-264.817,-144.606)"
@@ -1999,7 +2006,7 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
           </text>
         </g>
       </g>
-      <g id="P3.civildef" transform="matrix(0.99842,0,0,1,966.72,390.242)">
+      <g id="P3.formCivilDefenseDrawing" style={{cursor: "pointer"}} onClick={props.onClick} transform="matrix(0.99842,0,0,1,966.72,390.242)">
         <g
           id="P3.civildef.box"
           transform="matrix(0.807476,0,0,1.4353,-182.24,-230.018)"
@@ -2340,7 +2347,7 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
           </text>
         </g>
       </g>
-      <g id="P3.hoarding" transform="matrix(1,0,0,1,475,-610)">
+      <g id="P3.formHGI" style={{cursor: "pointer"}} onClick={props.onClick} transform="matrix(1,0,0,1,475,-610)">
         <g
           id="P2.hoarding.box"
           transform="matrix(0.8062,0,0,1.4353,569.906,890.224)"
@@ -2427,7 +2434,7 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
           }}
         />
       </g>
-      <g id="P2.Form06" transform="matrix(0.99842,0,0,1,643.691,587.105)">
+      <g id="P2.form06" style={{cursor: "pointer"}} onClick={props.onClick} transform="matrix(0.99842,0,0,1,643.691,587.105)">
         <g
           id="P2.form06.box"
           transform="matrix(0.807476,0,0,1.4353,-68.8938,-296.881)"
@@ -2499,7 +2506,8 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
         </g>
       </g>
       <g
-        id="P2.Form061"
+        id="P2.formMaterialSample"
+        style={{cursor: "pointer"}} onClick={props.onClick}
         transform="matrix(0.99842,0,0,1,643.691,717.105)"
       >
         <g
@@ -2561,7 +2569,7 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
           </text>
         </g>
       </g>
-      <g id="P2.Form05" transform="matrix(0.99842,0,0,1,569.32,457.673)">
+      <g id="P2.form05" style={{cursor: "pointer"}} onClick={props.onClick} transform="matrix(0.99842,0,0,1,569.32,457.673)">
         <g
           id="P2.form05.box"
           transform="matrix(0.807476,0,0,1.4353,5.5939,-297.449)"
@@ -2636,7 +2644,7 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
           </text>
         </g>
       </g>
-      <g id="P2.Form07" transform="matrix(0.99842,0,0,1,289.568,426.253)">
+      <g id="P2.form07" style={{cursor: "pointer"}} onClick={props.onClick} transform="matrix(0.99842,0,0,1,289.568,426.253)">
         <g
           id="P2.form07.box"
           transform="matrix(0.807476,0,0,1.4353,25.3778,-6.02924)"
@@ -2722,7 +2730,7 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
           </text>
         </g>
       </g>
-      <g id="P2.Form04" transform="matrix(0.99842,0,0,1,294.324,394.028)">
+      <g id="P2.form04" style={{cursor: "pointer"}} onClick={props.onClick} transform="matrix(0.99842,0,0,1,294.324,394.028)">
         <g
           id="P2.form04.box"
           transform="matrix(0.807476,0,0,1.4353,20.6138,-103.804)"
@@ -2784,7 +2792,7 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
           </text>
         </g>
       </g>
-      <g id="P2.Form02.02" transform="matrix(1.04748,0,0,1,555.712,487.378)">
+      <g id="P2.form02" style={{cursor: "pointer"}} onClick={props.onClick} transform="matrix(1.04748,0,0,1,555.712,487.378)">
         <g
           id="P2.form02.box"
           transform="matrix(0.769656,0,0,1.4353,18.3703,62.8458)"
@@ -2862,7 +2870,7 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
           </text>
         </g>
       </g>
-      <g id="P2.hoarding" transform="matrix(1,0,0,1,0,-210)">
+      <g id="P2.formHGP" style={{cursor: "pointer"}} onClick={props.onClick} transform="matrix(1,0,0,1,0,-210)">
         <g
           id="P2.hoarding.box1"
           transform="matrix(0.8062,0,0,1.4353,574.906,890.224)"
@@ -2935,7 +2943,7 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
           </text>
         </g>
       </g>
-      <g id="P2.Form02.01" transform="matrix(1.04748,0,0,1,295.663,97.3782)">
+      <g id="P2.form02" style={{cursor: "pointer"}} onClick={props.onClick} transform="matrix(1.04748,0,0,1,295.663,97.3782)">
         <g
           id="P2.form02.box1"
           transform="matrix(0.769656,0,0,1.4353,18.3703,62.8458)"
@@ -3332,7 +3340,7 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
           }}
         />
       </g>
-      <g id="P1.PTLF.Form01" transform="matrix(1,0,0,1,-113.953,-26.4126)">
+      <g id="P1.form01" style={{cursor: "pointer"}} onClick={props.onClick} transform="matrix(1,0,0,1,-113.953,-26.4126)">
         <g
           id="P1.PTLF.circle"
           transform="matrix(1.34541,0,0,1.33786,152.448,-418.306)"
@@ -3423,7 +3431,7 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
           </text>
         </g>
       </g>
-      <g id="P1.KOM" transform="matrix(0.99842,0,0,1,40.5082,579.827)">
+      <g id="P1.formKOMInvite" style={{cursor: "pointer"}} onClick={props.onClick} transform="matrix(0.99842,0,0,1,40.5082,579.827)">
         <g
           id="P1.KOM.box"
           transform="matrix(0.807476,0,0,1.4353,24.4359,-159.603)"
@@ -3508,7 +3516,7 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
           </text>
         </g>
       </g>
-      <g id="P1.MOM" transform="matrix(1.04748,0,0,1,40.663,467.378)">
+      <g id="P1.formKOM2" style={{cursor: "pointer"}} onClick={props.onClick} transform="matrix(1.04748,0,0,1,40.663,467.378)">
         <g
           id="P1.MOM.box"
           transform="matrix(0.769656,0,0,1.4353,23.1436,-307.154)"
@@ -3567,7 +3575,7 @@ const SvgComponent = (props: SVGProps<SVGSVGElement>) => (
           </text>
         </g>
       </g>
-      <g id="P1.Form02" transform="matrix(1.04748,0,0,1,35.663,357.378)">
+      <g id="P1.form02" style={{cursor: "pointer"}} onClick={props.onClick} transform="matrix(1.04748,0,0,1,35.663,357.378)">
         <g
           id="P1.form02.box"
           transform="matrix(0.769656,0,0,1.4353,27.917,-67.1542)"

@@ -20,10 +20,14 @@ export type IForm01 = IBaseForm & {
     conceptDesignComment: string;
     detailedDesignDate: string;
     detailedDesignComment: string;
-    dateIssued: string;
     notifiedBy: string;
     dateContacted: string;
-  }
+    // leasing admin section
+    leasingAdminName: string;
+    dateIssued: string;
+    approvedLeasingName: string;
+  },
+  
 };
 
 export const Form01Schema = FormBaseSchema.merge(  zod.object({

@@ -1,3 +1,5 @@
+import { Form19EditView } from "src/sections/forms/form19/view";
+
 export const metadata = {
     title: 'Edit Form 19'
   };
@@ -7,5 +9,5 @@ export const metadata = {
   };
   
   export default function Page( { params }: Props ){
-    return <div>Form 19 edit page</div>;
+    return <Form19EditView unitId={params.id} />;
   }

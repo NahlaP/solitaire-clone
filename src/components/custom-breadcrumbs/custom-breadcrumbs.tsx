@@ -56,7 +56,7 @@ export function CustomBreadcrumbs({
   );
 
   return (
-    <Stack spacing={2} sx={sx}>
+    <Stack spacing={2} sx={sx} position={"sticky"} top={0}>
       <Stack direction="row" alignItems="center">
         <Box sx={{ flexGrow: 1 }}>
           {heading && renderHeading}

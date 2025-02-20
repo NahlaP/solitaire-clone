@@ -51,12 +51,18 @@ export function LanguagePopover({ data = [], sx, ...other }: LanguagePopoverProp
           p: 0,
           width: 40,
           height: 40,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
           ...(popover.open && { bgcolor: 'action.selected' }),
           ...sx,
         }}
         {...other}
       >
-        <FlagIcon code={currentLang.countryCode} />
+        {/* <FlagIcon code={currentLang.countryCode} /> */}
+        <div style={{ fontSize: 16 }}>
+        {currentLang.value}
+        </div>
       </IconButton>
 
       <CustomPopover open={popover.open} anchorEl={popover.anchorEl} onClose={popover.onClose}>

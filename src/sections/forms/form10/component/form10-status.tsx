@@ -11,11 +11,13 @@ const Form10Status:React.FC<Props> = () => (
       <Field.DatePicker
       name=""
       label="Requested Date"
+      disabled
       />
     </Grid>
     <Grid item md={12} lg={4}>
       <Field.DatePicker
       name=""
+      disabled
       label="Inspection Date"
       />
     </Grid>
@@ -23,6 +25,8 @@ const Form10Status:React.FC<Props> = () => (
       <Field.Autocomplete
         name=""
         label="Status"
+        disabled
+        value="Approved"
         options={['Approved', 'Not Approved']}
       />
     </Grid>

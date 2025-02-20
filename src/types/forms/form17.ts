@@ -19,7 +19,7 @@ export type MEPSnagItem = {
 
 export const Form17Schema = FormBaseSchema.merge(zod.object({
   fields: zod.object({
-    MEPSnagItem: zod.array(
+    snagItems: zod.array(
       zod.object({
         id: zod.string(),
         itemDescription: zod.string(),

@@ -34,6 +34,7 @@ import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
 
 import { type IForm15 } from 'src/types/forms/form15';
 import NewItemDialog from './form15-new-item-dialog';
+import { RDD_VALUE, TAR_VALUE } from '@units/GF-09/default';
 
 const SNAG_LIST_MOCK = [
   {
@@ -128,6 +129,8 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
     // defaultValues
   });
 
+  const isApproved = currentForm15?.recordStatus === 'APPROVED';
+
   const {
     reset,
     watch,
@@ -162,19 +165,19 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Unit No.:
           </Box>
-          {}
+          {currentForm15?.unitId}
         </Stack>
         <Stack direction="row">
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Unit Name:
           </Box>
-          {}
+          {currentForm15?.tenantDetails.shop}
         </Stack>
         <Stack direction="row">
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Location:
           </Box>
-          {}
+          {currentForm15?.unitDetails.floor}
         </Stack>
       </Stack>
       <Stack sx={{ typography: 'body2' }}>
@@ -182,7 +185,7 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Date:
           </Box>
-          {}
+          {currentForm15?.metaData.dateCreated}
         </Stack>
       </Stack>
     </Box>
@@ -191,7 +194,7 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
   const renderDataGrid = (
     <DataGrid
       columns={columns}
-      rows={SNAG_LIST_MOCK}
+      rows={currentForm15?.fields.inspectionItems || []}
       checkboxSelection
       disableRowSelectionOnClick
       pageSizeOptions={[5, 10, 25]}
@@ -264,10 +267,10 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
           Remarks
         </Typography>
 
-        <Field.Checkbox name="fields.remarksChecklist1" label="Complies with approved design" />
+        <Field.Checkbox disabled={isApproved} name="fields.remarksChecklist1" label="Complies with approved design" />
 
-        <Field.Checkbox name="fields.remarksChecklist2" label="Others:" />
-        <Field.Text name="fields.othersComments" label="Others" multiline rows={1} />
+        <Field.Checkbox disabled={isApproved} name="fields.remarksChecklist2" label="Others:" />
+        <Field.Text disabled={isApproved} name="fields.othersComments" label="Others" multiline rows={1} />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
@@ -284,15 +287,17 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
             md: 'repeat(3, 1fr)',
           }}
         >
-          <Field.Text name="TARName" label="TAR" disabled />
+          <Field.Text name="TARName" label="TAR" value={TAR_VALUE} disabled />
           <Field.Autocomplete
             name="ApprovalStatus"
             label="Approval Status"
             autoHighlight
+            disabled={isApproved}
+            value="Approved"
             options={['Approved', 'For Revision']}
           />
 
-          <Field.DatePicker name="fields.tarAcknowledgementDate" label="Acknowledgement Date" />
+          <Field.DatePicker name="fields.tarAcknowledgementDate" label="Acknowledgement Date" disabled={isApproved} />
         </Box>
 
         <Divider sx={{ borderStyle: 'dashed' }} />
@@ -310,15 +315,17 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
             md: 'repeat(3, 1fr)',
           }}
         >
-          <Field.Text name="RDDName" label="RDD Design Manager" disabled />
+          <Field.Text name="RDDName" value={RDD_VALUE} label="RDD Design Manager" disabled />
           <Field.Autocomplete
             name="ApprovalStatus"
             label="Approval Status"
             autoHighlight
+            disabled={isApproved}
+            value="Approved"
             options={['Approved', 'For Revision']}
           />
 
-          <Field.DatePicker name="fields.rddAcknowledgementDate" label="Acknowledgement Date" />
+          <Field.DatePicker name="fields.rddAcknowledgementDate" label="Acknowledgement Date" disabled={isApproved} />
         </Box>
       </Stack>
     </Card>
@@ -327,7 +334,7 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
   const renderActions = (
     <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="column" alignItems="flex-end" flexWrap="wrap">
-        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting}>
+        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting} disabled={isApproved}>
           {!currentForm15 ? 'Submit' : 'Save changes'}
         </LoadingButton>
       </Stack>

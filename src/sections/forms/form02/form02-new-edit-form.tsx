@@ -20,6 +20,8 @@ import { TableHeadCustom } from 'src/components/table';
 
 import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IForm02, Form02Schema, type Form02SchemaType } from 'src/types/forms/form02';
+import { Badge } from '@mui/material';
+import Chip from 'src/components/custom-chip/Chips';
 
 type Props = {
   currentForm02?: IForm02;
@@ -82,6 +84,8 @@ export default function Form02NewEditForm({ unitId, currentForm02 }: Props) {
     [currentForm02]
   );
 
+  const isApproved = currentForm02?.recordStatus === 'APPROVED';
+
   const methods = useForm<Form02SchemaType>({
     resolver: zodResolver(Form02Schema),
     defaultValues,
@@ -124,7 +128,7 @@ export default function Form02NewEditForm({ unitId, currentForm02 }: Props) {
 
           <Field.Text name="unitDetails.floor" label="Location" disabled />
 
-          <Field.DatePicker name="Date" label="Date" />
+          <Field.DatePicker name="Date" label="Date" disabled />
         </Box>
       </Stack>
     </Card>
@@ -132,7 +136,7 @@ export default function Form02NewEditForm({ unitId, currentForm02 }: Props) {
 
   const renderTAR = (
     <Card>
-      <CardHeader title="TAR" subheader="Contact Details" sx={{ mb: 3 }} />
+      <CardHeader title="TAR" subheader="Contact Details" sx={{ mb: 3 }} action={<Chip />} />
       <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
@@ -145,10 +149,10 @@ export default function Form02NewEditForm({ unitId, currentForm02 }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="fields.tarName" label="Name" disabled />
-          <Field.Text name="fields.tarDesignation" label="Designation" disabled />
-          <Field.Text name="fields.tarContactNo" label="Contact Number" disabled />
-          <Field.Text name="fields.Email" label="Email" disabled />
+          <Field.Text name="fields.tarName"  label="Name" disabled={isApproved} />
+          <Field.Text name="fields.tarDesignation" label="Designation" disabled={isApproved} />
+          <Field.Text name="fields.tarContactNo" label="Contact Number" disabled={isApproved} />
+          <Field.Text name="fields.Email" label="Email" disabled={isApproved} />
         </Box>
       </Stack>
     </Card>
@@ -156,7 +160,7 @@ export default function Form02NewEditForm({ unitId, currentForm02 }: Props) {
 
   const renderDesigner = (
     <Card>
-      <CardHeader title="DESIGNER" subheader="Contact Details" sx={{ mb: 3 }} />
+      <CardHeader title="DESIGNER" subheader="Contact Details" sx={{ mb: 3 }} action={<Chip />} />
       <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
@@ -169,12 +173,12 @@ export default function Form02NewEditForm({ unitId, currentForm02 }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="fields.designerName" label="Name" disabled />
-          <Field.Text name="fields.designerCompany" label="Company" disabled />
-          <Field.Text name="fields.designerContactNo" label="Contact Number" disabled />
-          <Field.Text name="fields.designerAddress" label="Address" disabled />
-          <Field.Text name="fields.designerEmail" label="Email" disabled />
-          <Field.Text name="fields.designerWebsite" label="Website" disabled />
+          <Field.Text name="fields.designerName" label="Name" disabled={isApproved} />
+          <Field.Text name="fields.designerCompany" label="Company" disabled={isApproved} />
+          <Field.Text name="fields.designerContactNo" label="Contact Number" disabled={isApproved} />
+          <Field.Text name="fields.designerAddress" label="Address" disabled={isApproved} />
+          <Field.Text name="fields.designerEmail" label="Email" disabled={isApproved} />
+          <Field.Text name="fields.designerWebsite" label="Website" disabled={isApproved} />
         </Box>
 
         <Typography variant="subtitle2">Required Documents</Typography>
@@ -205,7 +209,7 @@ export default function Form02NewEditForm({ unitId, currentForm02 }: Props) {
 
   const renderContractor = (
     <Card>
-      <CardHeader title="CONTRACTOR" subheader="Contact Details" sx={{ mb: 3 }} />
+      <CardHeader title="CONTRACTOR" subheader="Contact Details" sx={{ mb: 3 }} action={<Chip />} />
       <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
@@ -281,7 +285,7 @@ export default function Form02NewEditForm({ unitId, currentForm02 }: Props) {
   const renderActions = (
     <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="column" alignItems="flex-end" flexWrap="wrap">
-        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting}>
+        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting} disabled={isSubmitting || isApproved}>
           {!currentForm02 ? 'Submit' : 'Save changes'}
         </LoadingButton>
       </Stack>

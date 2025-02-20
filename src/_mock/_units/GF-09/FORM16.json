@@ -1,0 +1,140 @@
+{
+    "PK": "FORM",
+    "SK": "UNIT#GF23#FORM08",
+    "entityType": "FORM",
+    "version": 0,
+    "currentVersion": 0,
+    "formId": "FORM08",
+    "unitId": "GF-23",
+    "unitDetails": {
+       "unitNumber": "GF-09",
+        "area": 462.5,
+        "floor": "Ground Floor",
+        "zone": "6,7",
+        "category": "Line Shop",
+        "subCategory": "Leather goods, sunglasses, perfumes and accessories"
+    },
+    "tenantId": "TENANT02",
+    "tenantDetails": {
+        "retailerGroup": "Chalhoub Group Arabia Limited LLC",
+        "parentCompany": "Chalhoub Group Arabia Limited LLC",
+        "shop": "TORY BURCH",
+        "address": "Real Building, Sari Street Az Zahra District, Jeddah, Saudi Arabia",
+        "leasingContactName1": "Suheil Rumhein",
+        "leasingContactDesignation1": "Group Head of Retail Development",
+        "leasingContactNumber1": "M: 97148167000 ",
+        "leasingContactEmail1": "Suheil.Rumhein@chalhoub.com",
+        "leasingContactName2": "Grace Milan",
+        "leasingContactDesignation2": "",
+        "leasingContactNumber2": "M: 97148167000",
+        "leasingContactEmail2": "Grace.Milan@chalhoub.com",
+        "officeAddress": "Near Gate No 4 Jebel Ali Free Zone, Dubai, United Arab Emirates",
+        "rddContactName": "",
+        "rddContactDesignation": "",
+        "rddContactNumber": "",
+        "rddContactEmail": ""
+    },
+    "rddId": "RDD01",
+    "rddDetails": {
+        "userId": "RDD01",
+        "firstName": "Vilma",
+        "lastName": "Gandia",
+        "initials": "VM",
+        "address": "Dubai, UAE",
+        "email": "vilma_g@pd-design.me",
+        "phone": "959-935-6182",
+        "role": "RDD"
+    },
+    "designerId": "RDD02",
+    "designerDetails": {
+        "userId": "RDD02",
+        "firstName": "Shonie",
+        "lastName": "Desamparado",
+        "initials": "SD",
+        "address": "Dubai, UAE",
+        "email": "shonie_d@pd-design.me",
+        "phone": "514-799-0092",
+        "role": "RDD"
+    },
+    "leasingMgrId": "LEASING01",
+    "leasingMgrDetails": {
+        "userId": "LEASING01",
+        "firstName": "Preethi",
+        "lastName": "Vijayan",
+        "initials": "PV",
+        "address": "Dubai, UAE",
+        "email": "preethi_v@pd-design.me",
+        "phone": "834-477-7342",
+        "role": "LEASING"
+    },
+    "leasingId": "LEASING02",
+    "leasingDetails": {
+        "userId": "LEASING02",
+        "firstName": "Riccardo",
+        "lastName": "Karamat",
+        "initials": "RK",
+        "address": "Dubai, UAE",
+        "email": "ricardo_k@pd-design.me",
+        "phone": "513-912-8433",
+        "role": "LEASING"
+    },
+    "fields": {
+        "archFinalSnagList": [
+            {
+                "id": 1,
+                "itemDescription": "Scratches in logo to be rectified",
+                "photoReference": [
+                    { "id": 1, "photoItem": "reference1.jpeg" },
+                    { "id": 2, "photoItem": "reference2.jpeg" }
+            ],
+                "status": "Open"
+            },
+            {
+                "id": 2,
+                "itemDescription": "All panels need refining and touch ups. Remove dirt and paint smudges on the wall surface.",
+                "photoReference": [
+                    { "id": 1, "photoItem": "reference1.jpeg" }
+                ],
+                "status": "Closed"
+            },
+            {
+                "id": 3,
+                "itemDescription": "Rectify visible joints in logo/signage.",
+                "photoReference": [
+                    { "id": 1, "photoItem": "reference1.jpeg" }
+                ],
+                "status": "Open"
+            },
+            {
+                "id": 4,
+                "itemDescription": "Metal shopfront skirting is extending beyond leaseline with bad termination",
+                "photoReference": [
+                    { "id": 1, "photoItem": "reference1.jpeg" }
+                ],
+                "status": "Closed"
+            },
+            {
+                "id": 5,
+                "itemDescription": "Scratches in logo/signage to be rectified.",
+                "photoReference": [
+                    { "id": 1, "photoItem": "reference1.jpeg" }
+                ],
+                "status": "Open"
+            }
+        ] ,
+        "rddDesignInspectionDate": "",
+        "tarAcknowledgementDate": ""
+    },
+    "customFields": null,
+    "recordStatus": "APPROVED",
+    "metaData": {
+        "dateCreated": "2024-05-13",
+        "dateUpdated": "2024-05-13",
+        "createdBy": "SMT01",
+        "updatedBy": "SMT01"
+    },
+    "updatedFields": "all",
+    "reviewerComments": "",
+    "isDeleted": false
+  }
+  

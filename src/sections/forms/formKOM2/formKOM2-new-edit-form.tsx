@@ -32,10 +32,11 @@ import { Scrollbar } from 'src/components/scrollbar';
 import { Iconify } from 'src/components/iconify';
 
 import { SetFormDefaultValues } from 'src/types/forms/form';
-import { type IFormKOM, FormKOMSchema, type FormKOMSchemaType } from 'src/types/forms/formKOM';
+import { IFormKOM2, FormKOM2Schema, FormKOM2SchemaType } from 'src/types/forms/formKOM2';
 import { useBoolean } from 'src/hooks/use-boolean';
 import NewMeeting from './formKOM2-new-meeting-dialog';
 import FormKOM2DownloadButton from './formKOM2-download-button';
+import { TAR_VALUE } from '@units/GF-09/default';
 
 const MEETING_LIST_MOCK = [
   { id: 1, subject: 'Subject 01', meetingDate: Date() },
@@ -83,7 +84,7 @@ const columns: GridColDef[] = [
 ];
 
 type Props = {
-  currentFormKOM2?: IFormKOM;
+  currentFormKOM2?: IFormKOM2;
   unitNo?: string;
 };
 
@@ -103,20 +104,30 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
       ...SetFormDefaultValues(currentFormKOM2),
       ...{
         fields: currentFormKOM2?.fields || {
-          archKOMNotes: '',
-          mepKOMNotes: '',
-          archKOMDate: '',
-          mepKOMDate: '',
-          rddCreationDate: '',
-          tarAcknowledgementDate: '',
+          checklist: {
+            milestoneDocument: false,
+            archTenantManual: false,
+            mepMatrix: false,
+            archLOD: false,
+            mepTenanManual: false,
+            mepLOD: false,
+            rddProccessForm: false,
+            archMepRequirements: false,
+            logisticsManual: false,
+            komDate: "",
+          },
+          meetingList: [],
+          tarAcknowledgementDate: "",
         },
       },
     }),
     [currentFormKOM2]
   );
 
-  const methods = useForm<FormKOMSchemaType>({
-    resolver: zodResolver(FormKOMSchema),
+  const isApproved = currentFormKOM2?.recordStatus === 'APPROVED';
+
+  const methods = useForm<FormKOM2SchemaType>({
+    resolver: zodResolver(FormKOM2Schema),
     defaultValues,
   });
 
@@ -154,19 +165,19 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Unit No.:
           </Box>
-          {}
+          {currentFormKOM2?.unitId}
         </Stack>
         <Stack direction="row">
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Unit Name:
           </Box>
-          {}
+          {currentFormKOM2?.tenantDetails.shop}
         </Stack>
         <Stack direction="row">
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Location:
           </Box>
-          {}
+          {currentFormKOM2?.unitDetails.floor}
         </Stack>
       </Stack>
       <Stack sx={{ typography: 'body2' }}>
@@ -174,7 +185,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Date:
           </Box>
-          {}
+          {currentFormKOM2?.metaData.dateCreated}
         </Stack>
       </Stack>
     </Box>
@@ -208,7 +219,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
   const renderDataGrid = (
     <DataGrid
       columns={columns}
-      rows={MEETING_LIST_MOCK}
+      rows={defaultValues.fields.meetingList}
       checkboxSelection
       disableRowSelectionOnClick
       pageSizeOptions={[5, 10, 25]}
@@ -292,8 +303,8 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
         >
 
           <Box>
-            <Field.Checkbox
-              name="fields.safetyEquimpentChecklist1"
+            <Field.Checkbox disabled={isApproved}
+              name="fields.checklist.milestoneDocument"
               label="Milestone Document (Form 3)"
             />
             <Button onClick={() => router.push("/forms/form03/UNIT%2301/create")} variant="contained" size="small" color="primary" sx={{ mt: 0.5 }}>
@@ -302,70 +313,70 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
           </Box>
 
           <Box>
-            <Field.Checkbox
-              name="fields.safetyEquimpentChecklist2"
+            <Field.Checkbox disabled={isApproved}
+              name="fields.checklist.archTenantManual"
               label="Design Criteria / Tenant Manual - ARCH"
             />
             <FormKOM2DownloadButton />
           </Box>
 
           <Box>
-            <Field.Checkbox
-              name="fields.safetyEquimpentChecklist2"
+            <Field.Checkbox disabled={isApproved}
+              name="fields.checklist.mepMatrix"
               label="Condition of Premises / MEP Matrix (refer to LOD)"
             />
             <FormKOM2DownloadButton />
           </Box>
 
           <Box>
-          <Field.Checkbox
-            name="fields.safetyEquimpentChecklist2"
+          <Field.Checkbox disabled={isApproved}
+            name="fields.checklist.archLOD"
             label="Architectural Lease Outline Diagram (LOD)"
           />
           <FormKOM2DownloadButton />
           </Box>
 
           <Box>
-          <Field.Checkbox
-            name="fields.safetyEquimpentChecklist2"
+          <Field.Checkbox disabled={isApproved}
+            name="fields.checklist.mepTenanManual"
             label="Design Criteria / Tenant Manual - MEP"
           />
           <FormKOM2DownloadButton />
           </Box>
 
           <Box>
-          <Field.Checkbox
-            name="fields.safetyEquimpentChecklist2"
+          <Field.Checkbox disabled={isApproved}
+            name="fields.checklist.mepLOD"
             label="MEP Lease Outline Diagram (LOD)"
           />
           <FormKOM2DownloadButton />
           </Box>
 
           <Box>
-          <Field.Checkbox
-            name="fields.safetyEquimpentChecklist2"
+          <Field.Checkbox disabled={isApproved}
+            name="fields.checklist.rddProccessForm"
             label="RDD Process Forms 1a, 2, 3, 4, 5/5a, 6"
           />
           <FormKOM2DownloadButton />
           </Box>
 
           <Box>
-          <Field.Checkbox
-            name="fields.safetyEquimpentChecklist2"
+          <Field.Checkbox disabled={isApproved}
+            name="fields.checklist.archMepRequirements"
             label="Others - ARCH & MEP Mandatory Requirements"
           />
           <FormKOM2DownloadButton />
           </Box>
 
           <Box>
-          <Field.Checkbox
-            name="fields.safetyEquimpentChecklist2"
+          <Field.Checkbox disabled={isApproved}
+            name="fields.checklist.logisticsManual"
             label="Logistic Manual - To Handover to Tenant's PM/Contractore at the time of Pre-Mobilization Meeting"
           />
           <FormKOM2DownloadButton />
           </Box>
         </Box>
-        <Field.Text name="Overall Comment" label="Overall Comment" multiline />
+        <Field.Text disabled={isApproved} name="Overall Comment" label="Overall Comment" multiline />
       </Stack>
     </Card>
   );
@@ -407,9 +418,9 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="TARName" label="TAR" disabled />
+          <Field.Text name="TARName" value={TAR_VALUE} label="TAR" disabled />
 
-          <Field.DatePicker name="fields.tarAcknowledgementDate" label="Acknowledgement Date" />
+          <Field.DatePicker name="fields.tarAcknowledgementDate" label="Acknowledgement Date" disabled={isApproved} />
         </Box>
       </Stack>
     </Card>
