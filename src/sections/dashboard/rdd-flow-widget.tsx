@@ -14,7 +14,7 @@ import {RddFlow} from 'src/assets/illustrations';
 
 import {useResizeDetector} from "react-resize-detector";
 import {Iconify} from "../../components/iconify";
-import { Modal } from "@mui/material";
+import { IconButton, Modal, Stack } from "@mui/material";
 import SeperateFlow from "./seperate-flow";
 import SvgViewer from "./svg-viewer";
 import SvgComponent from "src/assets/illustrations/rdd-svg-v6";
@@ -57,13 +57,20 @@ export default function RddFlowWidget({onFullScreen}: Props) {
         title="Process"
         sx={{mb: 3}}
         action={
-          <Button onClick={() => setOpen(true)}
-                  endIcon={<Iconify icon="eva:arrow-ios-forward-fill" width={18} sx={{ml: -0.5}}/>}>View All</Button>
+          // <Button onClick={() => setOpen(true)}
+          //         endIcon={<Iconify icon="eva:arrow-ios-forward-fill" width={18} sx={{ml: -0.5}}/>}>View All</Button>
+          <Stack direction="row" spacing={1}>
+            <IconButton onClick={() => setOpen(true)}>
+              <Iconify icon="eva:refresh-outline" width={20} />
+            </IconButton>
+            <IconButton onClick={() => setOpen(true)}>
+              <Iconify icon="eva:expand-outline" width={20} />
+            </IconButton>
+          </Stack>
         }
       />
       <CardContent  ref={ref} style={{height: '100%', padding: 0 }}>
-        <RddFlow parentWidth={width} parentHeight={height} panX={zoomState.x} panY={zoomState.y} zoomLevel={zoomState.zoomLevel}/>
-
+        <RddFlow parentWidth={width} parentHeight={height} panX={zoomState.x} panY={zoomState.y} zoomLevel={zoomState.zoomLevel} />
       </CardContent>
     </Card>
     <Modal open={open} onClose={() => setOpen(false)} sx={{display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
