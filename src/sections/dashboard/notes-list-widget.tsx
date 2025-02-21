@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import Card from '@mui/material/Card';
 import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
@@ -14,11 +16,15 @@ import { IconButton } from '@mui/material';
 import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
 import { TableHeadCustom, TableNoData } from 'src/components/table';
+import { ConfirmDialog } from 'src/components/custom-dialog';
 import { usePopover, CustomPopover } from 'src/components/custom-popover';
 import { useBoolean } from 'src/hooks/use-boolean';
 
+import NewNotesDialog from 'src/sections/dashboard/new-note-dialog';
+import EditNotesDialog from 'src/sections/dashboard/noteSample';
+
 const NOTES_LIST = [
-  { id: 'message', label: 'Message' },
+  { id: 'note', label: 'Note' },
   { id: 'date', label: 'Date' },
   { id: 'actions', label: '' },
 ];
@@ -30,7 +36,12 @@ const notesData = [
 ];
 
 export default function NotesListWidget() {
+  const confirm = useBoolean();
+
   const popover = usePopover();
+
+  const addNotesList = useBoolean();
+  const addEditNotesList = useBoolean();
 
   return (
     <>
@@ -39,10 +50,8 @@ export default function NotesListWidget() {
           title="Notes"
           sx={{ mb: 3 }}
           action={
-            <Button
-              endIcon={<Iconify icon="eva:arrow-ios-forward-fill" width={18} sx={{ ml: -0.5 }} />}
-            >
-              View All
+            <Button startIcon={<Iconify icon="mingcute:add-line" />} onClick={addNotesList.onTrue}>
+              New Note
             </Button>
           }
         />
@@ -55,7 +64,7 @@ export default function NotesListWidget() {
                   <TableRow key={index}>
                     <TableCell>{note.text}</TableCell>
                     <TableCell>{note.date}</TableCell>
-                    <TableCell>
+                    <TableCell sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                       <IconButton
                         color={popover.open ? 'inherit' : 'default'}
                         onClick={popover.onOpen}
@@ -77,13 +86,8 @@ export default function NotesListWidget() {
         slotProps={{ arrow: { placement: 'right-top' } }}
       >
         <MenuList>
-          <MenuItem>
+          <MenuItem onClick={addEditNotesList.onTrue}>
             <Iconify icon="solar:eye-bold" />
-            View
-          </MenuItem>
-
-          <MenuItem>
-            <Iconify icon="solar:pen-bold" />
             Edit
           </MenuItem>
 
@@ -95,6 +99,8 @@ export default function NotesListWidget() {
           </MenuItem>
         </MenuList>
       </CustomPopover>
+      <NewNotesDialog open={addNotesList.value} onClose={addNotesList.onFalse} />
+      <EditNotesDialog open={addEditNotesList.value} onClose={addEditNotesList.onFalse} />
     </>
   );
 }

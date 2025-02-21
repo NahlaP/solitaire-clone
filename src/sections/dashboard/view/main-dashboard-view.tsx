@@ -25,11 +25,11 @@ export default function MainDashboardView() {
             <UnitListWidget />
           </Grid>
 
-          <Grid xs={12} md={4}>
+          <Grid xs={12} md={8}>
             <TaskListWidget />
           </Grid>
 
-          <Grid xs={12} md={4}>
+          <Grid xs={12}>
             <NotesListWidget />
           </Grid>
 
