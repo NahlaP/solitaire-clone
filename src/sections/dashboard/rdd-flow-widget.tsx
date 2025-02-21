@@ -14,6 +14,12 @@ import {RddFlow} from 'src/assets/illustrations';
 
 import {useResizeDetector} from "react-resize-detector";
 import {Iconify} from "../../components/iconify";
+import { Modal } from "@mui/material";
+import SeperateFlow from "./seperate-flow";
+import SvgViewer from "./svg-viewer";
+import SvgComponent from "src/assets/illustrations/rdd-svg-v6";
+
+
 
 
 type Props = {
@@ -23,18 +29,35 @@ type Props = {
 export default function RddFlowWidget({onFullScreen}: Props) {
   const { width, height, ref } = useResizeDetector();
   const [zoomState, setZoomState] = useState({ x: 150, y: 150, zoomLevel: 50 });
+  const [open, setOpen] = useState(false);
+  const cardRef = useRef<HTMLDivElement | null>(null);
+
+  const [cardDimension, setCardDimensions] = useState({
+    height: 0,
+    width: 0
+  });
+
+  useEffect(() => {
+    if (cardRef.current) {
+      setCardDimensions({
+        width: cardRef.current.clientWidth,
+        height: cardRef.current.clientHeight,
+      })
+    }
+  }, []);
 
   useEffect(() => {
     setZoomState({ x:100, y:900, zoomLevel:50 });
   }, []);
 
   return (
+    <>
     <Card style={{ height: '75vh', overflow: 'hidden' }}>
       <CardHeader
         title="Process"
         sx={{mb: 3}}
         action={
-          <Button onClick={() => setZoomState({ x:100, y:900, zoomLevel:1 })}
+          <Button onClick={() => setOpen(true)}
                   endIcon={<Iconify icon="eva:arrow-ios-forward-fill" width={18} sx={{ml: -0.5}}/>}>View All</Button>
         }
       />
@@ -43,6 +66,10 @@ export default function RddFlowWidget({onFullScreen}: Props) {
 
       </CardContent>
     </Card>
+    <Modal open={open} onClose={() => setOpen(false)} sx={{display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+      <SeperateFlow />
+    </Modal>
+    </>
   )
 }
 

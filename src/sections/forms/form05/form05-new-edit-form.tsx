@@ -125,7 +125,7 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
     [currentForm05]
   );
 
-  const isApproved = currentForm05?.recordStatus === "APPROVED";
+  const isApproved = currentForm05?.recordStatus === "APPROVED" || currentForm05?.recordStatus === "REJECTED";
 
   const methods = useForm<Form05SchemaType>({
     resolver: zodResolver(Form05Schema),
@@ -679,18 +679,13 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
     </Card>
   );
 
-  const errorCard = (message:string, link?:string) => {
+  const errorCard = (message:string) => {
 
     if (!message) return null;
 
     return (
       <Alert severity="error">
         {message}
-        {/* {link && (
-          <a href='/assets/GF09/drawings/TORYDESIGN.pdf' target="_blank" rel="noreferrer" style={{display:"block"}}>
-            Attached File
-          </a>
-        )} */}
       </Alert>
     );
   }

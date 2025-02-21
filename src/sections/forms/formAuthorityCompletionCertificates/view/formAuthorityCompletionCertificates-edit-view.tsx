@@ -8,14 +8,15 @@ import { CustomBreadcrumbs } from "src/components/custom-breadcrumbs";
 
 import FORMAUTHDATA from "@units/GF-09/FORMAUTH.json"
 
-import FormAuthorityCompletionCertificatesNewEditForm from '../formAuthorityCompletionCertificates-new-edit-form';
+
 import Chip from 'src/components/custom-chip/Chips';
+import FormAuthorityCompletionCertificatesNewEditForm from '../formAuthorityCompletionCertificates-new-edit-form';
 
 type Props = {
   unitId: string;
 }
 
-export function FormAuthorityCompletionCertificatesEditView({ unitId }: Props) {
+export function AuthorityCompletionCertificatesEditView({ unitId }: Props) {
   return (
     <DashboardContent>
       <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
