@@ -17,8 +17,8 @@ import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 
 const versions:IVersionList[] = [
-  { version: 'Version 1', submitted: '01/15/2022', reviewed:"01/16/2021", status: 'REJECTED', link: "/forms/form05/GF09/edit?version=1" },
-  { version: 'Version 2', submitted: '03/10/2022', reviewed:"01/16/2021", status: 'APPROVED', link: "/forms/form05/GF09/edit" },
+  { version: 'RR1', submitted: '01/15/2022', reviewed:"01/16/2021", status: 'REJECTED', link: "/forms/form05/GF09/edit?version=1" },
+  { version: 'AWC', submitted: '03/10/2022', reviewed:"01/16/2021", status: 'APPROVED', link: "/forms/form05/GF09/edit" },
 ];
 
 type Props = {
