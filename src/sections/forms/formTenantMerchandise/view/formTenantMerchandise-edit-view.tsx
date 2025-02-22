@@ -16,18 +16,21 @@ type Props = {
 export function TenantMerchandiseEditView({ unitId }: Props) {
   return (
     <DashboardContent>
-      <CustomBreadcrumbs
-        heading="Tenant Merchandise List"
-        links={[
-          { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'Tenant Merchandise', href: paths.dashboard.tickets.root },
-          { name: 'List' },
-        ]}
-        sx={{ mb: { xs: 3, md: 5 } }}
-        action={<Chip />}
-      />
-
-      <FormTenantMerchandiseNewEditForm unitNo={unitId} />
+      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
+        <CustomBreadcrumbs
+          heading="Tenant Merchandise List"
+          links={[
+            { name: 'Dashboard', href: paths.dashboard.root },
+            { name: 'Tenant Merchandise', href: paths.dashboard.tickets.root },
+            { name: 'List' },
+          ]}
+          sx={{ mb: { xs: 3, md: 3 } }}
+          action={<Chip />}
+        />
+      </div>
+      <div style={{ marginTop: '16px' }}>
+        <FormTenantMerchandiseNewEditForm unitNo={unitId} />
+      </div>
     </DashboardContent>
   );
 }

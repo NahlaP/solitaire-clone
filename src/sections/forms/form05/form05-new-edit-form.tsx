@@ -1,4 +1,4 @@
-import { useMemo, useCallback } from 'react';
+import { useMemo, useCallback, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -22,6 +22,8 @@ import { Form, Field } from 'src/components/hook-form';
 // types
 import { SetFormDefaultValues } from 'src/types/forms/form';
 import { IForm05, Form05Schema, type Form05SchemaType } from 'src/types/forms/form05-combined';
+import PDFViewer from 'src/components/error-card/error-card';
+import { Alert } from '@mui/material';
 // import { type IForm05, Form05Schema, type Form05SchemaType } from 'src/types/forms/form05';
 
 type Props = {
@@ -123,12 +125,13 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
     [currentForm05]
   );
 
-  const isApproved = currentForm05?.recordStatus === "APPROVED";
+  const isApproved = currentForm05?.recordStatus === "APPROVED" || currentForm05?.recordStatus === "REJECTED";
 
   const methods = useForm<Form05SchemaType>({
     resolver: zodResolver(Form05Schema),
     defaultValues,
   });
+  
 
   const router = useRouter();
 
@@ -140,6 +143,10 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
     handleSubmit,
     formState: { isSubmitting },
   } = methods;
+
+  useEffect(() => {
+    reset(defaultValues);
+  }, [currentForm05, reset, defaultValues]);
 
   const handleDrop = useCallback(
     (acceptedFiles: File[]) => {
@@ -672,6 +679,17 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
     </Card>
   );
 
+  const errorCard = (message:string) => {
+
+    if (!message) return null;
+
+    return (
+      <Alert severity="error">
+        {message}
+      </Alert>
+    );
+  }
+
   const renderActions = (
     <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="column" alignItems="flex-end" flexWrap="wrap">
@@ -685,8 +703,10 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
   return (
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
+        {errorCard(currentForm05?.fields.rddComments || "")}
         {renderLease}
-        {renderFileUpload}
+        {/* {renderFileUpload} */}
+        <PDFViewer fileUrl='/assets/GF09/drawings/TORYARCH.pdf' />
         {renderSubmittalChecklist}
         {renderSubmittalChecklistA}
         {renderTARRequest}

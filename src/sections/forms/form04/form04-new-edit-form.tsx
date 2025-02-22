@@ -361,6 +361,7 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
         {errorCard(currentForm04?.fields.rddComments || "", currentForm04?.version === 1 ? "/assets/GF09/drawings/TORYDESIGN.pdf":"")}
         {renderLease}
         {/* {renderFileUpload} */}
+        {/* TODO - THIS IS STATIC */}
         <PDFViewer fileUrl='/assets/GF09/drawings/TORYDESIGN.pdf' />
         {renderSubmittalChecklist}
         {renderTARRequest}

@@ -1,6 +1,6 @@
 // import {useGetForms} from "../../api/form";
 
-import { useMemo, useCallback } from 'react';
+import { useMemo, useCallback, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -25,6 +25,7 @@ import { type IForm06, Form06Schema, type Form06SchemaType } from 'src/types/for
 import { toast } from 'src/components/snackbar';
 import { Form, Field } from 'src/components/hook-form';
 import { TAR_DESIGNATION, TAR_VALUE } from '@units/GF-09/default';
+import { Alert } from '@mui/material';
 
 type Props = {
   currentForm06?: IForm06;
@@ -86,7 +87,7 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
     [currentForm06]
   );
 
-  const isApproved = currentForm06?.recordStatus === "APPROVED";
+  const isApproved = currentForm06?.recordStatus === "APPROVED" || currentForm06?.recordStatus === "REJECTED";
 
   const methods = useForm<Form06SchemaType>({
     resolver: zodResolver(Form06Schema),
@@ -103,6 +104,10 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
     handleSubmit,
     formState: { isSubmitting },
   } = methods;
+
+  useEffect(() => {
+    reset(defaultValues);
+  }, [currentForm06, reset, defaultValues]);
 
   const handleDrop = useCallback(
     (acceptedFiles: File[]) => {
@@ -397,10 +402,22 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
       </Stack>
     </Box>
   );
+  
+  const errorCard = (message:string) => {
+
+    if (!message) return null;
+
+    return (
+      <Alert severity="error">
+        {message}
+      </Alert>
+    );
+  }
 
   return (
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
+        {errorCard(currentForm06?.fields.rddComments || "")}
         {renderLease}
         {renderSubmittalChecklist}
         {renderFileUpload}

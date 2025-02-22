@@ -29,7 +29,10 @@
       {
         "name": "next"
       }
-    ]
+    ],
+    "paths": {
+      "@units/*": ["./src/_mock/_units/*"],
+    }
   },
   "include": [
     "next-env.d.ts",

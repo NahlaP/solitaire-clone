@@ -185,8 +185,12 @@ export function HeaderBase({
                 </Link>
               )}
 
+              <Typography variant="caption" sx={{ display: { xs: 'none', sm: 'block' } }} color="text.secondary" mr={2} fontWeight={500}>
+                {new Date().toDateString()}
+              </Typography>
+
               {/* -- Searchbar -- */}
-              {searchbar && <Searchbar data-slot="searchbar" data={data?.nav} />}
+              {/* {searchbar && <Searchbar data-slot="searchbar" data={data?.nav} />} */}
 
               {/* -- Language popover -- */}
               {localization && <LanguagePopover data-slot="localization" data={data?.langs} />}

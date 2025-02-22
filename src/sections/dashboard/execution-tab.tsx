@@ -6,7 +6,7 @@ import TableCell from "@mui/material/TableCell";
 import DATA from "@units/GF-09/FORM03.json";
 
 import { Scrollbar } from "src/components/scrollbar";
-import { TableHeadCustom } from "src/components/table";
+import { TableHeadDashboard } from 'src/components/table/table-head-dashboard';
 
 import { type IHeaderLabel } from "src/types/common";
 
@@ -18,7 +18,7 @@ export default function ExecutionTab({ headerLabels }: Props ){
   return(
     <Scrollbar>
       <Table>
-        <TableHeadCustom headLabel={headerLabels} />
+        <TableHeadDashboard headLabel={headerLabels} />
         <TableBody>
           <TableRow>
             <TableCell>14</TableCell> <TableCell>Est Early Unit Handover  / Physical Site Possession (Form 8)</TableCell><TableCell></TableCell><TableCell>{DATA.fields.earlyUnitHandoverDate}</TableCell>
