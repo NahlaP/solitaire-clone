@@ -38,3 +38,5 @@ coverage/
 
 # Next.js cache
 .cache/
+
+.vercel
