@@ -9,17 +9,24 @@ import { CustomBreadcrumbs } from "src/components/custom-breadcrumbs";
 import FORM16DATA from "@units/GF-09/FORM16.json";
 import Form16NewEditForm from '../form16-new-edit-form';
 import Chip from 'src/components/custom-chip/Chips';
+import useIsMobile from 'src/hooks/use-mobile';
 
 type Props = {
   unitId: string;
 }
 
 export function Form16EditView({ unitId }: Props) {
+
+  const isMobile = useIsMobile();
+
   return (
     <DashboardContent>
       <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
         <CustomBreadcrumbs
-          heading="FORM 16 - ARCHITECTURAL FINAL SNAG LIST"
+          heading={
+            isMobile ?
+            "FORM 16":
+            "FORM 16 - ARCHITECTURAL FINAL SNAG LIST"}
           links={[
             { name: 'Dashboard', href: paths.dashboard.root },
             { name: 'New Form 16' },

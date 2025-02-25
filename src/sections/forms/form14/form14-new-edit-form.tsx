@@ -22,6 +22,7 @@ import { Form, Field } from 'src/components/hook-form';
 import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IForm14, Form14Schema, type Form14SchemaType } from 'src/types/forms/form14';
 import { RDD_VALUE, TAR_VALUE } from '@units/GF-09/default';
+import FormInformation from '../shared/FormInformation';
 
 type Props = {
   currentForm14?: IForm14;
@@ -1030,7 +1031,7 @@ export default function Form14NewEditForm({ currentForm14, unitNo }: Props) {
   return (
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        {renderLease}
+        <FormInformation isApproved={isApproved} description="MEP INSPECTION REPORT" />
         {renderHandoverChecklist}
         {renderApprovalInspection}
         {renderActions}

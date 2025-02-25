@@ -22,6 +22,7 @@ import { Form, Field } from 'src/components/hook-form';
 import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IForm18, Form18Schema, type Form18SchemaType } from 'src/types/forms/form18';
 import { RDD_VALUE, TAR_VALUE } from '@units/GF-09/default';
+import FormInformation from '../shared/FormInformation';
 
 type Props = {
   currentForm18?: IForm18;
@@ -538,7 +539,7 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
   return (
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        {renderLease}
+        <FormInformation isApproved={isApproved} description='CLOSE-OUT DOCUMENTS LIST' />
         {renderLocalAuthorityApprovals}
         {renderTestReportChecklists}
         {renderArchAndMEPSnagReport}

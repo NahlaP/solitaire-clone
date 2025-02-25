@@ -15,8 +15,10 @@ import NotesListWidget from 'src/sections/dashboard/notes-list-widget';
 import RddFlowWidget, { RddFlowDialog } from 'src/sections/dashboard/rdd-flow-widget';
 import { Button } from '@mui/material';
 import { useRef } from 'react';
+import useIsMobile from 'src/hooks/use-mobile';
 
 export default function MainDashboardView() {
+  const isMobile = useIsMobile();
   const flowDialog = useBoolean();
   const processRef = useRef<HTMLDivElement | null>(null);
 
@@ -48,14 +50,14 @@ export default function MainDashboardView() {
             <TicketListWidget />
           </Grid>
         </Grid>
-        <Button
+        {isMobile && (<Button
           variant="contained"
           sx={{ position: 'fixed', bottom: 32, right: 16 }}
           color='primary'
           onClick={() => processRef.current?.scrollIntoView({ behavior: 'smooth' })}
         >
           Proccess Chart
-        </Button>
+        </Button>)}
       </DashboardContent>
       <RddFlowDialog open={flowDialog.value} onClose={flowDialog.onFalse} />
       

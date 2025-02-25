@@ -24,6 +24,7 @@ import { Form, Field } from 'src/components/hook-form';
 import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IForm04, Form04Schema, type Form04SchemaType } from 'src/types/forms/form04';
 import PDFViewer from 'src/components/error-card/error-card';
+import FormInformation from '../shared/FormInformation';
 
 type Props = {
   currentForm04?: IForm04;
@@ -92,8 +93,8 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
         Object.assign(file, { preview: URL.createObjectURL(file) })
       );
 
-      const currentFiles = getValues('photoReference') || [];
-      setValue('photoReference', [...currentFiles, ...newFiles], { shouldValidate: true });
+      // const currentFiles = getValues('photoReference') || [];
+      // setValue('photoReference', [...currentFiles, ...newFiles], { shouldValidate: true });
     },
     [getValues, setValue]
   );
@@ -361,10 +362,10 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
         
         {errorCard(currentForm04?.fields.rddComments || "", currentForm04?.version === 1 ? "/assets/GF09/drawings/TORYDESIGN.pdf":"")}
-        {renderLease}
-        {renderFileUpload}
+        <FormInformation isApproved={isApproved} description="CONCEPT DESIGN SUBMISSION LIST" />
+        {/* {renderFileUpload} */}
         {/* TODO - THIS IS STATIC */}
-        {/* <PDFViewer fileUrl='/assets/GF09/drawings/TORYDESIGN.pdf' /> */}
+        <PDFViewer fileUrl='/assets/GF09/drawings/TORYDESIGN.pdf' />
         {renderSubmittalChecklist}
         {renderTARRequest}
         {renderRDDComments}

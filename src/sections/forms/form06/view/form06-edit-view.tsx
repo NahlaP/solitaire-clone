@@ -15,6 +15,7 @@ import Chip from 'src/components/custom-chip/Chips';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import VersionList, { IVersionList } from 'src/components/version-list/version-list';
+import useIsMobile from 'src/hooks/use-mobile';
 
 const versions:IVersionList[] = [
   { version: 'RR1', submitted: '01/15/2022', reviewed:"01/16/2021", status: 'REJECTED', link: "/forms/form06/GF09/edit?version=1" },
@@ -28,6 +29,8 @@ type Props = {
 
 export function Form06EditView({ unitId }: Props) {
 
+  const isMobile = useIsMobile();
+
   const searchParams = useSearchParams();
   const version = searchParams.get('version');
   const [versionSheet,setVersionSheet] = useState<boolean>(false);
@@ -38,7 +41,11 @@ export function Form06EditView({ unitId }: Props) {
     <DashboardContent>
       <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
         <CustomBreadcrumbs
-          heading="FORM 06 - MEP DETAIL DESIGN SUBMISSION LIST"
+          heading={
+            isMobile ?
+            "FORM 06":
+            "FORM 06 - MEP DETAIL DESIGN SUBMISSION LIST"
+          }
           links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'New Form 06' }]}
           sx={{ mb: { xs: 3, md: 5 } }}
           action={<Chip type={currentForm06.recordStatus === "APPROVED" ? "success":"error"} message={currentForm06.recordStatus} />}

@@ -24,6 +24,7 @@ import { SetFormDefaultValues } from 'src/types/forms/form';
 import { IForm05, Form05Schema, type Form05SchemaType } from 'src/types/forms/form05-combined';
 import PDFViewer from 'src/components/error-card/error-card';
 import { Alert } from '@mui/material';
+import FormInformation from '../shared/FormInformation';
 // import { type IForm05, Form05Schema, type Form05SchemaType } from 'src/types/forms/form05';
 
 type Props = {
@@ -704,7 +705,7 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
         {errorCard(currentForm05?.fields.rddComments || "")}
-        {renderLease}
+        <FormInformation isApproved={isApproved} description="ARCHITECTURAL DETAIL DESIGN SUBMISSION LIST" />
         {/* {renderFileUpload} */}
         <PDFViewer fileUrl='/assets/GF09/drawings/TORYARCH.pdf' />
         {renderSubmittalChecklist}

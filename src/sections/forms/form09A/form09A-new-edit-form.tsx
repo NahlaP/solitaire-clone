@@ -24,6 +24,7 @@ import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IForm09A, Form09ASchema, type Form09ASchemaType } from 'src/types/forms/form09A';
 import UploadFile from '../shared/UploadFile';
 import { RDD_VALUE } from '@units/GF-09/default';
+import FormInformation from '../shared/FormInformation';
 
 type Props = {
   currentForm09A?: IForm09A;
@@ -210,7 +211,7 @@ export default function Form09ANewEditForm({ currentForm09A, unitNo }: Props) {
   return (
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        {renderLease}
+      <FormInformation isApproved={isApproved} description="SITE MOBILIZATION NOC NOTIFICATION" />
         {renderNOC}
         <UploadFile
           name='fields.uploadFile'

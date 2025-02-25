@@ -21,6 +21,7 @@ import { useRouter } from 'src/routes/hooks';
 // components
 import { toast } from 'src/components/snackbar';
 import { Form, Field } from 'src/components/hook-form';
+import FormInformation from '../shared/FormInformation';
 
 type Props = {
   currentFormHGR?: IFormHGR;
@@ -169,7 +170,7 @@ export default function FormHGRNewEditForm({ currentFormHGR, unitNo }: Props) {
   return (
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        {renderLease}
+        <FormInformation isApproved description="HOARDING GRAPHICS REMOVAL" />
         {renderHoardingGraphics}
         {renderRDDComments}
         {renderActions}

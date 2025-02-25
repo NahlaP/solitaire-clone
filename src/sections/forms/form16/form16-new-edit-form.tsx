@@ -37,6 +37,7 @@ import { photoReferenceModel, type IForm16 } from 'src/types/forms/form16';
 
 import { RDD_VALUE, TAR_VALUE } from '@units/GF-09/default';
 import NewItemDialog from './form16-new-item-dialog';
+import useIsMobile from 'src/hooks/use-mobile';
 
 const SNAG_LIST_MOCK = [
   {
@@ -110,6 +111,7 @@ type Props = {
 };
 
 export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
+  const isMobile = useIsMobile();
   const confirmDeleteRows = useBoolean();
   const addEditSnagList = useBoolean();
   const [selectedRowIds, setSelectedRowIds] = useState<GridRowSelectionModel>([]);
@@ -346,7 +348,7 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
       <Form methods={methods} onSubmit={onSubmit}>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
           <Card>
-            <CardHeader title="Unit Details" sx={{ mb: 3 }} />
+            <CardHeader title="Unit Details" subheader={isMobile && "ARCHITECTURAL FINAL SNAG LISTT"} sx={{ mb: 3 }} />
             <Divider />
             {renderUnitDetails}
             <Divider sx={{ borderStyle: 'dashed' }} />

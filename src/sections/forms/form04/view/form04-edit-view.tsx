@@ -15,6 +15,7 @@ import FORM04DATAV2 from "@units/GF-09/FORM04/FORM04_v2.json";
 import Chip from 'src/components/custom-chip/Chips';
 import VersionList, { IVersionList } from 'src/components/version-list/version-list';
 import { useSearchParams } from 'next/navigation';
+import useIsMobile from 'src/hooks/use-mobile';
 
 type Props = {
   unitId: string;
@@ -27,6 +28,8 @@ const versions:IVersionList[] = [
 ];
 
 export function Form04EditView ({unitId}: Props){
+
+  const isMobile = useIsMobile();
 
   
   const [versionList, setVersionList] = useState(false);
@@ -41,7 +44,11 @@ export function Form04EditView ({unitId}: Props){
     <DashboardContent>
       <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
         <CustomBreadcrumbs  
-          heading="FORM 04 - CONCEPT DESIGN SUBMISSION LIST"
+          heading={
+            isMobile ?
+            "FORM 04":
+            "FORM 04 - CONCEPT DESIGN SUBMISSION LIST"
+          }
           links={[
             { name: 'Dashboard', href: paths.dashboard.root },
             { name: 'New Form 04' },

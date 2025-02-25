@@ -25,6 +25,7 @@ import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IForm10, Form10Schema, type Form10SchemaType } from 'src/types/forms/form10';
 import { Grid } from '@mui/material';
 import Form10Status from './component/form10-status';
+import FormInformation from '../shared/FormInformation';
 
 type Props = {
   currentForm10?: IForm10;
@@ -353,7 +354,7 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
   return (
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        {renderLease}
+        <FormInformation isApproved={isApproved} description="WORK INSPECTION REQUEST" />
         {renderInspectionChecklist}
         {renderTARRequest}
         {renderRDDEndorsement}
