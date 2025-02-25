@@ -78,6 +78,7 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
     reset,
     handleSubmit,
     setValue,
+    getValues,
     formState: { isSubmitting },
   } = methods;
 
@@ -87,15 +88,14 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
 
   const handleDrop = useCallback(
     (acceptedFiles: File[]) => {
-      const file = acceptedFiles[0];
+      const newFiles = acceptedFiles.map(file =>
+        Object.assign(file, { preview: URL.createObjectURL(file) })
+      );
 
-      const newFile = Object.assign(file, { preview: URL.createObjectURL(file) });
-
-      if (file) {
-        setValue('fields.file', newFile as any, { shouldValidate: true });
-      }
+      const currentFiles = getValues('photoReference') || [];
+      setValue('photoReference', [...currentFiles, ...newFiles], { shouldValidate: true });
     },
-    [setValue]
+    [getValues, setValue]
   );
 
   const handleRemoveFile = useCallback(() => {
@@ -146,7 +146,9 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
 
       <Field.Upload
         name="photoReference"
+        // disabled
         multiple
+        // helperText="Accepted file types: pdf, jpg, jpeg, png"  
         maxSize={3145728}
         onDrop={handleDrop}
         onDelete={handleRemoveFile}
@@ -360,9 +362,9 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
         
         {errorCard(currentForm04?.fields.rddComments || "", currentForm04?.version === 1 ? "/assets/GF09/drawings/TORYDESIGN.pdf":"")}
         {renderLease}
-        {/* {renderFileUpload} */}
+        {renderFileUpload}
         {/* TODO - THIS IS STATIC */}
-        <PDFViewer fileUrl='/assets/GF09/drawings/TORYDESIGN.pdf' />
+        {/* <PDFViewer fileUrl='/assets/GF09/drawings/TORYDESIGN.pdf' /> */}
         {renderSubmittalChecklist}
         {renderTARRequest}
         {renderRDDComments}
