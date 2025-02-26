@@ -10,7 +10,7 @@ export const _account = [
     href: '/',
     icon: <Iconify icon="solar:home-angle-bold-duotone" />,
   },
-  {
+  /* {
     label: 'Profile',
     href: '#',
     icon: (
@@ -60,7 +60,7 @@ export const _account = [
     label: 'Security',
     href: '#',
     icon: <Iconify icon="solar:shield-keyhole-bold-duotone" />,
-  },
+  }, */
   {
     label: 'Account settings',
     href: '#',
