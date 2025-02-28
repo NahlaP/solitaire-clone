@@ -10,7 +10,7 @@ import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
 import CardHeader from '@mui/material/CardHeader';
 import LoadingButton from '@mui/lab/LoadingButton';
-import { Alert, Link } from '@mui/material';
+import { Alert, CardContent, Link } from '@mui/material';
 
 // routes
 import { paths } from 'src/routes/paths';
@@ -163,15 +163,16 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
     <Card>
       <CardHeader title="CONCEPT DESIGN UPLOAD" sx={{ mb: 3 }} />
       <Divider />
-
-      <Field.Upload
-        name="photoReference"
-        disabled
-        multiple
-        maxSize={3145728}
-        onDrop={handleDrop}
-        onDelete={handleRemoveFile}
-      />
+      <Stack spacing={3} sx={{ px: 3 }}>
+        <Field.Upload
+          name="photoReference"
+          disabled
+          multiple
+          maxSize={3145728}
+          onDrop={handleDrop}
+          onDelete={handleRemoveFile}
+        />
+      </Stack>
     </Card>
   );
 

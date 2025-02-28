@@ -224,15 +224,17 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
     <Card>
       <CardHeader title="ARCHITECTURAL DETAIL DESIGN UPLOAD" sx={{ mb: 3 }} />
       <Divider />
+      <Box sx={{ px: 3 }}>
 
-      <Field.Upload
-        name="photoReference"
-        multiple
-        disabled={isApproved}
-        maxSize={3145728}
-        onDrop={handleDrop}
-        onDelete={handleRemoveFile}
-      />
+        <Field.Upload
+          name="photoReference"
+          multiple
+          disabled={isApproved}
+          maxSize={3145728}
+          onDrop={handleDrop}
+          onDelete={handleRemoveFile}
+          />
+      </Box>
     </Card>
   );
 
