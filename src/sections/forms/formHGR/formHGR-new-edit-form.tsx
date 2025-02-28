@@ -1,7 +1,7 @@
 import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IFormHGR, FormHGRSchema, type FormHGRSchemaType } from 'src/types/forms/formHGR';
 
-import { useMemo, useCallback } from 'react';
+import { useMemo, useCallback, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -22,6 +22,7 @@ import { useRouter } from 'src/routes/hooks';
 import { toast } from 'src/components/snackbar';
 import { Form, Field } from 'src/components/hook-form';
 import FormInformation from '../shared/FormInformation';
+import { getFiles } from 'src/utils/get-files';
 
 type Props = {
   currentFormHGR?: IFormHGR;
@@ -55,8 +56,29 @@ export default function FormHGRNewEditForm({ currentFormHGR, unitNo }: Props) {
     setValue,
     control,
     handleSubmit,
+    getValues,
     formState: { isSubmitting },
   } = methods;
+  
+  const fetchFiles = async () => {
+
+    if (currentFormHGR) {
+      const files = await getFiles([
+        getValues().fields.photoReference
+      ]);
+
+      if (Array.isArray(files)) {
+        // @ts-ignore
+        setValue('photoReference', files);
+      } 
+
+    }
+
+  }
+
+  useEffect(() => {
+    fetchFiles();
+  }, []);
 
   const onSubmit = handleSubmit(async (data) => {
     try {
@@ -126,21 +148,22 @@ export default function FormHGRNewEditForm({ currentFormHGR, unitNo }: Props) {
 
         <Stack spacing={1.5}>
           <Typography variant="subtitle2">Photo Reference</Typography>
-          {!currentFormHGR &&<Field.Upload
+          <Field.Upload
             name="photoReference"
             multiple
             maxSize={3145728}
+            disabled
             onDrop={handleDrop}
             onDelete={handleRemoveFile}
-          />}
-          {currentFormHGR && (
+          />
+          {/* {currentFormHGR && (
             <iframe
               title="Photo Reference"
               src={currentFormHGR?.fields.photoReference + "#toolbar=0"}
               width="100%"
               height="500"
             />
-          )}
+          )} */}
         </Stack>
       </Stack>
     </Card>

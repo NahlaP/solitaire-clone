@@ -1768,7 +1768,7 @@ const SvgComponent = (props: Props) => (
           }}
         />
       </g>
-      <g id="P3.form09a" style={{cursor: "pointer"}} onClick={props.onClick} transform="matrix(0.99842,0,0,1,1412.7,389.409)">
+      <g id="P3.form09A" style={{cursor: "pointer"}} onClick={props.onClick} transform="matrix(0.99842,0,0,1,1412.7,389.409)">
         <g
           id="P3.form09a.box"
           transform="matrix(0.807476,0,0,1.4353,-368.375,-229.185)"

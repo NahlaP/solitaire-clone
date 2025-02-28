@@ -25,7 +25,12 @@ import { IForm05, Form05Schema, type Form05SchemaType } from 'src/types/forms/fo
 import PDFViewer from 'src/components/error-card/error-card';
 import { Alert } from '@mui/material';
 import FormInformation from '../shared/FormInformation';
+import { getFiles } from 'src/utils/get-files';
 // import { type IForm05, Form05Schema, type Form05SchemaType } from 'src/types/forms/form05';
+
+const FILES = [
+  '/assets/GF09/drawings/TORYARCH.pdf'
+];
 
 type Props = {
   currentForm05?: IForm05;
@@ -145,8 +150,20 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
     formState: { isSubmitting },
   } = methods;
 
+  const fetchFiles = async () => {
+
+    const files = await getFiles(FILES);
+
+    if (Array.isArray(files)) {
+      // @ts-ignore
+      setValue('photoReference', files);
+    }
+
+  }
+
   useEffect(() => {
     reset(defaultValues);
+    fetchFiles();
   }, [currentForm05, reset, defaultValues]);
 
   const handleDrop = useCallback(
@@ -211,6 +228,7 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
       <Field.Upload
         name="photoReference"
         multiple
+        disabled={isApproved}
         maxSize={3145728}
         onDrop={handleDrop}
         onDelete={handleRemoveFile}
@@ -706,8 +724,8 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
         {errorCard(currentForm05?.fields.rddComments || "")}
         <FormInformation isApproved={isApproved} description="ARCHITECTURAL DETAIL DESIGN SUBMISSION LIST" />
-        {/* {renderFileUpload} */}
-        <PDFViewer fileUrl='/assets/GF09/drawings/TORYARCH.pdf' />
+        {renderFileUpload}
+        {/* <PDFViewer fileUrl='/assets/GF09/drawings/TORYARCH.pdf' /> */}
         {renderSubmittalChecklist}
         {renderSubmittalChecklistA}
         {renderTARRequest}

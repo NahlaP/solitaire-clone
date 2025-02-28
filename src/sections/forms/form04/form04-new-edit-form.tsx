@@ -25,11 +25,16 @@ import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IForm04, Form04Schema, type Form04SchemaType } from 'src/types/forms/form04';
 import PDFViewer from 'src/components/error-card/error-card';
 import FormInformation from '../shared/FormInformation';
+import { getFiles } from 'src/utils/get-files';
 
 type Props = {
   currentForm04?: IForm04;
   unitNo?: string;
 };
+
+const FILES = [
+  "/assets/GF09/drawings/TORYDESIGN.pdf"
+];
 
 export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
   const defaultValues = useMemo(
@@ -83,10 +88,24 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
     formState: { isSubmitting },
   } = methods;
 
+  const fetchFiles = async () => {
+
+    const files = await getFiles(FILES);
+
+    if (Array.isArray(files)) {
+      // @ts-ignore
+      setValue('photoReference', files);
+    }
+
+  }
+
   useEffect(() => {
     reset(defaultValues);
-  }, [currentForm04, reset, defaultValues]);
 
+    fetchFiles();
+
+  }, [currentForm04, reset, defaultValues]);
+  
   const handleDrop = useCallback(
     (acceptedFiles: File[]) => {
       const newFiles = acceptedFiles.map(file =>
@@ -147,9 +166,8 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
 
       <Field.Upload
         name="photoReference"
-        // disabled
+        disabled
         multiple
-        // helperText="Accepted file types: pdf, jpg, jpeg, png"  
         maxSize={3145728}
         onDrop={handleDrop}
         onDelete={handleRemoveFile}
@@ -363,9 +381,9 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
         
         {errorCard(currentForm04?.fields.rddComments || "", currentForm04?.version === 1 ? "/assets/GF09/drawings/TORYDESIGN.pdf":"")}
         <FormInformation isApproved={isApproved} description="CONCEPT DESIGN SUBMISSION LIST" />
-        {/* {renderFileUpload} */}
+        {renderFileUpload}
         {/* TODO - THIS IS STATIC */}
-        <PDFViewer fileUrl='/assets/GF09/drawings/TORYDESIGN.pdf' />
+        {/* <PDFViewer fileUrl='/assets/GF09/drawings/TORYDESIGN.pdf' /> */}
         {renderSubmittalChecklist}
         {renderTARRequest}
         {renderRDDComments}
