@@ -38,45 +38,38 @@ export default function NewNotesDialog({ open, onClose, onSave, currentNote }: P
   } = methods;
 
   const handleSubmitNote = (data: { text: string }) => {
+    const cleanText =
+      new DOMParser().parseFromString(data.text, 'text/html').body.textContent || '';
     const newNote = {
       id: currentNote?.id || Date.now(),
-      text: data.text,
+      text: cleanText,
       date: new Date().toLocaleDateString(),
     };
     onSave(newNote);
   };
 
   return (
-    <Form methods={methods} onSubmit={handleSubmit(handleSubmitNote)}>
+    <>
       <Dialog fullWidth maxWidth="md" open={open} onClose={onClose}>
-        <DialogTitle> New Note </DialogTitle>
-        <DialogContent dividers>
-          <Stack spacing={3}>
-            <Box
-              columnGap={2}
-              rowGap={3}
-              display="grid"
-              gridTemplateColumns={{
-                xs: 'repeat(1, 1fr)',
-                md: 'repeat(3, 1fr)',
-              }}
-            >
-              <Field.DatePicker name="fields.Note.date" label="Date" />
-            </Box>
-            <Stack spacing={1.5}>
-              <Field.Editor name="text" sx={{ color: 'text.secondary', textAlign: 'justify' }} />
+        <Form methods={methods} onSubmit={handleSubmit(handleSubmitNote)}>
+          <DialogTitle> New Note </DialogTitle>
+          <DialogContent dividers>
+            <Stack spacing={3}>
+              <Stack spacing={1.5}>
+                <Field.Editor name="text" sx={{ color: 'text.secondary', textAlign: 'justify' }} />
+              </Stack>
             </Stack>
-          </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button color="inherit" variant="outlined" onClick={onClose}>
-            Cancel
-          </Button>
-          <LoadingButton type="submit" variant="contained" loading={isSubmitting}>
-            Add
-          </LoadingButton>
-        </DialogActions>
+          </DialogContent>
+          <DialogActions>
+            <Button color="inherit" variant="outlined" onClick={onClose}>
+              Cancel
+            </Button>
+            <LoadingButton type="submit" variant="contained" loading={isSubmitting}>
+              Add
+            </LoadingButton>
+          </DialogActions>
+        </Form>
       </Dialog>
-    </Form>
+    </>
   );
 }

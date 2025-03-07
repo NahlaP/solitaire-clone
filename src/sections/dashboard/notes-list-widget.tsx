@@ -82,7 +82,12 @@ export default function NotesListWidget() {
               <TableHeadCustom headLabel={NOTES_LIST} />
               <TableBody>
                 {notesData.map((note) => (
-                  <TableRow key={note.id}>
+                  <TableRow
+                    key={note.id}
+                    hover
+                    onClick={() => handleOpenDialog(note)}
+                    sx={{ cursor: 'pointer' }}
+                  >
                     <TableCell>{note.text}</TableCell>
                     <TableCell>{note.date}</TableCell>
                     <TableCell sx={{ display: 'flex', justifyContent: 'flex-end' }}>
