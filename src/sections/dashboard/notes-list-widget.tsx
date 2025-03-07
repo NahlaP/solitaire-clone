@@ -21,7 +21,8 @@ import { usePopover, CustomPopover } from 'src/components/custom-popover';
 import { useBoolean } from 'src/hooks/use-boolean';
 
 import NewNotesDialog from 'src/sections/dashboard/new-note-dialog';
-import EditNotesDialog from 'src/sections/dashboard/noteSample';
+
+import { INotes, type Note } from 'src/types/notes';
 
 const NOTES_LIST = [
   { id: 'note', label: 'Note' },
@@ -29,19 +30,36 @@ const NOTES_LIST = [
   { id: 'actions', label: '' },
 ];
 
-const notesData = [
-  { text: 'Lorem Ipsum Dolor', date: '02/18/2025' },
-  { text: 'Lorem Ipsum Dolor', date: '02/10/2025' },
-  { text: 'Lorem Ipsum Dolor', date: '02/10/2025' },
-];
-
 export default function NotesListWidget() {
-  const confirm = useBoolean();
+  const [notesData, setNotesData] = useState<Note[]>([]);
+  const [currentNote, setCurrentNote] = useState<Note | null>(null);
 
   const popover = usePopover();
-
   const addNotesList = useBoolean();
-  const addEditNotesList = useBoolean();
+
+  const handleAddNote = (note: Note) => {
+    setNotesData((prev) => {
+      const updatedNotes = [...prev, note];
+      return updatedNotes;
+    });
+    addNotesList.onFalse();
+  };
+
+  const handleEditNote = (note: Note) => {
+    setNotesData((prev) => prev.map((n) => (n.id === note.id ? note : n)));
+    addNotesList.onFalse();
+    setCurrentNote(null);
+  };
+
+  const handleDeleteNote = (id: number) => {
+    setNotesData((prev) => prev.filter((note) => note.id !== id));
+    popover.onClose();
+  };
+
+  const handleOpenDialog = (note: Note | null = null) => {
+    setCurrentNote(note);
+    addNotesList.onTrue();
+  };
 
   return (
     <>
@@ -50,7 +68,10 @@ export default function NotesListWidget() {
           title="Notes"
           sx={{ mb: 3 }}
           action={
-            <Button startIcon={<Iconify icon="mingcute:add-line" />} onClick={addNotesList.onTrue}>
+            <Button
+              startIcon={<Iconify icon="mingcute:add-line" />}
+              onClick={() => handleOpenDialog()}
+            >
               New Note
             </Button>
           }
@@ -60,17 +81,44 @@ export default function NotesListWidget() {
             <Table>
               <TableHeadCustom headLabel={NOTES_LIST} />
               <TableBody>
-                {notesData.map((note, index) => (
-                  <TableRow key={index}>
+                {notesData.map((note) => (
+                  <TableRow key={note.id}>
                     <TableCell>{note.text}</TableCell>
                     <TableCell>{note.date}</TableCell>
                     <TableCell sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                       <IconButton
                         color={popover.open ? 'inherit' : 'default'}
-                        onClick={popover.onOpen}
+                        onClick={(e) => popover.onOpen(e)}
                       >
                         <Iconify icon="eva:more-vertical-fill" />
                       </IconButton>
+                      <CustomPopover
+                        open={popover.open}
+                        anchorEl={popover.anchorEl}
+                        onClose={popover.onClose}
+                      >
+                        <MenuList>
+                          <MenuItem
+                            onClick={() => {
+                              handleOpenDialog(note);
+                              popover.onClose();
+                            }}
+                          >
+                            <Iconify icon="solar:eye-bold" />
+                            Edit
+                          </MenuItem>
+
+                          <Divider sx={{ borderStyle: 'dashed' }} />
+
+                          <MenuItem
+                            sx={{ color: 'error.main' }}
+                            onClick={() => handleDeleteNote(note.id)}
+                          >
+                            <Iconify icon="solar:trash-bin-trash-bold" />
+                            Delete
+                          </MenuItem>
+                        </MenuList>
+                      </CustomPopover>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -79,28 +127,12 @@ export default function NotesListWidget() {
           </Scrollbar>
         </TableContainer>
       </Card>
-      <CustomPopover
-        open={popover.open}
-        anchorEl={popover.anchorEl}
-        onClose={popover.onClose}
-        slotProps={{ arrow: { placement: 'right-top' } }}
-      >
-        <MenuList>
-          <MenuItem onClick={addEditNotesList.onTrue}>
-            <Iconify icon="solar:eye-bold" />
-            Edit
-          </MenuItem>
-
-          <Divider sx={{ borderStyle: 'dashed' }} />
-
-          <MenuItem sx={{ color: 'error.main' }}>
-            <Iconify icon="solar:trash-bin-trash-bold" />
-            Delete
-          </MenuItem>
-        </MenuList>
-      </CustomPopover>
-      <NewNotesDialog open={addNotesList.value} onClose={addNotesList.onFalse} />
-      <EditNotesDialog open={addEditNotesList.value} onClose={addEditNotesList.onFalse} />
+      <NewNotesDialog
+        open={addNotesList.value}
+        onClose={addNotesList.onFalse}
+        onSave={currentNote ? handleEditNote : handleAddNote}
+        currentNote={currentNote}
+      />
     </>
   );
 }
