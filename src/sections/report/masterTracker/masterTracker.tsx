@@ -10,6 +10,7 @@ import {
   TableRow,
   TablePagination,
   styled,
+  IconButton,
 } from '@mui/material';
 import { useState, type ReactElement, useRef } from 'react';
 import React from 'react';
@@ -863,9 +864,9 @@ export default function MasterTrackerReport() {
         sx={{ mb: { xs: 3, md: 5 } }}
       >
         <Typography variant="h4">Master Tracker</Typography>
-        <Button variant="contained" startIcon={<Iconify icon="mingcute:fullscreen-line" />}>
-          Full Screen
-        </Button>
+        <IconButton onClick={() => {}}>
+          <Iconify icon="eva:expand-outline" width={20} />
+        </IconButton>
       </Stack>
       <Paper sx={{ width: '100%', overflow: 'hidden' }}>
         <TableContainer sx={{ maxHeight: 600 }}>
