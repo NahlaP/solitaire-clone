@@ -42,7 +42,7 @@ export default function UnitListWidget(){
                   }}
                   bgcolor={index === 0 ? "rgba(0,0,0,0.05)":undefined}
                 >
-                  <Link color='inherit' sx={{ cursor: 'pointer', pr:1}} > {item.shop} ({item.unit}) </Link>
+                  <Link color='inherit' sx={{ cursor: 'pointer', pr:1, fontSize: "14px"}} > {item.shop} ({item.unit}) </Link>
                 </Box>
               ))}
 

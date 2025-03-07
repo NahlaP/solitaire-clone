@@ -13,6 +13,7 @@ const icon = (name: string) => (
 );
 
 const ICONS = {
+  home: icon('ic-home'),
   job: icon('ic-job'),
   blog: icon('ic-blog'),
   chat: icon('ic-chat'),
@@ -50,8 +51,8 @@ export const navData = [
   {
     subheader: 'Overview',
     items: [
-      { title: 'Dashboard', path: paths.dashboard.root, icon: ICONS.dashboard },
-      { title: 'Master Tracker', path: '/report/masterTracker', icon: ICONS.analytics },
+      { title: 'Dashboard', path: paths.dashboard.root, icon: ICONS.home },
+      { title: 'Master Tracker', path: '/report/masterTracker', icon: ICONS.calendar },
     ],
   },
 

@@ -10,6 +10,7 @@ import { Label } from 'src/components/label';
 import {Iconify} from "src/components/iconify";
 import {Scrollbar} from "src/components/scrollbar";
 import { Typography } from '@mui/material';
+import useIsMobile from 'src/hooks/use-mobile';
 
 const TASKS = [
     // {unit: 'GF#01', form: 'FORM#02', task: 'Submit Tar, Designer and Contractor Appointment Approval', status: 'new'},
@@ -19,6 +20,9 @@ const TASKS = [
 ]
 
 export default function TaskListWidget(){
+
+    const isMobile = useIsMobile();
+
     return (
       <Card sx={{minHeight: 300}}>
             <CardHeader
@@ -26,7 +30,7 @@ export default function TaskListWidget(){
               subheader="You have 0 Tasks"
               sx={{ mb: 3 }}
               action={
-                <Button endIcon={<Iconify icon="eva:arrow-ios-forward-fill" width={18} sx={{ ml: -0.5 }} />}>View All</Button>
+                !isMobile && <Button endIcon={<Iconify icon="eva:arrow-ios-forward-fill" width={18} sx={{ ml: -0.5 }} />}>View All</Button>
               }
             />
 
@@ -59,7 +63,7 @@ export default function TaskListWidget(){
                         </Box>
                   ))} */}
 
-                  <Typography variant="subtitle1" align="center" justifySelf={"center"}>
+                  <Typography variant="subtitle2" align="center" justifySelf={"center"}>
                     No tasks available
                   </Typography>
 

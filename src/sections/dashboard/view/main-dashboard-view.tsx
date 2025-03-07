@@ -26,11 +26,11 @@ export default function MainDashboardView() {
     <>
       <DashboardContent>
         <Grid container spacing={3} disableEqualOverflow>
-          <Grid xs={12} md={4}>
+          <Grid xs={6} md={4}>
             <UnitListWidget />
           </Grid>
 
-          <Grid xs={12} md={8}>
+          <Grid xs={6} md={8}>
             <TaskListWidget />
           </Grid>
 
