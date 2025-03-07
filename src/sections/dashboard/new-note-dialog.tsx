@@ -14,6 +14,7 @@ import { Box } from '@mui/material';
 
 // components
 import { Form, Field } from 'src/components/hook-form';
+import { Iconify } from 'src/components/iconify';
 
 import { type Note } from 'src/types/notes';
 
@@ -21,10 +22,11 @@ type Props = {
   open: boolean;
   onClose: VoidFunction;
   onSave: (note: Note) => void;
+  onDelete?: (id: number) => void;
   currentNote: Note | null;
 };
 
-export default function NewNotesDialog({ open, onClose, onSave, currentNote }: Props) {
+export default function NewNotesDialog({ open, onClose, onSave, onDelete, currentNote }: Props) {
   const methods = useForm<{ text: string }>({
     defaultValues: {
       text: currentNote?.text || '',
@@ -61,11 +63,21 @@ export default function NewNotesDialog({ open, onClose, onSave, currentNote }: P
             </Stack>
           </DialogContent>
           <DialogActions>
+            {currentNote && (
+              <Button
+                color="error"
+                variant="outlined"
+                onClick={() => onDelete && currentNote.id && onDelete(currentNote.id)}
+              >
+                <Iconify icon="solar:trash-bin-trash-bold" />
+                Delete
+              </Button>
+            )}
             <Button color="inherit" variant="outlined" onClick={onClose}>
               Cancel
             </Button>
             <LoadingButton type="submit" variant="contained" loading={isSubmitting}>
-              Add
+              {currentNote ? 'Save' : 'Add'}
             </LoadingButton>
           </DialogActions>
         </Form>

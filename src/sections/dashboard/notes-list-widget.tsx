@@ -27,7 +27,6 @@ import { INotes, type Note } from 'src/types/notes';
 const NOTES_LIST = [
   { id: 'note', label: 'Note' },
   { id: 'date', label: 'Date' },
-  { id: 'actions', label: '' },
 ];
 
 export default function NotesListWidget() {
@@ -90,14 +89,14 @@ export default function NotesListWidget() {
                   >
                     <TableCell>{note.text}</TableCell>
                     <TableCell>{note.date}</TableCell>
-                    <TableCell sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                    {/* <TableCell sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                       <IconButton
                         color={popover.open ? 'inherit' : 'default'}
                         onClick={(e) => popover.onOpen(e)}
                       >
                         <Iconify icon="eva:more-vertical-fill" />
                       </IconButton>
-                      <CustomPopover
+                       <CustomPopover
                         open={popover.open}
                         anchorEl={popover.anchorEl}
                         onClose={popover.onClose}
@@ -123,8 +122,8 @@ export default function NotesListWidget() {
                             Delete
                           </MenuItem>
                         </MenuList>
-                      </CustomPopover>
-                    </TableCell>
+                      </CustomPopover> 
+                    </TableCell> */}
                   </TableRow>
                 ))}
               </TableBody>
@@ -136,6 +135,14 @@ export default function NotesListWidget() {
         open={addNotesList.value}
         onClose={addNotesList.onFalse}
         onSave={currentNote ? handleEditNote : handleAddNote}
+        onDelete={
+          currentNote
+            ? () => {
+                handleDeleteNote(currentNote.id);
+                addNotesList.onFalse();
+              }
+            : undefined
+        }
         currentNote={currentNote}
       />
     </>
