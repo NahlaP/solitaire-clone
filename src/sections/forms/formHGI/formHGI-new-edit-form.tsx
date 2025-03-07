@@ -1,7 +1,7 @@
 import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IFormHGI, FormHGISchema, type FormHGISchemaType } from 'src/types/forms/formHGI';
 
-import { useMemo, useCallback } from 'react';
+import { useMemo, useCallback, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -21,11 +21,16 @@ import { useRouter } from 'src/routes/hooks';
 // components
 import { toast } from 'src/components/snackbar';
 import { Form, Field } from 'src/components/hook-form';
+import { getFiles } from 'src/utils/get-files';
 
 type Props = {
   currentFormHGI?: IFormHGI;
   unitNo?: string;
 };
+
+const FILES:string[] = [
+
+];
 
 export default function FormHGINewEditForm({ currentFormHGI, unitNo }: Props) {
   const defaultValues = useMemo(
@@ -53,9 +58,27 @@ export default function FormHGINewEditForm({ currentFormHGI, unitNo }: Props) {
     watch,
     setValue,
     control,
+    getValues,
     handleSubmit,
     formState: { isSubmitting },
   } = methods;
+
+  const fetchFiles = async () => {
+
+    const files = await getFiles([
+      getValues().fields.photoReference
+    ]);
+
+    if (Array.isArray(files)) {
+      // @ts-ignore
+      setValue('photoReference', files);
+    }
+
+  }
+
+  useEffect(() => {
+    fetchFiles();
+  },[])
 
   const onSubmit = handleSubmit(async (data) => {
     try {
@@ -125,22 +148,23 @@ export default function FormHGINewEditForm({ currentFormHGI, unitNo }: Props) {
 
         <Stack spacing={1.5}>
           <Typography variant="subtitle2">Photo Reference</Typography>
-          {!currentFormHGI && <Field.Upload
+          <Field.Upload
             name="photoReference"
             multiple
+            disabled
             maxSize={3145728}
             onDrop={handleDrop}
             onDelete={handleRemoveFile}
-          />}
+          />
           
-          {currentFormHGI && (
+          {/* {currentFormHGI && (
             <iframe
               title="Photo Reference"
               src={currentFormHGI?.fields.photoReference + "#toolbar=0"}
               width="100%"
               height="500"
             />
-          )}
+          )} */}
         </Stack>
       </Stack>
     </Card>

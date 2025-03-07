@@ -1,7 +1,7 @@
 import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IFormHGP, FormHGPSchema, type FormHGPSchemaType } from 'src/types/forms/formHGP';
 
-import { useMemo, useCallback } from 'react';
+import { useMemo, useCallback, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -21,6 +21,12 @@ import { useRouter } from 'src/routes/hooks';
 // components
 import { toast } from 'src/components/snackbar';
 import { Form, Field } from 'src/components/hook-form';
+import FormInformation from '../shared/FormInformation';
+import { getFiles } from 'src/utils/get-files';
+
+const FILES = [
+
+];
 
 type Props = {
   currentFormHGP?: IFormHGP;
@@ -51,11 +57,32 @@ export default function FormHGPNewEditForm({ currentFormHGP, unitNo }: Props) {
   const {
     reset,
     watch,
+    getValues,
     setValue,
     control,
     handleSubmit,
     formState: { isSubmitting },
   } = methods;
+
+  const fetchFiles = async () => {
+
+    if (currentFormHGP) {
+      const files = await getFiles([
+        getValues().fields.photoReference
+      ]);
+
+      if (Array.isArray(files)) {
+        // @ts-ignore
+        setValue('photoReference', files);
+      } 
+
+    }
+
+  }
+
+  useEffect(() => {
+    fetchFiles();
+  }, []);
 
   const onSubmit = handleSubmit(async (data) => {
     try {
@@ -132,22 +159,23 @@ export default function FormHGPNewEditForm({ currentFormHGP, unitNo }: Props) {
 
         <Stack spacing={1.5}>
           <Typography variant="subtitle2">Photo Reference</Typography>
-          {!currentFormHGP && <Field.Upload
+          <Field.Upload
             name="photoReference"
             multiple
+            disabled
             maxSize={3145728}
             onDrop={handleDrop}
             onDelete={handleRemoveFile}
-          />}
+          />
 
-          {currentFormHGP && (
+          {/* {currentFormHGP && (
             <iframe
               title="Photo Reference"
               src={currentFormHGP?.fields.photoReference + "#toolbar=0"}
               width="100%"
               height="500"
             />
-          )}
+          )} */}
         </Stack>
       </Stack>
     </Card>
@@ -177,7 +205,7 @@ export default function FormHGPNewEditForm({ currentFormHGP, unitNo }: Props) {
   return (
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        {renderLease}
+        <FormInformation isApproved description="HOARDING GRAPHICS AND PAYMENT" />
         {renderHoardingGraphics}
         {renderRDDComments}
         {renderActions}

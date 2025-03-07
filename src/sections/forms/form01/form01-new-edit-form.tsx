@@ -18,6 +18,8 @@ import { Form, Field } from 'src/components/hook-form';
 
 import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IForm01, Form01Schema, type Form01SchemaType } from 'src/types/forms/form01';
+import { Typography } from '@mui/material';
+import FormInformation from '../shared/FormInformation';
 
 type Props = {
   currentForm01?: IForm01;
@@ -105,7 +107,12 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
     <Card>
       <CardHeader
         title="TENANCY LOCATION"
-        subheader="Development and Unit Information"
+        subheader={
+          <Box>
+            Development and Unit Information
+          </Box>
+            
+        }
         sx={{ mb: 3 }}
       />
       <Divider />
@@ -345,7 +352,8 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
   return (
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        {renderTenancy}
+        {/* {renderTenancy} */}
+        <FormInformation isApproved={isApproved} description='PROPOSAL TO LEASE FORM' />
         {renderContactDetails}
         {renderKeyDates}
         {renderNotes}

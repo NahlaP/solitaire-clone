@@ -22,6 +22,7 @@ import { Form, Field } from 'src/components/hook-form';
 
 import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IFormKOM, FormKOMSchema, type FormKOMSchemaType } from 'src/types/forms/formKOM';
+import FormInformation from '../shared/FormInformation';
 
 type Props = {
   currentFormKOM?: IFormKOM;
@@ -199,7 +200,7 @@ export default function FormKOMNewEditForm({ currentFormKOM, unitNo }: Props) {
   return (
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        {renderLease}
+        <FormInformation isApproved description='' />
         {renderArchMOM}
         {renderMEPMOM}
         {renderConfirmation}

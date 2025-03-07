@@ -11,6 +11,8 @@ import {Scrollbar} from "src/components/scrollbar";
 
 const UNITS = [
   { unit: 'GF#09', shop: 'Tory Burch'},
+  { unit: 'GF#23', shop: 'VALENTINO'},
+  { unit: 'GF#07', shop: 'NIKE'},
 ]
 
 export default function UnitListWidget(){
@@ -29,15 +31,16 @@ export default function UnitListWidget(){
           <Stack divider={ <Divider sx={{borderStyle: 'dashed'}} /> }>
 
             {UNITS.map(
-              (item) => (
+              (item, index) => (
                 <Box
+                  key={item.unit}
                   sx={{
                     pl: 2,
                     pr: 1,
                     py: 1.5,
                     display: 'flex',
                   }}
-                  bgcolor={"rgba(0,0,0,0.05)"}
+                  bgcolor={index === 0 ? "rgba(0,0,0,0.05)":undefined}
                 >
                   <Link color='inherit' sx={{ cursor: 'pointer', pr:1}} > {item.shop} ({item.unit}) </Link>
                 </Box>

@@ -4,7 +4,7 @@ import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
 
 import { Scrollbar } from "src/components/scrollbar";
-import { TableHeadCustom } from "src/components/table";
+import { TableHeadDashboard } from 'src/components/table/table-head-dashboard';
 
 import { type IHeaderLabel } from "src/types/common";
 
@@ -18,7 +18,7 @@ export default function AuthorityTab({ headerLabels }: Props){
   return (
     <Scrollbar>
       <Table>
-        <TableHeadCustom headLabel={headerLabels} />
+        <TableHeadDashboard headLabel={headerLabels} />
         <TableBody>
           <TableRow>
             <TableCell>9</TableCell> <TableCell>Municipality building permit</TableCell><TableCell></TableCell><TableCell>{DATA.fields.municipalityBuildingPermitDate}</TableCell>

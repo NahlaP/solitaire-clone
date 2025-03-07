@@ -2,6 +2,7 @@ import { AuthorityCompletionCertificatesEditView } from "src/sections/forms/form
 
 
 
+
 export const metadata = {
   title: 'Create Form Authority Completion Certificates',
 };

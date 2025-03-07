@@ -7,26 +7,35 @@ import { DashboardContent } from 'src/layouts/dashboard';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import FORMINVITEDATA from "@units/GF-09/FORMKOMInvite.json"
 import FormKOMInviteNewEditForm from '../formKOM-invite-new-edit-form';
-
+import useIsMobile from 'src/hooks/use-mobile';
 
 type Props = {
   unitId: string;
 };
 
 export function FormKOMInviteEditView({ unitId }: Props) {
+
+  const isMobile = useIsMobile();
+
   return (
     <DashboardContent>
-      <CustomBreadcrumbs
-        heading="KOM Invite"
-        links={[
-          { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'KOM Invite', href: paths.dashboard.tickets.root },
-          { name: 'List' },
-        ]}
-        sx={{ mb: { xs: 3, md: 5 } }}
-      />
-
-      <FormKOMInviteNewEditForm unitNo={unitId} currentFormMaterialSample={FORMINVITEDATA} />
+      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
+        <CustomBreadcrumbs
+          heading={
+            isMobile ?
+            "":
+            "KOM Invite"}
+          links={[
+            { name: 'Dashboard', href: paths.dashboard.root },
+            { name: 'KOM Invite', href: paths.dashboard.tickets.root },
+            { name: 'List' },
+          ]}
+          sx={{ mb: { xs: 3, md: 3 } }}
+        />
+      </div>
+      <div style={{ marginTop: '16px' }}>
+        <FormKOMInviteNewEditForm unitNo={unitId} currentFormMaterialSample={FORMINVITEDATA} />
+      </div>
     </DashboardContent>
   );
 }

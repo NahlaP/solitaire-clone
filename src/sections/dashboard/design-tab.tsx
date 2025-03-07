@@ -4,7 +4,7 @@ import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
 
 import { Scrollbar } from "src/components/scrollbar";
-import { TableHeadCustom } from "src/components/table";
+import { TableHeadDashboard } from 'src/components/table/table-head-dashboard';
 import { type IHeaderLabel } from "src/types/common";
 
 import DATA from "@units/GF-09/FORM03.json";
@@ -21,7 +21,7 @@ export default function DesignTab({ headerLabels }: Props){
   return (
     <Scrollbar>
       <Table>
-        <TableHeadCustom headLabel={headerLabels} />
+        <TableHeadDashboard sx={{background: "#fff", backgroundColor: "#fff"}} headLabel={headerLabels} />
         <TableBody>
           {/* <TableRow>
             <TableCell>1</TableCell> <TableCell>Kick-off Meeting</TableCell><TableCell>14</TableCell><TableCell>test due date</TableCell>
@@ -58,6 +58,10 @@ export default function DesignTab({ headerLabels }: Props){
           <MilestoneRow number={1} title="Received Proposal to Lease Form (PTLF)" date="" />
 
           <MilestoneRow number={2} title="Kick Off Meeting Invite" date={DATA.fields.komDate} />
+
+          <MilestoneRow number={3} title="Tenant Authorized Rep (TAR) Appointment (Form 02)" date={DATA.fields.tarAppointmentDate} />
+
+          <MilestoneRow number={4} title="Designer Appointment (Form 02)" date={DATA.fields.designerAppointmentDate} />
           
           <MilestoneRow number={4} title="Concept Design (Form 04)" date={DATA.fields.conceptDesignSubmissionDate} />
 

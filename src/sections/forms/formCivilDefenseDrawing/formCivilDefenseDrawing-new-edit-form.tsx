@@ -38,6 +38,7 @@ import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
 
 import { type ICivilDefenseDrawing } from 'src/types/forms/formCivilDefenseDrawing';
 import NewDocumentDialog from './formCivilDefenseDrawing-new-item-dialog';
+import useIsMobile from 'src/hooks/use-mobile';
 
 const DOCUMENT_LIST_MOCK = [
   {
@@ -138,6 +139,7 @@ export default function FormCivilDefenseDrawingNewEditForm({
   currentFormCivilDefenseDrawing,
   unitNo,
 }: Props) {
+  const isMobile = useIsMobile();
   const confirmDeleteRows = useBoolean();
   const addEditDocumentList = useBoolean();
   const [selectedRowIds, setSelectedRowIds] = useState<GridRowSelectionModel>([]);
@@ -264,7 +266,7 @@ export default function FormCivilDefenseDrawingNewEditForm({
     <>
       <Form methods={methods} onSubmit={onSubmit}>
         <Card>
-          <CardHeader title="Unit Details" />
+          <CardHeader title="Unit Details" subheader={isMobile && "Civil Defense Drawing Document List"} />
           {renderUnitDetails}
           <Divider sx={{ borderStyle: 'dashed' }} />
           {renderDataGrid}
