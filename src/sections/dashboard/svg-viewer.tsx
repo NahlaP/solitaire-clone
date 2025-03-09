@@ -44,11 +44,20 @@ const SvgViewer = forwardRef<SvgViewerHandle, Props>(({ width, height, children 
     const dx = (event.clientX - startPoint.x) * (viewBox.width / width);
     const dy = (event.clientY - startPoint.y) * (viewBox.height / height);
 
-    setViewBox((prev) => ({
-      ...prev,
-      x: prev.x - dx,
-      y: prev.y - dy,
-    }));
+    setViewBox((prev) => {
+      const newX = prev.x - dx;
+      const newY = prev.y - dy;
+
+      // Ensure the new viewBox stays within the boundaries of the SVG
+      const boundedX = Math.max(initialViewBox.x, Math.min(newX, initialViewBox.x + initialViewBox.width - prev.width));
+      const boundedY = Math.max(initialViewBox.y, Math.min(newY, initialViewBox.y + initialViewBox.height - prev.height));
+
+      return {
+        ...prev,
+        x: boundedX,
+        y: boundedY,
+      };
+    });
 
     setStartPoint({ x: event.clientX, y: event.clientY });
   };
@@ -58,28 +67,30 @@ const SvgViewer = forwardRef<SvgViewerHandle, Props>(({ width, height, children 
   };
 
   const handleWheel = (event: React.WheelEvent<SVGSVGElement>) => {
-    event.preventDefault();
-    event.stopPropagation();
+    if (event.ctrlKey) {
+      event.preventDefault();
+      event.stopPropagation();
 
-    const zoomFactor = 1.1;
-    const { deltaY, clientX, clientY } = event;
-    const zoom = deltaY > 0 ? zoomFactor : 1 / zoomFactor;
+      const zoomFactor = 1.1;
+      const { deltaY, clientX, clientY } = event;
+      const zoom = deltaY > 0 ? zoomFactor : 1 / zoomFactor;
 
-    const svgRect = svgRef.current?.getBoundingClientRect();
-    if (!svgRect) return;
+      const svgRect = svgRef.current?.getBoundingClientRect();
+      if (!svgRect) return;
 
-    const cursorX = clientX - svgRect.left;
-    const cursorY = clientY - svgRect.top;
+      const cursorX = clientX - svgRect.left;
+      const cursorY = clientY - svgRect.top;
 
-    const svgX = (cursorX / width) * viewBox.width + viewBox.x;
-    const svgY = (cursorY / height) * viewBox.height + viewBox.y;
+      const svgX = (cursorX / width) * viewBox.width + viewBox.x;
+      const svgY = (cursorY / height) * viewBox.height + viewBox.y;
 
-    setViewBox((prev) => ({
-      x: svgX - (svgX - prev.x) * zoom,
-      y: svgY - (svgY - prev.y) * zoom,
-      width: prev.width * zoom,
-      height: prev.height * zoom,
-    }));
+      setViewBox((prev) => ({
+        x: svgX - (svgX - prev.x) * zoom,
+        y: svgY - (svgY - prev.y) * zoom,
+        width: prev.width * zoom,
+        height: prev.height * zoom,
+      }));
+    }
   };
 
   useEffect(() => {
@@ -96,12 +107,28 @@ const SvgViewer = forwardRef<SvgViewerHandle, Props>(({ width, height, children 
     };
   }, []);
 
+  // remove the zoom in and zoom out function when inside the svg
   useEffect(() => {
-    const preventDefault = (e: Event) => e.preventDefault();
-    window.addEventListener('wheel', preventDefault, { passive: false });
-
+    const container = svgRef.current;
+    
+    const preventZoom = (e:any) => {
+      // Check if it's a pinch/zoom gesture (two fingers)
+      if (e.ctrlKey || e.metaKey || (e.touches && e.touches.length > 1)) {
+        e.preventDefault();
+        return false;
+      }
+    };
+    
+    // Add the event listeners
+    container?.addEventListener('wheel', preventZoom, { passive: false });
+    container?.addEventListener('touchstart', preventZoom, { passive: false });
+    container?.addEventListener('touchmove', preventZoom, { passive: false });
+    
+    // Clean up
     return () => {
-      window.removeEventListener('wheel', preventDefault);
+      container?.removeEventListener('wheel', preventZoom);
+      container?.removeEventListener('touchstart', preventZoom);
+      container?.removeEventListener('touchmove', preventZoom);
     };
   }, []);
 
