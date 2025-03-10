@@ -41,6 +41,10 @@ const mockFetchNotes = async (): Promise<Note[]> => {
   });
 };
 
+const formatDate = (date: Date) => {
+  return date.toISOString().split('T')[0];
+};
+
 export default function NotesListWidget() {
   const [notesData, setNotesData] = useState<Note[]>([]);
   const [currentNote, setCurrentNote] = useState<Note | null>(null);
@@ -58,7 +62,8 @@ export default function NotesListWidget() {
   }, []);
 
   const handleAddNote = async (note: Note) => {
-    setNotesData((prev) => [note, ...prev]);
+    const newNote = { ...note, id: Date.now(), date: formatDate(new Date()) };
+    setNotesData((prev) => [newNote, ...prev]);
     addNotesList.onFalse();
   };
 
@@ -77,6 +82,12 @@ export default function NotesListWidget() {
     setCurrentNote(note);
     addNotesList.onTrue();
   };
+
+  useEffect(() => {
+    if (currentNote) {
+      addNotesList.onTrue();
+    }
+  }, [currentNote]);
 
   return (
     <Card sx={{ minHeight: 300 }}>
@@ -125,6 +136,7 @@ export default function NotesListWidget() {
             : undefined
         }
         currentNote={currentNote}
+        key={currentNote?.id || 'new'}
       />
     </Card>
   );
