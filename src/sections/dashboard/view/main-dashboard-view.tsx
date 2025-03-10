@@ -50,17 +50,18 @@ export default function MainDashboardView() {
             <TicketListWidget />
           </Grid>
         </Grid>
-        {isMobile && (<Button
-          variant="contained"
-          sx={{ position: 'fixed', bottom: 32, right: 16 }}
-          color='primary'
-          onClick={() => processRef.current?.scrollIntoView({ behavior: 'smooth' })}
-        >
-          Proccess Chart
-        </Button>)}
+        {isMobile && (
+          <Button
+            variant="contained"
+            sx={{ position: 'fixed', bottom: 32, right: 16 }}
+            color="primary"
+            onClick={() => processRef.current?.scrollIntoView({ behavior: 'smooth' })}
+          >
+            Proccess Chart
+          </Button>
+        )}
       </DashboardContent>
       <RddFlowDialog open={flowDialog.value} onClose={flowDialog.onFalse} />
-      
     </>
   );
 }

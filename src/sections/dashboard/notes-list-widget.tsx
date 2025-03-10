@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
+import { Accordion, AccordionSummary } from '@mui/material';
 import Card from '@mui/material/Card';
 import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
@@ -29,6 +30,17 @@ const NOTES_LIST = [
   { id: 'date', label: 'Date' },
 ];
 
+const mockFetchNotes = async (): Promise<Note[]> => {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve([
+        { id: 1, text: 'First note', date: '2025-03-01' },
+        { id: 2, text: 'Second note', date: '2025-03-02' },
+      ]);
+    }, 1000);
+  });
+};
+
 export default function NotesListWidget() {
   const [notesData, setNotesData] = useState<Note[]>([]);
   const [currentNote, setCurrentNote] = useState<Note | null>(null);
@@ -36,21 +48,27 @@ export default function NotesListWidget() {
   const popover = usePopover();
   const addNotesList = useBoolean();
 
-  const handleAddNote = (note: Note) => {
-    setNotesData((prev) => {
-      const updatedNotes = [...prev, note];
-      return updatedNotes;
-    });
+  useEffect(() => {
+    const fetchNotes = async () => {
+      const notes = await mockFetchNotes();
+      setNotesData(notes);
+    };
+
+    fetchNotes();
+  }, []);
+
+  const handleAddNote = async (note: Note) => {
+    setNotesData((prev) => [note, ...prev]);
     addNotesList.onFalse();
   };
 
-  const handleEditNote = (note: Note) => {
-    setNotesData((prev) => prev.map((n) => (n.id === note.id ? note : n)));
+  const handleEditNote = async (note: Note) => {
+    setNotesData((prev) => [note, ...prev.filter((n) => n.id !== note.id)]);
     addNotesList.onFalse();
     setCurrentNote(null);
   };
 
-  const handleDeleteNote = (id: number) => {
+  const handleDeleteNote = async (id: number) => {
     setNotesData((prev) => prev.filter((note) => note.id !== id));
     popover.onClose();
   };
@@ -61,76 +79,39 @@ export default function NotesListWidget() {
   };
 
   return (
-    <>
-      <Card sx={{ minHeight: 300 }}>
-        <CardHeader
-          title="Notes"
-          sx={{ mb: 3 }}
-          action={
-            <Button
-              startIcon={<Iconify icon="mingcute:add-line" />}
-              onClick={() => handleOpenDialog()}
-            >
-              New Note
-            </Button>
-          }
-        />
-        <TableContainer>
-          <Scrollbar>
-            <Table>
-              <TableHeadCustom headLabel={NOTES_LIST} />
-              <TableBody>
-                {notesData.map((note) => (
-                  <TableRow
-                    key={note.id}
-                    hover
-                    onClick={() => handleOpenDialog(note)}
-                    sx={{ cursor: 'pointer' }}
-                  >
-                    <TableCell>{note.text}</TableCell>
-                    <TableCell>{note.date}</TableCell>
-                    {/* <TableCell sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                      <IconButton
-                        color={popover.open ? 'inherit' : 'default'}
-                        onClick={(e) => popover.onOpen(e)}
-                      >
-                        <Iconify icon="eva:more-vertical-fill" />
-                      </IconButton>
-                       <CustomPopover
-                        open={popover.open}
-                        anchorEl={popover.anchorEl}
-                        onClose={popover.onClose}
-                      >
-                        <MenuList>
-                          <MenuItem
-                            onClick={() => {
-                              handleOpenDialog(note);
-                              popover.onClose();
-                            }}
-                          >
-                            <Iconify icon="solar:eye-bold" />
-                            Edit
-                          </MenuItem>
-
-                          <Divider sx={{ borderStyle: 'dashed' }} />
-
-                          <MenuItem
-                            sx={{ color: 'error.main' }}
-                            onClick={() => handleDeleteNote(note.id)}
-                          >
-                            <Iconify icon="solar:trash-bin-trash-bold" />
-                            Delete
-                          </MenuItem>
-                        </MenuList>
-                      </CustomPopover> 
-                    </TableCell> */}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </Scrollbar>
-        </TableContainer>
-      </Card>
+    <Card sx={{ minHeight: 300 }}>
+      <CardHeader
+        title="Notes"
+        sx={{ mb: 3 }}
+        action={
+          <Button
+            startIcon={<Iconify icon="mingcute:add-line" />}
+            onClick={() => handleOpenDialog()}
+          >
+            New Note
+          </Button>
+        }
+      />
+      <TableContainer>
+        <Scrollbar>
+          <Table>
+            <TableHeadCustom headLabel={NOTES_LIST} />
+            <TableBody>
+              {notesData.map((note) => (
+                <TableRow
+                  key={note.id}
+                  hover
+                  onClick={() => handleOpenDialog(note)}
+                  sx={{ cursor: 'pointer' }}
+                >
+                  <TableCell>{note.text}</TableCell>
+                  <TableCell>{note.date}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Scrollbar>
+      </TableContainer>
       <NewNotesDialog
         open={addNotesList.value}
         onClose={addNotesList.onFalse}
@@ -145,6 +126,6 @@ export default function NotesListWidget() {
         }
         currentNote={currentNote}
       />
-    </>
+    </Card>
   );
 }

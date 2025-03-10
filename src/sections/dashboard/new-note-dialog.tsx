@@ -54,7 +54,7 @@ export default function NewNotesDialog({ open, onClose, onSave, onDelete, curren
     <>
       <Dialog fullWidth maxWidth="md" open={open} onClose={onClose}>
         <Form methods={methods} onSubmit={handleSubmit(handleSubmitNote)}>
-          <DialogTitle> New Note </DialogTitle>
+          <DialogTitle> {currentNote ? 'Edit Note' : 'New Note'} </DialogTitle>
           <DialogContent dividers>
             <Stack spacing={3}>
               <Stack spacing={1.5}>
