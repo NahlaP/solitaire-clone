@@ -37,6 +37,7 @@ import { useBoolean } from 'src/hooks/use-boolean';
 import NewMeeting from './formKOM2-new-meeting-dialog';
 import FormKOM2DownloadButton from './formKOM2-download-button';
 import { TAR_VALUE } from '@units/GF-09/default';
+import useIsMobile from 'src/hooks/use-mobile';
 
 const MEETING_LIST_MOCK = [
   { id: 1, subject: 'Subject 01', meetingDate: Date() },
@@ -89,6 +90,7 @@ type Props = {
 };
 
 export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) {
+  const isMobile = useIsMobile();
   const confirmDeleteRows = useBoolean();
   const addEditMeetingList = useBoolean();
   const [selectedRowIds, setSelectedRowIds] = useState<GridRowSelectionModel>([]);
@@ -431,7 +433,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
       <Form methods={methods} onSubmit={onSubmit}>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
           <Card>
-            <CardHeader title="Unit Details" sx={{ mb: 3 }} />
+            <CardHeader title="Unit Details" subheader={isMobile && "MOM"} sx={{ mb: 3 }} />
             <Divider />
             {renderUnitDetails}
             <Divider sx={{ borderStyle: 'dashed' }} />

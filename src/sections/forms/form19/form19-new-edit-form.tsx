@@ -23,6 +23,7 @@ import { Form, Field } from 'src/components/hook-form';
 import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IForm19, Form19Schema, type Form19SchemaType } from 'src/types/forms/form19';
 import { TAR_VALUE } from '@units/GF-09/default';
+import FormInformation from '../shared/FormInformation';
 
 type Props = {
   currentForm19?: IForm19;
@@ -445,7 +446,7 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
   return (
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        {renderLease}
+        <FormInformation isApproved={isApproved} description='PERMISSION TO TRADE' />
         {renderpenaltyStatement}
         {renderPermissionToTradeRequest}
         {renderPermissionToTradeLandlordNOC}

@@ -25,6 +25,7 @@ import { Form, Field } from 'src/components/hook-form';
 import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IForm11, Form11Schema, type Form11SchemaType } from 'src/types/forms/form11';
 import { RDD_VALUE, TAR_VALUE } from '@units/GF-09/default';
+import FormInformation from '../shared/FormInformation';
 
 type Props = {
   currentForm11?: IForm11;
@@ -988,7 +989,7 @@ export default function Form11NewEditForm({ currentForm11, unitNo, onClose }: Pr
   return (
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        {renderLease}
+        <FormInformation isApproved={isApproved} description="MEP 1ST FIX CEILING CLOSURE INSPECTION REPORT" />
         {renderChecklist}
         {renderApprovalInspection}
         {renderActions}

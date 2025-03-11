@@ -6,25 +6,27 @@ import { CloseIcon } from "yet-another-react-lightbox";
 import Chip from "../custom-chip/Chips";
 import { useRouter } from "next/navigation";
 
+export interface IVersionList {
+  version: string;
+  submitted: string;
+  reviewed: string;
+  status: string;
+  link: string;
+}
 
 interface Props {
   isOpen: boolean;
   setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  data: IVersionList[];
 }
 
-const VersionList: React.FC<Props> = ({ isOpen, setIsOpen }) => {
+const VersionList: React.FC<Props> = ({ isOpen, setIsOpen, data }) => {
 
   const router = useRouter();
 
-  const versions = [
-    { version: 'Version 1', date: '12/12/2021', status: 'rejected', link: "/forms/form04/GF09/edit?version=2" },
-    { version: 'Version 2', date: '01/15/2022', status: 'rejected', link: "/forms/form04/GF09/edit?version=1" },
-    { version: 'Version 3', date: '03/10/2022', status: 'approved', link: "/forms/form04/GF09/edit" },
-  ];
-
   return (
     <>
-      <Box mb={4} sx={{ display: 'inline-block' }}>
+      <Box sx={{  }}>
         <Button
           variant="outlined"
           onClick={() => setIsOpen(true)}
@@ -60,12 +62,13 @@ const VersionList: React.FC<Props> = ({ isOpen, setIsOpen }) => {
               <TableHead sx={{ backgroundColor: 'transparent' }}>
                 <TableRow>
                   <TableCell><Typography>Version</Typography></TableCell>
-                  <TableCell><Typography>Date</Typography></TableCell>
+                  <TableCell><Typography>Submitted</Typography></TableCell>
+                  <TableCell><Typography>Reviewed</Typography></TableCell>
                   <TableCell align="center"><Typography>Status</Typography></TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
-                {versions.map((item, index) => (
+                {data.map((item, index) => (
                   <TableRow
                     key={index}
                     onClick={() => {router.push(item.link); setIsOpen(false);}}
@@ -77,10 +80,11 @@ const VersionList: React.FC<Props> = ({ isOpen, setIsOpen }) => {
                     }}
                   >
                     <TableCell>{item.version}</TableCell>
-                    <TableCell>{item.date}</TableCell>
+                    <TableCell>{item.submitted}</TableCell>
+                    <TableCell>{item.reviewed}</TableCell>
                     <TableCell>
                       <Chip
-                        type={item.status === 'approved' ? 'success' : 'error'}
+                        type={item.status === 'APPROVED' ? 'success' : 'error'}
                         message={item.status}
                       />
                     </TableCell>

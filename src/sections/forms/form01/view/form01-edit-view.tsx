@@ -9,6 +9,7 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import  Form01NewEditForm  from '../form01-new-edit-form';
 import { IForm01 } from 'src/types/forms/form01';
 import Chip from 'src/components/custom-chip/Chips';
+import useIsMobile from 'src/hooks/use-mobile';
 
 type Props = {
   unitId: string;
@@ -16,18 +17,30 @@ type Props = {
 }
 
 export function Form01EditView ({unitId, currentForm01}: Props){
+
+  const isMobile = useIsMobile();
+
   return (
     <DashboardContent>
+      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
+
       <CustomBreadcrumbs
-        heading="FORM 01- PROPOSAL TO LEASE FORM"
+        heading={
+          isMobile ? 
+          "FORM 01":
+          "FORM 01 - PROPOSAL TO LEASE FORM"
+        }
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
           { name: 'New Form 01' },
         ]}
-        sx={{ mb: { xs: 3, md: 5 } }}
+        sx={{ mb: { xs: 3, md: 3 } }}
         action={currentForm01?.recordStatus === "APPROVED" && <Chip />}
-      />
+        />
+      </div>
+      <div style={{ marginTop: '16px' }}>
         <Form01NewEditForm unitId={ unitId } currentForm01={currentForm01} />
+      </div>
     </DashboardContent>
   );
 }

@@ -16,13 +16,13 @@ const MuiInputBase: Components<Theme>['MuiInputBase'] = {
     root: ({ theme }) => ({
       [`&.${inputBaseClasses.disabled}`]: {
         '& svg': { color: theme.vars.palette.text.disabled },
-      },
+      }
     }),
     input: ({ theme }) => ({
       fontSize: theme.typography.pxToRem(15),
       [theme.breakpoints.down('sm')]: {
         // This will prevent zoom in Safari min font size ~ 16px
-        fontSize: theme.typography.pxToRem(16),
+        fontSize: theme.typography.pxToRem(14),
       },
       '&::placeholder': {
         opacity: 1,
@@ -42,7 +42,7 @@ const MuiInput: Components<Theme>['MuiInput'] = {
     underline: ({ theme }) => ({
       '&::before': { borderBottomColor: varAlpha(theme.vars.palette.grey['500Channel'], 0.32) },
       '&::after': { borderBottomColor: theme.vars.palette.text.primary },
-    }),
+    })
   },
 };
 

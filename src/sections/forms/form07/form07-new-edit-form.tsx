@@ -23,6 +23,7 @@ import { Form, Field } from 'src/components/hook-form';
 import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IForm07, Form07Schema, type Form07SchemaType } from 'src/types/forms/form07';
 import { RDD_VALUE, TAR_DESIGNATION, TAR_VALUE } from '@units/GF-09/default';
+import FormInformation from '../shared/FormInformation';
 
 type Props = {
   currentForm07?: IForm07;
@@ -364,7 +365,7 @@ export default function Form07NewEditForm({ currentForm07, unitNo }: Props) {
   return (
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        {renderLease}
+        <FormInformation isApproved={isApproved} description="TVR" />
         {TVRProposal}
         {TVRFeasibilityCost}
         {renderTARApproval}

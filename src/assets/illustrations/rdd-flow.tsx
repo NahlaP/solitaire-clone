@@ -20,9 +20,10 @@ type Props = {
   panX: number;
   panY: number;
   zoomLevel: number;
+  fullscreen?: boolean;
 }
 
-function RddFlow({parentHeight, parentWidth, panX, panY, zoomLevel}: Props) {
+function RddFlow({parentHeight, parentWidth, panX, panY, zoomLevel, fullscreen}: Props) {
   const router = useRouter();
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const Viewer = useRef<ReactSVGPanZoom>(null);
@@ -64,7 +65,7 @@ function RddFlow({parentHeight, parentWidth, panX, panY, zoomLevel}: Props) {
          <UncontrolledReactSVGPanZoom
      ref={Viewer}
      width={parentWidth || 0}
-     height={(parentHeight || 100) - 100}
+     height={fullscreen ? (parentHeight || 100) : (parentHeight || 100) - 100}
      background="#fff"
      tool="auto"
      detectAutoPan={false}

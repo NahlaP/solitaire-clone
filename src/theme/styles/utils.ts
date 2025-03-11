@@ -37,11 +37,12 @@ export function pxToRem(value: number): string {
 /**
  * Responsive font sizes
  */
-export function responsiveFontSizes({ sm, md, lg }: { sm: number; md: number; lg: number }) {
+export function responsiveFontSizes({ xs, sm, md, lg }: { xs?: number; sm?: number; md?: number; lg?: number }) {
   return {
-    [mediaQueries.upSm]: { fontSize: pxToRem(sm) },
-    [mediaQueries.upMd]: { fontSize: pxToRem(md) },
-    [mediaQueries.upLg]: { fontSize: pxToRem(lg) },
+    ...(xs !== undefined && { [mediaQueries.upXs]: { fontSize: pxToRem(xs) } }),
+    ...(sm !== undefined && { [mediaQueries.upSm]: { fontSize: pxToRem(sm) } }),
+    ...(md !== undefined && { [mediaQueries.upMd]: { fontSize: pxToRem(md) } }),
+    ...(lg !== undefined && { [mediaQueries.upLg]: { fontSize: pxToRem(lg) } }),
   };
 }
 

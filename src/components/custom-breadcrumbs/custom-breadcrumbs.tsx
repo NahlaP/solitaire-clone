@@ -7,6 +7,9 @@ import Breadcrumbs from '@mui/material/Breadcrumbs';
 import { BreadcrumbsLink } from './breadcrumb-link';
 
 import type { CustomBreadcrumbsProps } from './types';
+import { IconButton } from '@mui/material';
+import { ArrowLeftIcon } from '@mui/x-date-pickers';
+import { useRouter } from 'next/navigation';
 
 // ----------------------------------------------------------------------
 
@@ -20,6 +23,9 @@ export function CustomBreadcrumbs({
   sx,
   ...other
 }: CustomBreadcrumbsProps) {
+
+  const router = useRouter();
+
   const lastLink = links[links.length - 1].name;
 
   const renderHeading = (
@@ -58,6 +64,9 @@ export function CustomBreadcrumbs({
   return (
     <Stack spacing={2} sx={sx} position={"sticky"} top={0}>
       <Stack direction="row" alignItems="center">
+        <IconButton onClick={() => router.push("/dashboard")} sx={{marginRight: 3, border: "1px solid #e9e9e9"}}>
+          <ArrowLeftIcon />
+        </IconButton>
         <Box sx={{ flexGrow: 1 }}>
           {heading && renderHeading}
 

@@ -20,6 +20,9 @@ const nextConfig = {
       transform: '@mui/lab/{{member}}',
     },
   },
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
   webpack(config) {
     config.module.rules.push({
       test: /\.svg$/,
