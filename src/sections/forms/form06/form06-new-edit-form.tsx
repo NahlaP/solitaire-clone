@@ -26,6 +26,7 @@ import { toast } from 'src/components/snackbar';
 import { Form, Field } from 'src/components/hook-form';
 import { TAR_DESIGNATION, TAR_VALUE } from '@units/GF-09/default';
 import { Alert } from '@mui/material';
+import FormInformation from '../shared/FormInformation';
 
 type Props = {
   currentForm06?: IForm06;
@@ -418,7 +419,7 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
         {errorCard(currentForm06?.fields.rddComments || "")}
-        {renderLease}
+        <FormInformation isApproved={isApproved} description="MEP DETAIL DESIGN SUBMISSION LIST" />
         {renderSubmittalChecklist}
         {renderFileUpload}
         {renderRDDComments}

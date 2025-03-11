@@ -64,11 +64,12 @@ export function MultiFilePreview({
       {renderFirstNode}
 
       {files.map((file) => {
-        const { name, size } = fileData(file);
+        const { name, size, preview } = fileData(file);
 
         if (thumbnail) {
           return (
             <Box component="li" key={name} sx={{ display: 'inline-flex' }}>
+              <a href={preview} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', gap: 4, alignItems: 'center', textDecoration: 'none', color: 'inherit', width: '100%' }}>
               <FileThumbnail
                 tooltip
                 imageView
@@ -82,7 +83,8 @@ export function MultiFilePreview({
                 }}
                 slotProps={{ icon: { width: 36, height: 36 } }}
                 {...slotProps?.thumbnail}
-              />
+                />
+              </a>
             </Box>
           );
         }
@@ -103,13 +105,18 @@ export function MultiFilePreview({
                 `solid 1px ${varAlpha(theme.vars.palette.grey['500Channel'], 0.16)}`,
             }}
           >
+            
+            <a href={preview} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', gap: 4, alignItems: 'center', textDecoration: 'none', color: 'inherit', width: '100%' }}>
+
             <FileThumbnail file={file} {...slotProps?.thumbnail} />
 
             <ListItemText
               primary={name}
               secondary={fData(size)}
               secondaryTypographyProps={{ component: 'span', typography: 'caption' }}
-            />
+              />
+            
+              </a>
 
             {onRemove && (
               <IconButton size="small" onClick={() => onRemove(file)}>

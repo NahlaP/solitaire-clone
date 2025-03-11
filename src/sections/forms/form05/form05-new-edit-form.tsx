@@ -24,7 +24,13 @@ import { SetFormDefaultValues } from 'src/types/forms/form';
 import { IForm05, Form05Schema, type Form05SchemaType } from 'src/types/forms/form05-combined';
 import PDFViewer from 'src/components/error-card/error-card';
 import { Alert } from '@mui/material';
+import FormInformation from '../shared/FormInformation';
+import { getFiles } from 'src/utils/get-files';
 // import { type IForm05, Form05Schema, type Form05SchemaType } from 'src/types/forms/form05';
+
+const FILES = [
+  '/assets/GF09/drawings/TORYARCH.pdf'
+];
 
 type Props = {
   currentForm05?: IForm05;
@@ -144,8 +150,20 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
     formState: { isSubmitting },
   } = methods;
 
+  const fetchFiles = async () => {
+
+    const files = await getFiles(FILES);
+
+    if (Array.isArray(files)) {
+      // @ts-ignore
+      setValue('photoReference', files);
+    }
+
+  }
+
   useEffect(() => {
     reset(defaultValues);
+    fetchFiles();
   }, [currentForm05, reset, defaultValues]);
 
   const handleDrop = useCallback(
@@ -206,14 +224,17 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
     <Card>
       <CardHeader title="ARCHITECTURAL DETAIL DESIGN UPLOAD" sx={{ mb: 3 }} />
       <Divider />
+      <Box sx={{ px: 3 }}>
 
-      <Field.Upload
-        name="photoReference"
-        multiple
-        maxSize={3145728}
-        onDrop={handleDrop}
-        onDelete={handleRemoveFile}
-      />
+        <Field.Upload
+          name="photoReference"
+          multiple
+          disabled={isApproved}
+          maxSize={3145728}
+          onDrop={handleDrop}
+          onDelete={handleRemoveFile}
+          />
+      </Box>
     </Card>
   );
 
@@ -704,9 +725,9 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
         {errorCard(currentForm05?.fields.rddComments || "")}
-        {renderLease}
-        {/* {renderFileUpload} */}
-        <PDFViewer fileUrl='/assets/GF09/drawings/TORYARCH.pdf' />
+        <FormInformation isApproved={isApproved} description="ARCHITECTURAL DETAIL DESIGN SUBMISSION LIST" />
+        {renderFileUpload}
+        {/* <PDFViewer fileUrl='/assets/GF09/drawings/TORYARCH.pdf' /> */}
         {renderSubmittalChecklist}
         {renderSubmittalChecklistA}
         {renderTARRequest}

@@ -36,6 +36,7 @@ import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
 
 import { type IMaterialSample } from 'src/types/forms/formMaterialSample';
 import NewMaterialDialog from './formMaterialSample-new-item-dialog';
+import useIsMobile from 'src/hooks/use-mobile';
 
 const MATERIAL_LIST_MOCK = [
   {
@@ -135,6 +136,7 @@ export default function FormMaterialSampleNewEditForm({
   currentFormMaterialSample,
   unitNo,
 }: Props) {
+  const isMobile = useIsMobile();
   const confirmDeleteRows = useBoolean();
   const addEditMaterialList = useBoolean();
   const [selectedRowIds, setSelectedRowIds] = useState<GridRowSelectionModel>([]);
@@ -261,7 +263,7 @@ export default function FormMaterialSampleNewEditForm({
     <>
       <Form methods={methods} onSubmit={onSubmit}>
         <Card>
-          <CardHeader title="Unit Details" />
+          <CardHeader title="Unit Details" subheader={isMobile && "Material Samples List"} />
           {renderUnitDetails}
           <Divider sx={{ borderStyle: 'dashed' }} />
           {renderDataGrid}

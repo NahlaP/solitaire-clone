@@ -38,6 +38,7 @@ import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
 
 import { type ITenantMerchandise } from 'src/types/forms/formTenantMerchandise';
 import NewMerchandiseDialog from './formTenantMerchandise-new-item-dialog';
+import useIsMobile from 'src/hooks/use-mobile';
 
 const MERCHANDISE_LIST_MOCK = [
   {
@@ -137,6 +138,7 @@ export default function FormTenantMerchandiseNewEditForm({
   currentFormTenantMerchandise,
   unitNo,
 }: Props) {
+  const isMobile = useIsMobile();
   const confirmDeleteRows = useBoolean();
   const addEditMerchandiseList = useBoolean();
   const [selectedRowIds, setSelectedRowIds] = useState<GridRowSelectionModel>([]);
@@ -263,7 +265,7 @@ export default function FormTenantMerchandiseNewEditForm({
     <>
       <Form methods={methods} onSubmit={onSubmit}>
         <Card>
-          <CardHeader title="Unit Details" />
+          <CardHeader title="Unit Details" subheader={isMobile && "Tenant Merchandise List"} />
           {renderUnitDetails}
           <Divider sx={{ borderStyle: 'dashed' }} />
           {renderDataGrid}

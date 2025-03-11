@@ -25,6 +25,7 @@ import { Form, Field } from 'src/components/hook-form';
 import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IForm08, Form08Schema, type Form08SchemaType } from 'src/types/forms/form08';
 import { TAR_DESIGNATION, TAR_VALUE } from '@units/GF-09/default';
+import FormInformation from '../shared/FormInformation';
 
 type Props = {
   currentForm08?: IForm08;
@@ -532,7 +533,7 @@ export default function Form08NewEditForm({ currentForm08, unitNo }: Props) {
   return (
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        {renderLease}
+        <FormInformation isApproved={isApproved} description="UNIT HANDOVER CHECKLIST RECORD" />
         {renderHandoverChecklist}
         {renderConfirmation}
         {renderActions}

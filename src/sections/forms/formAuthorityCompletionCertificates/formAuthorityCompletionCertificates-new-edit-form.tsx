@@ -38,6 +38,7 @@ import { type IAuthorityCompletionCertificates } from 'src/types/forms/formAutho
 import NewDocumentDialog from './formAuthorityCompletionCertificates-new-item-dialog';
 
 import DATA from "@units/GF-09/FORMAUTH.json";
+import useIsMobile from 'src/hooks/use-mobile';
 
 const DOCUMENT_LIST_MOCK = [
   {
@@ -137,6 +138,7 @@ export default function FormAuthorityCompletionCertificatesNewEditForm({
   currentFormAuthorityCompletionCertificates,
   unitNo,
 }: Props) {
+  const isMobile = useIsMobile();
   const confirmDeleteRows = useBoolean();
   const addEditDocumentList = useBoolean();
   const [selectedRowIds, setSelectedRowIds] = useState<GridRowSelectionModel>([]);
@@ -265,7 +267,7 @@ export default function FormAuthorityCompletionCertificatesNewEditForm({
     <>
       <Form methods={methods} onSubmit={onSubmit}>
         <Card>
-          <CardHeader title="Unit Details" />
+          <CardHeader title="Unit Details" subheader={isMobile && "Authority Completion Certificates Document List"} />
           {renderUnitDetails}
           <Divider sx={{ borderStyle: 'dashed' }} />
           {renderDataGrid}

@@ -35,6 +35,7 @@ import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
 import { type IForm15 } from 'src/types/forms/form15';
 import NewItemDialog from './form15-new-item-dialog';
 import { RDD_VALUE, TAR_VALUE } from '@units/GF-09/default';
+import useIsMobile from 'src/hooks/use-mobile';
 
 const SNAG_LIST_MOCK = [
   {
@@ -120,6 +121,7 @@ type Props = {
 };
 
 export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
+  const isMobile = useIsMobile();
   const confirmDeleteRows = useBoolean();
   const addEditSnagList = useBoolean();
   const [selectedRowIds, setSelectedRowIds] = useState<GridRowSelectionModel>([]);
@@ -346,7 +348,7 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
       <Form methods={methods} onSubmit={onSubmit}>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
           <Card>
-            <CardHeader title="Unit Details" sx={{ mb: 3 }} />
+            <CardHeader title="Unit Details" subheader={isMobile && "ARCHITECTURAL INSPECTION REPORT"} sx={{ mb: 3 }} />
             <Divider />
             {renderUnitDetails}
             <Divider sx={{ borderStyle: 'dashed' }} />

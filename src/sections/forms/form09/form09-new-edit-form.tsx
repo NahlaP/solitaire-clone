@@ -25,6 +25,7 @@ import { Form, Field } from 'src/components/hook-form';
 import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IForm09, Form09Schema, type Form09SchemaType } from 'src/types/forms/form09';
 import { RDD_VALUE, TAR_VALUE } from '@units/GF-09/default';
+import FormInformation from '../shared/FormInformation';
 
 type Props = {
   currentForm09?: IForm09;
@@ -257,7 +258,7 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
   return (
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        {renderLease}
+        <FormInformation isApproved={isApproved} description="UNIT HANDOVER CHECKLIST RECORD" />
         {renderPMRChecklist}
         {renderTAR}
         {renderRDD}

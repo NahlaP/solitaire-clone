@@ -10,7 +10,7 @@ import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
 import CardHeader from '@mui/material/CardHeader';
 import LoadingButton from '@mui/lab/LoadingButton';
-import { Alert, Link } from '@mui/material';
+import { Alert, CardContent, Link } from '@mui/material';
 
 // routes
 import { paths } from 'src/routes/paths';
@@ -24,11 +24,17 @@ import { Form, Field } from 'src/components/hook-form';
 import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IForm04, Form04Schema, type Form04SchemaType } from 'src/types/forms/form04';
 import PDFViewer from 'src/components/error-card/error-card';
+import FormInformation from '../shared/FormInformation';
+import { getFiles } from 'src/utils/get-files';
 
 type Props = {
   currentForm04?: IForm04;
   unitNo?: string;
 };
+
+const FILES = [
+  "/assets/GF09/drawings/TORYDESIGN.pdf"
+];
 
 export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
   const defaultValues = useMemo(
@@ -78,24 +84,38 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
     reset,
     handleSubmit,
     setValue,
+    getValues,
     formState: { isSubmitting },
   } = methods;
 
+  const fetchFiles = async () => {
+
+    const files = await getFiles(FILES);
+
+    if (Array.isArray(files)) {
+      // @ts-ignore
+      setValue('photoReference', files);
+    }
+
+  }
+
   useEffect(() => {
     reset(defaultValues);
-  }, [currentForm04, reset, defaultValues]);
 
+    fetchFiles();
+
+  }, [currentForm04, reset, defaultValues]);
+  
   const handleDrop = useCallback(
     (acceptedFiles: File[]) => {
-      const file = acceptedFiles[0];
+      const newFiles = acceptedFiles.map(file =>
+        Object.assign(file, { preview: URL.createObjectURL(file) })
+      );
 
-      const newFile = Object.assign(file, { preview: URL.createObjectURL(file) });
-
-      if (file) {
-        setValue('fields.file', newFile as any, { shouldValidate: true });
-      }
+      // const currentFiles = getValues('photoReference') || [];
+      // setValue('photoReference', [...currentFiles, ...newFiles], { shouldValidate: true });
     },
-    [setValue]
+    [getValues, setValue]
   );
 
   const handleRemoveFile = useCallback(() => {
@@ -143,14 +163,16 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
     <Card>
       <CardHeader title="CONCEPT DESIGN UPLOAD" sx={{ mb: 3 }} />
       <Divider />
-
-      <Field.Upload
-        name="photoReference"
-        multiple
-        maxSize={3145728}
-        onDrop={handleDrop}
-        onDelete={handleRemoveFile}
-      />
+      <Stack spacing={3} sx={{ px: 3 }}>
+        <Field.Upload
+          name="photoReference"
+          disabled
+          multiple
+          maxSize={3145728}
+          onDrop={handleDrop}
+          onDelete={handleRemoveFile}
+        />
+      </Stack>
     </Card>
   );
 
@@ -359,10 +381,10 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
         
         {errorCard(currentForm04?.fields.rddComments || "", currentForm04?.version === 1 ? "/assets/GF09/drawings/TORYDESIGN.pdf":"")}
-        {renderLease}
-        {/* {renderFileUpload} */}
+        <FormInformation isApproved={isApproved} description="CONCEPT DESIGN SUBMISSION LIST" />
+        {renderFileUpload}
         {/* TODO - THIS IS STATIC */}
-        <PDFViewer fileUrl='/assets/GF09/drawings/TORYDESIGN.pdf' />
+        {/* <PDFViewer fileUrl='/assets/GF09/drawings/TORYDESIGN.pdf' /> */}
         {renderSubmittalChecklist}
         {renderTARRequest}
         {renderRDDComments}

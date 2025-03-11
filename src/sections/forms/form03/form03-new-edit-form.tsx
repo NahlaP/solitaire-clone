@@ -23,6 +23,7 @@ import { Form, Field } from 'src/components/hook-form';
 // types
 import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IForm03, Form03Schema, type Form03SchemaType } from 'src/types/forms/form03';
+import FormInformation from '../shared/FormInformation';
 
 type Props = {
   currentForm03?: IForm03;
@@ -806,7 +807,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
   return (
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        {renderLease}
+        <FormInformation isApproved={isApproved} description="TENANT'S FIT-OUT PROGRAMME MILESTONE" />
         {renderMilestoneList}
         {renderPenalty}
         {renderConfirmation}

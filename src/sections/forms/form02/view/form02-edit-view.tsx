@@ -10,17 +10,25 @@ import Form02NewEditForm from '../form02-new-edit-form';
 
 import FORM02DATA from "@units/GF-09/FORM02.json";
 import Chip from 'src/components/custom-chip/Chips';
+import useIsMobile from 'src/hooks/use-mobile';
 
 type Props = {
   unitId: string;
 }
 
 export function Form02EditView({ unitId }: Props) {
+  
+  const isMobile = useIsMobile();
+
   return (
     <DashboardContent>
       <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
         <CustomBreadcrumbs
-          heading="FORM 02- TAR, DESIGNER & CONTRACTOR APPOINTMENT APPROVAL"
+          heading={
+            isMobile ?
+            "FORM 02":
+            "FORM 02- TAR, DESIGNER & CONTRACTOR APPOINTMENT APPROVAL"
+          }
           links={[
             { name: 'Dashboard', href: paths.dashboard.root },
             { name: 'New Form 02' },

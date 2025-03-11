@@ -22,6 +22,7 @@ import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IForm02, Form02Schema, type Form02SchemaType } from 'src/types/forms/form02';
 import { Badge } from '@mui/material';
 import Chip from 'src/components/custom-chip/Chips';
+import FormInformation from '../shared/FormInformation';
 
 type Props = {
   currentForm02?: IForm02;
@@ -295,7 +296,8 @@ export default function Form02NewEditForm({ unitId, currentForm02 }: Props) {
   return (
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        {renderLease}
+        {/* {renderLease} */}
+        <FormInformation isApproved={isApproved} description='TAR, DESIGNER & CONTRACTOR APPOINTMENT APPROVAL'/>
         {renderTAR}
         {renderDesigner}
         {renderContractor}

@@ -82,6 +82,7 @@ export function Upload({
           borderRadius: 1,
           cursor: 'pointer',
           overflow: 'hidden',
+          display: disabled ? "none":undefined,
           position: 'relative',
           bgcolor: (theme) => varAlpha(theme.vars.palette.grey['500Channel'], 0.08),
           border: (theme) => `1px dashed ${varAlpha(theme.vars.palette.grey['500Channel'], 0.2)}`,

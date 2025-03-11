@@ -21,6 +21,7 @@ import { Form, Field } from 'src/components/hook-form';
 
 import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IForm12, Form12Schema, type Form12SchemaType } from 'src/types/forms/form12';
+import FormInformation from '../shared/FormInformation';
 
 type Props = {
   currentForm12?: IForm12;
@@ -352,7 +353,7 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
   return (
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        {renderLease}
+        <FormInformation isApproved={isApproved} description="SERVICE CONNECTION/ENERGIZATION REQUEST" />
         {renderConnectionChecklist}
         {renderRDDEndorsement}
         {renderLandLordTeamApproval}
