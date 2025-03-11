@@ -1,18 +1,13 @@
 import { useState, useEffect } from 'react';
 
-import { Accordion, AccordionSummary } from '@mui/material';
 import Card from '@mui/material/Card';
 import Button from '@mui/material/Button';
-import Divider from '@mui/material/Divider';
 import CardHeader from '@mui/material/CardHeader';
-import MenuList from '@mui/material/MenuList';
-import MenuItem from '@mui/material/MenuItem';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
 import TableContainer from '@mui/material/TableContainer';
 import TableRow from '@mui/material/TableRow';
-import { IconButton } from '@mui/material';
 
 import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
@@ -30,7 +25,7 @@ const NOTES_LIST = [
   { id: 'date', label: 'Date' },
 ];
 
-const mockFetchNotes = async (): Promise<Note[]> => {
+const mockDataNotes = async (): Promise<Note[]> => {
   return new Promise((resolve) => {
     setTimeout(() => {
       resolve([
@@ -54,7 +49,7 @@ export default function NotesListWidget() {
 
   useEffect(() => {
     const fetchNotes = async () => {
-      const notes = await mockFetchNotes();
+      const notes = await mockDataNotes();
       setNotesData(notes);
     };
 
@@ -68,7 +63,8 @@ export default function NotesListWidget() {
   };
 
   const handleEditNote = async (note: Note) => {
-    setNotesData((prev) => [note, ...prev.filter((n) => n.id !== note.id)]);
+    const updatedNote = { ...note, date: formatDate(new Date()) };
+    setNotesData((prev) => [updatedNote, ...prev.filter((n) => n.id !== note.id)]);
     addNotesList.onFalse();
     setCurrentNote(null);
   };
@@ -90,7 +86,7 @@ export default function NotesListWidget() {
   }, [currentNote]);
 
   return (
-    <Card sx={{ minHeight: 300 }}>
+    <Card>
       <CardHeader
         title="Notes"
         sx={{ mb: 3 }}
@@ -103,6 +99,7 @@ export default function NotesListWidget() {
           </Button>
         }
       />
+
       <TableContainer>
         <Scrollbar>
           <Table>
@@ -115,7 +112,16 @@ export default function NotesListWidget() {
                   onClick={() => handleOpenDialog(note)}
                   sx={{ cursor: 'pointer' }}
                 >
-                  <TableCell>{note.text}</TableCell>
+                  <TableCell
+                    sx={{
+                      maxWidth: 200,
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    }}
+                  >
+                    {note.text}
+                  </TableCell>
                   <TableCell>{note.date}</TableCell>
                 </TableRow>
               ))}
