@@ -34,9 +34,9 @@ export default function MainDashboardView() {
             <TaskListWidget />
           </Grid>
 
-          <Grid xs={12}>
+          {/* <Grid xs={12}>
             <NotesListWidget />
-          </Grid>
+          </Grid> */}
 
           <Grid xs={12}>
             <MilestoneWidget />
