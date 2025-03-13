@@ -144,7 +144,7 @@ export function HeaderBase({
             { !mdUp && <Logo width={150} /> }
 
             <Typography variant="caption" sx={{ display: { xs: 'none', sm: 'block' } }} color="text.secondary" mr={2} fontWeight={500}>
-            Tory Burch (GF#09)
+            Current: Tory Burch (GF#09)
             </Typography>
 
             {/* -- Divider -- */}
