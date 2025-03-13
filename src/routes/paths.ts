@@ -15,7 +15,8 @@ const ROOTS = {
   AUTH_DEMO: '/auth-demo',
   DASHBOARD: '/dashboard',
   FORMS: '/forms',
-  TICKET: '/ticket'
+  TICKET: '/ticket',
+  NOTES: '/notes'
 };
 
 // ----------------------------------------------------------------------
@@ -265,6 +266,9 @@ export const paths = {
     },
     tickets: {
       root: `${ROOTS.TICKET}/ticket`,
+    },
+    notes: {
+      root: `${ROOTS.NOTES}/notes`
     },
     user: {
       root: `${ROOTS.DASHBOARD}/user`,

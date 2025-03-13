@@ -14,17 +14,23 @@ import { Box } from '@mui/material';
 
 // components
 import { Form, Field } from 'src/components/hook-form';
+import { Iconify } from 'src/components/iconify';
+
+import { type Note } from 'src/types/notes';
 
 type Props = {
   open: boolean;
   onClose: VoidFunction;
+  onSave: (note: Note) => void;
+  onDelete?: (id: number) => void;
+  currentNote: Note | null;
 };
 
-export default function NewNotesDialog({ open, onClose }: Props) {
-  const [selectedType, setSelectedType] = useState('');
-  const methods = useForm({
-    // resolver: yupResolver(snagItemSchema),
-    // defaultValues,
+export default function NewNotesDialog({ open, onClose, onSave, onDelete, currentNote }: Props) {
+  const methods = useForm<{ text: string }>({
+    defaultValues: {
+      text: currentNote?.text || '',
+    },
   });
 
   const {
@@ -33,26 +39,49 @@ export default function NewNotesDialog({ open, onClose }: Props) {
     formState: { isSubmitting },
   } = methods;
 
+  const handleSubmitNote = (data: { text: string }) => {
+    const cleanText =
+      new DOMParser().parseFromString(data.text, 'text/html').body.textContent || '';
+    const newNote = {
+      id: currentNote?.id || Date.now(),
+      text: cleanText,
+      date: new Date().toLocaleDateString(),
+    };
+    onSave(newNote);
+  };
+
   return (
-    <Form methods={methods}>
+    <>
       <Dialog fullWidth maxWidth="md" open={open} onClose={onClose}>
-        <DialogTitle> New Note </DialogTitle>
-        <DialogContent dividers>
-          <Stack spacing={3}>
-            <Stack spacing={1.5}>
-              <Field.Editor name="Notes" sx={{ color: 'text.secondary', textAlign: 'justify' }} />
+        <Form methods={methods} onSubmit={handleSubmit(handleSubmitNote)}>
+          <DialogTitle> {currentNote ? 'Edit Note' : 'New Note'} </DialogTitle>
+          <DialogContent dividers>
+            <Stack spacing={3}>
+              <Stack spacing={1.5}>
+                <Field.Editor name="text" sx={{ color: 'text.secondary', textAlign: 'justify' }} />
+              </Stack>
             </Stack>
-          </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button color="inherit" variant="outlined" onClick={onClose}>
-            Cancel
-          </Button>
-          <LoadingButton type="submit" variant="contained" loading={isSubmitting}>
-            Add
-          </LoadingButton>
-        </DialogActions>
+          </DialogContent>
+          <DialogActions>
+            {currentNote && (
+              <Button
+                color="error"
+                variant="outlined"
+                onClick={() => onDelete && currentNote.id && onDelete(currentNote.id)}
+              >
+                <Iconify icon="solar:trash-bin-trash-bold" />
+                Delete
+              </Button>
+            )}
+            <Button color="inherit" variant="outlined" onClick={onClose}>
+              Cancel
+            </Button>
+            <LoadingButton type="submit" variant="contained" loading={isSubmitting}>
+              {currentNote ? 'Save' : 'Add'}
+            </LoadingButton>
+          </DialogActions>
+        </Form>
       </Dialog>
-    </Form>
+    </>
   );
 }

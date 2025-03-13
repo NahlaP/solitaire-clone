@@ -1,6 +1,8 @@
 'use client';
 
 import Grid from '@mui/material/Unstable_Grid2';
+import { Box } from '@mui/material';
+import { Typography } from '@mui/material';
 
 import { useBoolean } from 'src/hooks/use-boolean';
 
@@ -17,6 +19,8 @@ import { Button } from '@mui/material';
 import { useRef } from 'react';
 import useIsMobile from 'src/hooks/use-mobile';
 
+import DashboardHeader from '../dashboardHeader';
+
 export default function MainDashboardView() {
   const isMobile = useIsMobile();
   const flowDialog = useBoolean();
@@ -25,6 +29,7 @@ export default function MainDashboardView() {
   return (
     <>
       <DashboardContent>
+        <DashboardHeader />
         <Grid container spacing={3} disableEqualOverflow>
           <Grid xs={6} md={4}>
             <UnitListWidget />
@@ -34,9 +39,9 @@ export default function MainDashboardView() {
             <TaskListWidget />
           </Grid>
 
-          <Grid xs={12}>
+          {/* <Grid xs={12}>
             <NotesListWidget />
-          </Grid>
+          </Grid> */}
 
           <Grid xs={12}>
             <MilestoneWidget />
@@ -50,17 +55,18 @@ export default function MainDashboardView() {
             <TicketListWidget />
           </Grid>
         </Grid>
-        {isMobile && (<Button
-          variant="contained"
-          sx={{ position: 'fixed', bottom: 32, right: 16 }}
-          color='primary'
-          onClick={() => processRef.current?.scrollIntoView({ behavior: 'smooth' })}
-        >
-          Proccess Chart
-        </Button>)}
+        {isMobile && (
+          <Button
+            variant="contained"
+            sx={{ position: 'fixed', bottom: 32, right: 16 }}
+            color="primary"
+            onClick={() => processRef.current?.scrollIntoView({ behavior: 'smooth' })}
+          >
+            Proccess Chart
+          </Button>
+        )}
       </DashboardContent>
       <RddFlowDialog open={flowDialog.value} onClose={flowDialog.onFalse} />
-      
     </>
   );
 }

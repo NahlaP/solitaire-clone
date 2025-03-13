@@ -54,6 +54,11 @@ export const navData = [
     items: [
       { title: 'Dashboard', path: paths.dashboard.root, icon: ICONS.home },
       { title: 'Master Tracker', path: '/report/masterTracker', icon: ICONS.gant },
+      {
+        title: 'Notes',
+        path: paths.dashboard.notes.root,
+        icon: ICONS.blog,
+      },
     ],
   },
 
@@ -114,15 +119,14 @@ export const navData = [
   //  * Ticket
   //  */
   // {
-  //   subheader: 'Tickets',
-  //   items: [
-  //     {
-  //       title: 'Tickets',
-  //       path: paths.dashboard.tickets.root,
-  //       icon: ICONS.file,
-  //       children: [{ title: 'Ticket', path: paths.dashboard.tickets.root }],
-  //     },
-  //   ],
+  //  subheader: 'Tickets',
+  //  items: [
+  //    {
+  //      title: 'Tickets',
+  //      path: paths.dashboard.tickets.root,
+  //      icon: ICONS.file,
+  //    },
+  //  ],
   // },
   // /**
   // /**
