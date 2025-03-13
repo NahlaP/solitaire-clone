@@ -12,7 +12,7 @@ export function NotesListView() {
   return (
     <DashboardContent>
       <CustomBreadcrumbs
-        heading="Notes List"
+        heading="Notes"
         links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'List' }]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />
