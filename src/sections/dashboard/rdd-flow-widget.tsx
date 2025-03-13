@@ -16,21 +16,24 @@ import {useResizeDetector} from "react-resize-detector";
 import {Iconify} from "../../components/iconify";
 import { IconButton, Modal, Stack } from "@mui/material";
 import SeperateFlow from "./seperate-flow";
-import SvgViewer from "./svg-viewer";
+import SvgViewer, { SvgViewerHandle } from "./svg-viewer";
 import SvgComponent from "src/assets/illustrations/rdd-svg-v6";
-
-
-
+import { paths } from "src/routes/paths";
+import { useRouter } from "next/navigation";
 
 type Props = {
   onFullScreen: () => void,
 };
 
 export default function RddFlowWidget({onFullScreen}: Props) {
+  const router = useRouter();
   const { width, height, ref } = useResizeDetector();
   const [zoomState, setZoomState] = useState({ x: 150, y: 150, zoomLevel: 50 });
   const [open, setOpen] = useState(false);
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+  const svgViewerRef = useRef<SvgViewerHandle>(null);
+  const divRef = useRef<HTMLDivElement>(null);
 
   const [cardDimension, setCardDimensions] = useState({
     height: 0,
@@ -38,10 +41,10 @@ export default function RddFlowWidget({onFullScreen}: Props) {
   });
 
   useEffect(() => {
-    if (cardRef.current) {
-      setCardDimensions({
-        width: cardRef.current.clientWidth,
-        height: cardRef.current.clientHeight,
+    if (divRef.current) {
+      setDimensions({
+        width: divRef.current.clientWidth,
+        height: divRef.current.clientHeight,
       })
     }
   }, []);
@@ -50,9 +53,30 @@ export default function RddFlowWidget({onFullScreen}: Props) {
     setZoomState({ x:100, y:900, zoomLevel:50 });
   }, []);
 
+  const handleClick = (event: React.MouseEvent<SVGGElement, MouseEvent>) => {
+    // alert(`Clicked on SVG object with ID: ${event.currentTarget.id}`);
+    const formId = event.currentTarget.id.split(".")[1];
+
+    
+
+    const formPath = paths.form[formId as keyof typeof paths.form];
+    if (formPath) {
+      
+      router.push(formPath.edit("GF09"));
+    } else {
+      console.error(`No path found for ID: ${event.currentTarget.id}`);
+    }
+  };
+
+  const handleReset = () => {
+    if (svgViewerRef.current) {
+      svgViewerRef.current.resetViewBox();
+    }
+  };
+
   return (
     <>
-    <Card style={{ height: '75vh', overflow: 'hidden' }}>
+    <Card style={{ height: '75vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }} ref={cardRef}>
       <CardHeader
         title="Process"
         sx={{mb: 3}}
@@ -60,7 +84,7 @@ export default function RddFlowWidget({onFullScreen}: Props) {
           // <Button onClick={() => setOpen(true)}
           //         endIcon={<Iconify icon="eva:arrow-ios-forward-fill" width={18} sx={{ml: -0.5}}/>}>View All</Button>
           <Stack direction="row" spacing={1}>
-            <IconButton onClick={() => setOpen(true)}>
+            <IconButton onClick={() => handleReset()}>
               <Iconify icon="eva:refresh-outline" width={20} />
             </IconButton>
             <IconButton onClick={() => setOpen(true)}>
@@ -69,8 +93,11 @@ export default function RddFlowWidget({onFullScreen}: Props) {
           </Stack>
         }
       />
-      <CardContent  ref={ref} style={{height: '100%', padding: 0 }}>
-        <RddFlow parentWidth={width} parentHeight={height} panX={zoomState.x} panY={zoomState.y} zoomLevel={zoomState.zoomLevel} />
+      <CardContent  ref={divRef} style={{padding: 0, flexGrow: 1 }}>
+        {/* <RddFlow parentWidth={width} parentHeight={height} panX={zoomState.x} panY={zoomState.y} zoomLevel={zoomState.zoomLevel} /> */}
+        <SvgViewer ref={svgViewerRef} width={dimensions.width} height={dimensions.height}>
+          <SvgComponent onClick={handleClick} />
+        </SvgViewer>
       </CardContent>
     </Card>
     <Modal open={open} onClose={() => setOpen(false)} sx={{display: 'flex', alignItems: 'center', justifyContent: 'center'}}>

@@ -40,6 +40,7 @@ const ICONS = {
   analytics: icon('ic-analytics'),
   dashboard: icon('ic-dashboard'),
   parameter: icon('ic-parameter'),
+  gant: icon('ic-gant'),
 };
 
 // ----------------------------------------------------------------------
@@ -52,7 +53,7 @@ export const navData = [
     subheader: 'Overview',
     items: [
       { title: 'Dashboard', path: paths.dashboard.root, icon: ICONS.home },
-      { title: 'Master Tracker', path: '/report/masterTracker', icon: ICONS.calendar },
+      { title: 'Master Tracker', path: '/report/masterTracker', icon: ICONS.gant },
     ],
   },
 

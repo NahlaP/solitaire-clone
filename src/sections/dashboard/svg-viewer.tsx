@@ -153,35 +153,6 @@ const SvgViewer = forwardRef<SvgViewerHandle, Props>(({ width, height, children 
           height={100}
           viewBox={`${initialViewBox.x} ${initialViewBox.y} ${initialViewBox.width} ${initialViewBox.height}`}
         >
-          {/* Grey out the areas outside the SVG content */}
-          <rect
-            x={initialViewBox.x - 1000}
-            y={initialViewBox.y - 1000}
-            width={1000}
-            height={initialViewBox.height + 2000}
-            fill="rgba(0, 0, 0, 0.5)"
-          />
-          <rect
-            x={initialViewBox.x + initialViewBox.width}
-            y={initialViewBox.y - 1000}
-            width={1000}
-            height={initialViewBox.height + 2000}
-            fill="rgba(0, 0, 0, 0.5)"
-          />
-          <rect
-            x={initialViewBox.x}
-            y={initialViewBox.y - 1000}
-            width={initialViewBox.width}
-            height={1000}
-            fill="rgba(0, 0, 0, 0.5)"
-          />
-          <rect
-            x={initialViewBox.x}
-            y={initialViewBox.y + initialViewBox.height}
-            width={initialViewBox.width}
-            height={1000}
-            fill="rgba(0, 0, 0, 0.5)"
-          />
           {children}
           <rect
             x={viewBox.x}
@@ -190,55 +161,8 @@ const SvgViewer = forwardRef<SvgViewerHandle, Props>(({ width, height, children 
             height={viewBox.height}
             fill="none"
             stroke="black"
-            strokeWidth={1}
+            strokeWidth={6} 
           />
-          {/* Grey out the areas outside the current viewBox */}
-          <rect
-            x={initialViewBox.x}
-            y={initialViewBox.y}
-            width={viewBox.x - initialViewBox.x}
-            height={initialViewBox.height}
-            fill="rgba(0, 0, 0, 0.5)"
-          />
-          <rect
-            x={viewBox.x + viewBox.width}
-            y={initialViewBox.y}
-            width={initialViewBox.width - (viewBox.x + viewBox.width - initialViewBox.x)}
-            height={initialViewBox.height}
-            fill="rgba(0, 0, 0, 0.5)"
-          />
-          <rect
-            x={viewBox.x}
-            y={initialViewBox.y}
-            width={viewBox.width}
-            height={viewBox.y - initialViewBox.y}
-            fill="rgba(0, 0, 0, 0.5)"
-          />
-          <rect
-            x={viewBox.x}
-            y={viewBox.y + viewBox.height}
-            width={viewBox.width}
-            height={initialViewBox.height - (viewBox.y + viewBox.height - initialViewBox.y)}
-            fill="rgba(0, 0, 0, 0.5)"
-          />
-          {/* Grey out the areas outside the minimap */}
-          <rect
-            x={0}
-            y={0}
-            width={100}
-            height={100}
-            fill="rgba(0, 0, 0, 0.5)"
-            mask="url(#minimapMask)"
-          />
-          <mask id="minimapMask">
-            <rect
-              x={initialViewBox.x}
-              y={initialViewBox.y}
-              width={initialViewBox.width}
-              height={initialViewBox.height}
-              fill="white"
-            />
-          </mask>
         </svg>
       </div>
     </div>
