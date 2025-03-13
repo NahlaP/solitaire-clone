@@ -127,6 +127,7 @@ export function HeaderBase({
         leftArea: (
           <>
             {slots?.leftAreaStart}
+            
 
             {/* -- Menu button -- */}
             {menuButton && (
@@ -141,6 +142,10 @@ export function HeaderBase({
             {/* <Logo data-slot="logo" /> */}
             { development && mdUp && <Logo /> }
             { !mdUp && <Logo width={150} /> }
+
+            <Typography variant="caption" sx={{ display: { xs: 'none', sm: 'block' } }} color="text.secondary" mr={2} fontWeight={500}>
+            Tory Burch (GF#09)
+            </Typography>
 
             {/* -- Divider -- */}
             <StyledDivider data-slot="divider" />
