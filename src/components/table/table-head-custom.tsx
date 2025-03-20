@@ -46,7 +46,7 @@ export function TableHeadCustom({
 }: TableHeadCustomProps) {
   return (
     <TableHead sx={sx}>
-      <TableRow>
+      <TableRow sx={{bgcolor: "rgba(0,0,0,0.5)"}}>
         {onSelectAllRows && (
           <TableCell padding="checkbox">
             <Checkbox

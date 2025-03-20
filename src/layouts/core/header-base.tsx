@@ -89,6 +89,7 @@ export type HeaderBaseProps = HeaderSectionProps & {
     notifications?: boolean;
     development?: boolean;
   };
+  curretUnit?: string
 };
 
 export function HeaderBase({
@@ -112,6 +113,7 @@ export function HeaderBase({
     notifications = true,
     development = false,
   } = {},
+  curretUnit,
   ...other
 }: HeaderBaseProps) {
   const theme = useTheme();
@@ -143,9 +145,11 @@ export function HeaderBase({
             { development && mdUp && <Logo /> }
             { !mdUp && <Logo width={150} /> }
 
-            <Typography variant="caption" sx={{ display: { xs: 'none', sm: 'block' } }} color="text.secondary" mr={2} fontWeight={500}>
-            Current: Tory Burch (GF#09)
-            </Typography>
+            {curretUnit && (
+              <Typography variant="caption" sx={{ display: { xs: 'none', sm: 'block' } }} color="text.secondary" mr={2} fontWeight={500}>
+              Current: {curretUnit}
+              </Typography>
+          )}
 
             {/* -- Divider -- */}
             <StyledDivider data-slot="divider" />

@@ -20,6 +20,7 @@ import { useRef } from 'react';
 import useIsMobile from 'src/hooks/use-mobile';
 
 import DashboardHeader from '../dashboardHeader';
+import UnitInfo from '../unit-info';
 
 export default function MainDashboardView() {
   const isMobile = useIsMobile();
@@ -31,11 +32,11 @@ export default function MainDashboardView() {
       <DashboardContent>
         <DashboardHeader />
         <Grid container spacing={3} disableEqualOverflow>
-          <Grid xs={6} md={4}>
-            <UnitListWidget />
+          <Grid xs={12} md={6}>
+            <UnitInfo />
           </Grid>
 
-          <Grid xs={6} md={8}>
+          <Grid xs={12} md={6}>
             <TaskListWidget />
           </Grid>
 

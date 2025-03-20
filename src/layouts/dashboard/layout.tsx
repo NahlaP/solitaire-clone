@@ -37,6 +37,7 @@ export type DashboardLayoutProps = {
   children: React.ReactNode;
   data?: {
     nav?: NavSectionProps['data'];
+    currentUnit?: string
   };
 };
 
@@ -146,6 +147,7 @@ export function DashboardLayout({ sx, children, data }: DashboardLayoutProps) {
                 },
               },
             }}
+            curretUnit={data?.currentUnit}
           />
         }
         /** **************************************

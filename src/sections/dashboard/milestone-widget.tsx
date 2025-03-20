@@ -24,7 +24,7 @@ export default function MilestoneWidget(){
 
   return (
     <Card>
-      <CardHeader title="Milestone Dates As Per The Lease" />
+      <CardHeader title="Milestone Dates As Per The Lease" sx={{pb: 2, backgroundColor: "rgba(0,0,0,0.05)"}}/>
       <Tabs
         value={tabs.value}
         onChange={tabs.onChange}

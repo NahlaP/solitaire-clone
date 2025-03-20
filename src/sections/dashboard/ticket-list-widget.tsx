@@ -24,7 +24,7 @@ export default function TicketListWidget(){
         <Card>
             <CardHeader
                 title="Tickets"
-                sx={{ mb: 3 }}
+                sx={{ pb: 2, backgroundColor: "rgba(0,0,0,0.05)" }}
                 action={
                     <Button
                         startIcon={<Iconify icon="mingcute:add-line" />}
@@ -37,7 +37,7 @@ export default function TicketListWidget(){
             <TableContainer>
                 <Scrollbar>
                     <Table>
-                        <TableHeadCustom headLabel={COLUMN_LABEL}/>
+                        <TableHeadCustom sx={{background: "rgba(0,0,0,0.5)"}} headLabel={COLUMN_LABEL}/>
                         <TableBody>
                             <TableNoData notFound/>
                         </TableBody>
