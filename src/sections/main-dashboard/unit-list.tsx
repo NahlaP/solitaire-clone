@@ -28,7 +28,6 @@ export default function UnitList() {
   const router = useRouter();
 
   const [list, setList] = useState<typeof UNITS>(UNITS);
-  const [current, setCurrent] = useState<string>("GF#09");
 
   const inpuListener = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
