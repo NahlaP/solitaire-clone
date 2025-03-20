@@ -58,7 +58,7 @@ export default function UnitList() {
                 // bgcolor={item.unit === current ? "rgba(0,0,0,0.05)":undefined}
                 onClick={() => router.push("/unit")}
               >
-                <Link color='inherit' sx={{ cursor: 'pointer', pr: 1, fontSize: "14px" }}> {item.shop} ({item.unit}) </Link>
+                <Link color='inherit' sx={{ cursor: 'pointer', pr: 1, fontSize: "14px", textTransform: "uppercase"}}> {item.shop} ({item.unit}) </Link>
               </Box>
             ))}
         </Stack>
