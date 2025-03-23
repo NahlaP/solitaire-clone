@@ -4,6 +4,6 @@ export const metadata = {
   title: 'Notes',
 };
 
-export default function TicketListPage() {
+export default function NotesListPage() {
   return <NotesListView />;
 }

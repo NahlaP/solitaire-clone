@@ -16,7 +16,9 @@ const ROOTS = {
   DASHBOARD: '/dashboard',
   FORMS: '/forms',
   TICKET: '/ticket',
-  NOTES: '/notes'
+  NOTES: '/notes',
+  UNITS: '/unit',
+  TENANTS: '/tenant',
 };
 
 // ----------------------------------------------------------------------
@@ -269,6 +271,13 @@ export const paths = {
     },
     notes: {
       root: `${ROOTS.NOTES}/notes`
+    },
+    units: {
+      root: `${ROOTS.UNITS}/unit`,
+      new: `${ROOTS.UNITS}/unit/new`,
+    },
+    tenants: {
+      root: `${ROOTS.TENANTS}/tenant`,
     },
     user: {
       root: `${ROOTS.DASHBOARD}/user`,

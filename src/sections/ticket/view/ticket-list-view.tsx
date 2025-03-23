@@ -13,11 +13,7 @@ export function TicketListView() {
     <DashboardContent>
       <CustomBreadcrumbs
         heading="Ticket List"
-        links={[
-          { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'Tickets', href: paths.dashboard.tickets.root },
-          { name: 'List' },
-        ]}
+        links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'List' }]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />
 
