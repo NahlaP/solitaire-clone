@@ -25,7 +25,7 @@ export const FormBaseSchema = zod.object({
 });
 
 export interface UnitDetails {
-  id: number;
+  id?: number;
   unitNumber: string;
   area: number;
   floor: string;

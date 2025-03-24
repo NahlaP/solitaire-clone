@@ -24,7 +24,7 @@ import { string } from 'zod';
 
 type Props = {
   currentUnit?: UnitDetails;
-  onAddUnit: (
+  onAddUnit?: (
     unit: UnitDetails & {
       deliveryManager: string;
       designManager: string;
@@ -114,7 +114,7 @@ export default function UnitNewEditForm({ currentUnit, onAddUnit }: Props) {
         currentVersion: 1,
       };
 
-      onAddUnit(newUnit);
+      onAddUnit?.(newUnit);
       reset();
       router.push(paths.dashboard.units.new);
     } catch (error) {

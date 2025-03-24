@@ -11,6 +11,5 @@ type Props = {
 };
 
 export default function Page( { params: { id } }: Props ){
-  
   return <Form01EditView unitId={id} currentForm01={PTLF} />
 }
