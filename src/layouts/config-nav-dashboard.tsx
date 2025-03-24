@@ -115,20 +115,38 @@ export const navData = [
   //     },
   //   ],
   // },
-  // /**
-  //  * Ticket
-  //  */
-  // {
-  //  subheader: 'Tickets',
-  //  items: [
-  //    {
-  //      title: 'Tickets',
-  //      path: paths.dashboard.tickets.root,
-  //      icon: ICONS.file,
-  //    },
-  //  ],
-  // },
-  // /**
+  /**
+   * Admin
+   */
+  {
+    subheader: 'Admin',
+    items: [
+      {
+        title: 'Units',
+        path: paths.dashboard.units.root,
+        icon: ICONS.file,
+      },
+      {
+        title: 'Tenants',
+        path: paths.dashboard.tenants.root,
+        icon: ICONS.file,
+      },
+    ],
+  },
+  //  /**
+  //   * Ticket
+  //   */
+  //  {
+  //    subheader: 'Tickets',
+  //    items: [
+  //      {
+  //        title: 'Tickets',
+  //        path: paths.dashboard.tickets.root,
+  //        icon: ICONS.file,
+  //      },
+  //    ],
+  //  },
+  ///**
   // /**
   //  * Management
   //  */
