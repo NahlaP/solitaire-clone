@@ -280,17 +280,23 @@ export const paths = {
       root: `${ROOTS.TENANTS}/tenant`,
     },
     user: {
-      root: `${ROOTS.DASHBOARD}/user`,
-      new: `${ROOTS.DASHBOARD}/user/new`,
-      list: `${ROOTS.DASHBOARD}/user/list`,
-      cards: `${ROOTS.DASHBOARD}/user/cards`,
-      profile: `${ROOTS.DASHBOARD}/user/profile`,
-      account: `${ROOTS.DASHBOARD}/user/account`,
-      edit: (id: string) => `${ROOTS.DASHBOARD}/user/${id}/edit`,
-      demo: {
-        edit: `${ROOTS.DASHBOARD}/user/${MOCK_ID}/edit`,
-      },
+      root: `/user`
     },
+    company: {
+      root: `/company`
+    },
+    // user: {
+    //   root: `${ROOTS.DASHBOARD}/user`,
+    //   new: `${ROOTS.DASHBOARD}/user/new`,
+    //   list: `${ROOTS.DASHBOARD}/user/list`,
+    //   cards: `${ROOTS.DASHBOARD}/user/cards`,
+    //   profile: `${ROOTS.DASHBOARD}/user/profile`,
+    //   account: `${ROOTS.DASHBOARD}/user/account`,
+    //   edit: (id: string) => `${ROOTS.DASHBOARD}/user/${id}/edit`,
+    //   demo: {
+    //     edit: `${ROOTS.DASHBOARD}/user/${MOCK_ID}/edit`,
+    //   },
+    // },
     product: {
       root: `${ROOTS.DASHBOARD}/product`,
       new: `${ROOTS.DASHBOARD}/product/new`,

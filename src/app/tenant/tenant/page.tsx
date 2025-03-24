@@ -1,7 +1,7 @@
 import { TenantListView } from 'src/sections/tenant/view';
 
 export const metadata = {
-  title: 'Tenants',
+  title: '',
 };
 
 export default function TenantListPage() {

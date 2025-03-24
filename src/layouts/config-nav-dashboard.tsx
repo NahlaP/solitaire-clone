@@ -5,6 +5,7 @@ import { CONFIG } from 'src/config-global';
 import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
 import { SvgColor } from 'src/components/svg-color';
+import { title } from 'process';
 
 // ----------------------------------------------------------------------
 
@@ -131,6 +132,16 @@ export const navData = [
         path: paths.dashboard.tenants.root,
         icon: ICONS.file,
       },
+      {
+        title: "Users",
+        path: paths.dashboard.user.root,
+        icon: ICONS.file
+      },
+      {
+        title: "Companies",
+        path: paths.dashboard.company.root,
+        icon: ICONS.file
+      }
     ],
   },
   //  /**
