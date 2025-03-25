@@ -39,6 +39,8 @@ const ICONS = {
   analytics: icon('ic-analytics'),
   dashboard: icon('ic-dashboard'),
   parameter: icon('ic-parameter'),
+  masterTracker: icon('ic-masterTracker'),
+  notes: icon('ic-notes'),
 };
 
 // ----------------------------------------------------------------------
