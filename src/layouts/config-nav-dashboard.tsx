@@ -60,6 +60,11 @@ export const navData = [
         path: paths.dashboard.notes.root,
         icon: ICONS.blog,
       },
+      {
+        title: 'Tickets',
+        path: paths.dashboard.tickets.root,
+        icon: ICONS.file,
+      },
     ],
   },
 
@@ -133,30 +138,18 @@ export const navData = [
         icon: ICONS.file,
       },
       {
-        title: "Users",
+        title: 'Users',
         path: paths.dashboard.user.root,
-        icon: ICONS.file
+        icon: ICONS.file,
       },
       {
-        title: "Companies",
+        title: 'Companies',
         path: paths.dashboard.company.root,
-        icon: ICONS.file
-      }
+        icon: ICONS.file,
+      },
     ],
   },
-  //  /**
-  //   * Ticket
-  //   */
-  //  {
-  //    subheader: 'Tickets',
-  //    items: [
-  //      {
-  //        title: 'Tickets',
-  //        path: paths.dashboard.tickets.root,
-  //        icon: ICONS.file,
-  //      },
-  //    ],
-  //  },
+
   ///**
   // /**
   //  * Management

@@ -30,7 +30,6 @@ export default function MainDashboardView() {
   return (
     <>
       <DashboardContent>
-        <DashboardHeader />
         <Grid container spacing={3} disableEqualOverflow>
           <Grid xs={12} md={6}>
             <UnitInfo />
@@ -52,9 +51,9 @@ export default function MainDashboardView() {
             <RddFlowWidget onFullScreen={flowDialog.onTrue} />
           </Grid>
 
-          <Grid xs={12}>
+          {/* <Grid xs={12}>
             <TicketListWidget />
-          </Grid>
+          </Grid> */}
         </Grid>
         {isMobile && (
           <Button
