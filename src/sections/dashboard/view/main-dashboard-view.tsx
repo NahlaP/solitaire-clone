@@ -1,7 +1,7 @@
 'use client';
 
 import Grid from '@mui/material/Unstable_Grid2';
-import { Box } from '@mui/material';
+import { Box, Container } from '@mui/material';
 import { Typography } from '@mui/material';
 
 import { useBoolean } from 'src/hooks/use-boolean';
@@ -21,6 +21,8 @@ import useIsMobile from 'src/hooks/use-mobile';
 
 import DashboardHeader from '../dashboardHeader';
 import UnitInfo from '../unit-info';
+import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { paths } from 'src/routes/paths';
 
 export default function MainDashboardView() {
   const isMobile = useIsMobile();
@@ -29,8 +31,22 @@ export default function MainDashboardView() {
 
   return (
     <>
+      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255,1)', backdropFilter: 'blur(2px)' }}>
+        <Container>
+          <CustomBreadcrumbs
+            heading={
+              "TORY BURCH - #GF-09"
+            }
+            links={[
+              { name: 'Dashboard', href: "/dashboard" },
+              { name: 'TORY BURCH (#GF-09)' },
+              
+            ]}
+            sx={{ mb: { xs: 3, md: 3 } }}
+          />
+        </Container>
+      </div>
       <DashboardContent>
-        <DashboardHeader />
         <Grid container spacing={3} disableEqualOverflow>
           <Grid xs={12} md={6}>
             <UnitInfo />
@@ -51,10 +67,7 @@ export default function MainDashboardView() {
           <Grid xs={12} ref={processRef}>
             <RddFlowWidget onFullScreen={flowDialog.onTrue} />
           </Grid>
-
-          <Grid xs={12}>
-            <TicketListWidget />
-          </Grid>
+          
         </Grid>
         {isMobile && (
           <Button
