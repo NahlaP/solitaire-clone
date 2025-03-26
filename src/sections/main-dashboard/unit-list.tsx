@@ -1,6 +1,7 @@
 "use client";
 
-import { Box, Card, Divider, Input, Link, Stack } from "@mui/material";
+import { Box, Button, Card, Divider, Input, Link, Popover, Stack, TextField, Select, MenuItem, FormControl, InputLabel } from "@mui/material";
+import { GridFilterAltIcon } from "@mui/x-data-grid";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Scrollbar } from "src/components/scrollbar";
@@ -24,10 +25,11 @@ const UNITS = [
 ];
 
 export default function UnitList() {
-
   const router = useRouter();
-
   const [list, setList] = useState<typeof UNITS>(UNITS);
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [filter, setFilter] = useState({ unit: '', shop: '' });
+  const [sortOrder, setSortOrder] = useState<'alphabetical' | 'reverse'>('alphabetical');
 
   const inpuListener = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -37,32 +39,114 @@ export default function UnitList() {
     }
     const filtered = UNITS.filter(item => item.unit.toLowerCase().includes(value.toLowerCase()) || item.shop.toLowerCase().includes(value.toLowerCase()));
     setList(filtered);
-  }
+  };
+
+  const handleFilterClick = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleFilterClose = () => {
+    setAnchorEl(null);
+  };
+
+  const applyFilter = () => {
+    let filtered = UNITS.filter(item =>
+      item.unit.toLowerCase().includes(filter.unit.toLowerCase()) &&
+      item.shop.toLowerCase().includes(filter.shop.toLowerCase())
+    );
+
+    if (sortOrder === 'alphabetical') {
+      filtered = filtered.sort((a, b) => a.shop.localeCompare(b.shop));
+    } else if (sortOrder === 'reverse') {
+      filtered = filtered.sort((a, b) => b.shop.localeCompare(a.shop));
+    }
+
+    setList(filtered);
+    handleFilterClose();
+  };
+
+  const open = Boolean(anchorEl);
+  const id = open ? 'filter-popover' : undefined;
 
   return (
     <Card sx={{ height: 500, display: 'flex', flexDirection: 'column' }}>
-      <Input onChange={inpuListener} placeholder="Search Units" fullWidth sx={{ py: 1, px: 2 }} />
+      <Box position="relative">
+        <Input onChange={inpuListener} placeholder="Search Units" fullWidth sx={{ py: 1, px: 2 }} />
+        <Box
+          component="button"
+          type="button"
+          onClick={handleFilterClick}
+          sx={{
+            position: 'absolute',
+            top: 0,
+            right: 0,
+            bottom: 0,
+            display: 'flex',
+            alignItems: 'center',
+            color: 'text.secondary',
+            padding: '0px 8px',
+            cursor: 'pointer',
+            bgcolor: 'transparent',
+            border: 'none',
+            zIndex: 2
+          }}
+        >
+          <GridFilterAltIcon color="action" />
+        </Box>
+        <Popover
+          id={id}
+          open={open}
+          anchorEl={anchorEl}
+          onClose={handleFilterClose}
+          anchorOrigin={{
+            vertical: 'bottom',
+            horizontal: 'right',
+          }}
+          transformOrigin={{
+            vertical: 'top',
+            horizontal: 'right',
+          }}
+        >
+          <Card sx={{ p: 2, width: 300 }}>
+            <Stack spacing={2}>
+              <FormControl fullWidth>
+                <InputLabel sx={{bgcolor:"white"}}>Sort Order</InputLabel>
+                <Select
+                  value={sortOrder}
+                  onChange={(e) => setSortOrder(e.target.value as 'alphabetical' | 'reverse')}
+                >
+                  <MenuItem value="alphabetical">Ascending</MenuItem>
+                  <MenuItem value="reverse">Descending</MenuItem>
+                </Select>
+              </FormControl>
+              <Button variant="contained" color="primary" onClick={applyFilter}>
+                Apply Filter
+              </Button>
+            </Stack>
+          </Card>
+        </Popover>
+      </Box>
       <Scrollbar sx={{ flex: 1 }}>
         <Stack divider={<Divider sx={{ borderStyle: 'dashed' }} />} sx={{ overflowY: 'auto', height: '100%' }}>
-          {list.map(
-            (item, index) => (
-              <Box
-                key={item.unit}
-                sx={{
-                  pl: 2,
-                  pr: 1,
-                  py: 1.5,
-                  display: 'flex',
-                  cursor: 'pointer'
-                }}
-                // bgcolor={item.unit === current ? "rgba(0,0,0,0.05)":undefined}
-                onClick={() => router.push("/unit")}
-              >
-                <Link color='inherit' sx={{ cursor: 'pointer', pr: 1, fontSize: "14px", textTransform: "uppercase"}}> {item.shop} ({item.unit}) </Link>
-              </Box>
-            ))}
+          {list.map((item, index) => (
+            <Box
+              key={item.unit}
+              sx={{
+                pl: 2,
+                pr: 1,
+                py: 1.5,
+                display: 'flex',
+                cursor: 'pointer'
+              }}
+              onClick={() => router.push("/unit")}
+            >
+              <Link color='inherit' sx={{ cursor: 'pointer', pr: 1, fontSize: "14px", textTransform: "uppercase" }}>
+                {item.shop} ({item.unit})
+              </Link>
+            </Box>
+          ))}
         </Stack>
       </Scrollbar>
     </Card>
-  )
+  );
 }
