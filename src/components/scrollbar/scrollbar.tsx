@@ -12,7 +12,7 @@ import type { ScrollbarProps } from './types';
 export const Scrollbar = forwardRef<HTMLDivElement, ScrollbarProps>(
   ({ slotProps, children, fillContent, naturalScroll, sx, ...other }, ref) => (
     <Box
-      component={SimpleBar}
+      // component={SimpleBar}
       scrollableNodeProps={{ ref }}
       clickOnTrack={false}
       className={scrollbarClasses.root}
@@ -22,8 +22,18 @@ export const Scrollbar = forwardRef<HTMLDivElement, ScrollbarProps>(
         flexGrow: 1,
         display: 'flex',
         flexDirection: 'column',
-        '& .simplebar-wrapper': slotProps?.wrapper as React.CSSProperties,
-        '& .simplebar-content-wrapper': slotProps?.contentWrapper as React.CSSProperties,
+        '& .simplebar-wrapper': {
+          overflow: 'auto', // Ensure the scrollbar is always visible
+          ...slotProps?.wrapper,
+        } as React.CSSProperties,
+        '& .simplebar-content-wrapper': {
+          overflow: 'auto !important', // Force the scrollbar to always show
+          ...slotProps?.contentWrapper,
+        } as React.CSSProperties,
+        '& .simplebar-scrollbar': {
+          opacity: 1, // Make the scrollbar fully visible
+          visibility: 'visible', // Ensure the scrollbar is always visible
+        },
         '& .simplebar-content': {
           ...(fillContent && {
             minHeight: 1,
