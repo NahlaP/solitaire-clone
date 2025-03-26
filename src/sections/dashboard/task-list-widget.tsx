@@ -27,7 +27,6 @@ export default function TaskListWidget(){
       <Card sx={{minHeight: !isMobile ? 300:undefined, overflow: "hidden", pb: isMobile ? 4 : 0}}>
             <CardHeader
               title="Tasks"
-              subheader="You have 0 Tasks"
               sx={{ pb: 2, mb:1, backgroundColor: "rgba(0,0,0,0.05)"}}
               action={
                 !isMobile && <Button endIcon={<Iconify icon="eva:arrow-ios-forward-fill" width={18} sx={{ ml: -0.5 }} />}>View All</Button>
