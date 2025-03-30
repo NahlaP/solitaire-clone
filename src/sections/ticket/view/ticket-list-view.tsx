@@ -6,18 +6,18 @@ import { DashboardContent } from 'src/layouts/dashboard';
 
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
-import FormTicketNewEditForm from '../ticket-new-edit-form';
+import TicketList from '../ticket-list';
 
 export function TicketListView() {
   return (
     <DashboardContent>
       <CustomBreadcrumbs
-        heading="Ticket List"
+        heading="Tickets"
         links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'List' }]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />
 
-      <FormTicketNewEditForm />
+      <TicketList />
     </DashboardContent>
   );
 }

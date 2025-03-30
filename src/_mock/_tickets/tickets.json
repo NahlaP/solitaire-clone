@@ -1,0 +1,29 @@
+[
+    {
+    "id": 1,
+    "subject": "Subject 01",
+    "ticketType": "Technical",
+    "priority": "High",
+    "details": "Lorem Ipsum Dolor",
+    "issueDate": "2024-03-27",
+    "status": "Resolved"
+  },
+  {
+    "id": 2,
+    "subject": "Subject 02",
+    "ticketType": "Unit/User Setup",
+    "priority": "Medium",
+    "details": "Lorem Ipsum Dolor",
+    "issueDate": "2024-03-27",
+    "status": "New"
+  },
+  {
+    "id": 3,
+    "subject": "Subject 03",
+    "ticketType": "Admin",
+    "priority": "Low",
+    "details": "Lorem Ipsum Dolor",
+    "issueDate": "2024-03-27",
+    "status": "New"
+  }
+]

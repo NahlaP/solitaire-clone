@@ -131,7 +131,7 @@ export const navData = [
       {
         title: 'Units',
         path: paths.dashboard.units.root,
-        icon: ICONS.file,
+        icon: ICONS.banking,
       },
       {
         title: 'Tenants',
@@ -141,12 +141,12 @@ export const navData = [
       {
         title: 'Users',
         path: paths.dashboard.user.root,
-        icon: ICONS.file,
+        icon: ICONS.user,
       },
       {
         title: 'Companies',
         path: paths.dashboard.company.root,
-        icon: ICONS.file,
+        icon: ICONS.job,
       },
     ],
   },

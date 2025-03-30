@@ -1,18 +1,12 @@
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
 
 // mui
-import Box from '@mui/material/Box';
-import Card from '@mui/material/Card';
-import Stack from '@mui/material/Stack';
-import Button from '@mui/material/Button';
-import Divider from '@mui/material/Divider';
-import Typography from '@mui/material/Typography';
-import CardHeader from '@mui/material/CardHeader';
+import { Box, Card, Stack, Button, Divider, Typography, CardHeader } from '@mui/material';
 import LoadingButton from '@mui/lab/LoadingButton';
-import type { GridColDef, GridRowSelectionModel } from '@mui/x-data-grid';
 import {
   DataGrid,
+  GridColDef,
+  GridRowSelectionModel,
   GridToolbarExport,
   GridActionsCellItem,
   GridToolbarContainer,
@@ -22,48 +16,50 @@ import {
 
 // routes
 import { useRouter } from 'src/routes/hooks';
-import { paths } from 'src/routes/paths';
 
 import { useBoolean } from 'src/hooks/use-boolean';
 
 // components
-import { toast } from 'src/components/snackbar';
-import { Form, Field } from 'src/components/hook-form';
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
 import useIsMobile from 'src/hooks/use-mobile';
 
 import { type IUnit } from 'src/types/unit';
-import { UnitDetails, TenantDetails, MetaData } from 'src/types/forms/form';
+import unitsData from 'src/_mock/_units/units.json';
 import UnitNewEditForm from './unit-new-edit-form';
-import NewEditUnitDialog from './unit-new-edit-dialog';
 
-type Props = {
-  currentUnit?: IUnit;
-};
-
-export default function UnitList({ currentUnit }: Props) {
-  const isMobile = useIsMobile();
-  const router = useRouter();
+export default function UnitList() {
   const confirmDeleteRows = useBoolean();
   const addEditUnit = useBoolean();
   const [selectedRowIds, setSelectedRowIds] = useState<GridRowSelectionModel>([]);
-  const [unitLists, setUnitLists] = useState<IUnit['unitLists']>(currentUnit?.unitLists ?? []);
+  const [units, setUnits] = useState<IUnit[]>(unitsData);
+  const [currentUnit, setCurrentUnit] = useState<IUnit | null>(null);
 
-  const handleAddUnit = (
-    newUnit: UnitDetails & {
-      deliveryManager: string;
-      designManager: string;
-      tenant: TenantDetails;
-      metaData: MetaData;
-      version: number;
-      currentVersion: number;
-    }
-  ) => {
-    setUnitLists((prevUnits) => [
-      ...(prevUnits ?? []),
-      { ...newUnit, id: newUnit.id ?? (prevUnits?.length ? prevUnits.length + 1 : 1) },
-    ]);
+  const handleAddEditUnit = (updatedUnit: IUnit) => {
+    setUnits((prevUnits) => {
+      const index = prevUnits.findIndex((t) => t.id === updatedUnit.id);
+      if (index !== -1) {
+        return prevUnits.map((t) => (t.id === updatedUnit.id ? updatedUnit : t));
+      }
+      return [...prevUnits, updatedUnit];
+    });
+
+    addEditUnit.onFalse();
+  };
+
+  const handleEditUnit = (Unit: IUnit) => {
+    setCurrentUnit(Unit);
+    addEditUnit.onTrue();
+  };
+
+  const handleDeleteUnit = (id: number) => {
+    setUnits((prevUnits) => prevUnits.filter((t) => t.id !== id));
+  };
+
+  const handleDeleteAll = () => {
+    setUnits((prevUnits) => prevUnits.filter((Unit) => !selectedRowIds.includes(Unit.id)));
+    setSelectedRowIds([]);
+    confirmDeleteRows.onFalse();
   };
 
   const columns: GridColDef[] = [
@@ -97,14 +93,35 @@ export default function UnitList({ currentUnit }: Props) {
       headerName: 'Version',
       filterable: true,
     },
+    {
+      field: 'actions',
+      type: 'actions',
+      disableColumnMenu: true,
+      sortable: false,
+      filterable: false,
+      align: 'right',
+      headerAlign: 'right',
+      getActions: (params: { row: IUnit }) => [
+        <GridActionsCellItem
+          label="Edit"
+          showInMenu
+          icon={<Iconify icon="solar:pen-bold" />}
+          onClick={() => handleEditUnit(params.row)}
+        />,
+        <GridActionsCellItem
+          label="Delete"
+          showInMenu
+          icon={<Iconify icon="solar:trash-bin-trash-bold" />}
+          onClick={() => handleDeleteUnit(params.row.id)}
+        />,
+      ],
+    },
   ];
 
   const renderDataGrid = (
     <DataGrid
       columns={columns}
-      rows={
-        unitLists ? unitLists.map((unit, index) => ({ ...unit, id: unit.id ?? index + 1 })) : []
-      }
+      rows={unitsData}
       checkboxSelection
       disableRowSelectionOnClick
       pageSizeOptions={[5, 10, 25]}
@@ -127,9 +144,12 @@ export default function UnitList({ currentUnit }: Props) {
                   <Button
                     size="small"
                     startIcon={<Iconify icon="mingcute:add-line" />}
-                    onClick={addEditUnit.onTrue}
+                    onClick={() => {
+                      setCurrentUnit(null);
+                      addEditUnit.onTrue();
+                    }}
                   >
-                    New Unit
+                    Add Unit
                   </Button>
 
                   {!!selectedRowIds.length && (
@@ -142,9 +162,9 @@ export default function UnitList({ currentUnit }: Props) {
                       Delete ({selectedRowIds.length})
                     </Button>
                   )}
-                  {/* <GridToolbarColumnsButton />
+                  <GridToolbarColumnsButton />
                   <GridToolbarFilterButton />
-                  <GridToolbarExport /> */}
+                  {/* <GridToolbarExport /> */}
                 </Stack>
               </Stack>
             </GridToolbarContainer>
@@ -160,12 +180,6 @@ export default function UnitList({ currentUnit }: Props) {
         <Card>{renderDataGrid}</Card>
       </Box>
 
-      <NewEditUnitDialog
-        open={addEditUnit.value}
-        onClose={addEditUnit.onFalse}
-        onEditCreate={handleAddUnit}
-      />
-
       <ConfirmDialog
         title="Delete"
         open={confirmDeleteRows.value}
@@ -175,7 +189,18 @@ export default function UnitList({ currentUnit }: Props) {
             Are you sure you want to delete <strong> {selectedRowIds.length} </strong> items?
           </>
         }
-        action={<Button color="error">Delete</Button>}
+        action={
+          <Button color="error" onClick={handleDeleteAll}>
+            Delete
+          </Button>
+        }
+      />
+      <UnitNewEditForm
+        open={addEditUnit.value}
+        onClose={addEditUnit.onFalse}
+        onEditCreate={handleAddEditUnit}
+        newId={units.length + 1}
+        currentUnit={currentUnit}
       />
     </>
   );
