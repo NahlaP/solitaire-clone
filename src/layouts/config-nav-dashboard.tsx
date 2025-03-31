@@ -41,7 +41,8 @@ const ICONS = {
   analytics: icon('ic-analytics'),
   dashboard: icon('ic-dashboard'),
   parameter: icon('ic-parameter'),
-  gant: icon('ic-gant'),
+  masterTracker: icon('ic-masterTracker'),
+  notes: icon('ic-notes'),
 };
 
 // ----------------------------------------------------------------------
@@ -54,11 +55,16 @@ export const navData = [
     subheader: 'Overview',
     items: [
       { title: 'Dashboard', path: paths.dashboard.root, icon: ICONS.home },
-      { title: 'Master Tracker', path: '/report/masterTracker', icon: ICONS.gant },
+      { title: 'Master Tracker', path: '/report/masterTracker', icon: ICONS.masterTracker },
       {
         title: 'Notes',
         path: paths.dashboard.notes.root,
         icon: ICONS.blog,
+      },
+      {
+        title: 'Tickets',
+        path: paths.dashboard.tickets.root,
+        icon: ICONS.file,
       },
     ],
   },
@@ -133,30 +139,18 @@ export const navData = [
         icon: ICONS.file,
       },
       {
-        title: "Users",
+        title: 'Users',
         path: paths.dashboard.user.root,
-        icon: ICONS.file
+        icon: ICONS.file,
       },
       {
-        title: "Companies",
+        title: 'Companies',
         path: paths.dashboard.company.root,
-        icon: ICONS.file
-      }
+        icon: ICONS.file,
+      },
     ],
   },
-  //  /**
-  //   * Ticket
-  //   */
-  //  {
-  //    subheader: 'Tickets',
-  //    items: [
-  //      {
-  //        title: 'Tickets',
-  //        path: paths.dashboard.tickets.root,
-  //        icon: ICONS.file,
-  //      },
-  //    ],
-  //  },
+
   ///**
   // /**
   //  * Management

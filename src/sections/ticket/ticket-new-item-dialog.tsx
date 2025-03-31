@@ -89,7 +89,7 @@ export default function NewTicketDialog({
               <Field.Autocomplete
                 name="ticketType"
                 label="Ticket Type"
-                options={['Technical', 'User/ Unit Setup']}
+                options={['Admin', 'Technical', 'User/ Unit Setup']}
               />
               <Field.Autocomplete
                 name="priority"

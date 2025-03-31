@@ -59,7 +59,7 @@ const TICKET_LIST_MOCK = [
   },
   {
     id: 3,
-    type: 'Technical',
+    type: 'Admin',
     subject: 'Subject 03',
     priority: 'Low',
     issueDate: Date(),

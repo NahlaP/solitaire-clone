@@ -1,24 +1,22 @@
 "use client";
 
-import { Box, Button, Card } from "@mui/material";
+import { Box, Card } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { Chart } from "src/components/chart";
 
-const lineChartData = [
+const pieChartData = [
   {
-    name: "Series 1",
-    data: [10, 41, 35, 51, 49, 62, 69, 91, 148]
-  },
-  {
-    name: "Series 2",
-    data: [23, 42, 35, 27, 43, 22, 17, 29, 35]
+    name: "Shop Distribution",
+    data: [30, 20] // Example data for pie chart
   }
 ];
+
+const pieChartLabels = ["OPERATIONAL", "PROCCESING"]; // Labels for the pie chart
 
 const rangeBarChartData = [
   {
     name: "Project 1",
-    data: [
+    data: [ 
       { x: 'Task 1', y: [new Date('2023-01-01').getTime(), new Date('2023-01-10').getTime()] },
       { x: 'Task 2', y: [new Date('2023-01-11').getTime(), new Date('2023-01-20').getTime()] },
       { x: 'Task 3', y: [new Date('2023-01-21').getTime(), new Date('2023-01-30').getTime()] }
@@ -42,7 +40,16 @@ export default function UnitLine() {
     <Box display="flex" flexDirection="column" gap={3} sx={{ height: 500 }}>
       <Card sx={{ p: 1, flex: 1, display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
         <Box sx={{ flex: 1 }} display="flex">
-          <Chart type="line" series={lineChartData} options={{}} />
+          <Chart
+            type="pie"
+            series={pieChartData[0].data}
+            options={{
+              labels: pieChartLabels,
+              legend: {
+                position: "bottom"
+              }
+            }}
+          />
         </Box>
       </Card>
       <Card sx={{ p: 1, flex: 1, display: 'flex', flexDirection: 'column', flexShrink: 0 }}>

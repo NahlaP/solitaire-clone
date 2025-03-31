@@ -163,6 +163,8 @@ export default function UnitList({ currentUnit }: Props) {
       <NewEditUnitDialog
         open={addEditUnit.value}
         onClose={addEditUnit.onFalse}
+        // TODO : fix typing for this
+        // @ts-ignore
         onEditCreate={handleAddUnit}
       />
 

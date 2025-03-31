@@ -67,7 +67,10 @@ export default function MainDashboardView() {
           <Grid xs={12} ref={processRef}>
             <RddFlowWidget onFullScreen={flowDialog.onTrue} />
           </Grid>
-          
+
+          {/* <Grid xs={12}>
+            <TicketListWidget />
+          </Grid> */}
         </Grid>
         {isMobile && (
           <Button
