@@ -16,7 +16,6 @@ export default function UnitInfo() {
     <Card sx={{minHeight: 300, overflow: "hidden"}}>
       <CardHeader
         title="Unit Info"
-        subheader="TORY BURCH #GF09"
         sx={{ pb: 2, mb:1, backgroundColor: "rgba(0,0,0,0.05)" }}
       />
     <Grid sx={{mx:1, mb:3,  overflow: "hidden"}} container spacing={2}>
