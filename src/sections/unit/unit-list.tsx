@@ -14,15 +14,11 @@ import {
   GridToolbarColumnsButton,
 } from '@mui/x-data-grid';
 
-// routes
-import { useRouter } from 'src/routes/hooks';
-
 import { useBoolean } from 'src/hooks/use-boolean';
 
 // components
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
-import useIsMobile from 'src/hooks/use-mobile';
 
 import { type IUnit } from 'src/types/unit';
 import unitsData from 'src/_mock/_units/units.json';
@@ -121,7 +117,7 @@ export default function UnitList() {
   const renderDataGrid = (
     <DataGrid
       columns={columns}
-      rows={unitsData}
+      rows={units}
       checkboxSelection
       disableRowSelectionOnClick
       pageSizeOptions={[5, 10, 25]}

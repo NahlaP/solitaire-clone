@@ -6,6 +6,7 @@ import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
 import { SvgColor } from 'src/components/svg-color';
 import { title } from 'process';
+import { Subheader } from 'src/components/nav-section';
 
 // ----------------------------------------------------------------------
 
@@ -146,6 +147,19 @@ export const navData = [
       {
         title: 'Companies',
         path: paths.dashboard.company.root,
+        icon: ICONS.job,
+      },
+    ],
+  },
+  /**
+   * Setup
+   */
+  {
+    subheader: 'Setup',
+    items: [
+      {
+        title: 'Client Setup',
+        path: paths.dashboard.clientSetup.root,
         icon: ICONS.job,
       },
     ],

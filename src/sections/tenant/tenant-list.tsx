@@ -45,14 +45,31 @@ const columns: GridColDef[] = [
     hideable: false,
   },
   {
-    field: 'retailerGroup',
-    headerName: 'Retailer Group',
+    field: 'company',
+    headerName: 'Company',
     filterable: true,
   },
   {
     field: 'shop',
     headerName: 'Shop',
     filterable: true,
+  },
+  {
+    field: 'actions',
+    type: 'actions',
+    disableColumnMenu: true,
+    sortable: false,
+    filterable: false,
+    align: 'right',
+    headerAlign: 'right',
+    getActions: () => [
+      <GridActionsCellItem label="Edit" showInMenu icon={<Iconify icon="solar:pen-bold" />} />,
+      <GridActionsCellItem
+        label="Delete"
+        showInMenu
+        icon={<Iconify icon="solar:trash-bin-trash-bold" />}
+      />,
+    ],
   },
 ];
 
