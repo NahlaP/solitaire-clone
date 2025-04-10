@@ -88,6 +88,8 @@ export default function TenantList({ currentTenant }: Props) {
   const renderDataGrid = (
     <DataGrid
       columns={columns}
+      // TODO - fix typing error @James
+      // @ts-ignore
       rows={currentTenant?.tenantList || []}
       checkboxSelection
       disableRowSelectionOnClick

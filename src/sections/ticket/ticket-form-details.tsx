@@ -34,7 +34,9 @@ export default function TicketFormDetails({
   newId,
   currentTicket,
 }: Props) {
-  const methods = useForm<ITicket>({
+  const methods = useForm<ITicket & {
+    priority: string;
+  }>({
     defaultValues: {
       id: newId,
       ticketNumber: '',
