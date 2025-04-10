@@ -170,10 +170,10 @@ export function Toolbar({ editor, fullItem, fullScreen, onToggleFullScreen }: Ed
       )}
 
       {/* Link - Image */}
-      <Stack direction="row" spacing={0.5}>
+      {/*<Stack direction="row" spacing={0.5}>
         <LinkBlock editor={editor} />
         <ImageBlock editor={editor} />
-      </Stack>
+      </Stack> */}
 
       {/* HardBreak - Clear */}
       <Stack direction="row" spacing={0.5}>

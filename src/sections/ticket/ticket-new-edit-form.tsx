@@ -17,13 +17,14 @@ import LoadingButton from '@mui/lab/LoadingButton';
 // components
 import { Form, Field } from 'src/components/hook-form';
 
-import { type ITicket } from 'src/types/ticket';
+import { type ITicket, TicketType, AdminSubType, RDDProcessSubType } from 'src/types/ticket';
 
 type Props = {
   open: boolean;
   onClose: VoidFunction;
   onEditCreate: (item: ITicket) => void;
   newId: number;
+  newTicketNumber: string;
   currentTicket?: ITicket | null;
 };
 
@@ -32,25 +33,30 @@ export default function TicketNewEditForm({
   onClose,
   onEditCreate,
   newId,
+  newTicketNumber,
   currentTicket,
 }: Props) {
   const methods = useForm<ITicket>({
     defaultValues: {
       id: newId,
+      ticketNumber: '',
       subject: '',
       ticketType: '',
-      priority: '',
       details: '',
       issueDate: new Date().toISOString().split('T')[0],
-      status: 'New',
+      status: 'Submitted',
+      comments: '',
     },
   });
 
   const {
+    watch,
     handleSubmit,
     reset,
     formState: { isSubmitting },
   } = methods;
+
+  const selectedTicketType = watch('ticketType');
 
   useEffect(() => {
     if (currentTicket) {
@@ -58,15 +64,16 @@ export default function TicketNewEditForm({
     } else {
       reset({
         id: newId,
+        ticketNumber: newTicketNumber,
         subject: '',
         ticketType: '',
-        priority: '',
         details: '',
         issueDate: new Date().toISOString().split('T')[0],
-        status: 'New',
+        status: 'Submitted',
+        comments: '',
       });
     }
-  }, [currentTicket, newId, reset]);
+  }, [currentTicket, newId, newTicketNumber, reset]);
 
   const onSubmit = (data: ITicket) => {
     console.log('Submitted Data:', data);
@@ -77,7 +84,7 @@ export default function TicketNewEditForm({
   return (
     <Dialog fullWidth maxWidth="md" open={open} onClose={onClose}>
       <Form methods={methods} onSubmit={handleSubmit(onSubmit)}>
-        <DialogTitle>{currentTicket ? 'Edit Ticket' : 'New Ticket'}</DialogTitle>
+        <DialogTitle>{currentTicket ? currentTicket.ticketNumber : 'New Ticket'}</DialogTitle>
         <DialogContent dividers>
           <Stack spacing={3}>
             <Box
@@ -88,6 +95,7 @@ export default function TicketNewEditForm({
                 xs: 'repeat(1, 1fr)',
                 md: 'repeat(1, 1fr)',
               }}
+              mt={1}
             >
               <Field.Text name="subject" label="Subject" />
             </Box>
@@ -103,18 +111,30 @@ export default function TicketNewEditForm({
               <Field.Autocomplete
                 name="ticketType"
                 label="Ticket Type"
-                options={['Admin', 'Technical', 'User/ Unit Setup']}
+                options={Object.values(TicketType)}
               />
-              <Field.Autocomplete
-                name="priority"
-                label="Priority"
-                options={['High', 'Medium', 'Low']}
-              />
+
+              {selectedTicketType === TicketType.Admin && (
+                <Field.Autocomplete
+                  name="adminSubType"
+                  label="Admin Sub-Type"
+                  options={Object.values(AdminSubType)}
+                />
+              )}
+              {selectedTicketType === TicketType.RDDProcess && (
+                <Field.Autocomplete name="rddSubType" label="Units" options={[]} />
+              )}
             </Box>
             <Stack spacing={1.5}>
               <Typography variant="subtitle2">Details</Typography>
               <Field.Editor name="details" sx={{ color: 'text.secondary', textAlign: 'justify' }} />
             </Stack>
+            {currentTicket?.comments?.trim() && (
+              <Stack spacing={1.5}>
+                <Typography variant="subtitle2">Comments</Typography>
+                <Field.Text name="comments" label="Comments/Remarks" multiline rows={5} disabled />
+              </Stack>
+            )}
           </Stack>
         </DialogContent>
         <DialogActions>

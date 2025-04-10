@@ -19,7 +19,7 @@ import { useBoolean } from 'src/hooks/use-boolean';
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
 
-import { type ITicket } from 'src/types/ticket';
+import { type ITicket, TicketType } from 'src/types/ticket';
 import ticketsData from 'src/_mock/_tickets/tickets.json';
 import TicketNewEditForm from './ticket-new-edit-form';
 
@@ -27,7 +27,12 @@ export default function TicketList() {
   const confirmDeleteRows = useBoolean();
   const addEditTicket = useBoolean();
   const [selectedRowIds, setSelectedRowIds] = useState<GridRowSelectionModel>([]);
-  const [tickets, setTickets] = useState<ITicket[]>(ticketsData);
+  const [tickets, setTickets] = useState<ITicket[]>(
+    ticketsData.map((ticket) => ({
+      ...ticket,
+      ticketType: ticket.ticketType as TicketType,
+    }))
+  );
   const [currentTicket, setCurrentTicket] = useState<ITicket | null>(null);
 
   const handleAddEditTicket = (updatedTicket: ITicket) => {
@@ -59,7 +64,27 @@ export default function TicketList() {
     confirmDeleteRows.onFalse();
   };
 
+  const generateNextTicketNumber = (tickets: ITicket[]) => {
+    const ticketNumbers = tickets.map((t) => t.ticketNumber);
+    const numbers = ticketNumbers
+      .map((num) => parseInt(num.replace('TKT-', ''), 10))
+      .filter((n) => !isNaN(n));
+
+    const max = Math.max(0, ...numbers);
+    const next = max + 1;
+
+    return `TKT-${next.toString().padStart(4, '0')}`;
+  };
+
   const columns: GridColDef[] = [
+    {
+      field: 'ticketNumber',
+      headerName: 'Ticket Number',
+      flex: 1,
+      minWidth: 150,
+      filterable: true,
+      hideable: false,
+    },
     {
       field: 'ticketType',
       headerName: 'Type',
@@ -76,14 +101,6 @@ export default function TicketList() {
       hideable: false,
     },
     {
-      field: 'priority',
-      headerName: 'Priority',
-      flex: 1,
-      minWidth: 260,
-      filterable: true,
-      hideable: false,
-    },
-    {
       field: 'issueDate',
       headerName: 'Date Issued',
       flex: 1,
@@ -93,6 +110,13 @@ export default function TicketList() {
     {
       field: 'status',
       headerName: 'Status',
+      filterable: true,
+    },
+    {
+      field: 'comments',
+      headerName: 'Comments',
+      flex: 1,
+      minWidth: 260,
       filterable: true,
     },
     {
@@ -127,6 +151,11 @@ export default function TicketList() {
       checkboxSelection
       disableRowSelectionOnClick
       pageSizeOptions={[5, 10, 25]}
+      sx={{
+        '.MuiDataGrid-cell:focus, .MuiDataGrid-cell:focus-within': {
+          outline: 'none',
+        },
+      }}
       onRowSelectionModelChange={(newSelectionMode) => {
         setSelectedRowIds(newSelectionMode);
       }}
@@ -200,6 +229,7 @@ export default function TicketList() {
         onClose={addEditTicket.onFalse}
         onEditCreate={handleAddEditTicket}
         newId={tickets.length + 1}
+        newTicketNumber={generateNextTicketNumber(tickets)}
         currentTicket={currentTicket}
       />
     </>

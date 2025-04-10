@@ -270,6 +270,9 @@ export const paths = {
     tickets: {
       root: `${ROOTS.TICKET}/ticket`,
     },
+    ticketsSMT: {
+      root: `${ROOTS.TICKET}/ticketSMT`,
+    },
     notes: {
       root: `${ROOTS.NOTES}/notes`
     },

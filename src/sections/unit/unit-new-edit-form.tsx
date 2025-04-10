@@ -98,6 +98,7 @@ export default function UnitNewEditForm({
                 xs: 'repeat(1, 1fr)',
                 md: 'repeat(2, 1fr)',
               }}
+              mt={1}
             >
               <Field.Text name="unitNumber" label="Unit Number" />
               <Field.Text name="area" label="Area" />
