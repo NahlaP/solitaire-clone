@@ -1,8 +1,18 @@
 "use client";
 
 import React, { useState } from 'react';
-import { Box, Button, Card, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Menu, MenuItem, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Checkbox, FormControlLabel, Select, InputLabel, FormControl } from '@mui/material';
-import { DashboardContent } from 'src/layouts/dashboard';
+import { Box, Button, Card, CardHeader, Stack, Typography } from '@mui/material';
+import {
+  DataGrid,
+  GridColDef,
+  GridToolbarContainer,
+  GridToolbarExport,
+  GridToolbarFilterButton,
+  GridToolbarColumnsButton,
+  GridActionsCellItem,
+} from '@mui/x-data-grid';
+import { Iconify } from 'src/components/iconify';
+import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
 
 interface Category {
   id: string;
@@ -12,143 +22,140 @@ interface Category {
 }
 
 const initialCategories: Category[] = [
-  { id: '1', name: 'Category A', isParent: true, parentId: '' },
-  { id: '2', name: 'Category B', isParent: false, parentId: '1' }
+  { id: '1', name: 'F&B', isParent: true, parentId: '' },
+  { id: '2', name: 'Fast Food', isParent: false, parentId: '1' },
 ];
 
 export default function CategoryList() {
   const [categories, setCategories] = useState<Category[]>(initialCategories);
-  const [open, setOpen] = useState(false);
-  const [editMode, setEditMode] = useState(false);
-  const [newCategory, setNewCategory] = useState<Category>({ id: '', name: '', isParent: false, parentId: '' });
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
-
-  const handleClickOpen = () => {
-    setEditMode(false);
-    setNewCategory({ id: '', name: '', isParent: false, parentId: '' });
-    setOpen(true);
-  };
-
-  const handleClose = () => {
-    setOpen(false);
-  };
-
-  const handleSave = () => {
-    if (editMode) {
-      setCategories(categories.map(category => category.id === newCategory.id ? newCategory : category));
-    } else {
-      setCategories([...categories, { ...newCategory, id: (categories.length + 1).toString() }]);
-    }
-    setOpen(false);
-  };
-
-  const handleMenuClick = (event: React.MouseEvent<HTMLElement>, categoryId: string) => {
-    setAnchorEl(event.currentTarget);
-    setSelectedCategoryId(categoryId);
-  };
-
-  const handleMenuClose = () => {
-    setAnchorEl(null);
-    setSelectedCategoryId(null);
-  };
+  const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   const handleDelete = () => {
-    setCategories(categories.filter(category => category.id !== selectedCategoryId));
-    handleMenuClose();
+    setCategories(categories.filter((category) => !selectedRowIds.includes(category.id)));
+    setSelectedRowIds([]);
+    setConfirmDeleteOpen(false);
   };
 
-  const handleEdit = () => {
-    const categoryToEdit = categories.find(category => category.id === selectedCategoryId);
+  const handleEdit = (id: string) => {
+    const categoryToEdit = categories.find((category) => category.id === id);
     if (categoryToEdit) {
-      setNewCategory(categoryToEdit);
-      setEditMode(true);
-      setOpen(true);
+      console.log('Edit category:', categoryToEdit);
     }
-    handleMenuClose();
   };
+
+  const handleDeleteRow = (id: string) => {
+    setSelectedRowIds([id]);
+    setConfirmDeleteOpen(true);
+  };
+
+  const columns: GridColDef[] = [
+    {
+      field: 'name',
+      headerName: 'Name',
+      flex: 1,
+      minWidth: 200,
+    },
+    {
+      field: 'isParent',
+      headerName: 'Is Parent',
+      flex: 1,
+      minWidth: 150,
+      renderCell: (params) => (params.value ? 'Yes' : 'No'),
+    },
+    {
+      field: 'parentId',
+      headerName: 'Parent Category',
+      flex: 1,
+      minWidth: 200,
+      renderCell: (params) =>
+        params.value ? categories.find((category) => category.id === params.value)?.name || '' : '',
+    },
+    {
+      field: 'actions',
+      type: 'actions',
+      headerName: 'Actions',
+      width: 180,
+      getActions: (params) => [
+        <GridActionsCellItem
+          label="Edit"
+          showInMenu
+          icon={<Iconify icon="solar:pen-bold" />}
+          onClick={() => handleEdit(params.id as string)}
+        />,
+        <GridActionsCellItem
+          label="Delete"
+          showInMenu
+          icon={<Iconify icon="solar:trash-bin-trash-bold" />}
+          onClick={() => handleDeleteRow(params.id as string)}
+        />,
+      ],
+    },
+  ];
+
+  const renderToolbar = () => (
+    <GridToolbarContainer>
+      <Stack
+        direction="row"
+        textAlign="center"
+        justifyContent="space-between"
+        spacing={1}
+        sx={{ flexGrow: 1 }}
+      >
+        <Typography variant="h6">Category List</Typography>
+        <Stack direction="row" spacing={1}>
+          <Button
+            size="small"
+            startIcon={<Iconify icon="mingcute:add-line" />}
+            onClick={() => console.log('Add Category')}
+          >
+            Add
+          </Button>
+          {!!selectedRowIds.length && (
+            <Button
+              size="small"
+              startIcon={<Iconify icon="solar:trash-bin-trash-bold" />}
+              color="error"
+              onClick={() => setConfirmDeleteOpen(true)}
+            >
+              Delete ({selectedRowIds.length})
+            </Button>
+          )}
+          <GridToolbarColumnsButton />
+          <GridToolbarFilterButton />
+          <GridToolbarExport />
+        </Stack>
+      </Stack>
+    </GridToolbarContainer>
+  );
 
   return (
-    <DashboardContent>
-      <Box display="flex" justifyContent="flex-end">
-        <Button color='primary' variant="contained" onClick={handleClickOpen} sx={{ mb: 3 }}>Add Category</Button>
-      </Box>
-      <Card sx={{ p: 0 }}>
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell>Name</TableCell>
-              <TableCell>Is Parent</TableCell>
-              <TableCell>Parent Category</TableCell>
-              <TableCell>Actions</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {categories.map(category => (
-              <TableRow key={category.id}>
-                <TableCell>{category.name}</TableCell>
-                <TableCell>{category.isParent ? 'Yes' : 'No'}</TableCell>
-                <TableCell>{category.isParent ? '' : categories.find(c => c.id === category.parentId)?.name}</TableCell>
-                <TableCell width={100}>
-                  <IconButton onClick={(event) => handleMenuClick(event, category.id)} sx={{ height: 32, width: 32 }}>
-                    ...
-                  </IconButton>
-                  <Menu
-                    anchorEl={anchorEl}
-                    open={Boolean(anchorEl) && selectedCategoryId === category.id}
-                    onClose={handleMenuClose}
-                  >
-                    <MenuItem onClick={handleEdit}>Edit</MenuItem>
-                    <MenuItem onClick={handleDelete}>Delete</MenuItem>
-                  </Menu>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-
-        <Dialog open={open} onClose={handleClose}>
-          <DialogTitle>{editMode ? "Edit Category" : "Add New Category"}</DialogTitle>
-          <DialogContent sx={{ width: "400px" }}>
-            <Stack spacing={2} pt={1}>
-              <TextField
-                label="Name"
-                value={newCategory.name}
-                onChange={(e) => setNewCategory({ ...newCategory, name: e.target.value })}
-                fullWidth
-              />
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={newCategory.isParent}
-                    onChange={(e) => setNewCategory({ ...newCategory, isParent: e.target.checked, parentId: e.target.checked ? '' : newCategory.parentId })}
-                  />
-                }
-                label="Is Parent"
-              />
-              {!newCategory.isParent && (
-                <FormControl fullWidth>
-                  <InputLabel sx={{background: "#fff"}}>Parent Category</InputLabel>
-                  <Select
-                    value={newCategory.parentId}
-                    onChange={(e) => setNewCategory({ ...newCategory, parentId: e.target.value })}
-                  >
-                    {categories.filter(category => category.isParent).map(parentCategory => (
-                      <MenuItem key={parentCategory.id} value={parentCategory.id}>
-                        {parentCategory.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              )}
-            </Stack>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={handleClose}>Cancel</Button>
-            <Button onClick={handleSave}>{editMode ? "Update" : "Save"}</Button>
-          </DialogActions>
-        </Dialog>
+    <>
+      <Card>
+        <CardHeader title="Category List" />
+        <DataGrid
+          columns={columns}
+          rows={categories}
+          checkboxSelection
+          disableRowSelectionOnClick
+          pageSizeOptions={[5, 10, 25]}
+          onRowSelectionModelChange={(newSelection) => setSelectedRowIds(newSelection as string[])}
+          slots={{
+            toolbar: renderToolbar,
+          }}
+        />
       </Card>
-    </DashboardContent>
+      <ConfirmDialog
+        title="Delete"
+        open={confirmDeleteOpen}
+        onClose={() => setConfirmDeleteOpen(false)}
+        content={
+          <>
+            Are you sure you want to delete <strong>{selectedRowIds.length}</strong> items?
+          </>
+        }
+        action={<Button color="error" onClick={handleDelete}>Delete</Button>}
+      />
+    </>
   );
 }
