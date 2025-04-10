@@ -52,7 +52,7 @@ export const CONFIG: ConfigValue = {
    */
   auth: {
     method: 'amplify',
-    skip: false,
+    skip: true,
     redirectPath: paths.dashboard.root,
   },
   /**
