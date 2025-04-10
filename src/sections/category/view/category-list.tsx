@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
-import { Box, Button, Card, CardHeader, Stack, Typography } from '@mui/material';
+import { Box, Button, Card, CardHeader, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography, Checkbox, FormControlLabel, Autocomplete } from '@mui/material';
 import {
   DataGrid,
   GridColDef,
@@ -30,6 +30,9 @@ export default function CategoryList() {
   const [categories, setCategories] = useState<Category[]>(initialCategories);
   const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editMode, setEditMode] = useState(false);
+  const [currentCategory, setCurrentCategory] = useState<Category | null>(null);
 
   const handleDelete = () => {
     setCategories(categories.filter((category) => !selectedRowIds.includes(category.id)));
@@ -40,8 +43,26 @@ export default function CategoryList() {
   const handleEdit = (id: string) => {
     const categoryToEdit = categories.find((category) => category.id === id);
     if (categoryToEdit) {
-      console.log('Edit category:', categoryToEdit);
+      setCurrentCategory(categoryToEdit);
+      setEditMode(true);
+      setDialogOpen(true);
     }
+  };
+
+  const handleAdd = () => {
+    setCurrentCategory({ id: '', name: '', isParent: false, parentId: '' });
+    setEditMode(false);
+    setDialogOpen(true);
+  };
+
+  const handleSave = () => {
+    if (editMode && currentCategory) {
+      setCategories(categories.map((category) => (category.id === currentCategory.id ? currentCategory : category)));
+    } else if (currentCategory) {
+      setCategories([...categories, { ...currentCategory, id: (categories.length + 1).toString() }]);
+    }
+    setDialogOpen(false);
+    setCurrentCategory(null);
   };
 
   const handleDeleteRow = (id: string) => {
@@ -107,7 +128,7 @@ export default function CategoryList() {
           <Button
             size="small"
             startIcon={<Iconify icon="mingcute:add-line" />}
-            onClick={() => console.log('Add Category')}
+            onClick={handleAdd}
           >
             Add
           </Button>
@@ -132,7 +153,6 @@ export default function CategoryList() {
   return (
     <>
       <Card>
-        <CardHeader title="Category List" />
         <DataGrid
           columns={columns}
           rows={categories}
@@ -156,6 +176,45 @@ export default function CategoryList() {
         }
         action={<Button color="error" onClick={handleDelete}>Delete</Button>}
       />
+      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)}>
+        <DialogTitle>{editMode ? 'Edit Category' : 'Add Category'}</DialogTitle>
+        <DialogContent sx={{ width: 400 }}>
+          <Stack spacing={2} pt={1}>
+            <TextField
+              label="Name"
+              value={currentCategory?.name || ''}
+              onChange={(e) => setCurrentCategory({ ...currentCategory!, name: e.target.value })}
+              fullWidth
+            />
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={currentCategory?.isParent || false}
+                  onChange={(e) => setCurrentCategory({ ...currentCategory!, isParent: e.target.checked })}
+                />
+              }
+              label="Is Parent"
+            />
+            {!currentCategory?.isParent && (
+              <Autocomplete
+                options={categories.filter((category) => category.isParent)}
+                getOptionLabel={(option) => option.name}
+                value={categories.find((category) => category.id === currentCategory?.parentId) || null}
+                onChange={(event, newValue) => {
+                  setCurrentCategory({ ...currentCategory!, parentId: newValue?.id || '' });
+                }}
+                renderInput={(params) => <TextField {...params} label="Parent Category" fullWidth />}
+              />
+            )}
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
+          <Button onClick={handleSave} variant="contained">
+            Save
+          </Button>
+        </DialogActions>
+      </Dialog>
     </>
   );
 }

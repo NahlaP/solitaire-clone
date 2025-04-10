@@ -148,6 +148,11 @@ export const navData = [
         path: paths.dashboard.company.root,
         icon: ICONS.file,
       },
+      {
+        title: 'Categories',
+        path: paths.dashboard.category.root,
+        icon: ICONS.file,
+      },
     ],
   },
 

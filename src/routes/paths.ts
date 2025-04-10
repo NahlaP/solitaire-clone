@@ -282,6 +282,9 @@ export const paths = {
     company: {
       root: `/company`
     },
+    category: {
+      root: "/category",
+    },
     user: {
       root: `/user`,
       new: `${ROOTS.DASHBOARD}/user/new`,
