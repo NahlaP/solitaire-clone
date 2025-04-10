@@ -149,6 +149,11 @@ export const navData = [
         path: paths.dashboard.company.root,
         icon: ICONS.job,
       },
+      {
+        title: 'Categories',
+        path: paths.dashboard.category.root,
+        icon: ICONS.file,
+      },
     ],
   },
   /**
@@ -161,12 +166,7 @@ export const navData = [
         title: 'Client Setup',
         path: paths.dashboard.clientSetup.root,
         icon: ICONS.job,
-      },
-      {
-        title: 'Categories',
-        path: paths.dashboard.category.root,
-        icon: ICONS.file,
-      },
+      }
     ],
   },
 
