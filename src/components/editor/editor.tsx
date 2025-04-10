@@ -65,13 +65,13 @@ export const Editor = forwardRef<HTMLDivElement, EditorProps>(
           placeholder,
           emptyEditorClass: editorClasses.content.placeholder,
         }),
-        ImageExtension.configure({ HTMLAttributes: { class: editorClasses.content.image } }),
+        // ImageExtension.configure({ HTMLAttributes: { class: editorClasses.content.image } }),
         TextAlignExtension.configure({ types: ['heading', 'paragraph'] }),
-        LinkExtension.configure({
-          autolink: true,
-          openOnClick: false,
-          HTMLAttributes: { class: editorClasses.content.link },
-        }),
+        // LinkExtension.configure({
+        //  autolink: true,
+        //  openOnClick: false,
+        //  HTMLAttributes: { class: editorClasses.content.link },
+        // }),
         CodeBlockLowlightExtension.extend({
           addNodeView() {
             return ReactNodeViewRenderer(CodeHighlightBlock);

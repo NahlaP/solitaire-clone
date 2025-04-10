@@ -6,6 +6,7 @@ import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
 import { SvgColor } from 'src/components/svg-color';
 import { title } from 'process';
+import { Subheader } from 'src/components/nav-section';
 
 // ----------------------------------------------------------------------
 
@@ -131,7 +132,7 @@ export const navData = [
       {
         title: 'Units',
         path: paths.dashboard.units.root,
-        icon: ICONS.file,
+        icon: ICONS.banking,
       },
       {
         title: 'Tenants',
@@ -141,12 +142,25 @@ export const navData = [
       {
         title: 'Users',
         path: paths.dashboard.user.root,
-        icon: ICONS.file,
+        icon: ICONS.user,
       },
       {
         title: 'Companies',
         path: paths.dashboard.company.root,
-        icon: ICONS.file,
+        icon: ICONS.job,
+      },
+    ],
+  },
+  /**
+   * Setup
+   */
+  {
+    subheader: 'Setup',
+    items: [
+      {
+        title: 'Client Setup',
+        path: paths.dashboard.clientSetup.root,
+        icon: ICONS.job,
       },
       {
         title: 'Categories',

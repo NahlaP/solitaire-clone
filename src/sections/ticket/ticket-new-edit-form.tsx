@@ -1,241 +1,151 @@
-import type { GridColDef, GridRowSelectionModel } from '@mui/x-data-grid';
-
-import { useState } from 'react';
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 
 // mui
-import Box from '@mui/material/Box';
-import Card from '@mui/material/Card';
-import Stack from '@mui/material/Stack';
-import Button from '@mui/material/Button';
-import Divider from '@mui/material/Divider';
-import Typography from '@mui/material/Typography';
-import CardHeader from '@mui/material/CardHeader';
-import LoadingButton from '@mui/lab/LoadingButton';
 import {
-  DataGrid,
-  GridToolbarExport,
-  GridActionsCellItem,
-  GridToolbarContainer,
-  GridToolbarFilterButton,
-  GridToolbarColumnsButton,
-} from '@mui/x-data-grid';
-
-// routes
-import { paths } from 'src/routes/paths';
-import { useRouter } from 'src/routes/hooks';
-
-import { useBoolean } from 'src/hooks/use-boolean';
+  Box,
+  Button,
+  Stack,
+  Dialog,
+  Typography,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+} from '@mui/material';
+import LoadingButton from '@mui/lab/LoadingButton';
 
 // components
-import { toast } from 'src/components/snackbar';
 import { Form, Field } from 'src/components/hook-form';
-import { Iconify } from 'src/components/iconify';
-import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
 
-import ITicket from 'src/types/ticket';
-import NewTicketDialog from './ticket-new-item-dialog';
+import { type ITicket, TicketType, AdminSubType, RDDProcessSubType } from 'src/types/ticket';
 
 type Props = {
-  currentFormTicket?: ITicket;
+  open: boolean;
+  onClose: VoidFunction;
+  onEditCreate: (item: ITicket) => void;
+  newId: number;
+  newTicketNumber: string;
+  currentTicket?: ITicket | null;
 };
 
-const TICKET_LIST_MOCK = [
-  {
-    id: 1,
-    type: 'Technical',
-    subject: 'Subject 01',
-    priority: 'High',
-    issueDate: Date(),
-    status: 'Resolved',
-  },
-  {
-    id: 2,
-    type: 'Unit/ User Setup',
-    subject: 'Subject 02',
-    priority: 'Medium',
-    issueDate: Date(),
-    status: 'New',
-  },
-  {
-    id: 3,
-    type: 'Admin',
-    subject: 'Subject 03',
-    priority: 'Low',
-    issueDate: Date(),
-    status: 'New',
-  },
-];
-
-const columns: GridColDef[] = [
-  {
-    field: 'type',
-    headerName: 'Type',
-    flex: 1,
-    minWidth: 160,
-    filterable: true,
-  },
-  {
-    field: 'subject',
-    headerName: 'Subject',
-    flex: 1,
-    minWidth: 260,
-    filterable: false,
-    hideable: false,
-  },
-  {
-    field: 'priority',
-    headerName: 'Priority',
-    flex: 1,
-    minWidth: 260,
-    filterable: true,
-    hideable: false,
-  },
-  {
-    field: 'issueDate',
-    headerName: 'Date Issued',
-    flex: 1,
-    minWidth: 160,
-    filterable: true,
-    // renderCell: (params) => <RenderCellPhotoRef params={params} />,
-  },
-  {
-    field: 'status',
-    headerName: 'Status',
-    filterable: true,
-    // renderCell: (params) => <RenderCellStatus params={params} />,
-  },
-  {
-    field: 'actions',
-    type: 'actions',
-    disableColumnMenu: true,
-    sortable: false,
-    filterable: false,
-    align: 'right',
-    headerAlign: 'right',
-    getActions: () => [
-      <GridActionsCellItem label="View" showInMenu icon={<Iconify icon="solar:eye-bold" />} />,
-      <GridActionsCellItem label="Edit" showInMenu icon={<Iconify icon="solar:pen-bold" />} />,
-      <GridActionsCellItem
-        label="Delete"
-        showInMenu
-        icon={<Iconify icon="solar:trash-bin-trash-bold" />}
-      />,
-    ],
-  },
-];
-
-export default function FormTicketNewEditForm({ currentFormTicket }: Props) {
-  const confirmDeleteRows = useBoolean();
-  const addEditTicketList = useBoolean();
-  const [selectedRowIds, setSelectedRowIds] = useState<GridRowSelectionModel>([]);
-
-  const methods = useForm({
-    // resolver: zodResolver(Form14Schema),
-    // defaultValues
+export default function TicketNewEditForm({
+  open,
+  onClose,
+  onEditCreate,
+  newId,
+  newTicketNumber,
+  currentTicket,
+}: Props) {
+  const methods = useForm<ITicket>({
+    defaultValues: {
+      id: newId,
+      ticketNumber: '',
+      subject: '',
+      ticketType: '',
+      details: '',
+      issueDate: new Date().toISOString().split('T')[0],
+      status: 'Submitted',
+      comments: '',
+    },
   });
 
   const {
-    reset,
     watch,
-    setValue,
-    control,
     handleSubmit,
+    reset,
     formState: { isSubmitting },
   } = methods;
 
-  const router = useRouter();
+  const selectedTicketType = watch('ticketType');
 
-  const onSubmit = handleSubmit(async (data) => {
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      reset();
-      toast.success(currentFormTicket ? 'Update success!' : 'Create success!');
-      router.push(paths.dashboard.product.root);
-      console.info('DATA', data);
-    } catch (error) {
-      console.error(error);
+  useEffect(() => {
+    if (currentTicket) {
+      reset(currentTicket);
+    } else {
+      reset({
+        id: newId,
+        ticketNumber: newTicketNumber,
+        subject: '',
+        ticketType: '',
+        details: '',
+        issueDate: new Date().toISOString().split('T')[0],
+        status: 'Submitted',
+        comments: '',
+      });
     }
-  });
+  }, [currentTicket, newId, newTicketNumber, reset]);
 
-  const renderDataGrid = (
-    <DataGrid
-      columns={columns}
-      rows={TICKET_LIST_MOCK}
-      checkboxSelection
-      disableRowSelectionOnClick
-      pageSizeOptions={[5, 10, 25]}
-      onRowSelectionModelChange={(newSelectionMode) => {
-        setSelectedRowIds(newSelectionMode);
-      }}
-      slots={{
-        toolbar: () => (
-          <>
-            <GridToolbarContainer>
-              <Stack
-                direction="row"
-                textAlign="center"
-                justifyContent="space-between"
-                spacing={1}
-                sx={{ flexGrow: 1 }}
-              >
-                <Typography variant="h6">Material List</Typography>
-                <Stack direction="row" spacing={1}>
-                  <Button
-                    size="small"
-                    startIcon={<Iconify icon="mingcute:add-line" />}
-                    onClick={addEditTicketList.onTrue}
-                  >
-                    Add
-                  </Button>
-
-                  {!!selectedRowIds.length && (
-                    <Button
-                      size="small"
-                      startIcon={<Iconify icon="solar:trash-bin-trash-bold" />}
-                      color="error"
-                      onClick={confirmDeleteRows.onTrue}
-                    >
-                      Delete ({selectedRowIds.length})
-                    </Button>
-                  )}
-                  <GridToolbarColumnsButton />
-                  <GridToolbarFilterButton />
-                  <GridToolbarExport />
-                </Stack>
-              </Stack>
-            </GridToolbarContainer>
-          </>
-        ),
-      }}
-    />
-  );
+  const onSubmit = (data: ITicket) => {
+    console.log('Submitted Data:', data);
+    onEditCreate(data);
+    onClose();
+  };
 
   return (
-    <>
-      <Form methods={methods} onSubmit={onSubmit}>
-        <Card>
-          <CardHeader title="Ticket List" />
-          {renderDataGrid}
-        </Card>
+    <Dialog fullWidth maxWidth="md" open={open} onClose={onClose}>
+      <Form methods={methods} onSubmit={handleSubmit(onSubmit)}>
+        <DialogTitle>{currentTicket ? currentTicket.ticketNumber : 'New Ticket'}</DialogTitle>
+        <DialogContent dividers>
+          <Stack spacing={3}>
+            <Box
+              columnGap={2}
+              rowGap={3}
+              display="grid"
+              gridTemplateColumns={{
+                xs: 'repeat(1, 1fr)',
+                md: 'repeat(1, 1fr)',
+              }}
+              mt={1}
+            >
+              <Field.Text name="subject" label="Subject" />
+            </Box>
+            <Box
+              columnGap={2}
+              rowGap={3}
+              display="grid"
+              gridTemplateColumns={{
+                xs: 'repeat(1, 1fr)',
+                md: 'repeat(3, 1fr)',
+              }}
+            >
+              <Field.Autocomplete
+                name="ticketType"
+                label="Ticket Type"
+                options={Object.values(TicketType)}
+              />
+
+              {selectedTicketType === TicketType.Admin && (
+                <Field.Autocomplete
+                  name="adminSubType"
+                  label="Admin Sub-Type"
+                  options={Object.values(AdminSubType)}
+                />
+              )}
+              {selectedTicketType === TicketType.RDDProcess && (
+                <Field.Autocomplete name="rddSubType" label="Units" options={[]} />
+              )}
+            </Box>
+            <Stack spacing={1.5}>
+              <Typography variant="subtitle2">Details</Typography>
+              <Field.Editor name="details" sx={{ color: 'text.secondary', textAlign: 'justify' }} />
+            </Stack>
+            {currentTicket?.comments?.trim() && (
+              <Stack spacing={1.5}>
+                <Typography variant="subtitle2">Comments</Typography>
+                <Field.Text name="comments" label="Comments/Remarks" multiline rows={5} disabled />
+              </Stack>
+            )}
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button color="inherit" variant="outlined" onClick={onClose}>
+            Cancel
+          </Button>
+          <LoadingButton type="submit" variant="contained" loading={isSubmitting}>
+            {currentTicket ? 'Update' : 'Submit'}
+          </LoadingButton>
+        </DialogActions>
       </Form>
-      <ConfirmDialog
-        title="Delete"
-        open={confirmDeleteRows.value}
-        onClose={confirmDeleteRows.onFalse}
-        content={
-          <>
-            Are you sure you want to delete <strong> {selectedRowIds.length} </strong> items?
-          </>
-        }
-        action={<Button color="error">Delete</Button>}
-      />
-      <NewTicketDialog
-        open={addEditTicketList.value}
-        onClose={addEditTicketList.onFalse}
-        onEditCreate={() => null}
-        newId={0}
-      />
-    </>
+    </Dialog>
   );
 }

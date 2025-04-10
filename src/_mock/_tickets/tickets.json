@@ -1,0 +1,35 @@
+[
+    {
+    "id": 1,
+    "ticketNumber": "TKT-0001",
+    "subject": "Subject 01",
+    "ticketType": "Technical",
+    "subTicketType": "",
+    "details": "Lorem Ipsum Dolor",
+    "issueDate": "2024-03-27",
+    "status": "Completed",
+    "comments": "This issue has been fixed, please proceed to the next process"
+  },
+  {
+    "id": 2,
+    "ticketNumber": "TKT-0002",
+    "subject": "Subject 02",
+    "ticketType": "RDD Process",
+    "subTicketType": "",
+    "details": "Lorem Ipsum Dolor",
+    "issueDate": "2024-03-27",
+    "status": "Submitted",
+    "comments": ""
+  },
+  {
+    "id": 3,
+    "ticketNumber": "TKT-0003",
+    "subject": "Subject 03",
+    "ticketType": "Admin",
+    "subTicketType": "User",
+    "details": "Lorem Ipsum Dolor",
+    "issueDate": "2024-03-27",
+    "status": "Submitted",
+    "comments": ""
+  }
+]
