@@ -26,6 +26,7 @@ type Props = {
   newId: number;
   newTicketNumber: string;
   currentTicket?: ITicket | null;
+  readOnly?: boolean;
 };
 
 export default function TicketNewEditForm({

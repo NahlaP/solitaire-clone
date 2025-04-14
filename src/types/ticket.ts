@@ -24,7 +24,12 @@ export type ITicket = {
     subTicketType: string;
     details: string;
     issueDate: string;
-    status: string;
+    status: 'Submitted' | 'In-Progress' | 'Closed';
     comments: string;
+    createdBy: {
+      userId: number;
+      userName: string;
+      role: string;
+    };
 }
 

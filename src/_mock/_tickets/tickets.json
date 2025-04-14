@@ -7,8 +7,13 @@
     "subTicketType": "",
     "details": "Lorem Ipsum Dolor",
     "issueDate": "2024-03-27",
-    "status": "Completed",
-    "comments": "This issue has been fixed, please proceed to the next process"
+    "status": "Closed",
+    "comments": "This issue has been fixed, please proceed to the next process",
+    "createdBy": {
+      "userId": 1,
+      "userName": "user-0001",
+      "role": "Lead"
+    }
   },
   {
     "id": 2,
@@ -19,7 +24,12 @@
     "details": "Lorem Ipsum Dolor",
     "issueDate": "2024-03-27",
     "status": "Submitted",
-    "comments": ""
+    "comments": "",
+    "createdBy": {
+      "userId": 2,
+      "userName": "user-0002",
+      "role": "TAR"
+    }
   },
   {
     "id": 3,
@@ -30,6 +40,27 @@
     "details": "Lorem Ipsum Dolor",
     "issueDate": "2024-03-27",
     "status": "Submitted",
-    "comments": ""
+    "comments": "",
+    "createdBy": {
+      "userId": 3,
+      "userName": "user-0003",
+      "role": "Delivery"
+    }
+  },
+  {
+    "id": 4,
+    "ticketNumber": "TKT-0004",
+    "subject": "Subject 04",
+    "ticketType": "Admin",
+    "subTicketType": "Categories",
+    "details": "Lorem Ipsum Dolor",
+    "issueDate": "2024-03-27",
+    "status": "In-Progress",
+    "comments": "",
+    "createdBy": {
+      "userId": 3,
+      "userName": "user-0004",
+      "role": "Delivery"
+    }
   }
 ]
