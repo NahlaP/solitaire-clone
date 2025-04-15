@@ -1,4 +1,5 @@
 import { Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Button, Checkbox, FormControlLabel, Autocomplete } from '@mui/material';
+import { LoadingButton } from '@mui/lab'; // Import LoadingButton
 import { useEffect, useState } from 'react';
 import { CATEGORYAPI } from 'src/types/official/category';
 import awsAxios from 'src/utils/aws-axios';
@@ -32,7 +33,7 @@ const categorySchema = z
       ctx.addIssue({
         path: ['parentId'],
         message: 'Parent Category is required when not a parent',
-        code: "custom"
+        code: 'custom',
       });
     }
   });
@@ -47,6 +48,7 @@ export default function CategoryDialog({
 }: CategoryDialogProps) {
   const [localCategory, setLocalCategory] = useState<Category | null>(currentCategory);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(false); // State to track loading
 
   useEffect(() => {
     setLocalCategory(currentCategory);
@@ -72,37 +74,33 @@ export default function CategoryDialog({
   const handleSave = async () => {
     try {
       if (validate() && localCategory) {
-        
-        // create new category
+        setLoading(true); // Start loading
+        // Create new category
         if (!editMode) {
-          
           const { data } = await awsAxios.post(CATEGORYAPI, {
             categoryName: localCategory.name,
             parentCategoryId: localCategory.isParent ? undefined : localCategory.parentId,
-            // TODO - CHANGE TO USERS' UUID
-            userId: 'USER#admin123123'
+            userId: 'USER#admin123123', // Replace with actual user ID
           });
 
-          if ("error" in data) {
+          if ('error' in data) {
             throw new Error(data.error);
           } else {
-
             onSave({
               id: data.categoryId,
               name: localCategory.name,
-              isParent: data.parentCategoryId ? true:false,
+              isParent: data.parentCategoryId ? false : true,
               parentId: data.parentCategoryId || '',
             });
-
           }
-          
         }
-
-        // onSave(localCategory);
-
-      } else throw new Error('Validation failed');
+      } else {
+        throw new Error('Validation failed');
+      }
     } catch (error) {
       setErrors({ name: 'Failed to save category' });
+    } finally {
+      setLoading(false); // Stop loading
     }
   };
 
@@ -151,9 +149,14 @@ export default function CategoryDialog({
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>Cancel</Button>
-        <Button onClick={handleSave} variant="contained">
+        <LoadingButton
+          onClick={handleSave}
+          variant="contained"
+          color="primary"
+          loading={loading} // Show loading spinner
+        >
           Save
-        </Button>
+        </LoadingButton>
       </DialogActions>
     </Dialog>
   );

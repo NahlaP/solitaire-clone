@@ -16,6 +16,7 @@ import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
 import awsAxios from 'src/utils/aws-axios';
 import { CATEGORYAPI, ICategoryListItem } from 'src/types/official/category';
 import CategoryDialog from './category-dialog';
+import { toast } from 'sonner';
 
 interface Category {
   id: string;
@@ -65,10 +66,33 @@ export default function CategoryList() {
     fetchData();
   }, []);
 
-  const handleDelete = () => {
-    setCategories(categories.filter((category) => !selectedRowIds.includes(category.id)));
-    setSelectedRowIds([]);
-    setConfirmDeleteOpen(false);
+  const handleDelete = async () => {
+    try {
+      
+      console.log(`${CATEGORYAPI}/${selectedRowIds[0] ? encodeURI(selectedRowIds[0]):""}`);
+
+      const { data } = await awsAxios.delete(`${CATEGORYAPI}/${selectedRowIds[0] ? encodeURIComponent(selectedRowIds[0]):""}`, {
+        data: {
+          // TODO - ADD user ID
+          userId: ""
+        }
+      });
+      console.log(data);
+
+      if (data.error) {
+        toast.error(data.error);
+      } else {
+        setCategories(categories.filter((category) => !selectedRowIds.includes(category.id)));
+        toast.success('Category deleted successfully');
+      }
+
+      setSelectedRowIds([]);
+      setConfirmDeleteOpen(false);
+
+    } catch (error) {
+      toast.error("Error deleting category");
+    }
+    
   };
 
   const handleEdit = (id: string) => {
@@ -163,7 +187,7 @@ export default function CategoryList() {
           >
             Add
           </Button>
-          {!!selectedRowIds.length && (
+          {/* {!!selectedRowIds.length && (
             <Button
               size="small"
               startIcon={<Iconify icon="solar:trash-bin-trash-bold" />}
@@ -172,7 +196,7 @@ export default function CategoryList() {
             >
               Delete ({selectedRowIds.length})
             </Button>
-          )}
+          )} */}
           <GridToolbarColumnsButton />
           <GridToolbarFilterButton />
           <GridToolbarExport />
