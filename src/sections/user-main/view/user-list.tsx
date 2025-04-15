@@ -87,7 +87,7 @@ export default function UserList() {
     if (editMode) {
       setUsers(users.map((u) => (u.id === user.id ? user : u)));
     } else {
-      setUsers([...users, { ...user, id: (users.length + 1).toString() }]);
+      setUsers([user, ...users]);
     }
     setDialogOpen(false);
     setCurrentUser(null);

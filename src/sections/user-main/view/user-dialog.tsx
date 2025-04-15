@@ -5,7 +5,8 @@ import { z } from 'zod';
 import { User as UserList } from './user-list';
 import { toast } from 'sonner';
 import awsAxios from 'src/utils/aws-axios';
-import { USERAPI } from 'src/types/official/user';
+import { IUser, USERAPI } from 'src/types/official/user';
+import { set } from 'nprogress';
 
 interface User {
   id: string;
@@ -47,7 +48,41 @@ export default function UserDialog({ open, editMode, currentUser, onClose, onSav
 
   useEffect(() => {
     setErrors({});
+    if (!currentUser) setLocalUser({}); // Reset local user if no current user
   }, [currentUser]);
+
+  useEffect(() => {
+    if (!open) setLocalUser({}); // Reset local user when dialog is closed
+  }, [open])
+
+  // fetch user details if edit mode
+  useEffect(() => {
+    const fetchUserDetails = async () => {
+      if (currentUser) {
+        try {
+          const { data } = await awsAxios.get(`${USERAPI}/${encodeURIComponent(currentUser)}`);
+          const userData = data as IUser;
+
+          setLocalUser({
+            id: userData.PK,
+            firstName: userData.firstName,
+            lastName: userData.lastName,
+            email: userData.email,
+            contact: userData.contact,
+            address: userData.address,
+            initials: userData.initials,
+            role: userData.role as User['role'],
+          });
+        } catch (error) {
+          toast.error('Error fetching user details');
+        }
+      }
+    };
+
+    if (editMode) {
+      fetchUserDetails();
+    }
+  }, [editMode, currentUser]);
 
   // HANDLE AUTO Initials
   useEffect(() => {
@@ -93,6 +128,33 @@ export default function UserDialog({ open, editMode, currentUser, onClose, onSav
             toast.error(data.error);
           } else {
             toast.success('User created successfully');
+            onSave({
+              id: data.PK,
+              firstName: localUser.firstName || '',
+              lastName: localUser.lastName || '',
+              email: localUser.email || '',
+              role: localUser.role as User['role']
+            });
+          }
+        }
+
+        if (result.success && editMode) {
+          const { data } = await awsAxios.put(`${USERAPI}/${encodeURIComponent(currentUser || "")}`, {
+            firstName: localUser.firstName,
+            lastName: localUser.lastName,
+            email: localUser.email,
+            contact: localUser.contact,
+            address: localUser.address,
+            initials: localUser.initials,
+            role: localUser.role,
+            // TODO - ADD smt ID
+            updatedBy: "",
+          });
+
+          if ("error" in data) {
+            toast.error(data.error);
+          } else {
+            toast.success('User updated successfully');
             onSave({
               id: data.PK,
               firstName: localUser.firstName || '',
