@@ -63,10 +63,29 @@ export default function UserList() {
     fetchUsers();
   }, []);
 
-  const handleDelete = () => {
-    setUsers(users.filter((user) => !selectedRowIds.includes(user.id)));
-    setSelectedRowIds([]);
-    setConfirmDeleteOpen(false);
+  const handleDelete = async () => { 
+    try {
+      const { data } = await awsAxios.delete(`${USERAPI}/${selectedRowIds[0] ? encodeURIComponent(selectedRowIds[0]) : ''}`, {
+        data: {
+          // TODO - Add userId to delete
+          userId: ""
+        }
+      });
+
+      if ("error" in data) {
+        toast.error(data.error);
+      } else {
+
+        setUsers(users.filter((user) => !selectedRowIds.includes(user.id)));
+        toast.success('User deleted successfully');
+      }
+
+    } catch (err ) {
+      toast.error('Error deleting users'); 
+    } finally {
+      setSelectedRowIds([]);
+      setConfirmDeleteOpen(false);
+    }
   };
 
   const handleEdit = (id: string) => {
