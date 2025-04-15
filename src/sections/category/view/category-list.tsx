@@ -69,15 +69,12 @@ export default function CategoryList() {
   const handleDelete = async () => {
     try {
       
-      console.log(`${CATEGORYAPI}/${selectedRowIds[0] ? encodeURI(selectedRowIds[0]):""}`);
-
       const { data } = await awsAxios.delete(`${CATEGORYAPI}/${selectedRowIds[0] ? encodeURIComponent(selectedRowIds[0]):""}`, {
         data: {
           // TODO - ADD user ID
           userId: ""
         }
       });
-      console.log(data);
 
       if (data.error) {
         toast.error(data.error);

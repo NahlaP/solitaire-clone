@@ -94,6 +94,26 @@ export default function CategoryDialog({
             });
           }
         }
+        // edit category
+        if (editMode) {
+          const { data } = await awsAxios.put(`${CATEGORYAPI}/${encodeURIComponent(localCategory.id)}`, {
+            categoryName: localCategory.name,
+            parentCategoryId: localCategory.isParent ?  undefined: localCategory.parentId,
+            // TODO - ADD user ID
+            userId: 'USER#admin123123', // Replace with actual user ID
+          });
+
+          if ('error' in data) {
+            throw new Error(data.error);
+          } else {
+            onSave({
+              id: localCategory.id,
+              name: localCategory.name,
+              isParent: data.parentCategoryId ? false : true,
+              parentId: data.parentCategoryId || '',
+            });
+          }
+        }
       } else {
         throw new Error('Validation failed');
       }
