@@ -90,7 +90,7 @@ export default function CategoryList() {
     if (editMode) {
       setCategories(categories.map((cat) => (cat.id === category.id ? category : cat)));
     } else {
-      setCategories([...categories, { ...category, id: (categories.length + 1).toString() }]);
+      setCategories([{ ...category }, ...categories]);
     }
     setDialogOpen(false);
     setCurrentCategory(null);

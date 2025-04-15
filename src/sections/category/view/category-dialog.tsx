@@ -1,5 +1,7 @@
 import { Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Button, Checkbox, FormControlLabel, Autocomplete } from '@mui/material';
 import { useEffect, useState } from 'react';
+import { CATEGORYAPI } from 'src/types/official/category';
+import awsAxios from 'src/utils/aws-axios';
 import { z } from 'zod';
 
 interface Category {
@@ -67,9 +69,40 @@ export default function CategoryDialog({
     return true;
   };
 
-  const handleSave = () => {
-    if (validate() && localCategory) {
-      onSave(localCategory);
+  const handleSave = async () => {
+    try {
+      if (validate() && localCategory) {
+        
+        // create new category
+        if (!editMode) {
+          
+          const { data } = await awsAxios.post(CATEGORYAPI, {
+            categoryName: localCategory.name,
+            parentCategoryId: localCategory.isParent ? undefined : localCategory.parentId,
+            // TODO - CHANGE TO USERS' UUID
+            userId: 'USER#admin123123'
+          });
+
+          if ("error" in data) {
+            throw new Error(data.error);
+          } else {
+
+            onSave({
+              id: data.categoryId,
+              name: localCategory.name,
+              isParent: data.parentCategoryId ? true:false,
+              parentId: data.parentCategoryId || '',
+            });
+
+          }
+          
+        }
+
+        // onSave(localCategory);
+
+      } else throw new Error('Validation failed');
+    } catch (error) {
+      setErrors({ name: 'Failed to save category' });
     }
   };
 
