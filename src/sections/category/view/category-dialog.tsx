@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { CATEGORYAPI } from 'src/types/official/category';
 import awsAxios from 'src/utils/aws-axios';
 import { z } from 'zod';
+import { toast } from 'sonner';
 
 interface Category {
   id: string;
@@ -86,6 +87,7 @@ export default function CategoryDialog({
           if ('error' in data) {
             throw new Error(data.error);
           } else {
+            toast.success('Category created successfully');
             onSave({
               id: data.categoryId,
               name: localCategory.name,
@@ -106,6 +108,7 @@ export default function CategoryDialog({
           if ('error' in data) {
             throw new Error(data.error);
           } else {
+            toast.success('Category updated successfully');
             onSave({
               id: localCategory.id,
               name: localCategory.name,
@@ -113,6 +116,8 @@ export default function CategoryDialog({
               parentId: data.parentCategoryId || '',
             });
           }
+
+          
         }
       } else {
         throw new Error('Validation failed');
