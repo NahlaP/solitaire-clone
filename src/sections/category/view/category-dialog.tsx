@@ -1,0 +1,127 @@
+import { Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Button, Checkbox, FormControlLabel, Autocomplete } from '@mui/material';
+import { useEffect, useState } from 'react';
+import { z } from 'zod';
+
+interface Category {
+  id: string;
+  name: string;
+  isParent: boolean;
+  parentId: string;
+}
+
+interface CategoryDialogProps {
+  open: boolean;
+  editMode: boolean;
+  currentCategory: Category | null;
+  categories: Category[];
+  onClose: () => void;
+  onSave: (category: Category) => void;
+}
+
+// Define the validation schema using zod
+const categorySchema = z
+  .object({
+    name: z.string().min(1, 'Name is required'),
+    isParent: z.boolean(),
+    parentId: z.string().optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (!data.isParent && !data.parentId) {
+      ctx.addIssue({
+        path: ['parentId'],
+        message: 'Parent Category is required when not a parent',
+        code: "custom"
+      });
+    }
+  });
+
+export default function CategoryDialog({
+  open,
+  editMode,
+  currentCategory,
+  categories,
+  onClose,
+  onSave,
+}: CategoryDialogProps) {
+  const [localCategory, setLocalCategory] = useState<Category | null>(currentCategory);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    setLocalCategory(currentCategory);
+    setErrors({});
+  }, [currentCategory]);
+
+  const validate = () => {
+    const result = categorySchema.safeParse(localCategory);
+    if (!result.success) {
+      const fieldErrors: Record<string, string> = {};
+      result.error.errors.forEach((error) => {
+        if (error.path[0]) {
+          fieldErrors[error.path[0] as string] = error.message;
+        }
+      });
+      setErrors(fieldErrors);
+      return false;
+    }
+    setErrors({});
+    return true;
+  };
+
+  const handleSave = () => {
+    if (validate() && localCategory) {
+      onSave(localCategory);
+    }
+  };
+
+  return (
+    <Dialog open={open} onClose={onClose}>
+      <DialogTitle>{editMode ? 'Edit Category' : 'Add Category'}</DialogTitle>
+      <DialogContent sx={{ width: 400 }}>
+        <Stack spacing={2} pt={1}>
+          <TextField
+            label="Name"
+            value={localCategory?.name || ''}
+            onChange={(e) => setLocalCategory({ ...localCategory!, name: e.target.value })}
+            fullWidth
+            error={!!errors.name}
+            helperText={errors.name}
+          />
+          <FormControlLabel
+            control={
+              <Checkbox
+                checked={localCategory?.isParent || false}
+                onChange={(e) => setLocalCategory({ ...localCategory!, isParent: e.target.checked })}
+              />
+            }
+            label="Is Parent"
+          />
+          {!localCategory?.isParent && (
+            <Autocomplete
+              options={categories.filter((category) => category.isParent)}
+              getOptionLabel={(option) => option.name}
+              value={categories.find((category) => category.id === localCategory?.parentId) || null}
+              onChange={(event, newValue) => {
+                setLocalCategory({ ...localCategory!, parentId: newValue?.id || '' });
+              }}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label="Parent Category"
+                  fullWidth
+                  error={!!errors.parentId}
+                  helperText={errors.parentId}
+                />
+              )}
+            />
+          )}
+        </Stack>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>Cancel</Button>
+        <Button onClick={handleSave} variant="contained">
+          Save
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+}

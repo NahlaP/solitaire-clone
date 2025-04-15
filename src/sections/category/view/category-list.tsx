@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from 'react';
-import { Box, Button, Card, CardHeader, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography, Checkbox, FormControlLabel, Autocomplete } from '@mui/material';
+import { Box, Button, Card, Stack, Typography } from '@mui/material';
 import {
   DataGrid,
   GridColDef,
@@ -15,6 +15,7 @@ import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
 import awsAxios from 'src/utils/aws-axios';
 import { CATEGORYAPI, ICategoryListItem } from 'src/types/official/category';
+import CategoryDialog from './category-dialog';
 
 interface Category {
   id: string;
@@ -38,32 +39,30 @@ export default function CategoryList() {
 
       const response = data as ICategoryListItem[];
 
-      // map item and put in state
-      if (Array.isArray(response) && response.length >  0) {
-        setCategories(() => response.map(item => {
+      if (Array.isArray(response) && response.length > 0) {
+        setCategories(() =>
+          response.map((item) => {
+            const splitItem = item.GSI1SK.split('#');
+            const name = splitItem[1];
+            const parent = splitItem[2];
+            let parentId = '';
 
-          const splitItem = item.GSI1SK.split('#');
+            if (parent !== 'ROOT') {
+              parentId = 'CATEGORY#' + splitItem[3];
+            }
 
-          const name = splitItem[1];
-          const parent = splitItem[2];
-          let parentId = "";
-
-          if (parent !== "ROOT") {
-            parentId = "CATEGORY#" + splitItem[3];
-          }
-
-          return {
-            id: item.PK,
-            name: name ? name.replace(/_/g, ' ') : '',
-            isParent: parent === "ROOT",
-            parentId: parentId
-          }
-        }))
+            return {
+              id: item.PK,
+              name: name ? name.replace(/_/g, ' ') : '',
+              isParent: parent === 'ROOT',
+              parentId: parentId,
+            };
+          })
+        );
       }
-    }
+    };
 
     fetchData();
-    
   }, []);
 
   const handleDelete = () => {
@@ -87,11 +86,11 @@ export default function CategoryList() {
     setDialogOpen(true);
   };
 
-  const handleSave = () => {
-    if (editMode && currentCategory) {
-      setCategories(categories.map((category) => (category.id === currentCategory.id ? currentCategory : category)));
-    } else if (currentCategory) {
-      setCategories([...categories, { ...currentCategory, id: (categories.length + 1).toString() }]);
+  const handleSave = (category: Category) => {
+    if (editMode) {
+      setCategories(categories.map((cat) => (cat.id === category.id ? category : cat)));
+    } else {
+      setCategories([...categories, { ...category, id: (categories.length + 1).toString() }]);
     }
     setDialogOpen(false);
     setCurrentCategory(null);
@@ -208,45 +207,14 @@ export default function CategoryList() {
         }
         action={<Button color="error" onClick={handleDelete}>Delete</Button>}
       />
-      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)}>
-        <DialogTitle>{editMode ? 'Edit Category' : 'Add Category'}</DialogTitle>
-        <DialogContent sx={{ width: 400 }}>
-          <Stack spacing={2} pt={1}>
-            <TextField
-              label="Name"
-              value={currentCategory?.name || ''}
-              onChange={(e) => setCurrentCategory({ ...currentCategory!, name: e.target.value })}
-              fullWidth
-            />
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={currentCategory?.isParent || false}
-                  onChange={(e) => setCurrentCategory({ ...currentCategory!, isParent: e.target.checked })}
-                />
-              }
-              label="Is Parent"
-            />
-            {!currentCategory?.isParent && (
-              <Autocomplete
-                options={categories.filter((category) => category.isParent)}
-                getOptionLabel={(option) => option.name}
-                value={categories.find((category) => category.id === currentCategory?.parentId) || null}
-                onChange={(event, newValue) => {
-                  setCurrentCategory({ ...currentCategory!, parentId: newValue?.id || '' });
-                }}
-                renderInput={(params) => <TextField {...params} label="Parent Category" fullWidth />}
-              />
-            )}
-          </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
-          <Button onClick={handleSave} variant="contained">
-            Save
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <CategoryDialog
+        open={dialogOpen}
+        editMode={editMode}
+        currentCategory={currentCategory}
+        categories={categories}
+        onClose={() => setDialogOpen(false)}
+        onSave={handleSave}
+      />
     </>
   );
 }
