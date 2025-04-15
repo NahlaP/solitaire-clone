@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Box, Button, Card, CardHeader, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography, Checkbox, FormControlLabel, Autocomplete } from '@mui/material';
 import {
   DataGrid,
@@ -13,6 +13,8 @@ import {
 } from '@mui/x-data-grid';
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
+import awsAxios from 'src/utils/aws-axios';
+import { CATEGORYAPI, ICategoryListItem } from 'src/types/official/category';
 
 interface Category {
   id: string;
@@ -21,18 +23,48 @@ interface Category {
   parentId: string;
 }
 
-const initialCategories: Category[] = [
-  { id: '1', name: 'F&B', isParent: true, parentId: '' },
-  { id: '2', name: 'Fast Food', isParent: false, parentId: '1' },
-];
-
 export default function CategoryList() {
-  const [categories, setCategories] = useState<Category[]>(initialCategories);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [currentCategory, setCurrentCategory] = useState<Category | null>(null);
+
+  // FETCH DATA
+  useEffect(() => {
+    const fetchData = async () => {
+      const { data } = await awsAxios.get(CATEGORYAPI);
+
+      const response = data as ICategoryListItem[];
+
+      // map item and put in state
+      if (Array.isArray(response) && response.length >  0) {
+        setCategories(() => response.map(item => {
+
+          const splitItem = item.GSI1SK.split('#');
+
+          const name = splitItem[1];
+          const parent = splitItem[2];
+          let parentId = "";
+
+          if (parent !== "ROOT") {
+            parentId = "CATEGORY#" + splitItem[3];
+          }
+
+          return {
+            id: item.PK,
+            name: name ? name.replace(/_/g, ' ') : '',
+            isParent: parent === "ROOT",
+            parentId: parentId
+          }
+        }))
+      }
+    }
+
+    fetchData();
+    
+  }, []);
 
   const handleDelete = () => {
     setCategories(categories.filter((category) => !selectedRowIds.includes(category.id)));
