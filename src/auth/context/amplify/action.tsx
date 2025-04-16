@@ -17,6 +17,7 @@ import {
   resetPassword as _resetPassword,
   resendSignUpCode as _resendSignUpCode,
   confirmResetPassword as _confirmResetPassword,
+  confirmSignIn,
 } from 'aws-amplify/auth';
 
 // ----------------------------------------------------------------------
@@ -37,7 +38,12 @@ export type ConfirmResetPasswordParams = ConfirmResetPasswordInput;
  * Sign in
  *************************************** */
 export const signInWithPassword = async ({ username, password }: SignInParams): Promise<void> => {
-  await _signIn({ username, password });
+  const data = await _signIn({ username, password });
+  
+  // console.log('Sign in data:', data);
+
+  
+  
 };
 
 /** **************************************
