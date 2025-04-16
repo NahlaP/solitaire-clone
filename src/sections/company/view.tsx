@@ -33,7 +33,7 @@ export default function CompanyList() {
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editMode, setEditMode] = useState(false);
-  const [currentCompany, setCurrentCompany] = useState<Company | null>(null);
+  const [currentCompany, setCurrentCompany] = useState<string | null>(null);
 
   // FETCH COMPANIES FROM API
   useEffect(() => {
@@ -77,14 +77,13 @@ export default function CompanyList() {
   const handleEdit = (id: string) => {
     const companyToEdit = companies.find((company) => company.id === id);
     if (companyToEdit) {
-      setCurrentCompany(companyToEdit);
+      setCurrentCompany(companyToEdit.id);
       setEditMode(true);
       setDialogOpen(true);
     }
   };
 
   const handleAdd = () => {
-    setCurrentCompany({ id: '', name: '', isParentCompany: false, isOrphan: false, parentCompanyId: '' });
     setEditMode(false);
     setDialogOpen(true);
   };
@@ -169,16 +168,6 @@ export default function CompanyList() {
           >
             Add
           </Button>
-          {!!selectedRowIds.length && (
-            <Button
-              size="small"
-              startIcon={<Iconify icon="solar:trash-bin-trash-bold" />}
-              color="error"
-              onClick={() => setConfirmDeleteOpen(true)}
-            >
-              Delete ({selectedRowIds.length})
-            </Button>
-          )}
           <GridToolbarColumnsButton />
           <GridToolbarFilterButton />
           <GridToolbarExport />
@@ -220,7 +209,6 @@ export default function CompanyList() {
         companies={companies}
         onClose={() => setDialogOpen(false)}
         onSave={handleSave}
-        setCurrentCompany={setCurrentCompany}
       />
     </>
   );

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogActions,
@@ -12,6 +12,9 @@ import {
   Autocomplete,
 } from '@mui/material';
 import { z } from 'zod';
+import { toast } from 'sonner';
+import { COMPANYAPI, extractCompanyData } from 'src/types/official/company';
+import awsAxios from 'src/utils/aws-axios';
 
 const CompanySchema = z.object({
   id: z.string().optional(),
@@ -32,11 +35,10 @@ interface Company {
 interface CompanyDialogProps {
   open: boolean;
   editMode: boolean;
-  currentCompany: Company | null;
+  currentCompany: string | null;
   companies: Company[];
   onClose: () => void;
   onSave: (company: Company) => void;
-  setCurrentCompany: React.Dispatch<React.SetStateAction<Company | null>>;
 }
 
 export default function CompanyDialog({
@@ -46,29 +48,109 @@ export default function CompanyDialog({
   companies,
   onClose,
   onSave,
-  setCurrentCompany,
 }: CompanyDialogProps) {
-  const [errors, setErrors] = React.useState<Record<string, string>>({});
+  const [innerForm, setInnerForm] = useState<Partial<Company>>({
+    id: '',
+    name: '',
+    isParentCompany: false,
+    parentCompanyId: '',
+    isOrphan: false,
+  });
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const handleSave = () => {
-    if (currentCompany) {
-      const isOrphan = !currentCompany.isParentCompany && !currentCompany.parentCompanyId;
-
-      const result = CompanySchema.safeParse({ ...currentCompany, isOrphan });
-
-      if (!result.success) {
-        const fieldErrors: Record<string, string> = {};
-        result.error.errors.forEach((error) => {
-          if (error.path[0]) {
-            fieldErrors[error.path[0] as string] = error.message;
+  // Initialize innerForm when the dialog opens
+  useEffect(() => {
+    if (currentCompany && editMode) {
+      // fetch data to insert into innerForm
+      const fetchCompany = async () => {
+        try {
+          const { data } = await awsAxios.get(`${COMPANYAPI}/${encodeURIComponent(currentCompany)}`);
+          if ("error" in data) {
+            toast.error('Failed to fetch company data');
+            onClose();
+            return;
           }
-        });
-        setErrors(fieldErrors);
-        return;
+
+          if (data ) {
+            const extractedData = extractCompanyData(data.GSI1SK);
+            setInnerForm({
+              id: data.PK,
+              name: extractedData.name,
+              isParentCompany: data.isParentCompany,
+              parentCompanyId: data.parentCompanyId || '',
+              isOrphan: data.isOrphan,
+            });
+          }
+        } catch (error) {
+          toast.error('Failed to fetch company data');
+          onClose();
+        }
       }
 
-      // onSave(result.data);
+      fetchCompany();
+      
+    } else {
+      setInnerForm({
+        id: '',
+        name: '',
+        isParentCompany: false,
+        parentCompanyId: '',
+        isOrphan: false,
+      });
     }
+    setErrors({});
+  }, [currentCompany, open]);
+
+  const handleSave = async () => {
+    const isOrphan = !innerForm.isParentCompany && !innerForm.parentCompanyId;
+
+    // Validate the form data
+    const result = CompanySchema.safeParse({ ...innerForm, isOrphan });
+
+    if (!result.success) {
+      const fieldErrors: Record<string, string> = {};
+      result.error.errors.forEach((error) => {
+        if (error.path[0]) {
+          fieldErrors[error.path[0] as string] = error.message;
+        }
+      });
+      setErrors(fieldErrors);
+      return;
+    }
+    
+    try {
+
+      // handle save
+      if (result.success && !editMode) {
+
+        const { data } = await awsAxios.post(COMPANYAPI, {
+          companyName: innerForm.name,
+          isParentCompany: innerForm.isParentCompany,
+          parentCompanyId: innerForm.parentCompanyId || "",
+          // TODO - ADD user id
+          userId: ""
+        });
+
+        if ("error" in data) {
+          toast.error('Failed to save company');
+          return;
+        } else {
+          // handle success HERE
+        }
+
+
+      }
+
+
+    } catch (err) {
+      toast.error('Failed to save company');
+      
+    } finally {
+      onClose();
+    }
+
+    // Pass the validated data to the onSave callback
+    // onSave(result.data as Company);
   };
 
   return (
@@ -78,9 +160,9 @@ export default function CompanyDialog({
         <Stack spacing={2} pt={1}>
           <TextField
             label="Name"
-            value={currentCompany?.name || ''}
+            value={innerForm.name || ''}
             onChange={(e) => {
-              setCurrentCompany({ ...currentCompany!, name: e.target.value });
+              setInnerForm({ ...innerForm, name: e.target.value });
               setErrors((prev) => ({ ...prev, name: '' }));
             }}
             fullWidth
@@ -90,19 +172,25 @@ export default function CompanyDialog({
           <FormControlLabel
             control={
               <Checkbox
-                checked={currentCompany?.isParentCompany || false}
-                onChange={(e) => setCurrentCompany({ ...currentCompany!, isParentCompany: e.target.checked, parentCompanyId: '' })}
+                checked={innerForm.isParentCompany || false}
+                onChange={(e) =>
+                  setInnerForm({
+                    ...innerForm,
+                    isParentCompany: e.target.checked,
+                    parentCompanyId: '', // Clear parentCompanyId if it's a parent company
+                  })
+                }
               />
             }
             label="Is Parent Company"
           />
-          {!currentCompany?.isParentCompany && (
+          {!innerForm.isParentCompany && (
             <Autocomplete
               options={companies.filter((company) => company.isParentCompany)}
               getOptionLabel={(option) => option.name}
-              value={companies.find((company) => company.id === currentCompany?.parentCompanyId) || null}
+              value={companies.find((company) => company.id === innerForm.parentCompanyId) || null}
               onChange={(event, newValue) => {
-                setCurrentCompany({ ...currentCompany!, parentCompanyId: newValue?.id || '' });
+                setInnerForm({ ...innerForm, parentCompanyId: newValue?.id || '' });
                 setErrors((prev) => ({ ...prev, parentCompanyId: '' }));
               }}
               renderInput={(params) => (
