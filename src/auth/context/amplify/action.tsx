@@ -18,8 +18,8 @@ import {
   resendSignUpCode as _resendSignUpCode,
   confirmResetPassword as _confirmResetPassword,
   confirmSignIn,
+  
 } from 'aws-amplify/auth';
-
 // ----------------------------------------------------------------------
 
 export type SignInParams = SignInInput;
@@ -40,10 +40,11 @@ export type ConfirmResetPasswordParams = ConfirmResetPasswordInput;
 export const signInWithPassword = async ({ username, password }: SignInParams): Promise<void> => {
   const data = await _signIn({ username, password });
   
-  // console.log('Sign in data:', data);
-
-  
-  
+  if (data.nextStep.signInStep === "CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED") {
+    await confirmSignIn({
+      challengeResponse: password || ""
+    })
+  }
 };
 
 /** **************************************
