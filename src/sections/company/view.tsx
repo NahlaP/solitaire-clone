@@ -13,8 +13,9 @@ import {
 } from '@mui/x-data-grid';
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
+import CompanyDialog from './company-dialog';
 
-interface Company {
+export interface Company {
   id: string; // Unique identifier for the company
   name: string; // Name of the company
   isParentCompany: boolean; // Indicates if the company is a parent company
@@ -56,11 +57,11 @@ export default function CompanyList() {
     setDialogOpen(true);
   };
 
-  const handleSave = () => {
-    if (editMode && currentCompany) {
-      setCompanies(companies.map((company) => (company.id === currentCompany.id ? currentCompany : company)));
-    } else if (currentCompany) {
-      setCompanies([...companies, { ...currentCompany, id: (companies.length + 1).toString() }]);
+  const handleSave = (company: Company) => {
+    if (editMode) {
+      setCompanies(companies.map((c) => (c.id === company.id ? company : c)));
+    } else {
+      setCompanies([...companies, { ...company, id: (companies.length + 1).toString() }]);
     }
     setDialogOpen(false);
     setCurrentCompany(null);
@@ -180,54 +181,15 @@ export default function CompanyList() {
         }
         action={<Button color="error" onClick={handleDelete}>Delete</Button>}
       />
-      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)}>
-        <DialogTitle>{editMode ? 'Edit Company' : 'Add Company'}</DialogTitle>
-        <DialogContent sx={{ width: 400 }}>
-          <Stack spacing={2} pt={1}>
-            <TextField
-              label="Name"
-              value={currentCompany?.name || ''}
-              onChange={(e) => setCurrentCompany({ ...currentCompany!, name: e.target.value })}
-              fullWidth
-            />
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={currentCompany?.isParentCompany || false}
-                  onChange={(e) => setCurrentCompany({ ...currentCompany!, isParentCompany: e.target.checked })}
-                />
-              }
-              label="Is Parent Company"
-            />
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={currentCompany?.isOrphan || false}
-                  onChange={(e) => setCurrentCompany({ ...currentCompany!, isOrphan: e.target.checked })}
-                />
-              }
-              label="Is Orphan"
-            />
-            {!currentCompany?.isParentCompany && !currentCompany?.isOrphan && (
-              <Autocomplete
-                options={companies.filter((company) => company.isParentCompany)}
-                getOptionLabel={(option) => option.name}
-                value={companies.find((company) => company.id === currentCompany?.parentCompanyId) || null}
-                onChange={(event, newValue) => {
-                  setCurrentCompany({ ...currentCompany!, parentCompanyId: newValue?.id || '' });
-                }}
-                renderInput={(params) => <TextField {...params} label="Parent Company" fullWidth />}
-              />
-            )}
-          </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
-          <Button onClick={handleSave} variant="contained">
-            Save
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <CompanyDialog
+        open={dialogOpen}
+        editMode={editMode}
+        currentCompany={currentCompany}
+        companies={companies}
+        onClose={() => setDialogOpen(false)}
+        onSave={handleSave}
+        setCurrentCompany={setCurrentCompany}
+      />
     </>
   );
 }
