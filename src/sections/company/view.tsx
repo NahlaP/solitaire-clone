@@ -15,18 +15,16 @@ import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
 
 interface Company {
-  id: string;
-  name: string;
-  address: string;
-  email: string;
-  phone: string;
-  isParent: boolean;
-  parentId: string;
+  id: string; // Unique identifier for the company
+  name: string; // Name of the company
+  isParentCompany: boolean; // Indicates if the company is a parent company
+  isOrphan: boolean; // Indicates if the company is an orphan (no parent company)
+  parentCompanyId: string; // ID of the parent company, if applicable
 }
 
 const initialCompanies: Company[] = [
-  { id: '1', name: 'Company A', address: '123 Main St', email: 'companya@example.com', phone: '123-456-7890', isParent: true, parentId: '' },
-  { id: '2', name: 'Company B', address: '456 Elm St', email: 'companyb@example.com', phone: '987-654-3210', isParent: false, parentId: '1' },
+  { id: '1', name: 'Company A', isParentCompany: true, isOrphan: false, parentCompanyId: '' },
+  { id: '2', name: 'Company B', isParentCompany: false, isOrphan: false, parentCompanyId: '1' },
 ];
 
 export default function CompanyList() {
@@ -53,7 +51,7 @@ export default function CompanyList() {
   };
 
   const handleAdd = () => {
-    setCurrentCompany({ id: '', name: '', address: '', email: '', phone: '', isParent: false, parentId: '' });
+    setCurrentCompany({ id: '', name: '', isParentCompany: false, isOrphan: false, parentCompanyId: '' });
     setEditMode(false);
     setDialogOpen(true);
   };
@@ -80,31 +78,19 @@ export default function CompanyList() {
       flex: 1,
     },
     {
-      field: 'address',
-      headerName: 'Address',
-      flex: 1,
-      minWidth: 200,
-    },
-    {
-      field: 'email',
-      headerName: 'Email',
-      flex: 1,
-      minWidth: 200,
-    },
-    {
-      field: 'phone',
-      headerName: 'Phone',
-      flex: 1,
-      minWidth: 150,
-    },
-    {
-      field: 'isParent',
-      headerName: 'Is Parent',
+      field: 'isParentCompany',
+      headerName: 'Is Parent Company',
       flex: 1,
       renderCell: (params) => (params.value ? 'Yes' : 'No'),
     },
     {
-      field: 'parentId',
+      field: 'isOrphan',
+      headerName: 'Is Orphan',
+      flex: 1,
+      renderCell: (params) => (params.value ? 'Yes' : 'No'),
+    },
+    {
+      field: 'parentCompanyId',
       headerName: 'Parent Company',
       flex: 1,
       renderCell: (params) =>
@@ -204,40 +190,31 @@ export default function CompanyList() {
               onChange={(e) => setCurrentCompany({ ...currentCompany!, name: e.target.value })}
               fullWidth
             />
-            <TextField
-              label="Address"
-              value={currentCompany?.address || ''}
-              onChange={(e) => setCurrentCompany({ ...currentCompany!, address: e.target.value })}
-              fullWidth
-            />
-            <TextField
-              label="Email"
-              value={currentCompany?.email || ''}
-              onChange={(e) => setCurrentCompany({ ...currentCompany!, email: e.target.value })}
-              fullWidth
-            />
-            <TextField
-              label="Phone"
-              value={currentCompany?.phone || ''}
-              onChange={(e) => setCurrentCompany({ ...currentCompany!, phone: e.target.value })}
-              fullWidth
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={currentCompany?.isParentCompany || false}
+                  onChange={(e) => setCurrentCompany({ ...currentCompany!, isParentCompany: e.target.checked })}
+                />
+              }
+              label="Is Parent Company"
             />
             <FormControlLabel
               control={
                 <Checkbox
-                  checked={currentCompany?.isParent || false}
-                  onChange={(e) => setCurrentCompany({ ...currentCompany!, isParent: e.target.checked })}
+                  checked={currentCompany?.isOrphan || false}
+                  onChange={(e) => setCurrentCompany({ ...currentCompany!, isOrphan: e.target.checked })}
                 />
               }
-              label="Is Parent"
+              label="Is Orphan"
             />
-            {!currentCompany?.isParent && (
+            {!currentCompany?.isParentCompany && !currentCompany?.isOrphan && (
               <Autocomplete
-                options={companies.filter((company) => company.isParent)}
+                options={companies.filter((company) => company.isParentCompany)}
                 getOptionLabel={(option) => option.name}
-                value={companies.find((company) => company.id === currentCompany?.parentId) || null}
+                value={companies.find((company) => company.id === currentCompany?.parentCompanyId) || null}
                 onChange={(event, newValue) => {
-                  setCurrentCompany({ ...currentCompany!, parentId: newValue?.id || '' });
+                  setCurrentCompany({ ...currentCompany!, parentCompanyId: newValue?.id || '' });
                 }}
                 renderInput={(params) => <TextField {...params} label="Parent Company" fullWidth />}
               />
