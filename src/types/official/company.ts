@@ -26,3 +26,24 @@ export interface ICompany {
   parentCompanyId: string; // e.g., "COMPANY#1744313819444-mdaq7tg5"
 }
 
+export function extractCompanyData(input: string) {
+  const parts = input.split('#');
+
+  if (parts.length === 3) {
+    // For strings like "NAME#test_orphan#ORPHAN" or "NAME#test_retailer#PARENT"
+    return {
+      name: parts[1],
+      type: parts[2], // e.g., "ORPHAN" or "PARENT"
+      parentId: null, // No parent ID for these cases
+    };
+  } else if (parts.length === 4) {
+    // For strings like "NAME#test_company_v2#COMPANY#1744313819444-mdaq7tg5"
+    return {
+      name: parts[1],
+      type: parts[2], // e.g., "COMPANY"
+      parentId: "COMPANY#" + parts[3], // Parent ID
+    };
+  } else {
+    throw new Error('Invalid input format');
+  }
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Box, Button, Card, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography, Checkbox, FormControlLabel, Autocomplete } from '@mui/material';
 import {
   DataGrid,
@@ -14,6 +14,9 @@ import {
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
 import CompanyDialog from './company-dialog';
+import { toast } from 'sonner';
+import awsAxios from 'src/utils/aws-axios';
+import { COMPANYAPI, extractCompanyData, ICompanyList } from 'src/types/official/company';
 
 export interface Company {
   id: string; // Unique identifier for the company
@@ -23,18 +26,47 @@ export interface Company {
   parentCompanyId: string; // ID of the parent company, if applicable
 }
 
-const initialCompanies: Company[] = [
-  { id: '1', name: 'Company A', isParentCompany: true, isOrphan: false, parentCompanyId: '' },
-  { id: '2', name: 'Company B', isParentCompany: false, isOrphan: false, parentCompanyId: '1' },
-];
 
 export default function CompanyList() {
-  const [companies, setCompanies] = useState<Company[]>(initialCompanies);
+  const [companies, setCompanies] = useState<Company[]>([]);
   const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [currentCompany, setCurrentCompany] = useState<Company | null>(null);
+
+  // FETCH COMPANIES FROM API
+  useEffect(() => {
+
+    const fetchCompanies = async () => {
+      try {
+        const { data } = await awsAxios.get(COMPANYAPI);
+
+        const response = data as ICompanyList[];
+
+        if (Array.isArray(response) && response.length > 0) {
+          const transformedCompanies: Company[] = response.map((item) => {
+            const parsedData = extractCompanyData(item.GSI1SK);
+
+            return {
+              id: item.PK, // Use the primary key as the unique identifier
+              name: parsedData.name, // Extracted name
+              isParentCompany: parsedData.type === 'PARENT', // Determine if it's a parent company
+              isOrphan: parsedData.type === 'ORPHAN', // Determine if it's an orphan
+              parentCompanyId: parsedData.parentId || '', // Extract parent company ID or set to empty
+            };
+          });
+
+          setCompanies(transformedCompanies);
+        }
+      } catch (error) {
+        toast.error('Failed to fetch companies');
+      }
+    }
+
+    fetchCompanies();
+
+  }, [])
 
   const handleDelete = () => {
     setCompanies(companies.filter((company) => !selectedRowIds.includes(company.id)));
