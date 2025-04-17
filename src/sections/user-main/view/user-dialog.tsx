@@ -121,6 +121,7 @@ export default function UserDialog({ open, editMode, currentUser, onClose, onSav
             address: localUser.address,
             initials: localUser.initials,
             role: localUser.role,
+            temporaryPassword: "Password123!",
             createdBy: "",
           });
 

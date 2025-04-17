@@ -13,6 +13,8 @@ import { CONFIG } from 'src/config-global';
 import { AuthContext } from '../auth-context';
 
 import type { AuthState } from '../../types';
+import awsAxios from 'src/utils/aws-axios';
+import { USERAPI } from 'src/types/official/user';
 
 // ----------------------------------------------------------------------
 
@@ -52,14 +54,21 @@ export function AuthProvider({ children }: Props) {
 
   const checkUserSession = useCallback(async () => {
     try {
-      const authSession = (await fetchAuthSession()).tokens;
+      const session = await fetchAuthSession();
+      const authSession = session.tokens;
+      const authUser = session.userSub;
 
       if (authSession) {
-        const userAttributes = await fetchUserAttributes();
-
         const accessToken = authSession.accessToken.toString();
 
-        setState({ user: { ...authSession, ...userAttributes }, loading: false });
+        // fetch userse data
+        const { data } = await awsAxios.get(`${USERAPI}/${encodeURIComponent("USER#" + authUser)}`);
+        
+        // no user found
+        if ("error" in data) throw null;
+
+        // setState({ user: data, loading: false });
+        setState({ user: data, loading: false });
         axios.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
       } else {
         setState({ user: null, loading: false });
@@ -85,13 +94,14 @@ export function AuthProvider({ children }: Props) {
   const memoizedValue = useMemo(
     () => ({
       user: state.user
-        ? {
-            ...state.user,
-            id: state.user?.sub,
-            accessToken: state.user?.accessToken?.toString(),
-            displayName: `${state.user?.given_name} ${state.user?.family_name}`,
-            role: state.user?.role ?? 'admin',
-          }
+        ? state.user
+        // ? {
+        //     ...state.user,
+        //     id: state.user?.sub,
+        //     accessToken: state.user?.accessToken?.toString(),
+        //     displayName: `${state.user?.given_name} ${state.user?.family_name}`,
+        //     role: state.user?.role ?? 'admin',
+        //   }
         : null,
       checkUserSession,
       loading: status === 'loading',

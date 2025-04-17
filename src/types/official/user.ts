@@ -22,6 +22,7 @@ export interface IUser {
   updatedAt: string; // ISO date string
   createdBy: string;
   updatedBy: string;
+  isSetup?: boolean;
 }
 
 export interface IUserList {

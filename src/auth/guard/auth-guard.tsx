@@ -24,7 +24,7 @@ export function AuthGuard({ children }: Props) {
 
   const searchParams = useSearchParams();
 
-  const { authenticated, loading } = useAuthContext();
+  const { authenticated, loading, user } = useAuthContext();
 
   const [isChecking, setIsChecking] = useState<boolean>(true);
 
@@ -37,6 +37,13 @@ export function AuthGuard({ children }: Props) {
     },
     [searchParams]
   );
+
+  // REdirect to client setup if user is CAR and is inital setup
+  useEffect(() => {
+    if (user && user.role === 'CAR' && user?.isSetup) {
+      router.replace("/setup/client")
+    }
+  }, [user]);
 
   const checkPermissions = async (): Promise<void> => {
     if (loading) {
