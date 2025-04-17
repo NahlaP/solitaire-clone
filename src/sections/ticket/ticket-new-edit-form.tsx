@@ -18,6 +18,7 @@ import LoadingButton from '@mui/lab/LoadingButton';
 import { Form, Field } from 'src/components/hook-form';
 
 import { type ITicket, TicketType, AdminSubType, RDDProcessSubType } from 'src/types/ticket';
+import { IRoles } from 'src/types/official/user';
 
 type Props = {
   open: boolean;
@@ -27,6 +28,7 @@ type Props = {
   newTicketNumber: string;
   currentTicket?: ITicket | null;
   readOnly?: boolean;
+  currentUserRole: IRoles;
 };
 
 export default function TicketNewEditForm({
@@ -36,6 +38,8 @@ export default function TicketNewEditForm({
   newId,
   newTicketNumber,
   currentTicket,
+  readOnly = false,
+  currentUserRole
 }: Props) {
   const methods = useForm<ITicket>({
     defaultValues: {
@@ -45,7 +49,7 @@ export default function TicketNewEditForm({
       ticketType: '',
       details: '',
       issueDate: new Date().toISOString().split('T')[0],
-      status: 'Submitted',
+      status: 'Open',
       comments: '',
     },
   });
@@ -58,6 +62,22 @@ export default function TicketNewEditForm({
   } = methods;
 
   const selectedTicketType = watch('ticketType');
+  const isSMT = currentUserRole === 'SMT';
+
+  const getAllowedTicketTypes = (role: IRoles) => {
+    const rddRoles: IRoles[] = ['LEAD', 'DELIVERY', 'DESIGNER'];
+    const requestorRoles: IRoles[] = ['CAR', 'TAR', 'LEASING'];
+  
+    if (rddRoles.includes(role)) {
+      return [TicketType.Admin, TicketType.Technical];
+    }
+  
+    if (requestorRoles.includes(role)) {
+      return [TicketType.RDDProcess, TicketType.Technical];
+    }
+  
+    return []; 
+  };
 
   useEffect(() => {
     if (currentTicket) {
@@ -70,13 +90,14 @@ export default function TicketNewEditForm({
         ticketType: '',
         details: '',
         issueDate: new Date().toISOString().split('T')[0],
-        status: 'Submitted',
+        status: 'Open',
         comments: '',
       });
     }
   }, [currentTicket, newId, newTicketNumber, reset]);
 
   const onSubmit = (data: ITicket) => {
+    if (readOnly) return;
     console.log('Submitted Data:', data);
     onEditCreate(data);
     onClose();
@@ -98,7 +119,7 @@ export default function TicketNewEditForm({
               }}
               mt={1}
             >
-              <Field.Text name="subject" label="Subject" />
+              <Field.Text name="subject" label="Subject" disabled={readOnly || isSMT} />
             </Box>
             <Box
               columnGap={2}
@@ -112,7 +133,8 @@ export default function TicketNewEditForm({
               <Field.Autocomplete
                 name="ticketType"
                 label="Ticket Type"
-                options={Object.values(TicketType)}
+                options={getAllowedTicketTypes(currentUserRole)}
+                disabled={readOnly || isSMT}
               />
 
               {selectedTicketType === TicketType.Admin && (
@@ -120,20 +142,21 @@ export default function TicketNewEditForm({
                   name="adminSubType"
                   label="Admin Sub-Type"
                   options={Object.values(AdminSubType)}
+                  disabled={readOnly || isSMT}
                 />
               )}
               {selectedTicketType === TicketType.RDDProcess && (
-                <Field.Autocomplete name="rddSubType" label="Units" options={[]} />
+                <Field.Autocomplete name="rddSubType" label="Units" options={[]} disabled={readOnly || isSMT} />
               )}
             </Box>
             <Stack spacing={1.5}>
               <Typography variant="subtitle2">Details</Typography>
-              <Field.Editor name="details" sx={{ color: 'text.secondary', textAlign: 'justify' }} />
+              <Field.Editor name="details" sx={{ color: 'text.secondary', textAlign: 'justify' }} readOnly={readOnly || isSMT}/>
             </Stack>
             {currentTicket?.comments?.trim() && (
               <Stack spacing={1.5}>
                 <Typography variant="subtitle2">Comments</Typography>
-                <Field.Text name="comments" label="Comments/Remarks" multiline rows={5} disabled />
+                <Field.Text name="comments" label="Comments/Remarks" multiline rows={5} disabled={readOnly && !isSMT} />
               </Stack>
             )}
           </Stack>

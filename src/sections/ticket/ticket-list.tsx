@@ -6,7 +6,6 @@ import {
   Card,
   Stack,
   Button,
-  Divider,
   Typography,
   CardHeader,
   Checkbox,
@@ -34,6 +33,7 @@ import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
 
 import { type ITicket, TicketType } from 'src/types/ticket';
+import { IRoles } from 'src/types/official/user';
 import ticketsData from 'src/_mock/_tickets/tickets.json';
 import TicketNewEditForm from './ticket-new-edit-form';
 
@@ -94,7 +94,7 @@ export default function TicketList() {
       return {
         ...rest,
         ticketType: ticket.ticketType as TicketType,
-        status: ticket.status as 'Submitted' | 'In-Progress' | 'Closed',
+        status: ticket.status as 'Open' | 'In-Progress' | 'Closed',
         createdBy: {
           userId: createdBy?.userId || 0,
           userName: createdBy?.userName || '',
@@ -108,10 +108,10 @@ export default function TicketList() {
   const [ticketToResolve, setTicketToResolve] = useState<ITicket | null>(null);
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
 
-  const currentUserRole = 'SMT';
+  const currentUserRole: IRoles = 'SMT'
 
-  const rolesThatCanCreate = ['RDD Lead', 'RDD Delivery', 'RDD Design', 'CAR', 'TAR', 'LEASING'];
-  const rolesThatCanResolve = ['RDD Lead', 'RDD Delivery', 'RDD Design', 'SMT'];
+  const rolesThatCanCreate: IRoles[] = ['LEAD', 'DELIVERY', 'DESIGNER', 'CAR', 'TAR', 'LEASING'];
+  const rolesThatCanResolve: IRoles[] = ['LEAD', 'DELIVERY', 'DESIGNER', 'SMT'];
 
   const canCreate = rolesThatCanCreate.includes(currentUserRole);
   const canResolve = rolesThatCanResolve.includes(currentUserRole);
@@ -221,7 +221,7 @@ export default function TicketList() {
         const status = params.value;
         let color: 'default' | 'info' | 'warning' | 'success' | 'error' = 'default';
 
-        if (status === 'Submitted') color = 'info';
+        if (status === 'Open') color = 'info';
         else if (status === 'In-Progress') color = 'warning';
         else if (status === 'Closed') color = 'success';
 
@@ -244,45 +244,78 @@ export default function TicketList() {
       align: 'right',
       headerAlign: 'right',
       getActions: (params: { row: ITicket }) => {
+        const { row } = params;
         const actions = [];
+        const isClosed = row.status === 'Closed';
+      
+        // SMT logic
+        if (currentUserRole === 'SMT') {
+          if (!isClosed) {
+            actions.push(
+              <GridActionsCellItem
+                label="Resolve"
+                showInMenu
+                icon={<Iconify icon="material-symbols:check-circle-outline-rounded" />}
+                onClick={() => handleOpenResolve(row)}
+              />
+            );
+          }
 
-        if (canEdit) {
           actions.push(
-            <GridActionsCellItem
-              label="Edit"
-              showInMenu
-              icon={<Iconify icon="solar:pen-bold" />}
-              onClick={() => handleEditTicket(params.row, false)}
-            />
-          );
-        }
-
-        if (canResolve && params.row.status !== 'Closed') {
-          actions.push(
-            <GridActionsCellItem
-              label="Resolve"
-              showInMenu
-              icon={<Iconify icon="material-symbols:check-circle-outline-rounded" />}
-              onClick={() => handleOpenResolve(params.row)}
-            />,
             <GridActionsCellItem
               label="View"
               showInMenu
               icon={<Iconify icon="solar:eye-bold" />}
-              onClick={() => handleEditTicket(params.row, true)}
+              onClick={() => handleEditTicket(row, true)}
             />
           );
+
+          return actions;
         }
 
-        if (canEdit) {
+        // All other roles
+        if (isClosed) {
           actions.push(
             <GridActionsCellItem
-              label="Delete"
+              label="View"
               showInMenu
-              icon={<Iconify icon="solar:trash-bin-trash-bold" />}
-              onClick={() => handleDeleteTicket(params.row.id)}
+              icon={<Iconify icon="solar:eye-bold" />}
+              onClick={() => handleEditTicket(row, true)}
             />
           );
+        } else {
+          if (canEdit) {
+            actions.push(
+              <GridActionsCellItem
+                label="Edit"
+                showInMenu
+                icon={<Iconify icon="solar:pen-bold" />}
+                onClick={() => handleEditTicket(row, false)}
+              />
+            );
+          }
+
+          if (canResolve) {
+            actions.push(
+              <GridActionsCellItem
+                label="Resolve"
+                showInMenu
+                icon={<Iconify icon="material-symbols:check-circle-outline-rounded" />}
+                onClick={() => handleOpenResolve(row)}
+              />
+            );
+          }
+
+          if (canEdit) {
+            actions.push(
+              <GridActionsCellItem
+                label="Delete"
+                showInMenu
+                icon={<Iconify icon="solar:trash-bin-trash-bold" />}
+                onClick={() => handleDeleteTicket(row.id)}
+              />
+            );
+          }
         }
 
         return actions;
@@ -363,10 +396,10 @@ export default function TicketList() {
           onClick={() => setStatusFilter(null)}
         />
         <LegendItem
-          label="Submitted"
-          count={tickets.filter((t) => t.status === 'Submitted').length}
+          label="Open"
+          count={tickets.filter((t) => t.status === 'Open').length}
           color="info"
-          onClick={() => setStatusFilter('Submitted')}
+          onClick={() => setStatusFilter('Open')}
         />
         <LegendItem
           label="In-Progress"
@@ -381,6 +414,7 @@ export default function TicketList() {
           onClick={() => setStatusFilter('Closed')}
         />
       </Stack>
+
       <Card>{renderDataGrid}</Card>
 
       <ConfirmDialog
@@ -421,6 +455,7 @@ export default function TicketList() {
         newTicketNumber={generateNextTicketNumber(tickets)}
         currentTicket={currentTicket}
         readOnly={readOnly}
+        currentUserRole={currentUserRole}
       />
     </>
   );

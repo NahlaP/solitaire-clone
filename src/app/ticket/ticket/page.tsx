@@ -5,5 +5,5 @@ export const metadata = {
 };
 
 export default function TicketListPage() {
-  return <TicketListView />;
+  return <TicketListView  />;
 }

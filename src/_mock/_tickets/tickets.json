@@ -23,7 +23,7 @@
     "subTicketType": "",
     "details": "Lorem Ipsum Dolor",
     "issueDate": "2024-03-27",
-    "status": "Submitted",
+    "status": "Open",
     "comments": "",
     "createdBy": {
       "userId": 2,
@@ -39,7 +39,7 @@
     "subTicketType": "User",
     "details": "Lorem Ipsum Dolor",
     "issueDate": "2024-03-27",
-    "status": "Submitted",
+    "status": "Open",
     "comments": "",
     "createdBy": {
       "userId": 3,
