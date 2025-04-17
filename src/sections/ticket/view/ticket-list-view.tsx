@@ -16,7 +16,7 @@ import { IRoles } from 'src/types/official/user';
 
 import TicketList from '../ticket-list';
 
-const mockRole: IRoles = 'SMT'
+const MOCK_ROLE: IRoles = 'SMT'
 
 export function TicketListView() {
 
@@ -35,7 +35,7 @@ export function TicketListView() {
         sx={{ mb: { xs: 3, md: 5 } }}
       />
 
-      {mockRole === 'SMT' ? (
+      {MOCK_ROLE === 'SMT' ? (
         <Card>
           <Tabs
             value={tabs.value}
@@ -53,19 +53,19 @@ export function TicketListView() {
 
           {tabs.value === 'myTicket' && (
             <Box sx={{ p: 3 }}>
-              <TicketList />
+              <TicketList currentUserRole={MOCK_ROLE} canCreateOverride/>
             </Box>
           )}
 
           {tabs.value === 'assignedTicket' && (
             <Box sx={{ p: 3 }}>
-              <TicketList />
+              <TicketList currentUserRole={MOCK_ROLE} canCreateOverride={false} />
             </Box>
           )}
         </Card>
       ) : (
         <Card sx={{ p: 3 }}>
-          <TicketList />
+          <TicketList currentUserRole={MOCK_ROLE} canCreateOverride/>
         </Card>
       )}
     </DashboardContent>

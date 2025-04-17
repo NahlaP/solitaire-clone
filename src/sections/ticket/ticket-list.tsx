@@ -37,6 +37,11 @@ import { IRoles } from 'src/types/official/user';
 import ticketsData from 'src/_mock/_tickets/tickets.json';
 import TicketNewEditForm from './ticket-new-edit-form';
 
+type Props = {
+  currentUserRole: IRoles;
+  canCreateOverride?: boolean;
+};
+
 function LegendItem({
   label,
   count,
@@ -84,7 +89,7 @@ function LegendItem({
   );
 }
 
-export default function TicketList() {
+export default function TicketList({currentUserRole, canCreateOverride}: Props) {
   const confirmDeleteRows = useBoolean();
   const addEditTicket = useBoolean();
   const [selectedRowIds, setSelectedRowIds] = useState<GridRowSelectionModel>([]);
@@ -108,12 +113,11 @@ export default function TicketList() {
   const [ticketToResolve, setTicketToResolve] = useState<ITicket | null>(null);
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
 
-  const currentUserRole: IRoles = 'SMT'
 
   const rolesThatCanCreate: IRoles[] = ['LEAD', 'DELIVERY', 'DESIGNER', 'CAR', 'TAR', 'LEASING'];
   const rolesThatCanResolve: IRoles[] = ['LEAD', 'DELIVERY', 'DESIGNER', 'SMT'];
 
-  const canCreate = rolesThatCanCreate.includes(currentUserRole);
+  const canCreate = canCreateOverride ?? rolesThatCanCreate.includes(currentUserRole);
   const canResolve = rolesThatCanResolve.includes(currentUserRole);
   const canDelete = canCreate;
   const canEdit = canCreate;
