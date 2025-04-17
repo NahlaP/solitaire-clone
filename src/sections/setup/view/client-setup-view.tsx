@@ -14,7 +14,7 @@ export function ClientSetupView() {
 
   const { user } = useAuthContext();
 
-  if (user && !user.isSetup) return (
+  if (user && user.isSetup) return (
     <DashboardContent>
       <Box p={4}>
         <NewClientForm />

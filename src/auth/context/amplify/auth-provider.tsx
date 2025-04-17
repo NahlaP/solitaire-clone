@@ -59,11 +59,11 @@ export function AuthProvider({ children }: Props) {
       const authUser = session.userSub;
 
       if (authSession) {
+
         const accessToken = authSession.accessToken.toString();
 
         // fetch userse data
         const { data } = await awsAxios.get(`${USERAPI}/${encodeURIComponent("USER#" + authUser)}`);
-        
         // no user found
         if ("error" in data) throw null;
 
