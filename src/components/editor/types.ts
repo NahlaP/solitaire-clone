@@ -15,6 +15,7 @@ export type EditorProps = Partial<EditorOptions> & {
   slotProps?: {
     wrap: SxProps<Theme>;
   };
+  readOnly?: boolean;
 };
 
 export type EditorToolbarProps = {
