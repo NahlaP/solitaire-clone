@@ -134,11 +134,11 @@ export const navData = [
         path: paths.dashboard.units.root,
         icon: ICONS.banking,
       },
-      {
-        title: 'Tenants',
-        path: paths.dashboard.tenants.root,
-        icon: ICONS.file,
-      },
+      // {
+      //   title: 'Tenants',
+      //   path: paths.dashboard.tenants.root,
+      //   icon: ICONS.file,
+      // },
       {
         title: 'Users',
         path: paths.dashboard.user.root,
