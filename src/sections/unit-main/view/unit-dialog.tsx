@@ -48,8 +48,7 @@ export default function UnitDialog({ open, editMode, currentUnit, onClose, onSav
       if (currentUnit) {
         try {
           const { data } = await awsAxios.get(`${UNITAPI}/${encodeURIComponent(currentUnit)}`);
-          console.log("EDIT",data);
-          const unitData = data as IUnit;
+          const unitData = data[0] as IUnit;
 
           setLocalUnit({
             id: unitData.PK,
@@ -59,6 +58,7 @@ export default function UnitDialog({ open, editMode, currentUnit, onClose, onSav
             area: unitData.area,
           });
         } catch (error) {
+          console.error('Error fetching unit details', error);
           toast.error('Error fetching unit details');
         }
       }
@@ -67,7 +67,7 @@ export default function UnitDialog({ open, editMode, currentUnit, onClose, onSav
     if (editMode) {
       fetchUnitDetails();
     }
-  }, [editMode, currentUnit]);
+  }, [editMode, currentUnit, open]);
 
   const handleSave = async () => {
     setIsSaving(true);
