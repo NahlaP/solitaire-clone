@@ -1,23 +1,108 @@
-import { Box, Card, Stack, Divider, CardHeader, Button, Typography } from '@mui/material';
-import { LoadingButton } from '@mui/lab';
+"use client";
 
-import { useForm } from 'react-hook-form';
+import React, { useState } from "react";
+import { Box, Card, Stack, Divider, CardHeader, Typography } from "@mui/material";
+import { LoadingButton } from "@mui/lab";
 
-import { Form, Field } from 'src/components/hook-form';
-import { Iconify } from 'src/components/iconify';
-import { UploadBox } from 'src/components/upload';
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+import { Form, Field } from "src/components/hook-form";
+import { toast } from "sonner";
+import { ISetupForm, SETUPAPI } from "src/types/official/setup";
+import { useAuthContext } from "src/auth/hooks";
+import awsAxios from "src/utils/aws-axios";
+import axios from "axios";
+
+// Custom Zod validation for File objects
+const fileSchema = z
+  .instanceof(File)
+  .refine((file) => file.size <= 5242880, "File size must not exceed 5MB") // 5MB limit
+  .refine(
+    (file) =>
+      ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.ms-excel", "text/csv"].includes(file.type),
+    "File must be an Excel spreadsheet (.xlsx, .xls) or CSV"
+  );
+
+const schema = z.object({
+  development: z.string().min(1, "Development is required"),
+  address: z.string().min(1, "Address is required"),
+  firstName: z.string().min(1, "First Name is required"),
+  lastName: z.string().min(1, "Last Name is required"),
+  email: z.string().email("Invalid email address").min(1, "Email is required"),
+  contactNumber: z
+    .string()
+    .regex(/^\d+$/, "Contact Number must be numeric")
+    .min(1, "Contact Number is required"),
+  fileReference: z.array(fileSchema).min(1, "At least one file is required"),
+});
 
 export default function NewClientForm() {
+  const { user } = useAuthContext();
+  const [loading, setLoading] = useState(false); // Loading state
+
   const methods = useForm({
-    // defaultValues,
+    resolver: zodResolver(schema),
+    defaultValues: {
+      development: "",
+      address: "",
+      firstName: "",
+      lastName: "",
+      email: "",
+      contactNumber: "",
+      fileReference: [],
+    },
   });
 
   const {
-    reset,
-    watch,
     handleSubmit,
-    formState: { isSubmitting },
+    formState: { isSubmitting, errors },
   } = methods;
+
+  const onSubmit = async (data: any) => {
+    setLoading(true); // Start loading
+    try {
+      const formData: ISetupForm = {
+        firstName: data.firstName,
+        lastName: data.lastName,
+        address: data.address,
+        contactNumber: data.contactNumber,
+        email: data.email,
+        unitsExcel: data.fileReference[0].name,
+        userId: user?.PK || "", // Replace with actual user ID
+        userName: `${user?.firstName} ${user?.lastName}`, // Replace with actual user name
+      };
+
+      const createSetup = await awsAxios.put(SETUPAPI, formData);
+      console.log(createSetup.data)
+
+      if ("error" in createSetup.data) {
+        toast.error("Failed to create setup");
+        return;
+      } else {
+        const { presignedUrl } = createSetup.data;
+
+        const file = data.fileReference[0];
+
+        const uploadResponse = await axios.put(presignedUrl, file, {
+          headers: {
+            "Content-Type": file.type,
+          },
+        });
+
+        if (uploadResponse.status === 200) {
+          toast.success("Setup created successfully");
+        } else {
+          toast.error("Failed to upload file");
+        }
+      }
+    } catch (error) {
+      toast.error("An error occurred while submitting the form.");
+    } finally {
+      setLoading(false); // Stop loading
+    }
+  };
 
   const renderClientSetup = (
     <Card>
@@ -28,10 +113,10 @@ export default function NewClientForm() {
         <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
           Development
         </Typography>
-        <Field.Text name="development" label="Development" disabled />
-        <Field.Text name="address" label="Address" disabled />
+        <Field.Text name="development" label="Development" error={!!errors.development} helperText={errors.development?.message} />
+        <Field.Text name="address" label="Address" error={!!errors.address} helperText={errors.address?.message} />
 
-        <Divider sx={{ borderStyle: 'dashed' }} />
+        <Divider sx={{ borderStyle: "dashed" }} />
 
         <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
           RDD Lead
@@ -42,67 +127,54 @@ export default function NewClientForm() {
           rowGap={3}
           display="grid"
           gridTemplateColumns={{
-            xs: 'repeat(1, 1fr)',
-            md: 'repeat(2, 1fr)',
+            xs: "repeat(1, 1fr)",
+            md: "repeat(2, 1fr)",
           }}
         >
-          <Field.Text name="firstName" label="First Name" />
-          <Field.Text name="lastName" label="Last Name" />
-          <Field.Text name="email" label="Email" />
-          <Field.Text name="contactNumber" label="Contact Number" />
+          <Field.Text name="firstName" label="First Name" error={!!errors.firstName} helperText={errors.firstName?.message} />
+          <Field.Text name="lastName" label="Last Name" error={!!errors.lastName} helperText={errors.lastName?.message} />
+          <Field.Text name="email" label="Email" error={!!errors.email} helperText={errors.email?.message} />
+          <Field.Text name="contactNumber" label="Contact Number" error={!!errors.contactNumber} helperText={errors.contactNumber?.message} />
         </Box>
-        <Field.Text name="address" label="Address" />
+        <Field.Text name="address" label="Address" error={!!errors.address} helperText={errors.address?.message} />
 
-        <Divider sx={{ borderStyle: 'dashed' }} />
+        <Divider sx={{ borderStyle: "dashed" }} />
 
         <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
           Units
         </Typography>
 
-        <Typography variant="subtitle2" sx={{ color: 'text.primary' }}>
+        <Typography variant="subtitle2" sx={{ color: "text.primary" }}>
           Conditions:
         </Typography>
 
-        <Typography variant="subtitle2" sx={{ color: 'text.primary' }}>
-          1. File must be in excel spreadsheet.
+        <Typography variant="subtitle2" sx={{ color: "text.primary" }}>
+          1. File must be in excel spreadsheet (.xlsx, .xls) or CSV.
         </Typography>
-        <Typography variant="subtitle2" sx={{ color: 'text.primary' }}>
-          2. File must have a maximum size of ____ mb.
+        <Typography variant="subtitle2" sx={{ color: "text.primary" }}>
+          2. File must have a maximum size of 5MB.
         </Typography>
 
         <Box sx={{ px: 3 }}>
-          {/* <UploadBox
-            placeholder={
-              <Box
-                sx={{
-                  gap: 0.5,
-                  display: 'flex',
-                  alignItems: 'center',
-                  color: 'text.disabled',
-                  flexDirection: 'column',
-                }}
-              >
-                <Iconify icon="eva:cloud-upload-fill" width={40} />
-                <Typography variant="body2">Upload file</Typography>
-              </Box>
-            }
-            sx={{
-              py: 2.5,
-              width: 'auto',
-              height: 'auto',
-              borderRadius: 1.5,
-            }}
-          /> */}
-          {<Field.Upload name="fileReference" multiple maxSize={3145728} />}
+          <Field.Upload
+            name="fileReference"
+            multiple
+            maxSize={5242880} // 5MB
+            // @ts-ignore
+            accept=".xlsx, .xls, .csv" // Restrict to specific file types
+            error={!!errors.fileReference}
+            helperText={errors.fileReference?.message}
+            maxFiles={1}
+          />
         </Box>
       </Stack>
     </Card>
   );
 
   const renderActions = (
-    <Box sx={{ width: '100%' }}>
+    <Box sx={{ width: "100%" }}>
       <Stack spacing={3} direction="row" justifyContent="flex-end" flexWrap="wrap">
-        <LoadingButton type="submit" variant="contained" size="large">
+        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting || loading}>
           Submit
         </LoadingButton>
       </Stack>
@@ -110,8 +182,8 @@ export default function NewClientForm() {
   );
 
   return (
-    <Form methods={methods}>
-      <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
+    <Form methods={methods} onSubmit={handleSubmit(onSubmit)}>
+      <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: "auto", maxWidth: { xs: 720, xl: 880 } }}>
         {renderClientSetup}
         {renderActions}
       </Stack>
