@@ -10,6 +10,7 @@ export type AuthState = {
 
 export type AuthContextValue = {
   user: IUser | null;
+  deleteIsSetup: () => void;
   loading: boolean;
   authenticated: boolean;
   unauthenticated: boolean;

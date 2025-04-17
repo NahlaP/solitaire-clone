@@ -14,6 +14,7 @@ import { ISetupForm, SETUPAPI } from "src/types/official/setup";
 import { useAuthContext } from "src/auth/hooks";
 import awsAxios from "src/utils/aws-axios";
 import axios from "axios";
+import { useRouter } from "next/navigation";
 
 // Custom Zod validation for File objects
 const fileSchema = z
@@ -39,7 +40,8 @@ const schema = z.object({
 });
 
 export default function NewClientForm() {
-  const { user } = useAuthContext();
+  const router = useRouter();
+  const { user, deleteIsSetup } = useAuthContext();
   const [loading, setLoading] = useState(false); // Loading state
 
   const methods = useForm({
@@ -75,7 +77,6 @@ export default function NewClientForm() {
       };
 
       const createSetup = await awsAxios.put(SETUPAPI, formData);
-      console.log(createSetup.data)
 
       if ("error" in createSetup.data) {
         toast.error("Failed to create setup");
@@ -93,6 +94,8 @@ export default function NewClientForm() {
 
         if (uploadResponse.status === 200) {
           toast.success("Setup created successfully");
+          deleteIsSetup(); // Call the function to delete isSetup
+          router.push("/"); // Redirect to the home page
         } else {
           toast.error("Failed to upload file");
         }
