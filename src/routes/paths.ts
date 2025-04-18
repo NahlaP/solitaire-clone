@@ -277,8 +277,8 @@ export const paths = {
       root: `${ROOTS.NOTES}/notes`
     },
     units: {
-      root: `${ROOTS.UNITS}/unit`,
-      new: `${ROOTS.UNITS}/unit/new`,
+      root: `${ROOTS.UNITS}`,
+      new: `${ROOTS.UNITS}`,
     },
     tenants: {
       root: `${ROOTS.TENANTS}/tenant`,

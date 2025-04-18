@@ -198,3 +198,14 @@ export const navData = [
    * Item State
    */
 ];
+
+
+export const getFilteredNavData = (isAdmin: boolean) => {
+  return navData.filter((group) => {
+    // Remove the "Admin" group if the user is an admin
+    if (isAdmin && group.subheader === 'Admin') {
+      return false;
+    }
+    return true;
+  });
+};
