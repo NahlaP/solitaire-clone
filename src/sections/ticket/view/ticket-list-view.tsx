@@ -15,10 +15,11 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { IRoles } from 'src/types/official/user';
 
 import TicketList from '../ticket-list';
-
-const MOCK_ROLE: IRoles = 'SMT'
+import { useAuthContext } from 'src/auth/hooks';
 
 export function TicketListView() {
+
+  const { user } = useAuthContext();
 
   const tabs = useTabs('myTicket'); 
 
@@ -35,7 +36,7 @@ export function TicketListView() {
         sx={{ mb: { xs: 3, md: 5 } }}
       />
 
-      {MOCK_ROLE === 'SMT' ? (
+      {user?.role === 'SMT' ? (
         <Card>
           <Tabs
             value={tabs.value}
@@ -53,19 +54,19 @@ export function TicketListView() {
 
           {tabs.value === 'myTicket' && (
             <Box sx={{ p: 3 }}>
-              <TicketList currentUserRole={MOCK_ROLE} canCreateOverride/>
+              <TicketList currentUserRole={user.role} tab="myTicket" canCreateOverride/>
             </Box>
           )}
 
           {tabs.value === 'assignedTicket' && (
             <Box sx={{ p: 3 }}>
-              <TicketList currentUserRole={MOCK_ROLE} canCreateOverride={false} />
+              <TicketList currentUserRole={user.role} tab="assignedTicket" canCreateOverride={false} />
             </Box>
           )}
         </Card>
       ) : (
         <Card sx={{ p: 3 }}>
-          <TicketList currentUserRole={MOCK_ROLE} canCreateOverride/>
+          <TicketList currentUserRole={user?.role ? user?.role : "USER"} canCreateOverride/>
         </Card>
       )}
     </DashboardContent>

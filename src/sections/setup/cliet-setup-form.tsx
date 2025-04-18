@@ -41,7 +41,7 @@ const schema = z.object({
 
 export default function NewClientForm() {
   const router = useRouter();
-  const { user, deleteIsSetup } = useAuthContext();
+  const { user, deleteIsSetup, checkUserSession } = useAuthContext();
   const [loading, setLoading] = useState(false); // Loading state
 
   const methods = useForm({
@@ -94,7 +94,7 @@ export default function NewClientForm() {
 
         if (uploadResponse.status === 200) {
           toast.success("Setup created successfully");
-          deleteIsSetup(); // Call the function to delete isSetup
+          checkUserSession?.(); // Refresh user session
           router.push("/"); // Redirect to the home page
         } else {
           toast.error("Failed to upload file");

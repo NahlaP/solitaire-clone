@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 // mui
 import {
@@ -14,6 +14,7 @@ import {
   DialogContent,
   DialogActions,
   Chip,
+  Input,
 } from '@mui/material';
 import LoadingButton from '@mui/lab/LoadingButton';
 import {
@@ -32,14 +33,20 @@ import { useBoolean } from 'src/hooks/use-boolean';
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
 
-import { type ITicket, TicketType } from 'src/types/ticket';
+import { extractTicketFromString, type ITicket, ITicketList, ITicketMain, TicketType } from 'src/types/ticket';
 import { IRoles } from 'src/types/official/user';
 import ticketsData from 'src/_mock/_tickets/tickets.json';
 import TicketNewEditForm from './ticket-new-edit-form';
+import { toast } from 'sonner';
+import awsAxios from 'src/utils/aws-axios';
+import { useAuthContext } from 'src/auth/hooks';
+import { status } from 'nprogress';
+import { Field } from 'src/components/hook-form';
 
 type Props = {
   currentUserRole: IRoles;
   canCreateOverride?: boolean;
+  tab?: "myTicket" | "assignedTicket";
 };
 
 function LegendItem({
@@ -89,29 +96,63 @@ function LegendItem({
   );
 }
 
-export default function TicketList({currentUserRole, canCreateOverride}: Props) {
+export default function TicketList({currentUserRole, canCreateOverride,  tab}: Props) {
+
+  const { user } = useAuthContext();
+
   const confirmDeleteRows = useBoolean();
   const addEditTicket = useBoolean();
   const [selectedRowIds, setSelectedRowIds] = useState<GridRowSelectionModel>([]);
   const [tickets, setTickets] = useState<ITicket[]>(
-    ticketsData.map((ticket) => {
-      const { createdBy, ...rest } = ticket;
-      return {
-        ...rest,
-        ticketType: ticket.ticketType as TicketType,
-        status: ticket.status as 'Open' | 'In-Progress' | 'Closed',
-        createdBy: {
-          userId: createdBy?.userId || 0,
-          userName: createdBy?.userName || '',
-          role: createdBy?.role || '',
-        },
-      };
-    })
+    []
   );
-  const [currentTicket, setCurrentTicket] = useState<ITicket | null>(null);
+  const [currentTicket, setCurrentTicket] = useState<string | null>(null);
   const [readOnly, setReadOnly] = useState(false);
   const [ticketToResolve, setTicketToResolve] = useState<ITicket | null>(null);
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
+  const [reason, setReason] = useState<string>("");
+  const [isResolving, setIsResolving] = useState(false); // Add loading state
+
+  // fetch TICKETS
+  useEffect(() => {
+    
+    const fetchTickets = async () => {
+      try {
+
+        const { data } = await awsAxios.get(
+          currentUserRole === "SMT" && tab === "assignedTicket" ? "/tickets" :
+          `/tickets/submitter/${encodeURIComponent(user?.PK || "")}`
+        );
+        
+        console.log(data);
+
+        if (Array.isArray(data)) {
+
+          const response = data as ITicketList[];
+
+          setTickets(
+            response.map((ticket) => {
+              const extractedData = extractTicketFromString(ticket.GSI1SK || (ticket as any).GSI2SK);
+              return {
+                id: ticket.PK,
+                status: extractedData.status,
+                type: extractedData.category as TicketType,
+                dateSubmitted: extractedData.date,
+                subject: extractedData.subject,
+              }
+            })
+          )
+
+        } else throw null;
+
+      } catch (err) {
+        toast.error('Error fetching tickets');
+      }
+    };
+
+    fetchTickets();
+
+  }, []);
 
 
   const rolesThatCanCreate: IRoles[] = ['LEAD', 'DELIVERY', 'DESIGNER', 'CAR', 'TAR', 'LEASING'];
@@ -136,12 +177,12 @@ export default function TicketList({currentUserRole, canCreateOverride}: Props) 
   };
 
   const handleEditTicket = (ticket: ITicket, readOnlyMode = false) => {
-    setCurrentTicket(ticket);
+    setCurrentTicket(ticket.id);
     setReadOnly(readOnlyMode);
     addEditTicket.onTrue();
   };
 
-  const handleDeleteTicket = (id: number) => {
+  const handleDeleteTicket = (id: string) => {
     setTickets((prevTickets) => prevTickets.filter((t) => t.id !== id));
   };
 
@@ -161,32 +202,46 @@ export default function TicketList({currentUserRole, canCreateOverride}: Props) 
     setTicketToResolve(null);
   };
 
-  const handleResolveConfirm = () => {
+  const handleResolveConfirm = async () => {
     if (ticketToResolve) {
-      setTickets((prevTickets) =>
-        prevTickets.map((t) => (t.id === ticketToResolve.id ? { ...t, status: 'Closed' } : t))
-      );
-      setTicketToResolve(null);
+      setIsResolving(true); // Start loading
+      try {
+        const { data } = await awsAxios.put(
+          `/tickets/${encodeURIComponent(ticketToResolve.id)}/status`,
+          {
+            status: "Closed",
+            resolution: reason,
+            updatedBy: user?.PK,
+            sendNotifications: true,
+          }
+        );
+
+        if ("error" in data) {
+          toast.error(data.error);
+          setTicketToResolve(null);
+        } else {
+          toast.success("Ticket resolved successfully");
+          setTickets((prevTickets) =>
+            prevTickets.map((t) =>
+              t.id === ticketToResolve.id ? { ...t, status: "Closed" } : t
+            )
+          );
+          setTicketToResolve(null);
+        }
+      } catch (err) {
+        toast.error("Error resolving ticket");
+        setTicketToResolve(null);
+      } finally {
+        setIsResolving(false); // Stop loading
+      }
     }
   };
 
   const filteredTickets = statusFilter ? tickets.filter((t) => t.status === statusFilter) : tickets;
 
-  const generateNextTicketNumber = (tickets: ITicket[]) => {
-    const ticketNumbers = tickets.map((t) => t.ticketNumber);
-    const numbers = ticketNumbers
-      .map((num) => parseInt(num.replace('TKT-', ''), 10))
-      .filter((n) => !isNaN(n));
-
-    const max = Math.max(0, ...numbers);
-    const next = max + 1;
-
-    return `TKT-${next.toString().padStart(4, '0')}`;
-  };
-
   const columns: GridColDef[] = [
     {
-      field: 'ticketNumber',
+      field: 'id',
       headerName: 'Ticket Number',
       flex: 1,
       minWidth: 150,
@@ -194,7 +249,7 @@ export default function TicketList({currentUserRole, canCreateOverride}: Props) 
       hideable: false,
     },
     {
-      field: 'ticketType',
+      field: 'type',
       headerName: 'Type',
       flex: 1,
       minWidth: 160,
@@ -209,11 +264,12 @@ export default function TicketList({currentUserRole, canCreateOverride}: Props) 
       hideable: false,
     },
     {
-      field: 'issueDate',
+      field: 'dateSubmitted',
       headerName: 'Date Issued',
       flex: 1,
       minWidth: 160,
       filterable: true,
+      renderCell: (params) =>  new Date(params.value).toLocaleString()
     },
     {
       field: 'status',
@@ -232,13 +288,13 @@ export default function TicketList({currentUserRole, canCreateOverride}: Props) 
         return <Chip label={status} color={color} size="small" />;
       },
     },
-    {
-      field: 'comments',
-      headerName: 'Comments',
-      flex: 1,
-      minWidth: 260,
-      filterable: true,
-    },
+    // {
+    //   field: 'comments',
+    //   headerName: 'Comments',
+    //   flex: 1,
+    //   minWidth: 260,
+    //   filterable: true,
+    // },
     {
       field: 'actions',
       type: 'actions',
@@ -367,17 +423,6 @@ export default function TicketList({currentUserRole, canCreateOverride}: Props) 
                       New Ticket
                     </Button>
                   )}
-
-                  {!!selectedRowIds.length && canEdit && (
-                    <Button
-                      size="small"
-                      color="error"
-                      startIcon={<Iconify icon="solar:trash-bin-trash-bold" />}
-                      onClick={confirmDeleteRows.onTrue}
-                    >
-                      Delete ({selectedRowIds.length})
-                    </Button>
-                  )}
                   <GridToolbarColumnsButton />
                   <GridToolbarFilterButton />
                   {/* <GridToolbarExport /> */}
@@ -439,15 +484,31 @@ export default function TicketList({currentUserRole, canCreateOverride}: Props) 
 
       <Dialog open={!!ticketToResolve} onClose={handleCancelResolve}>
         <DialogTitle>Resolve Ticket</DialogTitle>
-        <DialogContent>
-          Are you sure you want to mark ticket <strong>{ticketToResolve?.ticketNumber}</strong> as
-          resolved?
+        <DialogContent sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          <Typography variant="body1">
+            Are you sure you want to mark ticket <strong>{ticketToResolve?.id}</strong> as
+            resolved?
+          </Typography>
+
+          <Input
+            multiline
+            placeholder="Write solution..."
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            sx={{ p: 1 }}
+          />
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleCancelResolve}>Cancel</Button>
-          <Button color="success" onClick={handleResolveConfirm}>
-            Resolve
+          <Button onClick={handleCancelResolve} disabled={isResolving}>
+            Cancel
           </Button>
+          <LoadingButton
+            color="success"
+            onClick={handleResolveConfirm}
+            loading={isResolving} // Show loading spinner
+          >
+            Resolve
+          </LoadingButton>
         </DialogActions>
       </Dialog>
 
@@ -456,7 +517,7 @@ export default function TicketList({currentUserRole, canCreateOverride}: Props) 
         onClose={addEditTicket.onFalse}
         onEditCreate={handleAddEditTicket}
         newId={tickets.length + 1}
-        newTicketNumber={generateNextTicketNumber(tickets)}
+        newTicketNumber={""}
         currentTicket={currentTicket}
         readOnly={readOnly}
         currentUserRole={currentUserRole}

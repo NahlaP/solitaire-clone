@@ -84,7 +84,7 @@ export function AuthProvider({ children }: Props) {
     setState({
       user: state.user ? {
         ...state.user,
-        isSetup: undefined, // Delete the `isSetup` property
+        isSetup: false, // Delete the `isSetup` property
       } : null,
       loading: false
     });

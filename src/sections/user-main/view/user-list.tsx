@@ -50,7 +50,7 @@ export default function UserList() {
               firstName: item.GSI1SK.split('#')[1],
               lastName: item.GSI1SK.split('#')[2],
               email: item.GSI1SK.split('#')[3],
-              role: item.GSI1SK.split('#')[4] as User['role'],
+              role: item.GSI1SK.split('#')[0] as User['role'],
             }))
           );
         }

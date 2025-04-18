@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 // mui
@@ -17,8 +17,11 @@ import LoadingButton from '@mui/lab/LoadingButton';
 // components
 import { Form, Field } from 'src/components/hook-form';
 
-import { type ITicket, TicketType, AdminSubType, RDDProcessSubType } from 'src/types/ticket';
+import { type ITicket, TicketType, AdminSubType, RDDProcessSubType, ITicketForm, ITicketInput, ITicketMain } from 'src/types/ticket';
 import { IRoles } from 'src/types/official/user';
+import { useAuthContext } from 'src/auth/hooks';
+import awsAxios from 'src/utils/aws-axios';
+import { toast } from 'sonner';
 
 type Props = {
   open: boolean;
@@ -26,7 +29,7 @@ type Props = {
   onEditCreate: (item: ITicket) => void;
   newId: number;
   newTicketNumber: string;
-  currentTicket?: ITicket | null;
+  currentTicket?: string | null;
   readOnly?: boolean;
   currentUserRole: IRoles;
 };
@@ -41,18 +44,17 @@ export default function TicketNewEditForm({
   readOnly = false,
   currentUserRole
 }: Props) {
-  const methods = useForm<ITicket>({
+  const { user } = useAuthContext();
+  const methods = useForm<ITicketInput>({
     defaultValues: {
-      id: newId,
-      ticketNumber: '',
       subject: '',
-      ticketType: '',
-      details: '',
-      issueDate: new Date().toISOString().split('T')[0],
-      status: 'Open',
-      comments: '',
+      description: '',
+      category: '',
+      subCategory: '',
     },
   });
+  const [comment, setComment] = useState<string | null>(null);
+  const [isClosed, setIsClosed] = useState(false);
 
   const {
     watch,
@@ -61,7 +63,7 @@ export default function TicketNewEditForm({
     formState: { isSubmitting },
   } = methods;
 
-  const selectedTicketType = watch('ticketType');
+  // const selectedTicketType = watch('ticketType');
   const isSMT = currentUserRole === 'SMT';
 
   const getAllowedTicketTypes = (role: IRoles) => {
@@ -79,24 +81,52 @@ export default function TicketNewEditForm({
     return []; 
   };
 
+  const subTickets = [
+    "Technical",
+    "Admin",
+    "RDD Process"
+  ]
+
   useEffect(() => {
     if (currentTicket) {
-      reset(currentTicket);
+      // fetch ticket information
+      awsAxios(`/tickets/${encodeURIComponent(currentTicket)}`)
+        .then((response) => {
+          const ticketData = response.data as ITicketMain;
+
+          if ("error" in ticketData) { 
+            throw null;
+          } else {
+
+            reset({
+              subject: ticketData.subject,
+              description: ticketData.description,
+              category: ticketData.category,
+              subCategory: ticketData.subCategory,
+            });
+
+            setIsClosed(ticketData.status === 'Closed');
+
+            setComment(ticketData.resolution || null);
+
+          }
+
+        })
+        .catch((error) => {
+          toast.error('Error fetching ticket data');
+        })
     } else {
+      setComment(null);
       reset({
-        id: newId,
-        ticketNumber: newTicketNumber,
-        subject: '',
-        ticketType: '',
-        details: '',
-        issueDate: new Date().toISOString().split('T')[0],
-        status: 'Open',
-        comments: '',
+        subject: "",
+        description: "",
+        category: "",
+        subCategory: "",
       });
     }
-  }, [currentTicket, newId, newTicketNumber, reset]);
+  }, [currentTicket, newId, newTicketNumber, reset, open]);
 
-  const onSubmit = (data: ITicket) => {
+  const onSubmit = (data: any) => {
     if (readOnly) return;
     console.log('Submitted Data:', data);
     onEditCreate(data);
@@ -106,7 +136,7 @@ export default function TicketNewEditForm({
   return (
     <Dialog fullWidth maxWidth="md" open={open} onClose={onClose}>
       <Form methods={methods} onSubmit={handleSubmit(onSubmit)}>
-        <DialogTitle>{currentTicket ? currentTicket.ticketNumber : 'New Ticket'}</DialogTitle>
+        <DialogTitle>{currentTicket ? currentTicket : 'New Ticket'}</DialogTitle>
         <DialogContent dividers>
           <Stack spacing={3}>
             <Box
@@ -130,14 +160,25 @@ export default function TicketNewEditForm({
                 md: 'repeat(3, 1fr)',
               }}
             >
-              <Field.Autocomplete
+              {/* <Field.Autocomplete
                 name="ticketType"
                 label="Ticket Type"
                 options={getAllowedTicketTypes(currentUserRole)}
+                disabled={readOnly}
+              /> */}
+              <Field.Select
+                name="category"
+                label="Ticket Type"
                 disabled={readOnly || isSMT}
-              />
+              >
+                {subTickets.map((type) => (
+                  <option key={type} value={type}>
+                    {type}
+                  </option>
+                ))}
+              </Field.Select>
 
-              {selectedTicketType === TicketType.Admin && (
+              {/* {selectedTicketType === TicketType.Admin && (
                 <Field.Autocomplete
                   name="adminSubType"
                   label="Admin Sub-Type"
@@ -147,28 +188,40 @@ export default function TicketNewEditForm({
               )}
               {selectedTicketType === TicketType.RDDProcess && (
                 <Field.Autocomplete name="rddSubType" label="Units" options={[]} disabled={readOnly || isSMT} />
-              )}
+              )} */}
             </Box>
             <Stack spacing={1.5}>
               <Typography variant="subtitle2">Details</Typography>
-              <Field.Editor name="details" sx={{ color: 'text.secondary', textAlign: 'justify' }} readOnly={readOnly || isSMT}/>
+              <Field.Text multiline name="description" sx={{ textAlign: 'justify',  }} disabled={readOnly || isSMT} />
             </Stack>
-            {currentTicket?.comments?.trim() && (
+            {
+              comment && (
+                <Stack spacing={1.5}>
+                  <Typography variant="subtitle2">Resolution</Typography>
+                  <Typography variant="body2" sx={{ textAlign: 'justify',  }}>
+                    {comment}
+                  </Typography>
+                </Stack>
+              )
+            }
+            {/* {currentTicket?.comments?.trim() && (
               <Stack spacing={1.5}>
                 <Typography variant="subtitle2">Comments</Typography>
                 <Field.Text name="comments" label="Comments/Remarks" multiline rows={5} disabled={readOnly && !isSMT} />
               </Stack>
-            )}
+            )} */}
           </Stack>
         </DialogContent>
-        <DialogActions>
-          <Button color="inherit" variant="outlined" onClick={onClose}>
-            Cancel
-          </Button>
-          <LoadingButton type="submit" variant="contained" loading={isSubmitting}>
-            {currentTicket ? 'Update' : 'Submit'}
-          </LoadingButton>
-        </DialogActions>
+        {!isClosed && (
+          <DialogActions>
+            <Button color="inherit" variant="outlined" onClick={onClose}>
+              Cancel
+            </Button>
+            <LoadingButton type="submit" variant="contained" loading={isSubmitting}>
+              {currentTicket ? 'Update' : 'Submit'}
+            </LoadingButton>
+          </DialogActions>
+        )}
       </Form>
     </Dialog>
   );
