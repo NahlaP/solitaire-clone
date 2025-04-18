@@ -117,6 +117,7 @@ export default function TicketList({currentUserRole, canCreateOverride,  tab}: P
   useEffect(() => {
     
     const fetchTickets = async () => {
+      if (user) {
       try {
 
         const { data } = await awsAxios.get(
@@ -149,6 +150,7 @@ export default function TicketList({currentUserRole, canCreateOverride,  tab}: P
         toast.error('Error fetching tickets');
       }
     };
+    }
 
     fetchTickets();
 

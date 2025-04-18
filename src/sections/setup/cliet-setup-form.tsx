@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Box, Card, Stack, Divider, CardHeader, Typography } from "@mui/material";
 import { LoadingButton } from "@mui/lab";
 
@@ -34,7 +34,6 @@ const schema = z.object({
   email: z.string().email("Invalid email address").min(1, "Email is required"),
   contactNumber: z
     .string()
-    .regex(/^\d+$/, "Contact Number must be numeric")
     .min(1, "Contact Number is required"),
   fileReference: z.array(fileSchema).min(1, "At least one file is required"),
 });
@@ -47,6 +46,7 @@ export default function NewClientForm() {
   const methods = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
+      addressCompany:"asdas",
       development: "",
       address: "",
       firstName: "",
@@ -59,8 +59,28 @@ export default function NewClientForm() {
 
   const {
     handleSubmit,
+    reset,
     formState: { isSubmitting, errors },
   } = methods;
+
+  // fetch COMPANY
+  useEffect(() => {
+    const fetchCompany = async () => {
+      try {
+        const response = await awsAxios.get(`${SETUPAPI}`);
+        const companyData = response.data;
+
+        reset({
+          addressCompany: companyData.developmentAddress,
+          development: companyData.developmentName,
+        });
+      } catch (error) {
+        toast.error("Failed to fetch company data");
+      }
+    };
+
+    fetchCompany();
+  }, []);
 
   const onSubmit = async (data: any) => {
     setLoading(true); // Start loading
@@ -107,6 +127,10 @@ export default function NewClientForm() {
     }
   };
 
+  const handleFileRemove = () => {
+    methods.setValue("fileReference", []); // Update the form state
+  };
+
   const renderClientSetup = (
     <Card>
       <CardHeader title="Development Setup" sx={{ mb: 3 }} />
@@ -116,8 +140,8 @@ export default function NewClientForm() {
         <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
           Development
         </Typography>
-        <Field.Text name="development" label="Development" error={!!errors.development} helperText={errors.development?.message} />
-        <Field.Text name="address" label="Address" error={!!errors.address} helperText={errors.address?.message} />
+        <Field.Text name="development" label="Development" error={!!errors.development} helperText={errors.development?.message} disabled />
+        <Field.Text name="addressCompany" label="Company Address" error={!!errors.address} helperText={errors.address?.message} disabled />
 
         <Divider sx={{ borderStyle: "dashed" }} />
 
@@ -163,6 +187,7 @@ export default function NewClientForm() {
             name="fileReference"
             multiple
             maxSize={5242880} // 5MB
+            onRemove={handleFileRemove}
             // @ts-ignore
             accept=".xlsx, .xls, .csv" // Restrict to specific file types
             error={!!errors.fileReference}
