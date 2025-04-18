@@ -16,7 +16,7 @@ import { IRoles } from 'src/types/official/user';
 
 import TicketList from '../ticket-list';
 
-const MOCK_ROLE: IRoles = 'SMT'
+const MOCK_ROLE: IRoles = 'TAR'
 
 export function TicketListView() {
 
