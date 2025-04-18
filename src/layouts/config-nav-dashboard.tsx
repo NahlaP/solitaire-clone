@@ -134,11 +134,11 @@ export const navData = [
         path: paths.dashboard.units.root,
         icon: ICONS.banking,
       },
-      {
-        title: 'Tenants',
-        path: paths.dashboard.tenants.root,
-        icon: ICONS.file,
-      },
+      // {
+      //   title: 'Tenants',
+      //   path: paths.dashboard.tenants.root,
+      //   icon: ICONS.file,
+      // },
       {
         title: 'Users',
         path: paths.dashboard.user.root,
@@ -148,6 +148,11 @@ export const navData = [
         title: 'Companies',
         path: paths.dashboard.company.root,
         icon: ICONS.job,
+      },
+      {
+        title: 'Categories',
+        path: paths.dashboard.category.root,
+        icon: ICONS.file,
       },
     ],
   },
@@ -161,12 +166,7 @@ export const navData = [
         title: 'Client Setup',
         path: paths.dashboard.clientSetup.root,
         icon: ICONS.job,
-      },
-      {
-        title: 'Categories',
-        path: paths.dashboard.category.root,
-        icon: ICONS.file,
-      },
+      }
     ],
   },
 
@@ -198,3 +198,14 @@ export const navData = [
    * Item State
    */
 ];
+
+
+export const getFilteredNavData = (isAdmin: boolean) => {
+  return navData.filter((group) => {
+    // Remove the "Admin" group if the user is an admin
+    if (isAdmin && group.subheader === 'Admin') {
+      return false;
+    }
+    return true;
+  });
+};

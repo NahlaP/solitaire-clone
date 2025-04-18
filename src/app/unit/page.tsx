@@ -1,14 +1,21 @@
-import { CONFIG } from 'src/config-global';
+"use client";
 
-// import { OverviewAppView } from 'src/sections/overview/app/view';
-
-import { MainDashboardView } from "../../sections/dashboard/view";
-
-// ----------------------------------------------------------------------
-
-export const metadata = { title: `Dashboard - ${CONFIG.site.name}` };
+import { CustomBreadcrumbs } from "src/components/custom-breadcrumbs";
+import { DashboardContent } from "src/layouts/dashboard";
+import UnitList from "src/sections/unit-main/view/unit-list";
 
 export default function Page() {
-  // return <OverviewAppView />;
-  return <MainDashboardView />;
+  return (
+    <DashboardContent>
+      <CustomBreadcrumbs
+        heading="Unit List"
+        links={[
+          { name: "Dashboard", href: "/dashboard" },
+          { name: "User List", href: "/user" },
+        ]}
+        sx={{ mb: { xs: 3, md: 5 } }}
+      />
+      <UnitList />
+    </DashboardContent>
+  )
 }

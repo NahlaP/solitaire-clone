@@ -118,7 +118,7 @@ export function MultiFilePreview({
                 secondaryTypographyProps={{ component: 'span', typography: 'caption' }}
               />
 
-              <Box sx={{ display: 'flex', gap: 1 }}>
+              {/* <Box sx={{ display: 'flex', gap: 1 }}>
                 <Button
                   variant="outlined"
                   size="small"
@@ -135,7 +135,7 @@ export function MultiFilePreview({
                 >
                   Download
                 </Button>
-              </Box>
+              </Box> */}
 
               {onRemove && (
                 <IconButton size="small" onClick={() => onRemove(file)}>

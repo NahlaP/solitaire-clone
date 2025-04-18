@@ -1,5 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 // mui
 import {
@@ -11,14 +13,25 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
+  MenuItem,
 } from '@mui/material';
 import LoadingButton from '@mui/lab/LoadingButton';
 
 // components
 import { Form, Field } from 'src/components/hook-form';
 
-import { type ITicket, TicketType, AdminSubType, RDDProcessSubType } from 'src/types/ticket';
+import { type ITicket, TicketType, AdminSubType, RDDProcessSubType, ITicketForm, ITicketInput, ITicketMain, extractTicketFromString } from 'src/types/ticket';
 import { IRoles } from 'src/types/official/user';
+import { useAuthContext } from 'src/auth/hooks';
+import awsAxios from 'src/utils/aws-axios';
+import { toast } from 'sonner';
+
+const ticketSchema = z.object({
+  subject: z.string().min(1, 'Subject is required'),
+  description: z.string().min(1, 'Description is required'),
+  category: z.string().min(1, 'Category is required'),
+  subCategory: z.string().min(1, 'Sub-category is required'),
+});
 
 type Props = {
   open: boolean;
@@ -26,7 +39,7 @@ type Props = {
   onEditCreate: (item: ITicket) => void;
   newId: number;
   newTicketNumber: string;
-  currentTicket?: ITicket | null;
+  currentTicket?: string | null;
   readOnly?: boolean;
   currentUserRole: IRoles;
 };
@@ -41,18 +54,18 @@ export default function TicketNewEditForm({
   readOnly = false,
   currentUserRole
 }: Props) {
-  const methods = useForm<ITicket>({
+  const { user } = useAuthContext();
+  const methods = useForm<z.infer<typeof ticketSchema>>({
+    resolver: zodResolver(ticketSchema),
     defaultValues: {
-      id: newId,
-      ticketNumber: '',
       subject: '',
-      ticketType: '',
-      details: '',
-      issueDate: new Date().toISOString().split('T')[0],
-      status: 'Open',
-      comments: '',
+      description: '',
+      category: '',
+      subCategory: '',
     },
   });
+  const [comment, setComment] = useState<string | null>(null);
+  const [isClosed, setIsClosed] = useState(false);
 
   const {
     watch,
@@ -61,7 +74,7 @@ export default function TicketNewEditForm({
     formState: { isSubmitting },
   } = methods;
 
-  const selectedTicketType = watch('ticketType');
+  // const selectedTicketType = watch('ticketType');
   const isSMT = currentUserRole === 'SMT';
 
   const getAllowedTicketTypes = (role: IRoles) => {
@@ -79,34 +92,117 @@ export default function TicketNewEditForm({
     return []; 
   };
 
+  const subTickets = [
+    "Technical",
+    "Admin",
+    "RDD Process"
+  ]
+
+  const subCategory = [
+    "RDD Process - Unit Number",
+    "Admin - User",
+    "Admin - Company",
+    "Admin - Category",
+    "Admin - Unit",
+  ]
+
   useEffect(() => {
     if (currentTicket) {
-      reset(currentTicket);
+      // fetch ticket information
+      awsAxios(`/tickets/${encodeURIComponent(currentTicket)}`)
+        .then((response) => {
+          const ticketData = response.data as ITicketMain;
+
+          if ("error" in ticketData) { 
+            throw null;
+          } else {
+
+            reset({
+              subject: ticketData.subject,
+              description: ticketData.description,
+              category: ticketData.category,
+              subCategory: ticketData.subCategory,
+            });
+
+            setIsClosed(ticketData.status === 'Closed');
+
+            setComment(ticketData.resolution || null);
+
+          }
+
+        })
+        .catch((error) => {
+          toast.error('Error fetching ticket data');
+        })
     } else {
+      setComment(null);
       reset({
-        id: newId,
-        ticketNumber: newTicketNumber,
-        subject: '',
-        ticketType: '',
-        details: '',
-        issueDate: new Date().toISOString().split('T')[0],
-        status: 'Open',
-        comments: '',
+        subject: "",
+        description: "",
+        category: "",
+        subCategory: "",
       });
     }
-  }, [currentTicket, newId, newTicketNumber, reset]);
+  }, [currentTicket, newId, newTicketNumber, reset, open]);
 
-  const onSubmit = (data: ITicket) => {
-    if (readOnly) return;
-    console.log('Submitted Data:', data);
-    onEditCreate(data);
-    onClose();
+  const onSubmit = async(data: any) => { 
+    try {
+
+      const isValid = ticketSchema.safeParse(data);
+
+      if (isValid.success) {
+        const formData:ITicketForm = {
+          subject: data.subject,
+          description: data.description,
+          category: data.category,
+          // subCategory: data.subCategory,
+          subCategory: "RDD Process - Unit Number",
+          submitterId: user?.PK || "",
+          submitterName: `${user?.firstName} ${user?.lastName}` || "",
+          sendNotifications: true,
+        }
+
+        const serverResponse = await awsAxios.post("/tickets", {
+          ...formData,
+          unitId: "UNIT#1684234567890-x1y2z3"
+        });
+
+        if ("error" in serverResponse.data) {
+          toast.error(serverResponse.data.error);
+        } else {
+          const ticketData = serverResponse.data as ITicketMain;
+
+          // const parseData = extractTicketFromString(ticketData.GSI1SK);
+
+          onEditCreate({
+            id: ticketData.PK,
+            subject: ticketData.subject,
+            status: ticketData.status,
+            type: ticketData.category as TicketType,
+            dateSubmitted: ticketData.dateSubmitted,
+          });
+
+
+          toast.success('Ticket submitted successfully');
+        }
+
+      }
+
+    } catch (err)  {
+
+      console.error(err);
+      toast.error('Error submitting ticket');
+    }
+    // if (readOnly) return;
+    // console.log('Submitted Data:', data);
+    // onEditCreate(data);
+    // onClose();
   };
 
   return (
     <Dialog fullWidth maxWidth="md" open={open} onClose={onClose}>
       <Form methods={methods} onSubmit={handleSubmit(onSubmit)}>
-        <DialogTitle>{currentTicket ? currentTicket.ticketNumber : 'New Ticket'}</DialogTitle>
+        <DialogTitle>{currentTicket ? currentTicket : 'New Ticket'}</DialogTitle>
         <DialogContent dividers>
           <Stack spacing={3}>
             <Box
@@ -119,7 +215,13 @@ export default function TicketNewEditForm({
               }}
               mt={1}
             >
-              <Field.Text name="subject" label="Subject" disabled={readOnly || isSMT} />
+              <Field.Text
+                name="subject"
+                label="Subject"
+                error={!!methods.formState.errors.subject}
+                helperText={methods.formState.errors.subject?.message}
+                disabled={readOnly || isSMT}
+              />
             </Box>
             <Box
               columnGap={2}
@@ -127,48 +229,68 @@ export default function TicketNewEditForm({
               display="grid"
               gridTemplateColumns={{
                 xs: 'repeat(1, 1fr)',
-                md: 'repeat(3, 1fr)',
+                md: 'repeat(2, 1fr)', // Display Ticket Type and Sub-category side by side
               }}
             >
-              <Field.Autocomplete
-                name="ticketType"
+              <Field.Select
+                name="category"
                 label="Ticket Type"
-                options={getAllowedTicketTypes(currentUserRole)}
+                error={!!methods.formState.errors.category}
+                helperText={methods.formState.errors.category?.message}
                 disabled={readOnly || isSMT}
-              />
+              >
+                {subTickets.map((type) => (
+                  <MenuItem key={type} value={type}>
+                    {type}
+                  </MenuItem>
+                ))}
+              </Field.Select>
 
-              {selectedTicketType === TicketType.Admin && (
-                <Field.Autocomplete
-                  name="adminSubType"
-                  label="Admin Sub-Type"
-                  options={Object.values(AdminSubType)}
-                  disabled={readOnly || isSMT}
-                />
-              )}
-              {selectedTicketType === TicketType.RDDProcess && (
-                <Field.Autocomplete name="rddSubType" label="Units" options={[]} disabled={readOnly || isSMT} />
-              )}
+              <Field.Select
+                name="subCategory"
+                label="Sub-category"
+                error={!!methods.formState.errors.subCategory}
+                helperText={methods.formState.errors.subCategory?.message}
+                disabled={readOnly || isSMT}
+              >
+                {subCategory.map((sub) => (
+                  <MenuItem key={sub} value={sub}>
+                    {sub}
+                  </MenuItem>
+                ))}
+              </Field.Select>
             </Box>
             <Stack spacing={1.5}>
               <Typography variant="subtitle2">Details</Typography>
-              <Field.Editor name="details" sx={{ color: 'text.secondary', textAlign: 'justify' }} readOnly={readOnly || isSMT}/>
+              <Field.Editor
+                name="description"
+                error={!!methods.formState.errors.description}
+                helperText={methods.formState.errors.description?.message}
+                readOnly={readOnly || isSMT}
+              />
             </Stack>
-            {currentTicket?.comments?.trim() && (
-              <Stack spacing={1.5}>
-                <Typography variant="subtitle2">Comments</Typography>
-                <Field.Text name="comments" label="Comments/Remarks" multiline rows={5} disabled={readOnly && !isSMT} />
-              </Stack>
-            )}
+            {
+              comment && (
+                <Stack spacing={1.5}>
+                  <Typography variant="subtitle2">Resolution</Typography>
+                  <Typography variant="body2" sx={{ textAlign: 'justify',  }}>
+                    {comment}
+                  </Typography>
+                </Stack>
+              )
+            }
           </Stack>
         </DialogContent>
-        <DialogActions>
-          <Button color="inherit" variant="outlined" onClick={onClose}>
-            Cancel
-          </Button>
-          <LoadingButton type="submit" variant="contained" loading={isSubmitting}>
-            {currentTicket ? 'Update' : 'Submit'}
-          </LoadingButton>
-        </DialogActions>
+        {!isClosed && (
+          <DialogActions>
+            <Button color="inherit" variant="outlined" onClick={onClose}>
+              Cancel
+            </Button>
+            <LoadingButton type="submit" variant="contained" loading={isSubmitting}>
+              {currentTicket ? 'Update' : 'Submit'}
+            </LoadingButton>
+          </DialogActions>
+        )}
       </Form>
     </Dialog>
   );

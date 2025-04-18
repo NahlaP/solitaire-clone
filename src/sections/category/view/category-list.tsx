@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from 'react';
-import { Box, Button, Card, CardHeader, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography, Checkbox, FormControlLabel, Autocomplete } from '@mui/material';
+import React, { useEffect, useState } from 'react';
+import { Box, Button, Card, Stack, Typography } from '@mui/material';
 import {
   DataGrid,
   GridColDef,
@@ -13,6 +13,10 @@ import {
 } from '@mui/x-data-grid';
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
+import awsAxios from 'src/utils/aws-axios';
+import { CATEGORYAPI, ICategoryListItem } from 'src/types/official/category';
+import CategoryDialog from './category-dialog';
+import { toast } from 'sonner';
 
 interface Category {
   id: string;
@@ -21,23 +25,71 @@ interface Category {
   parentId: string;
 }
 
-const initialCategories: Category[] = [
-  { id: '1', name: 'F&B', isParent: true, parentId: '' },
-  { id: '2', name: 'Fast Food', isParent: false, parentId: '1' },
-];
-
 export default function CategoryList() {
-  const [categories, setCategories] = useState<Category[]>(initialCategories);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [currentCategory, setCurrentCategory] = useState<Category | null>(null);
 
-  const handleDelete = () => {
-    setCategories(categories.filter((category) => !selectedRowIds.includes(category.id)));
-    setSelectedRowIds([]);
-    setConfirmDeleteOpen(false);
+  // FETCH DATA
+  useEffect(() => {
+    const fetchData = async () => {
+      const { data } = await awsAxios.get(CATEGORYAPI);
+
+      const response = data as ICategoryListItem[];
+
+      if (Array.isArray(response) && response.length > 0) {
+        setCategories(() =>
+          response.map((item) => {
+            const splitItem = item.GSI1SK.split('#');
+            const name = splitItem[1];
+            const parent = splitItem[2];
+            let parentId = '';
+
+            if (parent !== 'ROOT') {
+              parentId = 'CATEGORY#' + splitItem[3];
+            }
+
+            return {
+              id: item.PK,
+              name: name ? name.replace(/_/g, ' ') : '',
+              isParent: parent === 'ROOT',
+              parentId: parentId,
+            };
+          })
+        );
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  const handleDelete = async () => {
+    try {
+      
+      const { data } = await awsAxios.delete(`${CATEGORYAPI}/${selectedRowIds[0] ? encodeURIComponent(selectedRowIds[0]):""}`, {
+        data: {
+          // TODO - ADD user ID
+          userId: ""
+        }
+      });
+
+      if (data.error) {
+        toast.error(data.error);
+      } else {
+        setCategories(categories.filter((category) => !selectedRowIds.includes(category.id)));
+        toast.success('Category deleted successfully');
+      }
+
+      setSelectedRowIds([]);
+      setConfirmDeleteOpen(false);
+
+    } catch (error) {
+      toast.error("Error deleting category");
+    }
+    
   };
 
   const handleEdit = (id: string) => {
@@ -55,11 +107,11 @@ export default function CategoryList() {
     setDialogOpen(true);
   };
 
-  const handleSave = () => {
-    if (editMode && currentCategory) {
-      setCategories(categories.map((category) => (category.id === currentCategory.id ? currentCategory : category)));
-    } else if (currentCategory) {
-      setCategories([...categories, { ...currentCategory, id: (categories.length + 1).toString() }]);
+  const handleSave = (category: Category) => {
+    if (editMode) {
+      setCategories(categories.map((cat) => (cat.id === category.id ? category : cat)));
+    } else {
+      setCategories([{ ...category }, ...categories]);
     }
     setDialogOpen(false);
     setCurrentCategory(null);
@@ -132,7 +184,7 @@ export default function CategoryList() {
           >
             Add
           </Button>
-          {!!selectedRowIds.length && (
+          {/* {!!selectedRowIds.length && (
             <Button
               size="small"
               startIcon={<Iconify icon="solar:trash-bin-trash-bold" />}
@@ -141,7 +193,7 @@ export default function CategoryList() {
             >
               Delete ({selectedRowIds.length})
             </Button>
-          )}
+          )} */}
           <GridToolbarColumnsButton />
           <GridToolbarFilterButton />
           <GridToolbarExport />
@@ -176,45 +228,14 @@ export default function CategoryList() {
         }
         action={<Button color="error" onClick={handleDelete}>Delete</Button>}
       />
-      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)}>
-        <DialogTitle>{editMode ? 'Edit Category' : 'Add Category'}</DialogTitle>
-        <DialogContent sx={{ width: 400 }}>
-          <Stack spacing={2} pt={1}>
-            <TextField
-              label="Name"
-              value={currentCategory?.name || ''}
-              onChange={(e) => setCurrentCategory({ ...currentCategory!, name: e.target.value })}
-              fullWidth
-            />
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={currentCategory?.isParent || false}
-                  onChange={(e) => setCurrentCategory({ ...currentCategory!, isParent: e.target.checked })}
-                />
-              }
-              label="Is Parent"
-            />
-            {!currentCategory?.isParent && (
-              <Autocomplete
-                options={categories.filter((category) => category.isParent)}
-                getOptionLabel={(option) => option.name}
-                value={categories.find((category) => category.id === currentCategory?.parentId) || null}
-                onChange={(event, newValue) => {
-                  setCurrentCategory({ ...currentCategory!, parentId: newValue?.id || '' });
-                }}
-                renderInput={(params) => <TextField {...params} label="Parent Category" fullWidth />}
-              />
-            )}
-          </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
-          <Button onClick={handleSave} variant="contained">
-            Save
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <CategoryDialog
+        open={dialogOpen}
+        editMode={editMode}
+        currentCategory={currentCategory}
+        categories={categories}
+        onClose={() => setDialogOpen(false)}
+        onSave={handleSave}
+      />
     </>
   );
 }

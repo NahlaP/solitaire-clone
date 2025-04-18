@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Box, Button, Card, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography, Checkbox, FormControlLabel, Autocomplete } from '@mui/material';
 import {
   DataGrid,
@@ -13,29 +13,60 @@ import {
 } from '@mui/x-data-grid';
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
+import CompanyDialog from './company-dialog';
+import { toast } from 'sonner';
+import awsAxios from 'src/utils/aws-axios';
+import { COMPANYAPI, extractCompanyData, ICompanyList } from 'src/types/official/company';
 
-interface Company {
-  id: string;
-  name: string;
-  address: string;
-  email: string;
-  phone: string;
-  isParent: boolean;
-  parentId: string;
+export interface Company {
+  id: string; // Unique identifier for the company
+  name: string; // Name of the company
+  isParentCompany: boolean; // Indicates if the company is a parent company
+  isOrphan: boolean; // Indicates if the company is an orphan (no parent company)
+  parentCompanyId: string; // ID of the parent company, if applicable
 }
 
-const initialCompanies: Company[] = [
-  { id: '1', name: 'Company A', address: '123 Main St', email: 'companya@example.com', phone: '123-456-7890', isParent: true, parentId: '' },
-  { id: '2', name: 'Company B', address: '456 Elm St', email: 'companyb@example.com', phone: '987-654-3210', isParent: false, parentId: '1' },
-];
 
 export default function CompanyList() {
-  const [companies, setCompanies] = useState<Company[]>(initialCompanies);
+  const [companies, setCompanies] = useState<Company[]>([]);
   const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editMode, setEditMode] = useState(false);
-  const [currentCompany, setCurrentCompany] = useState<Company | null>(null);
+  const [currentCompany, setCurrentCompany] = useState<string | null>(null);
+
+  // FETCH COMPANIES FROM API
+  useEffect(() => {
+
+    const fetchCompanies = async () => {
+      try {
+        const { data } = await awsAxios.get(COMPANYAPI);
+
+        const response = data as ICompanyList[];
+
+        if (Array.isArray(response) && response.length > 0) {
+          const transformedCompanies: Company[] = response.map((item) => {
+            const parsedData = extractCompanyData(item.GSI1SK);
+
+            return {
+              id: item.PK, // Use the primary key as the unique identifier
+              name: parsedData.name, // Extracted name
+              isParentCompany: parsedData.type === 'PARENT', // Determine if it's a parent company
+              isOrphan: parsedData.type === 'ORPHAN', // Determine if it's an orphan
+              parentCompanyId: parsedData.parentId || '', // Extract parent company ID or set to empty
+            };
+          });
+
+          setCompanies(transformedCompanies);
+        }
+      } catch (error) {
+        toast.error('Failed to fetch companies');
+      }
+    }
+
+    fetchCompanies();
+
+  }, [])
 
   const handleDelete = () => {
     setCompanies(companies.filter((company) => !selectedRowIds.includes(company.id)));
@@ -46,23 +77,22 @@ export default function CompanyList() {
   const handleEdit = (id: string) => {
     const companyToEdit = companies.find((company) => company.id === id);
     if (companyToEdit) {
-      setCurrentCompany(companyToEdit);
+      setCurrentCompany(companyToEdit.id);
       setEditMode(true);
       setDialogOpen(true);
     }
   };
 
   const handleAdd = () => {
-    setCurrentCompany({ id: '', name: '', address: '', email: '', phone: '', isParent: false, parentId: '' });
     setEditMode(false);
     setDialogOpen(true);
   };
 
-  const handleSave = () => {
-    if (editMode && currentCompany) {
-      setCompanies(companies.map((company) => (company.id === currentCompany.id ? currentCompany : company)));
-    } else if (currentCompany) {
-      setCompanies([...companies, { ...currentCompany, id: (companies.length + 1).toString() }]);
+  const handleSave = (company: Company) => {
+    if (editMode) {
+      setCompanies(companies.map((c) => (c.id === company.id ? company : c)));
+    } else {
+      setCompanies([...companies, { ...company, id: (companies.length + 1).toString() }]);
     }
     setDialogOpen(false);
     setCurrentCompany(null);
@@ -80,31 +110,19 @@ export default function CompanyList() {
       flex: 1,
     },
     {
-      field: 'address',
-      headerName: 'Address',
-      flex: 1,
-      minWidth: 200,
-    },
-    {
-      field: 'email',
-      headerName: 'Email',
-      flex: 1,
-      minWidth: 200,
-    },
-    {
-      field: 'phone',
-      headerName: 'Phone',
-      flex: 1,
-      minWidth: 150,
-    },
-    {
-      field: 'isParent',
-      headerName: 'Is Parent',
+      field: 'isParentCompany',
+      headerName: 'Is Parent Company',
       flex: 1,
       renderCell: (params) => (params.value ? 'Yes' : 'No'),
     },
     {
-      field: 'parentId',
+      field: 'isOrphan',
+      headerName: 'Is Orphan',
+      flex: 1,
+      renderCell: (params) => (params.value ? 'Yes' : 'No'),
+    },
+    {
+      field: 'parentCompanyId',
       headerName: 'Parent Company',
       flex: 1,
       renderCell: (params) =>
@@ -150,16 +168,6 @@ export default function CompanyList() {
           >
             Add
           </Button>
-          {!!selectedRowIds.length && (
-            <Button
-              size="small"
-              startIcon={<Iconify icon="solar:trash-bin-trash-bold" />}
-              color="error"
-              onClick={() => setConfirmDeleteOpen(true)}
-            >
-              Delete ({selectedRowIds.length})
-            </Button>
-          )}
           <GridToolbarColumnsButton />
           <GridToolbarFilterButton />
           <GridToolbarExport />
@@ -194,63 +202,14 @@ export default function CompanyList() {
         }
         action={<Button color="error" onClick={handleDelete}>Delete</Button>}
       />
-      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)}>
-        <DialogTitle>{editMode ? 'Edit Company' : 'Add Company'}</DialogTitle>
-        <DialogContent sx={{ width: 400 }}>
-          <Stack spacing={2} pt={1}>
-            <TextField
-              label="Name"
-              value={currentCompany?.name || ''}
-              onChange={(e) => setCurrentCompany({ ...currentCompany!, name: e.target.value })}
-              fullWidth
-            />
-            <TextField
-              label="Address"
-              value={currentCompany?.address || ''}
-              onChange={(e) => setCurrentCompany({ ...currentCompany!, address: e.target.value })}
-              fullWidth
-            />
-            <TextField
-              label="Email"
-              value={currentCompany?.email || ''}
-              onChange={(e) => setCurrentCompany({ ...currentCompany!, email: e.target.value })}
-              fullWidth
-            />
-            <TextField
-              label="Phone"
-              value={currentCompany?.phone || ''}
-              onChange={(e) => setCurrentCompany({ ...currentCompany!, phone: e.target.value })}
-              fullWidth
-            />
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={currentCompany?.isParent || false}
-                  onChange={(e) => setCurrentCompany({ ...currentCompany!, isParent: e.target.checked })}
-                />
-              }
-              label="Is Parent"
-            />
-            {!currentCompany?.isParent && (
-              <Autocomplete
-                options={companies.filter((company) => company.isParent)}
-                getOptionLabel={(option) => option.name}
-                value={companies.find((company) => company.id === currentCompany?.parentId) || null}
-                onChange={(event, newValue) => {
-                  setCurrentCompany({ ...currentCompany!, parentId: newValue?.id || '' });
-                }}
-                renderInput={(params) => <TextField {...params} label="Parent Company" fullWidth />}
-              />
-            )}
-          </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
-          <Button onClick={handleSave} variant="contained">
-            Save
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <CompanyDialog
+        open={dialogOpen}
+        editMode={editMode}
+        currentCompany={currentCompany}
+        companies={companies}
+        onClose={() => setDialogOpen(false)}
+        onSave={handleSave}
+      />
     </>
   );
 }
