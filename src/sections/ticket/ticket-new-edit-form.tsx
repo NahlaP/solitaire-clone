@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 // mui
 import {
@@ -11,17 +13,25 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
+  MenuItem,
 } from '@mui/material';
 import LoadingButton from '@mui/lab/LoadingButton';
 
 // components
 import { Form, Field } from 'src/components/hook-form';
 
-import { type ITicket, TicketType, AdminSubType, RDDProcessSubType, ITicketForm, ITicketInput, ITicketMain } from 'src/types/ticket';
+import { type ITicket, TicketType, AdminSubType, RDDProcessSubType, ITicketForm, ITicketInput, ITicketMain, extractTicketFromString } from 'src/types/ticket';
 import { IRoles } from 'src/types/official/user';
 import { useAuthContext } from 'src/auth/hooks';
 import awsAxios from 'src/utils/aws-axios';
 import { toast } from 'sonner';
+
+const ticketSchema = z.object({
+  subject: z.string().min(1, 'Subject is required'),
+  description: z.string().min(1, 'Description is required'),
+  category: z.string().min(1, 'Category is required'),
+  subCategory: z.string().min(1, 'Sub-category is required'),
+});
 
 type Props = {
   open: boolean;
@@ -45,7 +55,8 @@ export default function TicketNewEditForm({
   currentUserRole
 }: Props) {
   const { user } = useAuthContext();
-  const methods = useForm<ITicketInput>({
+  const methods = useForm<z.infer<typeof ticketSchema>>({
+    resolver: zodResolver(ticketSchema),
     defaultValues: {
       subject: '',
       description: '',
@@ -87,6 +98,14 @@ export default function TicketNewEditForm({
     "RDD Process"
   ]
 
+  const subCategory = [
+    "RDD Process - Unit Number",
+    "Admin - User",
+    "Admin - Company",
+    "Admin - Category",
+    "Admin - Unit",
+  ]
+
   useEffect(() => {
     if (currentTicket) {
       // fetch ticket information
@@ -126,11 +145,58 @@ export default function TicketNewEditForm({
     }
   }, [currentTicket, newId, newTicketNumber, reset, open]);
 
-  const onSubmit = (data: any) => {
-    if (readOnly) return;
-    console.log('Submitted Data:', data);
-    onEditCreate(data);
-    onClose();
+  const onSubmit = async(data: any) => { 
+    try {
+
+      const isValid = ticketSchema.safeParse(data);
+
+      if (isValid.success) {
+        const formData:ITicketForm = {
+          subject: data.subject,
+          description: data.description,
+          category: data.category,
+          // subCategory: data.subCategory,
+          subCategory: "RDD Process - Unit Number",
+          submitterId: user?.PK || "",
+          submitterName: `${user?.firstName} ${user?.lastName}` || "",
+          sendNotifications: true,
+        }
+
+        const serverResponse = await awsAxios.post("/tickets", {
+          ...formData,
+          unitId: "UNIT#1684234567890-x1y2z3"
+        });
+
+        if ("error" in serverResponse.data) {
+          toast.error(serverResponse.data.error);
+        } else {
+          const ticketData = serverResponse.data as ITicketMain;
+
+          // const parseData = extractTicketFromString(ticketData.GSI1SK);
+
+          onEditCreate({
+            id: ticketData.PK,
+            subject: ticketData.subject,
+            status: ticketData.status,
+            type: ticketData.category as TicketType,
+            dateSubmitted: ticketData.dateSubmitted,
+          });
+
+
+          toast.success('Ticket submitted successfully');
+        }
+
+      }
+
+    } catch (err)  {
+
+      console.error(err);
+      toast.error('Error submitting ticket');
+    }
+    // if (readOnly) return;
+    // console.log('Submitted Data:', data);
+    // onEditCreate(data);
+    // onClose();
   };
 
   return (
@@ -149,7 +215,13 @@ export default function TicketNewEditForm({
               }}
               mt={1}
             >
-              <Field.Text name="subject" label="Subject" disabled={readOnly || isSMT} />
+              <Field.Text
+                name="subject"
+                label="Subject"
+                error={!!methods.formState.errors.subject}
+                helperText={methods.formState.errors.subject?.message}
+                disabled={readOnly || isSMT}
+              />
             </Box>
             <Box
               columnGap={2}
@@ -157,42 +229,45 @@ export default function TicketNewEditForm({
               display="grid"
               gridTemplateColumns={{
                 xs: 'repeat(1, 1fr)',
-                md: 'repeat(3, 1fr)',
+                md: 'repeat(2, 1fr)', // Display Ticket Type and Sub-category side by side
               }}
             >
-              {/* <Field.Autocomplete
-                name="ticketType"
-                label="Ticket Type"
-                options={getAllowedTicketTypes(currentUserRole)}
-                disabled={readOnly}
-              /> */}
               <Field.Select
                 name="category"
                 label="Ticket Type"
+                error={!!methods.formState.errors.category}
+                helperText={methods.formState.errors.category?.message}
                 disabled={readOnly || isSMT}
               >
                 {subTickets.map((type) => (
-                  <option key={type} value={type}>
+                  <MenuItem key={type} value={type}>
                     {type}
-                  </option>
+                  </MenuItem>
                 ))}
               </Field.Select>
 
-              {/* {selectedTicketType === TicketType.Admin && (
-                <Field.Autocomplete
-                  name="adminSubType"
-                  label="Admin Sub-Type"
-                  options={Object.values(AdminSubType)}
-                  disabled={readOnly || isSMT}
-                />
-              )}
-              {selectedTicketType === TicketType.RDDProcess && (
-                <Field.Autocomplete name="rddSubType" label="Units" options={[]} disabled={readOnly || isSMT} />
-              )} */}
+              <Field.Select
+                name="subCategory"
+                label="Sub-category"
+                error={!!methods.formState.errors.subCategory}
+                helperText={methods.formState.errors.subCategory?.message}
+                disabled={readOnly || isSMT}
+              >
+                {subCategory.map((sub) => (
+                  <MenuItem key={sub} value={sub}>
+                    {sub}
+                  </MenuItem>
+                ))}
+              </Field.Select>
             </Box>
             <Stack spacing={1.5}>
               <Typography variant="subtitle2">Details</Typography>
-              <Field.Text multiline name="description" sx={{ textAlign: 'justify',  }} disabled={readOnly || isSMT} />
+              <Field.Editor
+                name="description"
+                error={!!methods.formState.errors.description}
+                helperText={methods.formState.errors.description?.message}
+                readOnly={readOnly || isSMT}
+              />
             </Stack>
             {
               comment && (
@@ -204,12 +279,6 @@ export default function TicketNewEditForm({
                 </Stack>
               )
             }
-            {/* {currentTicket?.comments?.trim() && (
-              <Stack spacing={1.5}>
-                <Typography variant="subtitle2">Comments</Typography>
-                <Field.Text name="comments" label="Comments/Remarks" multiline rows={5} disabled={readOnly && !isSMT} />
-              </Stack>
-            )} */}
           </Stack>
         </DialogContent>
         {!isClosed && (

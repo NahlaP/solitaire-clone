@@ -118,38 +118,38 @@ export default function TicketList({currentUserRole, canCreateOverride,  tab}: P
     
     const fetchTickets = async () => {
       if (user) {
-      try {
+        try {
 
-        const { data } = await awsAxios.get(
-          currentUserRole === "SMT" && tab === "assignedTicket" ? "/tickets" :
-          `/tickets/submitter/${encodeURIComponent(user?.PK || "")}`
-        );
-        
-        console.log(data);
+          const { data } = await awsAxios.get(
+            currentUserRole === "SMT" && tab === "assignedTicket" ? "/tickets" :
+            `/tickets/submitter/${encodeURIComponent(user?.PK || "")}`
+          );
+          
+          console.log(data);
 
-        if (Array.isArray(data)) {
+          if (Array.isArray(data)) {
 
-          const response = data as ITicketList[];
+            const response = data as ITicketList[];
 
-          setTickets(
-            response.map((ticket) => {
-              const extractedData = extractTicketFromString(ticket.GSI1SK || (ticket as any).GSI2SK);
-              return {
-                id: ticket.PK,
-                status: extractedData.status,
-                type: extractedData.category as TicketType,
-                dateSubmitted: extractedData.date,
-                subject: extractedData.subject,
-              }
-            })
-          )
+            setTickets(
+              response.map((ticket) => {
+                const extractedData = extractTicketFromString(ticket.GSI1SK || (ticket as any).GSI2SK);
+                return {
+                  id: ticket.PK,
+                  status: extractedData.status,
+                  type: extractedData.category as TicketType,
+                  dateSubmitted: extractedData.date,
+                  subject: extractedData.subject,
+                }
+              })
+            )
 
-        } else throw null;
+          } else throw null;
 
-      } catch (err) {
-        toast.error('Error fetching tickets');
-      }
-    };
+        } catch (err) {
+          toast.error('Error fetching tickets');
+        }
+      };
     }
 
     fetchTickets();

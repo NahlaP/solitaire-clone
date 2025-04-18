@@ -65,8 +65,8 @@ export interface ITicketForm {
   subCategory: string; // Maps to "subCategory"
   submitterId: string; // Maps to "submitterId"
   submitterName: string; // Maps to "submitterName"
-  assignedToId: string; // Maps to "assignedToId"
-  assignedToName: string; // Maps to "assignedToName"
+  assignedToId?: string; // Maps to "assignedToId"
+  assignedToName?: string; // Maps to "assignedToName"
   sendNotifications: boolean; // Maps to "sendNotifications"
 }
 
