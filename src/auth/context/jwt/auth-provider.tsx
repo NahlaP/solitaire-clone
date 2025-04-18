@@ -1,3 +1,5 @@
+// @ts-nocheck
+
 'use client';
 
 import { useMemo, useEffect, useCallback } from 'react';

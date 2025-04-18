@@ -40,7 +40,7 @@ const schema = z.object({
 
 export default function NewClientForm() {
   const router = useRouter();
-  const { user, deleteIsSetup, checkUserSession } = useAuthContext();
+  const { user, checkUserSession } = useAuthContext();
   const [loading, setLoading] = useState(false); // Loading state
 
   const methods = useForm({

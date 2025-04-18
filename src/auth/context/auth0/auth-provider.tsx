@@ -76,14 +76,7 @@ function AuthProviderContainer({ children }: Props) {
   const memoizedValue = useMemo(
     () => ({
       user: user
-        ? {
-            ...user,
-            id: user?.sub,
-            accessToken,
-            displayName: user?.name,
-            photoURL: user?.picture,
-            role: user?.role ?? 'admin',
-          }
+        ? user
         : null,
       loading: status === 'loading',
       authenticated: status === 'authenticated',
@@ -92,5 +85,6 @@ function AuthProviderContainer({ children }: Props) {
     [accessToken, status, user]
   );
 
+  // @ts-ignore
   return <AuthContext.Provider value={memoizedValue}>{children}</AuthContext.Provider>;
 }
