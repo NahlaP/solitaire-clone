@@ -138,7 +138,7 @@ export default function UnitList() {
                 display: 'flex',
                 cursor: 'pointer'
               }}
-              onClick={() => router.push("/unit")}
+              onClick={() => router.push("/unit/128371293")}
             >
               <Link color='inherit' sx={{ cursor: 'pointer', pr: 1, fontSize: "14px", textTransform: "uppercase" }}>
                 {item.shop} ({item.unit})

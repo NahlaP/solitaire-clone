@@ -20,6 +20,8 @@ import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IForm01, Form01Schema, type Form01SchemaType } from 'src/types/forms/form01';
 import { Typography } from '@mui/material';
 import FormInformation from '../shared/FormInformation';
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
 
 type Props = {
   currentForm01?: IForm01;
@@ -102,6 +104,53 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
       console.log(error);
     }
   });
+
+  const downloadPDF = async () => {
+    const element = document.getElementById('form01');
+    if (!element) {
+      toast.error('Unable to find the content to generate the PDF.');
+      return;
+    }
+  
+    try {
+      const canvas = await html2canvas(element, { scale: 2 }); // Increase scale for better quality
+      const imgData = canvas.toDataURL('image/png');
+  
+      const pdf = new jsPDF('p', 'mm', 'a4'); // A4 size in portrait mode
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = pdf.internal.pageSize.getHeight();
+  
+      const imgWidth = canvas.width;
+      const imgHeight = canvas.height;
+  
+      // Calculate the height of the image in PDF units
+      const imgHeightInPDF = (imgHeight * pdfWidth) / imgWidth;
+  
+      let y = 0; // Vertical offset for each page
+  
+      while (y < imgHeightInPDF) {
+        pdf.addImage(
+          imgData,
+          'PNG',
+          0,
+          -y, // Offset the image to simulate scrolling
+          pdfWidth,
+          imgHeightInPDF
+        );
+  
+        y += pdfHeight; // Move to the next page
+        if (y < imgHeightInPDF) {
+          pdf.addPage(); // Add a new page if content overflows
+        }
+      }
+  
+      pdf.save('download.pdf');
+      toast.success('PDF downloaded successfully!');
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      toast.error('Failed to generate the PDF.');
+    }
+  };
 
   const renderTenancy = (
     <Card>
@@ -332,24 +381,41 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
   const renderActions = (
     <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="row" justifyContent="flex-end" flexWrap="wrap">
-        <LoadingButton
-          color="inherit"
-          size="large"
-          variant="outlined"
-          loading={loadingSave.value && isSubmitting}
-          onClick={handleSaveAsDraft}
-          disabled={isApproved}
-        >
-          Save as draft
-        </LoadingButton>
+        
+        {!isApproved && (
+          <LoadingButton
+            color="inherit"
+            size="large"
+            variant="outlined"
+            loading={loadingSave.value && isSubmitting}
+            onClick={handleSaveAsDraft}
+            disabled={isApproved}
+          >
+            Save as draft
+          </LoadingButton>
+      )}
+      {!isApproved && (
         <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting} disabled={isApproved}>
           {!currentForm01 ? 'Submit' : 'Save changes'}
         </LoadingButton>
+      )}
+      {isApproved && (
+        <LoadingButton
+          size="large"
+          variant="contained"
+          color='primary'
+          onClick={downloadPDF}
+        >
+          Extract
+        </LoadingButton>
+
+      )}
       </Stack>
     </Box>
   );
 
   return (
+    <div id='form01'>
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
         {/* {renderTenancy} */}
@@ -362,5 +428,6 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
         {renderActions}
       </Stack>
     </Form>
+    </div>
   );
 }
