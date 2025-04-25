@@ -18,7 +18,7 @@ import { CATEGORYAPI, ICategoryListItem } from 'src/types/official/category';
 import CategoryDialog from './category-dialog';
 import { toast } from 'sonner';
 
-interface Category {
+export interface Category {
   id: string;
   name: string;
   isParent: boolean;
