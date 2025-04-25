@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 
 // mui
 import {
@@ -22,6 +22,7 @@ import {
   GridToolbarExport,
   GridActionsCellItem,
   GridColDef,
+  gridClasses,
   GridRowSelectionModel,
   GridToolbarContainer,
   GridToolbarFilterButton,
@@ -32,8 +33,15 @@ import { useBoolean } from 'src/hooks/use-boolean';
 
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
+import { EmptyContent } from 'src/components/empty-content';
 
-import { extractTicketFromString, type ITicket, ITicketList, ITicketMain, TicketType } from 'src/types/ticket';
+import {
+  extractTicketFromString,
+  type ITicket,
+  ITicketList,
+  ITicketMain,
+  TicketType,
+} from 'src/types/ticket';
 import { IRoles } from 'src/types/official/user';
 import ticketsData from 'src/_mock/_tickets/tickets.json';
 import TicketNewEditForm from './ticket-new-edit-form';
@@ -46,7 +54,7 @@ import { Field } from 'src/components/hook-form';
 type Props = {
   currentUserRole: IRoles;
   canCreateOverride?: boolean;
-  tab?: "myTicket" | "assignedTicket";
+  tab?: 'myTicket' | 'assignedTicket';
 };
 
 function LegendItem({
@@ -96,66 +104,60 @@ function LegendItem({
   );
 }
 
-export default function TicketList({currentUserRole, canCreateOverride,  tab}: Props) {
-
+export default function TicketList({ currentUserRole, canCreateOverride, tab }: Props) {
   const { user } = useAuthContext();
 
   const confirmDeleteRows = useBoolean();
   const addEditTicket = useBoolean();
   const [selectedRowIds, setSelectedRowIds] = useState<GridRowSelectionModel>([]);
-  const [tickets, setTickets] = useState<ITicket[]>(
-    []
-  );
+  const [tickets, setTickets] = useState<ITicket[]>([]);
   const [currentTicket, setCurrentTicket] = useState<string | null>(null);
   const [readOnly, setReadOnly] = useState(false);
   const [ticketToResolve, setTicketToResolve] = useState<ITicket | null>(null);
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
-  const [reason, setReason] = useState<string>("");
+  const [reason, setReason] = useState<string>('');
   const [isResolving, setIsResolving] = useState(false); // Add loading state
+  const [filterButtonEl, setFilterButtonEl] = useState<HTMLButtonElement | null>(null);
 
   // fetch TICKETS
   useEffect(() => {
-    
     const fetchTickets = async () => {
       if (user) {
         try {
-
           const { data } = await awsAxios.get(
-            currentUserRole === "SMT" && tab === "assignedTicket" ? "/tickets" :
-            `/tickets/submitter/${encodeURIComponent(user?.PK || "")}`
+            currentUserRole === 'SMT' && tab === 'assignedTicket'
+              ? '/tickets'
+              : `/tickets/submitter/${encodeURIComponent(user?.PK || '')}`
           );
-          
+
           console.log(data);
 
           if (Array.isArray(data)) {
-
             const response = data as ITicketList[];
 
             setTickets(
               response.map((ticket) => {
-                const extractedData = extractTicketFromString(ticket.GSI1SK || (ticket as any).GSI2SK);
+                const extractedData = extractTicketFromString(
+                  ticket.GSI1SK || (ticket as any).GSI2SK
+                );
                 return {
                   id: ticket.PK,
                   status: extractedData.status,
                   type: extractedData.category as TicketType,
                   dateSubmitted: extractedData.date,
                   subject: extractedData.subject,
-                }
+                };
               })
-            )
-
+            );
           } else throw null;
-
         } catch (err) {
           toast.error('Error fetching tickets');
         }
-      };
-    }
+      }
+    };
 
     fetchTickets();
-
   }, []);
-
 
   const rolesThatCanCreate: IRoles[] = ['LEAD', 'DELIVERY', 'DESIGNER', 'CAR', 'TAR', 'LEASING'];
   const rolesThatCanResolve: IRoles[] = ['LEAD', 'DELIVERY', 'DESIGNER', 'SMT'];
@@ -211,27 +213,25 @@ export default function TicketList({currentUserRole, canCreateOverride,  tab}: P
         const { data } = await awsAxios.put(
           `/tickets/${encodeURIComponent(ticketToResolve.id)}/status`,
           {
-            status: "Closed",
+            status: 'Closed',
             resolution: reason,
             updatedBy: user?.PK,
             sendNotifications: true,
           }
         );
 
-        if ("error" in data) {
+        if ('error' in data) {
           toast.error(data.error);
           setTicketToResolve(null);
         } else {
-          toast.success("Ticket resolved successfully");
+          toast.success('Ticket resolved successfully');
           setTickets((prevTickets) =>
-            prevTickets.map((t) =>
-              t.id === ticketToResolve.id ? { ...t, status: "Closed" } : t
-            )
+            prevTickets.map((t) => (t.id === ticketToResolve.id ? { ...t, status: 'Closed' } : t))
           );
           setTicketToResolve(null);
         }
       } catch (err) {
-        toast.error("Error resolving ticket");
+        toast.error('Error resolving ticket');
         setTicketToResolve(null);
       } finally {
         setIsResolving(false); // Stop loading
@@ -271,7 +271,7 @@ export default function TicketList({currentUserRole, canCreateOverride,  tab}: P
       flex: 1,
       minWidth: 160,
       filterable: true,
-      renderCell: (params) =>  new Date(params.value).toLocaleString()
+      renderCell: (params) => new Date(params.value).toLocaleString(),
     },
     {
       field: 'status',
@@ -309,7 +309,7 @@ export default function TicketList({currentUserRole, canCreateOverride,  tab}: P
         const { row } = params;
         const actions = [];
         const isClosed = row.status === 'Closed';
-      
+
         // SMT logic
         if (currentUserRole === 'SMT') {
           if (!isClosed) {
@@ -385,61 +385,25 @@ export default function TicketList({currentUserRole, canCreateOverride,  tab}: P
     },
   ];
 
-  const renderDataGrid = (
-    <DataGrid
-      columns={columns}
-      rows={filteredTickets}
-      checkboxSelection
-      disableRowSelectionOnClick
-      pageSizeOptions={[5, 10, 25]}
-      sx={{
-        '.MuiDataGrid-cell:focus, .MuiDataGrid-cell:focus-within': {
-          outline: 'none',
-        },
-      }}
-      onRowSelectionModelChange={(newSelectionMode) => {
-        setSelectedRowIds(newSelectionMode);
-      }}
-      slots={{
-        toolbar: () => (
-          <>
-            <GridToolbarContainer>
-              <Stack
-                direction="row"
-                textAlign="center"
-                justifyContent="space-between"
-                spacing={1}
-                sx={{ flexGrow: 1 }}
-              >
-                {<Typography variant="h6">Ticket List</Typography>}
-                <Stack direction="row" spacing={1}>
-                  {canCreate && (
-                    <Button
-                      size="small"
-                      startIcon={<Iconify icon="mingcute:add-line" />}
-                      onClick={() => {
-                        setCurrentTicket(null);
-                        addEditTicket.onTrue();
-                      }}
-                    >
-                      New Ticket
-                    </Button>
-                  )}
-                  <GridToolbarColumnsButton />
-                  <GridToolbarFilterButton />
-                  {/* <GridToolbarExport /> */}
-                </Stack>
-              </Stack>
-            </GridToolbarContainer>
-          </>
-        ),
-      }}
-    />
-  );
+  const renderToolbar = () => (
+    <GridToolbarContainer>
+      <Stack
+        direction="row"
+        textAlign="center"
+        justifyContent="flex-start"
+        spacing={1}
+        sx={{ flexGrow: 1 }}
+      >
+        <Typography variant="h6">Ticket List</Typography>
+      </Stack>
 
-  return (
-    <>
-      <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 2 }}>
+      <Stack
+        direction="row"
+        textAlign="center"
+        justifyContent="center"
+        spacing={1}
+        sx={{ flexGrow: 1 }}
+      >
         <LegendItem
           label="All"
           count={tickets.length}
@@ -466,7 +430,79 @@ export default function TicketList({currentUserRole, canCreateOverride,  tab}: P
         />
       </Stack>
 
-      <Card>{renderDataGrid}</Card>
+      <Stack
+        direction="row"
+        textAlign="center"
+        justifyContent="flex-end"
+        spacing={1}
+        sx={{ flexGrow: 1 }}
+      >
+        {canCreate && (
+          <Button
+            size="small"
+            startIcon={<Iconify icon="mingcute:add-line" />}
+            onClick={() => {
+              setCurrentTicket(null);
+              addEditTicket.onTrue();
+            }}
+          >
+            New Ticket
+          </Button>
+        )}
+        <GridToolbarColumnsButton />
+        <GridToolbarFilterButton />
+        {/* <GridToolbarExport /> */}
+      </Stack>
+    </GridToolbarContainer>
+  );
+
+  return (
+    <>
+      {/* <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 2 }}>
+        <LegendItem
+          label="All"
+          count={tickets.length}
+          color="default"
+          onClick={() => setStatusFilter(null)}
+        />
+        <LegendItem
+          label="Open"
+          count={tickets.filter((t) => t.status === 'Open').length}
+          color="info"
+          onClick={() => setStatusFilter('Open')}
+        />
+        <LegendItem
+          label="In-Progress"
+          count={tickets.filter((t) => t.status === 'In-Progress').length}
+          color="warning"
+          onClick={() => setStatusFilter('In-Progress')}
+        />
+        <LegendItem
+          label="Closed"
+          count={tickets.filter((t) => t.status === 'Closed').length}
+          color="success"
+          onClick={() => setStatusFilter('Closed')}
+        />
+      </Stack> */}
+
+      <DataGrid
+        columns={columns}
+        rows={filteredTickets}
+        checkboxSelection
+        disableRowSelectionOnClick
+        pageSizeOptions={[5, 10, 25]}
+        sx={{
+          '.MuiDataGrid-cell:focus, .MuiDataGrid-cell:focus-within': {
+            outline: 'none',
+          },
+        }}
+        onRowSelectionModelChange={(newSelectionMode) => {
+          setSelectedRowIds(newSelectionMode);
+        }}
+        slots={{
+          toolbar: renderToolbar,
+        }}
+      />
 
       <ConfirmDialog
         title="Delete"
@@ -486,10 +522,9 @@ export default function TicketList({currentUserRole, canCreateOverride,  tab}: P
 
       <Dialog open={!!ticketToResolve} onClose={handleCancelResolve}>
         <DialogTitle>Resolve Ticket</DialogTitle>
-        <DialogContent sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+        <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <Typography variant="body1">
-            Are you sure you want to mark ticket <strong>{ticketToResolve?.id}</strong> as
-            resolved?
+            Are you sure you want to mark ticket <strong>{ticketToResolve?.id}</strong> as resolved?
           </Typography>
 
           <Input
@@ -519,7 +554,7 @@ export default function TicketList({currentUserRole, canCreateOverride,  tab}: P
         onClose={addEditTicket.onFalse}
         onEditCreate={handleAddEditTicket}
         newId={tickets.length + 1}
-        newTicketNumber={""}
+        newTicketNumber={''}
         currentTicket={currentTicket}
         readOnly={readOnly}
         currentUserRole={currentUserRole}

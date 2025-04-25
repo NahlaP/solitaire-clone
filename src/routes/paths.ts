@@ -15,7 +15,7 @@ const ROOTS = {
   AUTH_DEMO: '/auth-demo',
   DASHBOARD: '/dashboard',
   FORMS: '/forms',
-  TICKET: '/ticket',
+  TICKETS: '/tickets',
   NOTES: '/notes',
   UNITS: '/unit',
   TENANTS: '/tenant',
@@ -103,6 +103,7 @@ export const paths = {
     form01: {
       new: (id: string) => `${ROOTS.FORMS}/form01/${id}/create`,
       edit: (id: string) => `${ROOTS.FORMS}/form01/${id}/edit`,
+      root: `${ROOTS.TICKETS}`,
     },
     form02: {
       new: (id: string) => `${ROOTS.FORMS}/form02/${id}/create`,
@@ -237,12 +238,12 @@ export const paths = {
       edit: (id: string) => `${ROOTS.FORMS}/formAuthorityCompletionCertificates/${id}/edit`,
     },
     formCivilDefense: {
-      new: (id:string) => `${ROOTS.FORMS}/formCivilDefense/${id}/create`,
-      edit: (id:string) => `${ROOTS.FORMS}/formCivilDefense/${id}/edit`,
+      new: (id: string) => `${ROOTS.FORMS}/formCivilDefense/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/formCivilDefense/${id}/edit`,
     },
     formKOMInvite: {
-      new: (id:string) => `${ROOTS.FORMS}/formKOMInvite/${id}/create`,
-      edit: (id:string) => `${ROOTS.FORMS}/formKOMInvite/${id}/edit`,
+      new: (id: string) => `${ROOTS.FORMS}/formKOMInvite/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/formKOMInvite/${id}/edit`,
     }
   },
   // DASHBOARD
@@ -268,10 +269,10 @@ export const paths = {
       root: `${ROOTS.DASHBOARD}/forms`,
     },
     tickets: {
-      root: `${ROOTS.TICKET}/ticket`,
+      root: `${ROOTS.TICKETS}`,
     },
     ticketsSMT: {
-      root: `${ROOTS.TICKET}/ticketSMT`,
+      root: `${ROOTS.TICKETS}/ticketSMT`,
     },
     notes: {
       root: `${ROOTS.NOTES}/notes`
@@ -292,7 +293,7 @@ export const paths = {
     clientSetup: {
       root: `${ROOTS.SETUP}/client`,
     },
-  
+
     user: {
       root: `/user`,
       new: `${ROOTS.DASHBOARD}/user/new`,
