@@ -1,20 +1,20 @@
 export enum TicketType {
-    Admin = 'Admin',
-    RDDProcess = 'RDD Process',
-    Technical = 'Technical',
-  }
-  
-  export enum AdminSubType {
-    Unit = 'Unit',
-    User = 'User',
-    Tenants = 'Tenants',
-    Companies = 'Companies',
-    Categories = 'Categories',
-  }
-  
-  export enum RDDProcessSubType {
-    Units = 'Units',
-  }
+  Admin = 'Admin',
+  RDDProcess = 'RDD Process',
+  Technical = 'Technical',
+}
+
+export enum AdminSubType {
+  Unit = 'Unit',
+  User = 'User',
+  Tenants = 'Tenants',
+  Companies = 'Companies',
+  Categories = 'Categories',
+}
+
+export enum RDDProcessSubType {
+  Units = 'Units',
+}
 
 export type ITicket = {
   id: string;
