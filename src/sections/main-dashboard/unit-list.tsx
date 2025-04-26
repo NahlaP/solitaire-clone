@@ -37,7 +37,7 @@ interface UnitType {
 export default function UnitList() {
   const router = useRouter();
   const [initialList, setInitialList] = useState<UnitType[]>([]);
-  const [list, setList] = useState<UnitType[]>([]);
+  const [list, setList] = useState<Omit<UnitType, "id">[]>(UNITS);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [filter, setFilter] = useState({ unit: '', shop: '' });
   const [sortOrder, setSortOrder] = useState<'alphabetical' | 'reverse'>('alphabetical');

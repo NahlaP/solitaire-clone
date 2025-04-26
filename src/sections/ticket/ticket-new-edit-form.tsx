@@ -14,6 +14,7 @@ import {
   DialogContent,
   DialogActions,
   MenuItem,
+  Input,
 } from '@mui/material';
 import LoadingButton from '@mui/lab/LoadingButton';
 
@@ -267,6 +268,15 @@ export default function TicketNewEditForm({
                 error={!!methods.formState.errors.description}
                 helperText={methods.formState.errors.description?.message}
                 readOnly={readOnly || isSMT}
+              />
+            </Stack>
+            <Stack spacing={1.5}>
+              <Typography variant="subtitle2">Attachment</Typography>
+              <Input
+                name='attachment'
+                type='file'
+                inputProps={{ accept: 'image/*' }}
+                disabled={readOnly || isSMT}
               />
             </Stack>
             {

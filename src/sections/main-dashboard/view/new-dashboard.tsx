@@ -42,6 +42,7 @@ export default function NewDashboard() {
             size="large"
             color="primary"
             fullWidth={false}
+            onClick={() => router.push("/ptlf")}
           >
             Add PTLF
           </Button>

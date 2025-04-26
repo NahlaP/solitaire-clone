@@ -137,15 +137,13 @@ export default function TicketList({ currentUserRole, canCreateOverride, tab }: 
 
             setTickets(
               response.map((ticket) => {
-                const extractedData = extractTicketFromString(
-                  ticket.GSI1SK || (ticket as any).GSI2SK
-                );
+               
                 return {
                   id: ticket.PK,
-                  status: extractedData.status,
-                  type: extractedData.category as TicketType,
-                  dateSubmitted: extractedData.date,
-                  subject: extractedData.subject,
+                  status: ticket.status,
+                  type: ticket.category as TicketType,
+                  dateSubmitted: ticket.GSI1SK,
+                  subject: ticket.subject,
                 };
               })
             );

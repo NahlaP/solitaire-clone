@@ -51,7 +51,11 @@ export interface ITicketMain {
 }
 
 export interface ITicketList {
+  subject: string; // Maps to "subject"
   GSI1PK: string; // Maps to "GSI1PK"
+  subCategory: string; // Maps to "subCategory"
+  status: string; // Maps to "status"
+  category: string; // Maps to "category"
   SK: string; // Maps to "SK"
   isDeleted: boolean; // Maps to "isDeleted"
   PK: string; // Maps to "PK"

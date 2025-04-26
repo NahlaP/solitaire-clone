@@ -22,6 +22,7 @@ import { Typography } from '@mui/material';
 import FormInformation from '../shared/FormInformation';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
+import Signature from 'src/components/signature/signature';
 
 type Props = {
   currentForm01?: IForm01;
@@ -381,6 +382,7 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
   const renderActions = (
     <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="row" justifyContent="flex-end" flexWrap="wrap">
+        <Signature />
         
         {!isApproved && (
           <LoadingButton
@@ -404,7 +406,7 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
           size="large"
           variant="contained"
           color='primary'
-          onClick={downloadPDF}
+          onClick={() => router.push("/forms/form01/GF09/edit/extract")}  
         >
           Extract
         </LoadingButton>

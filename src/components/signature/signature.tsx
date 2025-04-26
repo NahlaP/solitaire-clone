@@ -24,6 +24,7 @@ const Signature: React.FC = () => {
   };
 
   useEffect(() => {
+    console.log("Dialog Ref:", dialogRef.current);
     if (open) {
 
       const updateCanvasWidth = () => {
@@ -48,9 +49,9 @@ const Signature: React.FC = () => {
         Sign Form
       </Button>
 
-      <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
+      <Dialog open={open} onClose={handleClose} ref={dialogRef}>
         <DialogTitle>Sign Here</DialogTitle>
-        <DialogContent id="signature-dialog" ref={dialogRef}>
+        <DialogContent id="signature-dialog" >
           <SignatureCanvas
             ref={sigCanvasRef}
             penColor="black"
