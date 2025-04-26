@@ -25,7 +25,7 @@ export interface IBaseForm {
   companyName: string; // e.g., "Example Company"
   parentCompanyId: string; // e.g., "COMPANY#456"
   parentCompanyName: string; // e.g., "Parent Company"
-  statusId: number; // e.g., 1
+  statusId?: number; // e.g., 1
   createdBy: string; // e.g., "USER#123"
   estimatedTradeDate: string; // ISO date string, e.g., "2023-05-15T00:00:00.000Z"
   categoryId: string; // e.g., "CAT#001"
@@ -59,7 +59,7 @@ export const BaseFormSchema = z.object({
   companyName: z.string().min(1, "Company Name is required"), // Must be a non-empty string
   parentCompanyId: z.string().min(1, "Parent Company ID is required"), // Must be a non-empty string
   parentCompanyName: z.string().min(1, "Parent Company Name is required"), // Must be a non-empty string
-  statusId: z.number().int().positive("Status ID must be a positive integer"), // Must be a positive integer
+  statusId: z.number().int().positive("Status ID must be a positive integer").optional(), // Must be a positive integer
   createdBy: z.string().min(1, "Created By is required"), // Must be a non-empty string
   estimatedTradeDate: z.string().datetime({ offset: true }), // Must be a valid ISO date string
   categoryId: z.string().min(1, "Category ID is required"), // Must be a non-empty string

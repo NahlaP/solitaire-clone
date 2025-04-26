@@ -177,7 +177,7 @@ export default function AdminPtlf() {
       ...prev,
       formId: 1,
       createdBy: user?.PK || "",
-      statusId: 2
+      statusId: 1,
     }))
   }, [])
 
@@ -205,6 +205,7 @@ export default function AdminPtlf() {
         const fetchData = async () => {
           try {
             const { data } = await awsAxios.get(`${UNITAPI}/${encodeURIComponent(selectedUnit.id)}`);
+            console.log("unit data", data);
             const response = data[0] as IUnit;
 
             if (response) {
@@ -338,19 +339,21 @@ export default function AdminPtlf() {
   const onSubmit = handleSubmit(async (form) => {
     try {
       console.log(form);
-      const { data } = await awsAxios.post(POSTPTLFAPI, form);
+      const { data } = await awsAxios.post(POSTPTLFAPI, {
+        ...form,
+        customFields: {},
+        // statusId: undefined,
+      });
 
-      console.log("form", data);
+      if ("error" in data) {
 
-      if (data.success) {
+        toast.error(data.message);
+
+      } else {
 
         toast.success(data.message);
 
         router.push("/");
-
-      } else {
-        
-        toast.error(data.message);
 
       }
 
