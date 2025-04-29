@@ -24,6 +24,12 @@ export type ITicket = {
   subject: string;
 }
 
+export interface IUploadUrl {
+  fileKey:string;
+  fileName:string;
+  uploadUrl:string;
+}
+
 export interface ITicketMain {
   ticketId: string; // Maps to "ticketId"
   subject: string; // Maps to "subject"
@@ -48,6 +54,7 @@ export interface ITicketMain {
   PK: string; // Maps to "PK"
   dateSubmitted: string; // Maps to "dateSubmitted"
   submitterName: string; // Maps to "submitterName"
+  upload: string[]
 }
 
 export interface ITicketList {
