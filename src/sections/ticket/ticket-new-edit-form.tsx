@@ -14,13 +14,14 @@ import {
   DialogContent,
   DialogActions,
   MenuItem,
+  Input,
 } from '@mui/material';
 import LoadingButton from '@mui/lab/LoadingButton';
 
 // components
 import { Form, Field } from 'src/components/hook-form';
 
-import { type ITicket, TicketType, AdminSubType, RDDProcessSubType, ITicketForm, ITicketInput, ITicketMain, extractTicketFromString } from 'src/types/ticket';
+import { type ITicket, TicketType, AdminSubType, RDDProcessSubType, ITicketForm, ITicketInput, ITicketMain, extractTicketFromString, IUploadUrl } from 'src/types/ticket';
 import { IRoles } from 'src/types/official/user';
 import { useAuthContext } from 'src/auth/hooks';
 import awsAxios from 'src/utils/aws-axios';
@@ -66,6 +67,7 @@ export default function TicketNewEditForm({
   });
   const [comment, setComment] = useState<string | null>(null);
   const [isClosed, setIsClosed] = useState(false);
+  const [attachments, setAttachments] = useState<File[]>([]);
 
   const {
     watch,
@@ -76,6 +78,19 @@ export default function TicketNewEditForm({
 
   // const selectedTicketType = watch('ticketType');
   const isSMT = currentUserRole === 'SMT';
+
+  // RESET ALL VALUES
+  useEffect(() => {
+    if (open) {
+      reset({
+        subject: '',
+        description: '',
+        category: '',
+        subCategory: '',
+      });
+      setIsClosed(false);
+    }
+  }, [open, reset]);
 
   const getAllowedTicketTypes = (role: IRoles) => {
     const rddRoles: IRoles[] = ['LEAD', 'DELIVERY', 'DESIGNER'];
@@ -99,11 +114,11 @@ export default function TicketNewEditForm({
   ]
 
   const subCategory = [
-    "RDD Process - Unit Number",
-    "Admin - User",
-    "Admin - Company",
-    "Admin - Category",
-    "Admin - Unit",
+    "User",
+    "Company",
+    "Category",
+    "Unit",
+    "Unit Number"
   ]
 
   useEffect(() => {
@@ -155,24 +170,52 @@ export default function TicketNewEditForm({
           subject: data.subject,
           description: data.description,
           category: data.category,
-          // subCategory: data.subCategory,
-          subCategory: "RDD Process - Unit Number",
+          subCategory: data.subCategory,
           submitterId: user?.PK || "",
           submitterName: `${user?.firstName} ${user?.lastName}` || "",
           sendNotifications: true,
         }
 
+        // files
+        let existingFiles:{fileName:string}[] = [];
+
+        if (attachments.length > 0) {
+          existingFiles = attachments.map((file) => ({fileName: file.name}));
+        }
+
         const serverResponse = await awsAxios.post("/tickets", {
           ...formData,
-          unitId: "UNIT#1684234567890-x1y2z3"
+          // // TODO - DUMMY DATA
+          // unitId: "UNIT#1684234567890-x1y2z3",
+          uploads: existingFiles
         });
+
+        console.log(serverResponse.data);
 
         if ("error" in serverResponse.data) {
           toast.error(serverResponse.data.error);
         } else {
-          const ticketData = serverResponse.data as ITicketMain;
+          const ticketData = serverResponse.data.ticket as ITicketMain;
+          const uploadUrls = serverResponse.data.uploadUrls as IUploadUrl[];
 
-          // const parseData = extractTicketFromString(ticketData.GSI1SK);
+          // Upload files to S3
+          if (uploadUrls.length > 0 && attachments.length > 0) {
+            
+            // run uploads in parallel
+            const uploadPromises = uploadUrls.map((uploadUrl, index) => {
+              const file = attachments[index];
+              const url = uploadUrl.uploadUrl;
+
+              return awsAxios.put(url, file, {
+                headers: {
+                  'Content-Type': file.type,
+                },
+              });
+            });
+
+            await Promise.all(uploadPromises);
+          }
+
 
           onEditCreate({
             id: ticketData.PK,
@@ -267,6 +310,22 @@ export default function TicketNewEditForm({
                 error={!!methods.formState.errors.description}
                 helperText={methods.formState.errors.description?.message}
                 readOnly={readOnly || isSMT}
+              />
+            </Stack>
+            <Stack spacing={1.5}>
+              <Typography variant="subtitle2">Attachment</Typography>
+              <Input
+                name='attachment'
+                type='file'
+                inputProps={{ accept: 'image/*' }}
+                disabled={readOnly || isSMT}
+                onChange={(e) => {
+                  const files = (e.target as HTMLInputElement).files;
+                  if (files) {
+                    const fileArray = Array.from(files);
+                    setAttachments(fileArray);
+                  }
+                }}
               />
             </Stack>
             {

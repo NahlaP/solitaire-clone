@@ -24,6 +24,12 @@ export type ITicket = {
   subject: string;
 }
 
+export interface IUploadUrl {
+  fileKey:string;
+  fileName:string;
+  uploadUrl:string;
+}
+
 export interface ITicketMain {
   ticketId: string; // Maps to "ticketId"
   subject: string; // Maps to "subject"
@@ -48,14 +54,20 @@ export interface ITicketMain {
   PK: string; // Maps to "PK"
   dateSubmitted: string; // Maps to "dateSubmitted"
   submitterName: string; // Maps to "submitterName"
+  upload: string[]
 }
 
 export interface ITicketList {
+  subject: string; // Maps to "subject"
   GSI1PK: string; // Maps to "GSI1PK"
+  subCategory: string; // Maps to "subCategory"
+  status: string; // Maps to "status"
+  category: string; // Maps to "category"
   SK: string; // Maps to "SK"
   isDeleted: boolean; // Maps to "isDeleted"
   PK: string; // Maps to "PK"
-  GSI1SK: string; // Maps to "GSI1SK"
+  GSI1SK?: string; // Maps to "GSI1SK"
+  GSI2SK?: string; // Maps to "GSI2SK"
 }
 
 export interface ITicketForm {

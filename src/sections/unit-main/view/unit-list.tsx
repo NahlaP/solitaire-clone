@@ -66,7 +66,6 @@ export default function UnitList() {
     try {
       const { data } = await awsAxios.delete(`${UNITAPI}/${selectedRowIds[0] ? encodeURIComponent(selectedRowIds[0]) : ''}`);
 
-      alert(JSON.stringify(data))
       if ("error" in data) {
         toast.error(data.error);
       } else {

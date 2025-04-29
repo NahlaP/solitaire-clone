@@ -1,9 +1,13 @@
+"use client";
 import React from 'react';
-import { Box, Typography, Grid, Paper, Divider } from '@mui/material';
+import { Box, Typography, Grid, Paper, Divider, Button } from '@mui/material';
 
 import { Logo } from 'src/components/logo';
 
 import form01 from 'src/_mock/_units/GF-09/FORM01.json';
+import { toast } from 'sonner';
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
 
 export function Form01TemplateView() {
   const formData = {
@@ -54,8 +58,56 @@ export function Form01TemplateView() {
     dateContacted: '',
   };
 
+  const downloadPDF = async () => {
+    const element = document.getElementById('form01');
+    if (!element) {
+      toast.error('Unable to find the content to generate the PDF.');
+      return;
+    }
+  
+    try {
+      const canvas = await html2canvas(element, { scale: 2 }); // Increase scale for better quality
+      const imgData = canvas.toDataURL('image/png');
+  
+      const pdf = new jsPDF('p', 'mm', 'a4'); // A4 size in portrait mode
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = pdf.internal.pageSize.getHeight();
+  
+      const imgWidth = canvas.width;
+      const imgHeight = canvas.height;
+  
+      // Calculate the height of the image in PDF units
+      const imgHeightInPDF = (imgHeight * pdfWidth) / imgWidth;
+  
+      let y = 0; // Vertical offset for each page
+  
+      while (y < imgHeightInPDF) {
+        pdf.addImage(
+          imgData,
+          'PNG',
+          0,
+          -y, // Offset the image to simulate scrolling
+          pdfWidth,
+          imgHeightInPDF
+        );
+  
+        y += pdfHeight; // Move to the next page
+        if (y < imgHeightInPDF) {
+          pdf.addPage(); // Add a new page if content overflows
+        }
+      }
+  
+      pdf.save('download.pdf');
+      toast.success('PDF downloaded successfully!');
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      toast.error('Failed to generate the PDF.');
+    }
+  };
+
   return (
-    <Box p={4}>
+    <>
+    <Box p={4}  id="form01">
       <Paper variant="outlined" sx={{ mt: 3, p: 3 }}>
         <Logo sx={{ width: 350, height: 60, mb: 5 }} />
         <Typography variant="h4" fontWeight="bold" gutterBottom align="center">
@@ -351,5 +403,21 @@ export function Form01TemplateView() {
         </Grid>
       </Paper>
     </Box>
+    <Button
+      variant="contained"
+      size="large"
+      color="primary"
+      fullWidth={false}
+      sx={{
+        position: 'fixed',
+        bottom: 20,
+        right: 20,
+        zIndex: 1000,
+      }}
+      onClick={downloadPDF}
+    >
+      Download PDF
+    </Button>
+    </>
   );
 }

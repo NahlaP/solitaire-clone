@@ -3,8 +3,11 @@
 import { Box, Button, Card, Divider, Input, Link, Popover, Stack, TextField, Select, MenuItem, FormControl, InputLabel } from "@mui/material";
 import { GridFilterAltIcon } from "@mui/x-data-grid";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { useAuthContext } from "src/auth/hooks";
 import { Scrollbar } from "src/components/scrollbar";
+import awsAxios from "src/utils/aws-axios";
 
 const UNITS = [
   { unit: 'GF#09', shop: 'Tory Burch' },
@@ -22,22 +25,48 @@ const UNITS = [
   { unit: 'GF#39', shop: 'Brooks' },
   { unit: 'GF#42', shop: 'Saucony' },
   { unit: 'GF#45', shop: 'Mizuno' }
+
 ];
+
+interface UnitType {
+  id: string,
+  unit: string;
+  shop: string;
+}
 
 export default function UnitList() {
   const router = useRouter();
-  const [list, setList] = useState<typeof UNITS>(UNITS);
+  const [initialList, setInitialList] = useState<UnitType[]>([]);
+  const [list, setList] = useState<Omit<UnitType, "id">[]>(UNITS);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [filter, setFilter] = useState({ unit: '', shop: '' });
   const [sortOrder, setSortOrder] = useState<'alphabetical' | 'reverse'>('alphabetical');
+  const { user } = useAuthContext();
+
+  // on mounth fetch unit list depending on user role
+  const fetchUnitList = async () => {
+    try {
+      if (user?.role === "SMT") {
+        const { data } = await awsAxios.get("/forms/units");
+        console.log(data);
+      }
+    } catch (error) {
+      toast.error("Error fetching unit list");
+    }
+  }
+  
+  useEffect(() => {
+    fetchUnitList();
+  }, []);
+  
 
   const inpuListener = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     if (value === '') {
-      setList(UNITS);
+      setList(initialList);
       return;
     }
-    const filtered = UNITS.filter(item => item.unit.toLowerCase().includes(value.toLowerCase()) || item.shop.toLowerCase().includes(value.toLowerCase()));
+    const filtered = initialList.filter(item => item.unit.toLowerCase().includes(value.toLowerCase()) || item.shop.toLowerCase().includes(value.toLowerCase()));
     setList(filtered);
   };
 
@@ -50,7 +79,7 @@ export default function UnitList() {
   };
 
   const applyFilter = () => {
-    let filtered = UNITS.filter(item =>
+    let filtered = initialList.filter(item =>
       item.unit.toLowerCase().includes(filter.unit.toLowerCase()) &&
       item.shop.toLowerCase().includes(filter.shop.toLowerCase())
     );
@@ -138,7 +167,7 @@ export default function UnitList() {
                 display: 'flex',
                 cursor: 'pointer'
               }}
-              onClick={() => router.push("/unit")}
+              onClick={() => router.push("/unit/128371293")}
             >
               <Link color='inherit' sx={{ cursor: 'pointer', pr: 1, fontSize: "14px", textTransform: "uppercase" }}>
                 {item.shop} ({item.unit})

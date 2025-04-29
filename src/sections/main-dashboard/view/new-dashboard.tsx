@@ -1,7 +1,12 @@
+"use client";
+
 import { DashboardContent } from "src/layouts/dashboard";
 import UnitList from "../unit-list";
 import Grid from '@mui/material/Unstable_Grid2';
 import UnitLine from "../unit-line";
+import { useAuthContext } from "src/auth/hooks";
+import { Box, Button } from "@mui/material";
+import { useRouter } from "next/navigation";
 
 const fakeData = [
   {
@@ -15,6 +20,11 @@ const fakeData = [
 ];
 
 export default function NewDashboard() {
+
+  const { user } = useAuthContext();
+  const router = useRouter();
+
+
   return (
     <DashboardContent>
       <Grid container spacing={3} disableEqualOverflow>
@@ -25,6 +35,20 @@ export default function NewDashboard() {
           <UnitLine />
         </Grid>
       </Grid>
+      {user?.role === "SMT" && (
+        <Box display="flex" justifyContent="end" mt={3}>
+          <Button
+            variant="contained"
+            size="large"
+            color="primary"
+            fullWidth={false}
+            onClick={() => router.push("/ptlf")}
+          >
+            Add PTLF
+          </Button>
+        </Box>
+    )}
+      
     </DashboardContent>
   )
 }

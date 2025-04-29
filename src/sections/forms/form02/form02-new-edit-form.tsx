@@ -23,6 +23,7 @@ import { type IForm02, Form02Schema, type Form02SchemaType } from 'src/types/for
 import { Badge } from '@mui/material';
 import Chip from 'src/components/custom-chip/Chips';
 import FormInformation from '../shared/FormInformation';
+import Signature from 'src/components/signature/signature';
 
 type Props = {
   currentForm02?: IForm02;
@@ -284,8 +285,9 @@ export default function Form02NewEditForm({ unitId, currentForm02 }: Props) {
   );
 
   const renderActions = (
-    <Box sx={{ width: '100%' }}>
-      <Stack spacing={3} direction="column" alignItems="flex-end" flexWrap="wrap">
+    <Box sx={{ width: '100%', }}>
+      <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
+        <Signature />
         <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting} disabled={isSubmitting || isApproved}>
           {!currentForm02 ? 'Submit' : 'Save changes'}
         </LoadingButton>
