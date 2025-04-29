@@ -59,7 +59,8 @@ export interface ITicketList {
   SK: string; // Maps to "SK"
   isDeleted: boolean; // Maps to "isDeleted"
   PK: string; // Maps to "PK"
-  GSI1SK: string; // Maps to "GSI1SK"
+  GSI1SK?: string; // Maps to "GSI1SK"
+  GSI2SK?: string; // Maps to "GSI2SK"
 }
 
 export interface ITicketForm {

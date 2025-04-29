@@ -100,11 +100,11 @@ export default function TicketNewEditForm({
   ]
 
   const subCategory = [
-    "RDD Process - Unit Number",
-    "Admin - User",
-    "Admin - Company",
-    "Admin - Category",
-    "Admin - Unit",
+    "User",
+    "Company",
+    "Category",
+    "Unit",
+    "Unit Number"
   ]
 
   useEffect(() => {
@@ -157,7 +157,7 @@ export default function TicketNewEditForm({
           description: data.description,
           category: data.category,
           // subCategory: data.subCategory,
-          subCategory: "RDD Process - Unit Number",
+          subCategory: data.subCategory,
           submitterId: user?.PK || "",
           submitterName: `${user?.firstName} ${user?.lastName}` || "",
           sendNotifications: true,

@@ -130,8 +130,6 @@ export default function TicketList({ currentUserRole, canCreateOverride, tab }: 
               : `/tickets/submitter/${encodeURIComponent(user?.PK || '')}`
           );
 
-          console.log(data);
-
           if (Array.isArray(data)) {
             const response = data as ITicketList[];
 
@@ -142,7 +140,7 @@ export default function TicketList({ currentUserRole, canCreateOverride, tab }: 
                   id: ticket.PK,
                   status: ticket.status,
                   type: ticket.category as TicketType,
-                  dateSubmitted: ticket.GSI1SK,
+                  dateSubmitted: ticket.GSI1SK ? ticket.GSI1SK : ticket.GSI2SK ? ticket.GSI2SK : "", 
                   subject: ticket.subject,
                 };
               })
