@@ -32,9 +32,7 @@ type Props = {
   unitNo?: string;
 };
 
-const FILES = [
-  "/assets/GF09/drawings/TORYDESIGN.pdf"
-];
+const FILES = ['/assets/GF09/drawings/TORYDESIGN.pdf'];
 
 export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
   const defaultValues = useMemo(
@@ -70,12 +68,12 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
     [currentForm04]
   );
 
-  const isApproved = currentForm04?.recordStatus === "APPROVED" || currentForm04?.recordStatus === "REJECTED";
+  const isApproved =
+    currentForm04?.recordStatus === 'APPROVED' || currentForm04?.recordStatus === 'REJECTED';
 
   const methods = useForm<Form04SchemaType>({
     resolver: zodResolver(Form04Schema),
     defaultValues,
-    
   });
 
   const router = useRouter();
@@ -89,26 +87,23 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
   } = methods;
 
   const fetchFiles = async () => {
-
     const files = await getFiles(FILES);
 
     if (Array.isArray(files)) {
       // @ts-ignore
       setValue('photoReference', files);
     }
-
-  }
+  };
 
   useEffect(() => {
     reset(defaultValues);
 
     fetchFiles();
-
   }, [currentForm04, reset, defaultValues]);
-  
+
   const handleDrop = useCallback(
     (acceptedFiles: File[]) => {
-      const newFiles = acceptedFiles.map(file =>
+      const newFiles = acceptedFiles.map((file) =>
         Object.assign(file, { preview: URL.createObjectURL(file) })
       );
 
@@ -224,7 +219,10 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
         />
 
         <Field.Checkbox
-          disabled={isApproved} name="fields.checklist5" label="Anchors and mini-majors : 1/100 scale" />
+          disabled={isApproved}
+          name="fields.checklist5"
+          label="Anchors and mini-majors : 1/100 scale"
+        />
 
         <Field.Checkbox
           disabled={isApproved}
@@ -245,7 +243,10 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
         />
 
         <Field.Checkbox
-          disabled={isApproved} name="fields.checklist9" label="Others - please indicate here:" />
+          disabled={isApproved}
+          name="fields.checklist9"
+          label="Others - please indicate here:"
+        />
 
         <Field.Text name="fields.others" disabled={isApproved} label="Others" multiline rows={4} />
 
@@ -257,50 +258,65 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
 
         <Field.Checkbox
           disabled={isApproved}
+          required
           name="fields.checklist10"
-          label="Furniture layout plan with merchandising & services*"
+          label="Furniture layout plan with merchandising & services"
         />
 
         <Field.Checkbox
-          disabled={isApproved} name="fields.checklist11" label="Flooring Plan*" />
+          disabled={isApproved}
+          required
+          name="fields.checklist11"
+          label="Flooring Plan"
+        />
 
         <Field.Checkbox
           disabled={isApproved}
+          required
           name="fields.checklist12"
-          label="Reflected Ceiling Plan with lighting and AC Diffuser layout*"
+          label="Reflected Ceiling Plan with lighting and AC Diffuser layout"
         />
 
         <Field.Checkbox
           disabled={isApproved}
+          required
           name="fields.checklist13"
-          label="Interior section elevation (at least 2)*"
+          label="Interior section elevation (at least 2)"
         />
 
         <Field.Checkbox
-          disabled={isApproved} name="fields.checklist14" label="Shopfront elevation with SIGNAGE*" />
+          disabled={isApproved}
+          required
+          name="fields.checklist14"
+          label="Shopfront elevation with SIGNAGE"
+        />
 
         <Field.Checkbox
           disabled={isApproved}
+          required
           name="fields.checklist15"
-          label="Shopfront section (at least 1 through entrance and 1 through window display)*"
+          label="Shopfront section (at least 1 through entrance and 1 through window display)"
         />
 
         <Field.Checkbox
           disabled={isApproved}
+          required
           name="fields.checklist16"
-          label="Photos of previous shops or anything that helps explain the concept*"
+          label="Photos of previous shops or anything that helps explain the concept"
         />
 
         <Field.Checkbox
           disabled={isApproved}
+          required
           name="fields.checklist17"
-          label="3D rendered perspective of Shopfront with Signage minimum 3 views*"
+          label="3D rendered perspective of Shopfront with Signage minimum 3 views"
         />
 
         <Field.Checkbox
           disabled={isApproved}
+          required
           name="fields.checklist18"
-          label="3D Interior rendered perspectives with minimum 3 views*"
+          label="3D Interior rendered perspectives with minimum 3 views"
         />
       </Stack>
     </Card>
@@ -321,7 +337,12 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="TARName" label="Tenant Authorized Representative(TAR)" disabled value="Nashwa Hijazi" />
+          <Field.Text
+            name="TARName"
+            label="Tenant Authorized Representative(TAR)"
+            disabled
+            value="Nashwa Hijazi"
+          />
           <Field.Text name="TARDesignation" label="Designation" disabled />
 
           <Field.Autocomplete
@@ -329,7 +350,7 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
             label="Confirmation Status"
             autoHighlight
             disabled
-            value={"Approved"}
+            value={'Approved'}
             options={['Approved', 'Not Approved']}
           />
 
@@ -345,7 +366,13 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
       <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
-        <Field.Text name="fields.rddComments" label="Comments/Remarks" multiline rows={4} disabled />
+        <Field.Text
+          name="fields.rddComments"
+          label="Comments/Remarks"
+          multiline
+          rows={4}
+          disabled
+        />
       </Stack>
     </Card>
   );
@@ -353,34 +380,46 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
   const renderActions = (
     <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="column" alignItems="flex-end" flexWrap="wrap">
-        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting} disabled>
+        <LoadingButton
+          type="submit"
+          variant="contained"
+          size="large"
+          loading={isSubmitting}
+          disabled
+        >
           {!currentForm04 ? 'Submit' : 'Save changes'}
         </LoadingButton>
       </Stack>
     </Box>
   );
 
-  const errorCard = (message:string, link?:string) => {
-
+  const errorCard = (message: string, link?: string) => {
     if (!message) return null;
 
     return (
       <Alert severity="error">
         {message}
         {link && (
-          <a href='/assets/GF09/drawings/TORYDESIGN.pdf' target="_blank" rel="noreferrer" style={{display:"block"}}>
+          <a
+            href="/assets/GF09/drawings/TORYDESIGN.pdf"
+            target="_blank"
+            rel="noreferrer"
+            style={{ display: 'block' }}
+          >
             Attached File
           </a>
         )}
       </Alert>
     );
-  }
+  };
 
   return (
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        
-        {errorCard(currentForm04?.fields.rddComments || "", currentForm04?.version === 1 ? "/assets/GF09/drawings/TORYDESIGN.pdf":"")}
+        {errorCard(
+          currentForm04?.fields.rddComments || '',
+          currentForm04?.version === 1 ? '/assets/GF09/drawings/TORYDESIGN.pdf' : ''
+        )}
         <FormInformation isApproved={isApproved} description="CONCEPT DESIGN SUBMISSION LIST" />
         {renderFileUpload}
         {/* TODO - THIS IS STATIC */}
