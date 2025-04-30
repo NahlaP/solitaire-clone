@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Button } from '@mui/material';
+import { Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Button, Select, MenuItem, FormControl, InputLabel, Typography, Box } from '@mui/material';
 import { LoadingButton } from '@mui/lab';
 import { z } from 'zod';
 import { toast } from 'sonner';
 import awsAxios from 'src/utils/aws-axios';
 import { IUnit, UNITAPI } from 'src/types/official/unit';
+import { useUserStore } from 'src/store/useUserStore';
 
 interface Unit {
   id: string;
@@ -12,6 +13,9 @@ interface Unit {
   floor: string;
   zone: string;
   area: number;
+  designerId?: string;
+  mepId?: string;
+  deliveryId?: string;
 }
 
 interface UnitDialogProps {
@@ -27,12 +31,16 @@ const unitSchema = z.object({
   floor: z.string().min(1, 'Floor is required'),
   zone: z.string().min(1, 'Zone is required'),
   area: z.number().positive('Area must be a positive number'),
+  designerId: z.string().optional(),
+  mepId: z.string().optional(),
+  deliveryId: z.string().optional(),
 });
 
 export default function UnitDialog({ open, editMode, currentUnit, onClose, onSave }: UnitDialogProps) {
   const [localUnit, setLocalUnit] = useState<Partial<Unit>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false);
+  const { user } = useUserStore();
 
   useEffect(() => {
     setErrors({});
@@ -132,39 +140,100 @@ export default function UnitDialog({ open, editMode, currentUnit, onClose, onSav
       <DialogTitle>{editMode ? 'Edit Unit' : 'Add Unit'}</DialogTitle>
       <DialogContent sx={{ width: 600 }}>
         <Stack spacing={2} pt={1}>
-          <TextField
-            label="Unit Number"
-            value={localUnit?.unitNumber || ''}
-            onChange={(e) => setLocalUnit({ ...localUnit!, unitNumber: e.target.value })}
-            fullWidth
-            error={!!errors.unitNumber}
-            helperText={errors.unitNumber}
-          />
-          <TextField
-            label="Floor"
-            value={localUnit?.floor || ''}
-            onChange={(e) => setLocalUnit({ ...localUnit!, floor: e.target.value })}
-            fullWidth
-            error={!!errors.floor}
-            helperText={errors.floor}
-          />
-          <TextField
-            label="Zone"
-            value={localUnit?.zone || ''}
-            onChange={(e) => setLocalUnit({ ...localUnit!, zone: e.target.value })}
-            fullWidth
-            error={!!errors.zone}
-            helperText={errors.zone}
-          />
-          <TextField
-            label="Area"
-            type="number"
-            value={localUnit?.area || ''}
-            onChange={(e) => setLocalUnit({ ...localUnit!, area: parseFloat(e.target.value) })}
-            fullWidth
-            error={!!errors.area}
-            helperText={errors.area}
-          />
+          <Box
+            columnGap={2}
+            rowGap={3}
+            display="grid"
+            gridTemplateColumns={{
+              xs: 'repeat(1, 1fr)', // Single column for small screens
+              md: 'repeat(2, 1fr)', // Two columns for medium and larger screens
+            }}
+          >
+            <TextField
+              label="Unit Number"
+              value={localUnit?.unitNumber || ''}
+              onChange={(e) => setLocalUnit({ ...localUnit!, unitNumber: e.target.value })}
+              fullWidth
+              error={!!errors.unitNumber}
+              helperText={errors.unitNumber}
+            />
+            <TextField
+              label="Floor"
+              value={localUnit?.floor || ''}
+              onChange={(e) => setLocalUnit({ ...localUnit!, floor: e.target.value })}
+              fullWidth
+              error={!!errors.floor}
+              helperText={errors.floor}
+            />
+            <TextField
+              label="Zone"
+              value={localUnit?.zone || ''}
+              onChange={(e) => setLocalUnit({ ...localUnit!, zone: e.target.value })}
+              fullWidth
+              error={!!errors.zone}
+              helperText={errors.zone}
+            />
+            <TextField
+              label="Area"
+              type="number"
+              value={localUnit?.area || ''}
+              onChange={(e) => setLocalUnit({ ...localUnit!, area: parseFloat(e.target.value) })}
+              fullWidth
+              error={!!errors.area}
+              helperText={errors.area}
+            />
+          </Box>
+          <Typography variant="subtitle1">
+            Assign Users Section:
+          </Typography>
+          <FormControl>
+            <InputLabel id="designer-label">Designer</InputLabel>
+            <Select
+              label="Designer"
+              fullWidth
+              value={localUnit?.designerId || ''}
+              onChange={(e) => setLocalUnit({ ...localUnit!, designerId: e.target.value })}
+            >
+              {user.filter(item => item.role === "DESIGNER").map((user) => (
+                <MenuItem key={user.id} value={user.id}>
+                  {user.firstName} {user.lastName}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+          <FormControl>
+            <InputLabel id="mep-label">MEP</InputLabel>
+            <Select
+              label="MEP"
+              fullWidth
+              value={localUnit?.mepId || ''}
+              onChange={(e) => setLocalUnit({ ...localUnit!, mepId: e.target.value })}
+            >
+              {user.filter(item => item.role === "MEP").map((user) => (
+                <MenuItem key={user.id} value={user.id}>
+                  {user.firstName} {user.lastName}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+          <FormControl>
+            <InputLabel id="delivery-label">Delivery</InputLabel>
+            <Select
+              label="Delivery"
+              fullWidth
+              value={localUnit?.deliveryId || ''}
+              onChange={(e) => setLocalUnit({ ...localUnit!, deliveryId: e.target.value })}
+            >
+              {user.filter(item => item.role === "DELIVERY").map((user) => (
+                <MenuItem key={user.id} value={user.id}>
+                  {user.firstName} {user.lastName}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+          <Typography variant="caption" color="textSecondary">
+            Note: Assigning users is optional. You can assign them later.
+          </Typography>
         </Stack>
       </DialogContent>
       <DialogActions>

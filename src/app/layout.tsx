@@ -25,6 +25,7 @@ import { AuthProvider as Auth0AuthProvider } from 'src/auth/context/auth0';
 import { AuthProvider as AmplifyAuthProvider } from 'src/auth/context/amplify';
 import { AuthProvider as SupabaseAuthProvider } from 'src/auth/context/supabase';
 import { AuthProvider as FirebaseAuthProvider } from 'src/auth/context/firebase';
+import StateWrapper from 'src/store/StateWrapper';
 
 // ----------------------------------------------------------------------
 
@@ -65,10 +66,12 @@ export default async function RootLayout({ children }: Props) {
                 <ThemeProvider>
                   <MotionLazy>
                     <CheckoutProvider>
-                      <Snackbar />
-                      <ProgressBar />
-                      <SettingsDrawer />
-                      {children}
+                      <StateWrapper>
+                        <Snackbar />
+                        <ProgressBar />
+                        <SettingsDrawer />
+                        {children}
+                      </StateWrapper>
                     </CheckoutProvider>
                   </MotionLazy>
                 </ThemeProvider>
