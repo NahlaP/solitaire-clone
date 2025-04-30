@@ -36,7 +36,7 @@ const userSchema = z.object({
   contact: z.string().min(1, 'Contact is required'),
   address: z.string().min(1, 'Address is required'),
   initials: z.string().min(1, 'Initials are required'),
-  role: z.enum(["SMT", "CAR", "LEAD", "DELIVERY", "DESIGNER", "TAR", "LEASING", "USER"]).refine((value) => !!value, {
+  role: z.enum(["SMT", "CAR", "LEAD", "DELIVERY", "DESIGNER", "TAR", "LEASING", "USER", "MEP"]).refine((value) => !!value, {
     message: 'Invalid role',
   }),
 });
@@ -242,7 +242,7 @@ export default function UserDialog({ open, editMode, currentUser, onClose, onSav
               <MenuItem value="DESIGNER">DESIGNER</MenuItem>
               <MenuItem value="TAR">TAR</MenuItem>
               <MenuItem value="LEASING">LEASING</MenuItem>
-              <MenuItem value="USER">USER</MenuItem>
+              <MenuItem value="MEP">MEP</MenuItem>
             </Select>
             <Typography variant="caption" color="error">
               {errors.role}

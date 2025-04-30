@@ -23,7 +23,7 @@ export interface User {
   firstName: string;
   lastName: string;
   email: string;
-  role: "SMT" | "CAR" | "LEAD" | "DELIVERY" | "DESIGNER" | "TAR" | "LEASING";
+  role: "SMT" | "CAR" | "LEAD" | "DELIVERY" | "DESIGNER" | "TAR" | "LEASING" | "MEP";
 }
 
 export default function UserList() {

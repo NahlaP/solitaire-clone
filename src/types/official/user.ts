@@ -1,6 +1,6 @@
 export const USERAPI = "/users" as const;
 
-export type IRoles = "SMT" | "CAR" | "LEAD" | "DELIVERY" | "DESIGNER" | "TAR" | "LEASING" | "USER";
+export type IRoles = "SMT" | "CAR" | "LEAD" | "DELIVERY" | "DESIGNER" | "TAR" | "LEASING" | "MEP";
 
 export interface IUser {
   GSI1PK: string;
