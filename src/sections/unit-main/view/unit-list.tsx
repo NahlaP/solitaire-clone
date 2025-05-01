@@ -46,11 +46,11 @@ export default function UnitList() {
           setUnits(() =>
             response.map((item) => ({
               id: item.PK,
-              unitNumber: item.GSI1SK.split('#')[1],
-              floor: item.GSI1SK.split('#')[3],
-              zone: item.GSI1SK.split('#')[5],
-              area: 0, // Placeholder, replace with actual area if available
-              categoryName: "", // Placeholder, replace with actual category name if available
+              unitNumber: item.unitNumber,
+              floor: item.floor,
+              zone: item.zone,
+              area: item.area, // Placeholder, replace with actual area if available
+              categoryName: item.categoryName, // Placeholder, replace with actual category name if available
             }))
           );
         }

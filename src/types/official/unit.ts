@@ -1,11 +1,21 @@
 export const UNITAPI = "/units" as const;
 
 export interface IUnitList {
-  GSI1PK: string; // e.g., "UNIT"
-  SK: string; // e.g., "V0"
-  isDeleted: boolean; // e.g., false
-  PK: string; // e.g., "UNIT#1744871414106-m73jol9w"
-  GSI1SK: string; // e.g., "NUMBER#1F_02#FLOOR#1st floor#ZONE#Zone 2"
+  categoryName: string; // e.g., "Retail"
+  unitNumber: string; // e.g., "A102"
+  zone: string; // e.g., "North Wing"
+  designerLastName: string; // e.g., "Test"
+  deliveryFirstName: string; // e.g., "patrick"
+  mepLastName: string; // e.g., ""
+  floor: string; // e.g., "1st Floor"
+  "GSI-Admin-Units-PK": string; // e.g., "UNIT"
+  subCategoryName: string; // e.g., "F&B"
+  area: number; // e.g., 200
+  designerFirstName: string; // e.g., "Another"
+  SK: string; // e.g., "VERSION#1"
+  mepFirstName: string; // e.g., ""
+  PK: string; // e.g., "UNIT#1746104973838-d57bp1xm"
+  "GSI-Admin-Units-SK": string; // e.g., "UNIT#UNIT#1746104973838-d57bp1xm#CATEGORY#CATEGORY#1744732096974-m3uq5za3#SUBCATEGORY#CATEGORY#1744732208453-u4i0xfz1"
 }
 
 export interface IUnit {

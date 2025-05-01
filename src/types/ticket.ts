@@ -54,7 +54,11 @@ export interface ITicketMain {
   PK: string; // Maps to "PK"
   dateSubmitted: string; // Maps to "dateSubmitted"
   submitterName: string; // Maps to "submitterName"
-  upload: string[]
+  uploads: {
+    downloadUrl: string;
+    fileKey: string;
+    fileName: string;
+  }[]
 }
 
 export interface ITicketList {

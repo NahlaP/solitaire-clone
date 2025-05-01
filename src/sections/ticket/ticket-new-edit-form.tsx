@@ -68,6 +68,11 @@ export default function TicketNewEditForm({
   const [comment, setComment] = useState<string | null>(null);
   const [isClosed, setIsClosed] = useState(false);
   const [attachments, setAttachments] = useState<File[]>([]);
+  const [existingFiles, setExistingFiles] = useState<{
+    fileName: string;
+    fileKey: string;
+    downloadUrl: string;
+  }[]>([]);
 
   const {
     watch,
@@ -127,7 +132,7 @@ export default function TicketNewEditForm({
       awsAxios(`/tickets/${encodeURIComponent(currentTicket)}`)
         .then((response) => {
           const ticketData = response.data as ITicketMain;
-
+          console.log(ticketData);
           if ("error" in ticketData) { 
             throw null;
           } else {
@@ -139,6 +144,10 @@ export default function TicketNewEditForm({
               subCategory: ticketData.subCategory,
             });
 
+            if (ticketData.uploads.length > 0 ) {
+              setExistingFiles(ticketData.uploads);
+            }
+
             setIsClosed(ticketData.status === 'Closed');
 
             setComment(ticketData.resolution || null);
@@ -147,6 +156,7 @@ export default function TicketNewEditForm({
 
         })
         .catch((error) => {
+          console.error('Error fetching ticket data', error);
           toast.error('Error fetching ticket data');
         })
     } else {
@@ -312,22 +322,43 @@ export default function TicketNewEditForm({
                 readOnly={readOnly || isSMT}
               />
             </Stack>
-            <Stack spacing={1.5}>
-              <Typography variant="subtitle2">Attachment</Typography>
-              <Input
-                name='attachment'
-                type='file'
-                inputProps={{ accept: 'image/*' }}
-                disabled={readOnly || isSMT}
-                onChange={(e) => {
-                  const files = (e.target as HTMLInputElement).files;
-                  if (files) {
-                    const fileArray = Array.from(files);
-                    setAttachments(fileArray);
-                  }
-                }}
-              />
-            </Stack>
+            {!currentTicket && (
+              <Stack spacing={1.5}>
+                <Typography variant="subtitle2">Attachment</Typography>
+                <Input
+                  name='attachment'
+                  type='file'
+                  inputProps={{ accept: 'image/*' }}
+                  disabled={readOnly || isSMT}
+                  onChange={(e) => {
+                    const files = (e.target as HTMLInputElement).files;
+                    if (files) {
+                      const fileArray = Array.from(files);
+                      setAttachments(fileArray);
+                    }
+                  }}
+                />
+              </Stack>
+            )}
+            {(currentTicket && !!existingFiles.length ) && (
+              <Stack spacing={1.5}>
+                <Typography variant="subtitle2">Attachments</Typography>
+                {existingFiles.map((file) => (
+                  <Box key={file.fileKey} sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <Typography variant="body2">{file.fileName}</Typography>
+                    <Button
+                      component="a"
+                      href={file.downloadUrl}
+                      download={file.fileName}
+                      variant="outlined"
+                      size="small"
+                    >
+                      Download
+                    </Button>
+                  </Box>
+                ))}
+              </Stack>
+            )}
             {
               comment && (
                 <Stack spacing={1.5}>

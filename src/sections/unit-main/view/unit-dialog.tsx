@@ -7,6 +7,7 @@ import awsAxios from 'src/utils/aws-axios';
 import { IUnit, UNITAPI } from 'src/types/official/unit';
 import { useUserStore } from 'src/store/useUserStore';
 import { getUserDetails } from './unit-functions';
+import { useAuthContext } from 'src/auth/hooks';
 
 interface Unit {
   id: string;
@@ -42,6 +43,7 @@ export default function UnitDialog({ open, editMode, currentUnit, onClose, onSav
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false);
   const { user } = useUserStore();
+  const { user:sessionUser } = useAuthContext();
 
   useEffect(() => {
     setErrors({});
@@ -145,6 +147,11 @@ export default function UnitDialog({ open, editMode, currentUnit, onClose, onSav
         const { data } = await awsAxios.post(UNITAPI, {
           ...result.data,
           ...userFields,
+          categoryId: "CATEGORY#1744732096974-m3uq5za3",
+          subCategoryId: "CATEGORY#1744732208453-u4i0xfz1",
+          categoryName: "Retail",
+          subCategoryName: "F&B",
+          userId: sessionUser?.userId,
         });
 
 

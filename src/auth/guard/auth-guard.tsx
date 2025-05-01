@@ -40,7 +40,6 @@ export function AuthGuard({ children }: Props) {
 
   // REdirect to client setup if user is CAR and is inital setup
   useEffect(() => {
-    console.log("ZIS USER", user);
     if (user && user.role === 'CAR' && user?.isSetup) {
       router.replace("/setup/client")
     }
