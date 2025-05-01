@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useAuthContext } from "src/auth/hooks";
 import { Scrollbar } from "src/components/scrollbar";
+import { IUnitForm } from "src/types/official/unit";
 import awsAxios from "src/utils/aws-axios";
 
 const UNITS = [
@@ -37,7 +38,7 @@ interface UnitType {
 export default function UnitList() {
   const router = useRouter();
   const [initialList, setInitialList] = useState<UnitType[]>([]);
-  const [list, setList] = useState<Omit<UnitType, "id">[]>(UNITS);
+  const [list, setList] = useState<UnitType[]>([]);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [filter, setFilter] = useState({ unit: '', shop: '' });
   const [sortOrder, setSortOrder] = useState<'alphabetical' | 'reverse'>('alphabetical');
@@ -48,7 +49,14 @@ export default function UnitList() {
     try {
       if (user?.role === "SMT") {
         const { data } = await awsAxios.get("/forms/units");
-        console.log(data);
+
+        const response = data as IUnitForm[];
+
+        setList(response.map((item) => ({
+          id: item.PK,
+          unit: item.unitNumber,
+          shop: item.shopName
+        })));
       }
     } catch (error) {
       toast.error("Error fetching unit list");
@@ -167,7 +175,7 @@ export default function UnitList() {
                 display: 'flex',
                 cursor: 'pointer'
               }}
-              onClick={() => router.push("/unit/128371293")}
+              onClick={() => router.push(`/unit/${encodeURIComponent(item.id)}`)}
             >
               <Link color='inherit' sx={{ cursor: 'pointer', pr: 1, fontSize: "14px", textTransform: "uppercase" }}>
                 {item.shop} ({item.unit})

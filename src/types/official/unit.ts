@@ -43,6 +43,20 @@ export interface IUnitForm {
   userId: string; // e.g., "USER#admin@example.com"
 }
 
+export interface IUnitForm {
+  estimatedTradeDate: string; // e.g., "2025-06-15T00:00:00.000Z"
+  GSIUnitsPK: string; // e.g., "UNITS"
+  companyName: string; // e.g., "Test Company"
+  unitNumber: string; // e.g., "A101"
+  SK: string; // e.g., "FORM#1#VERSION#1"
+  zone: string; // e.g., "North Wing"
+  GSIUnitsSK: string; // e.g., "1"
+  PK: string; // e.g., "UNIT#1746013895587-wpn653py"
+  shopName: string; // e.g., ""
+  parentCompanyName: string; // e.g., "Parent Company"
+  floor: string; // e.g., "1st Floor"
+}
+
 export function extractUnitData(input: string) {
   const parts = input.split('#');
 

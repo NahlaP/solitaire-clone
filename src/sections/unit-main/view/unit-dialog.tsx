@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import awsAxios from 'src/utils/aws-axios';
 import { IUnit, UNITAPI } from 'src/types/official/unit';
 import { useUserStore } from 'src/store/useUserStore';
+import { getUserDetails } from './unit-functions';
 
 interface Unit {
   id: string;
@@ -94,8 +95,57 @@ export default function UnitDialog({ open, editMode, currentUnit, onClose, onSav
         return;
       }
 
+      // check user data to put in the request
+      let userFields:Record<string, string> = {};
+
+      // FETCH USERS Credentials if a designer is selected
+      if (localUnit.designerId) {
+
+        const designerData = await getUserDetails(localUnit.designerId);
+
+        userFields = {
+          ...userFields,
+          designerFirstName: designerData.firstName,
+          designerLastName: designerData.lastName,
+          designerEmail: designerData.email,
+          designerInitials: designerData.initials,
+          designerContact: designerData.contact,
+        }
+
+      }
+
+      // FETCH USERS Credentials if a mep is selected
+      if (localUnit.mepId) {
+        const mepData = await getUserDetails(localUnit.mepId);
+        userFields = {
+          ...userFields,
+          mepFirstName: mepData.firstName,
+          mepLastName: mepData.lastName,
+          mepEmail: mepData.email,
+          mepInitials: mepData.initials,
+          mepContact: mepData.contact,
+        }
+      }
+      
+      // FETCH USERS Credentials if a delivery is selected
+      if (localUnit.deliveryId) {
+        const deliveryData = await getUserDetails(localUnit.deliveryId);
+        userFields = {
+          ...userFields,
+          deliveryFirstName: deliveryData.firstName,
+          deliveryLastName: deliveryData.lastName,
+          deliveryEmail: deliveryData.email,
+          deliveryInitials: deliveryData.initials,
+          deliveryContact: deliveryData.contact,
+        }
+      }
+
       if (result.success && !editMode) {
-        const { data } = await awsAxios.post(UNITAPI, result.data);
+
+        const { data } = await awsAxios.post(UNITAPI, {
+          ...result.data,
+          ...userFields,
+        });
 
 
         if ("error" in data) {
@@ -113,7 +163,10 @@ export default function UnitDialog({ open, editMode, currentUnit, onClose, onSav
       }
 
       if (result.success && editMode) {
-        const { data } = await awsAxios.put(`${UNITAPI}/${encodeURIComponent(currentUnit || "")}`, result.data);
+        const { data } = await awsAxios.put(`${UNITAPI}/${encodeURIComponent(currentUnit || "")}`, {
+          ...result.data,
+          ...userFields,
+        });
 
         if ("error" in data) {
           toast.error(data.error);
