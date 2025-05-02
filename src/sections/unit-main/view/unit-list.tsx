@@ -73,7 +73,7 @@ export default function UnitList() {
         toast.success('Unit deleted successfully');
       }
     } catch (err) {
-      console.log("THIS BE",err);
+      console.log("ERROR",err);
       toast.error('Error deleting units');
     } finally {
       setSelectedRowIds([]);

@@ -60,13 +60,15 @@ export default function UnitDialog({ open, editMode, currentUnit, onClose, onSav
         try {
           const { data } = await awsAxios.get(`${UNITAPI}/${encodeURIComponent(currentUnit)}`);
           const unitData = data[0] as IUnit;
-
           setLocalUnit({
             id: unitData.PK,
             unitNumber: unitData.unitNumber,
             floor: unitData.floor,
             zone: unitData.zone,
             area: unitData.area,
+            designerId: unitData.designerId,
+            mepId: unitData.mepId,
+            deliveryId: unitData.deliveryId,
           });
         } catch (error) {
           console.error('Error fetching unit details', error);
@@ -147,10 +149,6 @@ export default function UnitDialog({ open, editMode, currentUnit, onClose, onSav
         const { data } = await awsAxios.post(UNITAPI, {
           ...result.data,
           ...userFields,
-          categoryId: "CATEGORY#1744732096974-m3uq5za3",
-          subCategoryId: "CATEGORY#1744732208453-u4i0xfz1",
-          categoryName: "Retail",
-          subCategoryName: "F&B",
           userId: sessionUser?.userId,
         });
 
@@ -173,6 +171,7 @@ export default function UnitDialog({ open, editMode, currentUnit, onClose, onSav
         const { data } = await awsAxios.put(`${UNITAPI}/${encodeURIComponent(currentUnit || "")}`, {
           ...result.data,
           ...userFields,
+          userId: sessionUser?.userId,
         });
 
         if ("error" in data) {

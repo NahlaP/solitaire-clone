@@ -26,11 +26,18 @@ export interface IUser {
 }
 
 export interface IUserList {
-  GSI1PK: string;
-  SK: string;
-  isDeleted: boolean;
-  PK: string;
-  GSI1SK: string;
+  role: IRoles; // e.g., "SMT"
+  lastName: string; // e.g., "Timbol"
+  "GSI-Admin-Users-PK": string; // e.g., "USER"
+  contact: string; // e.g., "12033"
+  SK: string; // e.g., "META"
+  isDeleted: boolean; // e.g., false
+  address: string; // e.g., "Breeze TH 29"
+  email: string; // e.g., "ttimbol08@gmail.com"
+  PK: string; // e.g., "USER#70bc19dc-a0f1-705c-f62e-2fbc24822b3f"
+  firstName: string; // e.g., "Timothy"
+  initials: string; // e.g., "TT"
+  "GSI-Admin-Users-SK": string; // e.g., "EMAIL#ttimbol08@gmail.com"
 }
 
 // export function extractUserInfo(item: string) {

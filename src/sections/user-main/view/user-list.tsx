@@ -47,10 +47,10 @@ export default function UserList() {
           setUsers(() =>
             response.map((item) => ({
               id: item.PK,
-              firstName: item.GSI1SK.split('#')[1],
-              lastName: item.GSI1SK.split('#')[2],
-              email: item.GSI1SK.split('#')[3],
-              role: item.GSI1SK.split('#')[0] as User['role'],
+              firstName: item.firstName,
+              lastName: item.lastName,
+              email: item.email,
+              role: item.role as User['role'],
             }))
           );
         }
