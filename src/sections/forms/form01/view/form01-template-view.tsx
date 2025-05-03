@@ -1,6 +1,6 @@
-"use client";
+'use client';
 import React from 'react';
-import { Box, Typography, Grid, Paper, Divider, Button } from '@mui/material';
+import { Box, CardHeader, Typography, Grid, Paper, Divider, Button, Stack } from '@mui/material';
 
 import { Logo } from 'src/components/logo';
 
@@ -18,7 +18,6 @@ export function Form01TemplateView() {
     zone: form01.unitDetails.zone,
     category: form01.unitDetails.category,
     subCategory: form01.unitDetails.subCategory,
-    areaComment: form01.fields.areaComment,
     parentCompany: form01.tenantDetails.parentCompany,
     retailerGroup: form01.tenantDetails.retailerGroup,
     companyCode: '',
@@ -33,7 +32,8 @@ export function Form01TemplateView() {
     leasingContactNumber2: form01.tenantDetails.leasingContactNumber2,
     leasingContactEmail2: form01.tenantDetails.leasingContactEmail2,
     officeAddress: form01.tenantDetails.officeAddress,
-    tenantContactsComments: '',
+    tenantContactsComments:
+      'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean gravida aliquet risus, sed aliquam turpis eleifend at. Pellentesque varius, risus dapibus dignissim fringilla, mi felis suscipit metus, ac ullamcorper dui sapien sed odio. Vivamus id cursus magna. Ut ut lectus ultricies tortor consequat pellentesque at eu ligula.',
     term: '',
     fitOutPeriod: 0,
     commencementDate: form01.fields.commencementDate,
@@ -50,7 +50,8 @@ export function Form01TemplateView() {
     conceptDesignComment: form01.fields.conceptDesignComment,
     detailedDesignDate: form01.fields.detailedDesignDate,
     detailedDesignComment: form01.fields.detailedDesignComment,
-    notes: '',
+    notes:
+      'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean gravida aliquet risus, sed aliquam turpis eleifend at. Pellentesque varius, risus dapibus dignissim fringilla, mi felis suscipit metus, ac ullamcorper dui sapien sed odio. Vivamus id cursus magna. Ut ut lectus ultricies tortor consequat pellentesque at eu ligula. Nulla tempus erat eget nunc feugiat, at egestas lorem mattis. Maecenas massa leo, interdum eu molestie id, pellentesque ut nisl. Pellentesque tempor metus vitae tellus efficitur placerat. Donec consequat, libero eu dapibus posuere, turpis erat ultrices ante, eget imperdiet leo nunc at mauris. Ut molestie eros quis felis lacinia, vel vulputate eros luctus. Mauris sodales vestibulum convallis.',
     leasingAdminName: form01.fields.leasingAdminName,
     approvedLeasingName: form01.fields.approvedLeasingName,
     dateIssued: form01.fields.dateIssued,
@@ -59,44 +60,37 @@ export function Form01TemplateView() {
   };
 
   const downloadPDF = async () => {
-    const element = document.getElementById('form01');
-    if (!element) {
-      toast.error('Unable to find the content to generate the PDF.');
+    const page1 = document.getElementById('page1');
+    const page2 = document.getElementById('page2');
+
+    if (!page1 || !page2) {
+      toast.error('Unable to find one or more sections to generate the PDF.');
       return;
     }
-  
+
     try {
-      const canvas = await html2canvas(element, { scale: 2 }); // Increase scale for better quality
-      const imgData = canvas.toDataURL('image/png');
-  
-      const pdf = new jsPDF('p', 'mm', 'a4'); // A4 size in portrait mode
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = pdf.internal.pageSize.getHeight();
-  
-      const imgWidth = canvas.width;
-      const imgHeight = canvas.height;
-  
-      // Calculate the height of the image in PDF units
-      const imgHeightInPDF = (imgHeight * pdfWidth) / imgWidth;
-  
-      let y = 0; // Vertical offset for each page
-  
-      while (y < imgHeightInPDF) {
-        pdf.addImage(
-          imgData,
-          'PNG',
-          0,
-          -y, // Offset the image to simulate scrolling
-          pdfWidth,
-          imgHeightInPDF
-        );
-  
-        y += pdfHeight; // Move to the next page
-        if (y < imgHeightInPDF) {
-          pdf.addPage(); // Add a new page if content overflows
-        }
-      }
-  
+      const pdf = new jsPDF('p', 'mm', 'a4');
+
+      const renderPageToPDF = async (element: HTMLElement, isFirstPage: boolean) => {
+        const canvas = await html2canvas(element, { scale: 2 });
+        const imgData = canvas.toDataURL('image/png');
+
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = pdf.internal.pageSize.getHeight();
+        const imgProps = {
+          width: canvas.width,
+          height: canvas.height,
+        };
+        const imgHeightInPDF = (imgProps.height * pdfWidth) / imgProps.width;
+
+        if (!isFirstPage) pdf.addPage();
+
+        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, imgHeightInPDF);
+      };
+
+      await renderPageToPDF(page1, true);
+      await renderPageToPDF(page2, false);
+
       pdf.save('download.pdf');
       toast.success('PDF downloaded successfully!');
     } catch (error) {
@@ -105,26 +99,19 @@ export function Form01TemplateView() {
     }
   };
 
-  return (
-    <>
-    <Box p={4}  id="form01">
-      <Paper variant="outlined" sx={{ mt: 3, p: 3 }}>
-        <Logo sx={{ width: 350, height: 60, mb: 5 }} />
-        <Typography variant="h4" fontWeight="bold" gutterBottom align="center">
-          FORM 01 - PROPOSAL TO LEASE FORM
-        </Typography>
+  const renderFormTitle = (
+    <Typography variant="h4" fontWeight="bold" gutterBottom align="center">
+      FORM 01 - PROPOSAL TO LEASE FORM
+    </Typography>
+  );
 
-        <Divider sx={{ mb: 5 }} />
+  const renderLease = (
+    <Paper variant="outlined">
+      <CardHeader title="TENANCY LOCATION" subheader="Development and Unit Information" />
 
-        <Typography variant="h6" fontWeight="bold">
-          TENANCY LOCATION
-        </Typography>
-        <Typography variant="body2" color="text.secondary" gutterBottom>
-          Development and Unit Information
-        </Typography>
+      <Divider sx={{ mt: 2 }} />
 
-        <Divider sx={{ mb: 2, borderStyle: 'dashed' }} />
-
+      <Stack spacing={3} sx={{ p: 3 }}>
         <Grid item xs={12} sm={6} sx={{ mb: 2 }}>
           <Typography fontWeight="bold">Development</Typography>
           <Typography>{formData.development}</Typography>
@@ -161,23 +148,17 @@ export function Form01TemplateView() {
             <Typography>{formData.subCategory}</Typography>
           </Grid>
         </Grid>
+      </Stack>
+    </Paper>
+  );
 
-        <Grid item xs={12} sx={{ mt: 2 }}>
-          <Typography fontWeight="bold">Area / Comment</Typography>
-          <Typography>{formData.areaComment}</Typography>
-        </Grid>
+  const renderContactDetails = (
+    <Paper variant="outlined">
+      <CardHeader title="TENANT CONTACT DETAILS" subheader="Leasing and Tenant Contact Details" />
 
-        <Divider sx={{ mt: 2, mb: 5 }} />
+      <Divider sx={{ mt: 2 }} />
 
-        <Typography variant="h6" fontWeight="bold">
-          TENANT CONTACT DETAILS
-        </Typography>
-        <Typography variant="body2" color="text.secondary" gutterBottom>
-          Leasing and Tenant Contact Details
-        </Typography>
-
-        <Divider sx={{ mb: 2, borderStyle: 'dashed' }} />
-
+      <Stack spacing={3} sx={{ p: 3 }}>
         <Grid item xs={12} sm={6} sx={{ mb: 2 }}>
           <Typography fontWeight="bold">Parent Company/ Group</Typography>
           <Typography>{formData.parentCompany}</Typography>
@@ -249,20 +230,22 @@ export function Form01TemplateView() {
           <Typography fontWeight="bold" sx={{ mt: 2 }}>
             Comments
           </Typography>
-          <Typography>{formData.tenantContactsComments}</Typography>
+          <Typography sx={{ textAlign: 'justify' }}>{formData.tenantContactsComments}</Typography>
         </Grid>
+      </Stack>
+    </Paper>
+  );
 
-        <Divider sx={{ mt: 2, mb: 5 }} />
+  const renderKeyDates = (
+    <Paper variant="outlined">
+      <CardHeader
+        title="KEY DATES AS PER OFFER LETTER"
+        subheader="Design, Handover and Fit Out Dates"
+      />
 
-        <Typography variant="h6" fontWeight="bold">
-          KEY DATES AS PER OFFER LETTER
-        </Typography>
-        <Typography variant="body2" color="text.secondary" gutterBottom>
-          Design, Handover and Fit Out Dates
-        </Typography>
+      <Divider sx={{ mt: 2 }} />
 
-        <Divider sx={{ mb: 2, borderStyle: 'dashed' }} />
-
+      <Stack spacing={3} sx={{ p: 3 }}>
         <Grid container spacing={2}>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Term</Typography>
@@ -329,36 +312,32 @@ export function Form01TemplateView() {
             <Typography>{formData.detailedDesignComment}</Typography>
           </Grid>
         </Grid>
+      </Stack>
+    </Paper>
+  );
 
-        <Divider sx={{ mt: 2, mb: 5 }} />
+  const renderNotes = (
+    <Paper variant="outlined">
+      <CardHeader title="NOTES" subheader="Lessee Terms and Conditions" />
 
-        <Typography variant="h6" fontWeight="bold">
-          NOTES
-        </Typography>
-        <Typography variant="body2" color="text.secondary" gutterBottom>
-          Lessee Terms and Conditions
-        </Typography>
+      <Divider sx={{ mt: 2 }} />
 
-        <Divider sx={{ mb: 2, borderStyle: 'dashed' }} />
+      <Stack spacing={3} sx={{ p: 3 }}>
+        <Typography sx={{ textAlign: 'justify' }}>{formData.notes}</Typography>
+      </Stack>
+    </Paper>
+  );
 
-        <Grid container spacing={2}>
-          <Grid item xs={12} sm={6}>
-            <Typography fontWeight="bold">Notes</Typography>
-            <Typography>{formData.notes}</Typography>
-          </Grid>
-        </Grid>
+  const renderNotifToReleaseUnitDrawings = (
+    <Paper variant="outlined">
+      <CardHeader
+        title="NOTIFICATION TO RELEASE UNIT DRAWINGS"
+        subheader="Leasing Admin, Approved Leasing"
+      />
 
-        <Divider sx={{ mt: 2, mb: 5 }} />
+      <Divider sx={{ mt: 2 }} />
 
-        <Typography variant="h6" fontWeight="bold">
-          NOTIFICATION TO RELEASE UNIT DRAWINGS
-        </Typography>
-        <Typography variant="body2" color="text.secondary" gutterBottom>
-          Leasing Admin, Approved Leasing
-        </Typography>
-
-        <Divider sx={{ mb: 2, borderStyle: 'dashed' }} />
-
+      <Stack spacing={3} sx={{ p: 3 }}>
         <Grid container spacing={2}>
           <Grid item xs={12} sm={4}>
             <Typography fontWeight="bold" sx={{ mb: 10 }}>
@@ -377,18 +356,20 @@ export function Form01TemplateView() {
             <Typography>{formData.dateIssued}</Typography>
           </Grid>
         </Grid>
+      </Stack>
+    </Paper>
+  );
 
-        <Divider sx={{ mt: 2, mb: 5 }} />
+  const renderNotifToProceedWithKickoff = (
+    <Paper variant="outlined">
+      <CardHeader
+        title="NOTIFICATION TO PROCEED WITH KICK OFF"
+        subheader="Tenant Coordination Team"
+      />
 
-        <Typography variant="h6" fontWeight="bold">
-          NOTIFICATION TO PROCEED WITH KICK OFF
-        </Typography>
-        <Typography variant="body2" color="text.secondary" gutterBottom>
-          Tenant Coordination Team
-        </Typography>
+      <Divider sx={{ mt: 2 }} />
 
-        <Divider sx={{ mb: 2, borderStyle: 'dashed' }} />
-
+      <Stack spacing={3} sx={{ p: 3 }}>
         <Grid container spacing={2}>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold" sx={{ mb: 10 }}>
@@ -401,23 +382,52 @@ export function Form01TemplateView() {
             <Typography>{formData.dateContacted}</Typography>
           </Grid>
         </Grid>
-      </Paper>
-    </Box>
-    <Button
-      variant="contained"
-      size="large"
-      color="primary"
-      fullWidth={false}
-      sx={{
-        position: 'fixed',
-        bottom: 20,
-        right: 20,
-        zIndex: 1000,
-      }}
-      onClick={downloadPDF}
-    >
-      Download PDF
-    </Button>
+      </Stack>
+    </Paper>
+  );
+
+  return (
+    <>
+      {/* Page 1 */}
+      <Box p={4} id="page1">
+        <Paper variant="outlined" sx={{ mt: 3, p: 3 }}>
+          <Stack spacing={{ xs: 3, md: 5 }}>
+            <Logo sx={{ width: 350, height: 60, mb: 5 }} disableLink />
+            {renderFormTitle}
+            {renderLease}
+            {renderContactDetails}
+            {renderKeyDates}
+          </Stack>
+        </Paper>
+      </Box>
+
+      {/* Page 2 */}
+      <Box p={4} id="page2">
+        <Paper variant="outlined" sx={{ mt: 3, p: 3 }}>
+          <Stack spacing={{ xs: 3, md: 5 }}>
+            <Logo sx={{ width: 350, height: 60, mb: 5 }} disableLink />
+            {renderNotes}
+            {renderNotifToReleaseUnitDrawings}
+            {renderNotifToProceedWithKickoff}
+          </Stack>
+        </Paper>
+      </Box>
+
+      <Button
+        variant="contained"
+        size="large"
+        color="primary"
+        fullWidth={false}
+        sx={{
+          position: 'fixed',
+          bottom: 20,
+          right: 20,
+          zIndex: 1000,
+        }}
+        onClick={downloadPDF}
+      >
+        Download PDF
+      </Button>
     </>
   );
 }
