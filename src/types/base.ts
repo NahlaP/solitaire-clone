@@ -5,17 +5,18 @@ export interface IBaseForm {
   formId: number; // e.g., 5
   unitNumber: string; // e.g., "GF-01"
   shopName: string; // e.g., "Coffee Shop"
+  zone: string; // e.g., "Zone A"
   floor: string; // e.g., "Ground Floor"
-  deliveryId: string; // e.g., "USER#123"
-  deliveryFirstName: string; // e.g., "John"
-  deliveryLastName: string; // e.g., "Delivery"
-  deliveryInitials: string; // e.g., "JD"
-  deliveryEmail: string; // e.g., "john@example.com"
-  designerId: string; // e.g., "USER#456"
-  designerFirstName: string; // e.g., "Jane"
-  designerLastName: string; // e.g., "Designer"
-  designerInitials: string; // e.g., "JD"
-  designerEmail: string; // e.g., "jane@example.com"
+  deliveryId?: string; // e.g., "USER#123" (optional)
+  deliveryFirstName?: string; // e.g., "John" (optional)
+  deliveryLastName?: string; // e.g., "Delivery" (optional)
+  deliveryInitials?: string; // e.g., "JD" (optional)
+  deliveryEmail?: string; // e.g., "john@example.com" (optional)
+  designerId?: string; // e.g., "USER#456" (optional)
+  designerFirstName?: string; // e.g., "Jane" (optional)
+  designerLastName?: string; // e.g., "Designer" (optional)
+  designerInitials?: string; // e.g., "JD" (optional)
+  designerEmail?: string; // e.g., "jane@example.com" (optional)
   tarId?: string; // e.g., "USER#789" (optional)
   tarFirstName?: string; // e.g., "Tom" (optional)
   tarLastName?: string; // e.g., "Client" (optional)
@@ -40,16 +41,16 @@ export const BaseFormSchema = z.object({
   unitNumber: z.string().min(1, "Unit Number is required"), // Must be a non-empty string
   shopName: z.string().min(1, "Shop Name is required"), // Must be a non-empty string
   floor: z.string().min(1, "Floor is required"), // Must be a non-empty string
-  deliveryId: z.string().min(1, "Delivery ID is required"), // Must be a non-empty string
-  deliveryFirstName: z.string().min(1, "Delivery First Name is required"), // Must be a non-empty string
-  deliveryLastName: z.string().min(1, "Delivery Last Name is required"), // Must be a non-empty string
-  deliveryInitials: z.string().min(1, "Delivery Initials are required"), // Must be a non-empty string
-  deliveryEmail: z.string().email("Delivery Email must be a valid email"), // Must be a valid email
-  designerId: z.string().min(1, "Designer ID is required"), // Must be a non-empty string
-  designerFirstName: z.string().min(1, "Designer First Name is required"), // Must be a non-empty string
-  designerLastName: z.string().min(1, "Designer Last Name is required"), // Must be a non-empty string
-  designerInitials: z.string().min(1, "Designer Initials are required"), // Must be a non-empty string
-  designerEmail: z.string().email("Designer Email must be a valid email"), // Must be a valid email
+  deliveryId: z.string().optional(), // Optional string
+  deliveryFirstName: z.string().optional(), // Optional string
+  deliveryLastName: z.string().optional(), // Optional string
+  deliveryInitials: z.string().optional(), // Optional string
+  deliveryEmail: z.string().email("Delivery Email must be a valid email").optional(), // Optional valid email
+  designerId: z.string().optional(), // Optional string
+  designerFirstName: z.string().optional(), // Optional string
+  designerLastName: z.string().optional(), // Optional string
+  designerInitials: z.string().optional(), // Optional string
+  designerEmail: z.string().email("Designer Email must be a valid email").optional(), // Optional valid email
   tarId: z.string().optional(), // Optional string
   tarFirstName: z.string().optional(), // Optional string
   tarLastName: z.string().optional(), // Optional string

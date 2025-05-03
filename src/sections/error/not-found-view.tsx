@@ -8,38 +8,50 @@ import Typography from '@mui/material/Typography';
 
 import { RouterLink } from 'src/routes/components';
 
-import { SimpleLayout } from 'src/layouts/simple';
+import { Main, SimpleLayout } from 'src/layouts/simple';
 import { PageNotFoundIllustration } from 'src/assets/illustrations';
 
 import { varBounce, MotionContainer } from 'src/components/animate';
+import { DashboardContent } from 'src/layouts/dashboard';
+import { Stack } from '@mui/material';
 
 // ----------------------------------------------------------------------
 
-export function NotFoundView() {
-  return (
-    <SimpleLayout content={{ compact: true }}>
-      <Container component={MotionContainer}>
-        <m.div variants={varBounce().in}>
-          <Typography variant="h3" sx={{ mb: 2 }}>
-            Sorry, page not found!
-          </Typography>
-        </m.div>
+interface NotFoundViewProps {
+  hideLayout?: boolean; // Optional prop to hide the layout
+}
 
-        <m.div variants={varBounce().in}>
-          <Typography sx={{ color: 'text.secondary' }}>
-            Sorry, we couldn’t find the page you’re looking for. Perhaps you’ve mistyped the URL? Be
-            sure to check your spelling.
-          </Typography>
-        </m.div>
+export function NotFoundView({ hideLayout = false }: NotFoundViewProps) {
+  const content = (
+    <Container component={MotionContainer}>
+      <m.div variants={varBounce().in}>
+        <Typography variant="h3" sx={{ mb: 2 }}>
+          Sorry, page not found!
+        </Typography>
+      </m.div>
 
-        <m.div variants={varBounce().in}>
-          <PageNotFoundIllustration sx={{ my: { xs: 5, sm: 10 } }} />
-        </m.div>
+      <m.div variants={varBounce().in}>
+        <Typography sx={{ color: 'text.secondary' }}>
+          Sorry, we couldn’t find the page you’re looking for. Perhaps you’ve mistyped the URL? Be
+          sure to check your spelling.
+        </Typography>
+      </m.div>
 
-        <Button component={RouterLink} href="/" size="large" variant="contained">
-          Go to home
-        </Button>
-      </Container>
-    </SimpleLayout>
+      <m.div variants={varBounce().in}>
+        <PageNotFoundIllustration sx={{ my: { xs: 5, sm: 10 } }} />
+      </m.div>
+
+      <Button component={RouterLink} href="/" size="large" variant="contained">
+        Go to home
+      </Button>
+    </Container>
   );
+
+  return hideLayout ? (
+    <DashboardContent>
+      <Main>
+        {content}
+      </Main>
+    </DashboardContent>
+  ) : <SimpleLayout content={{ compact: true }}>{content}</SimpleLayout>;
 }

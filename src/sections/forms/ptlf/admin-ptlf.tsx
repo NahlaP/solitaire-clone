@@ -39,6 +39,8 @@ import UserDialog from 'src/sections/user-main/view/user-dialog';
 import { form } from 'src/theme/core/components/form';
 import { useAuthContext } from 'src/auth/hooks';
 import { dA } from '@fullcalendar/core/internal-common';
+import { useUserStore } from 'src/store/useUserStore';
+import { getUserDetails } from 'src/sections/unit-main/view/unit-functions';
 
 export default function AdminPtlf() {
   const router = useRouter();
@@ -54,33 +56,7 @@ export default function AdminPtlf() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [companies, setCompanies] = useState<Company[]>([]);
   const [users, setUsers] = useState<User[]>([]);
-  const [userModal, setUserModal] = useState(false);
-
-  const fetchUsers = async () => {
-    try {
-      const { data } = await awsAxios.get('/users');
-      const response = data as IUserList[];
-
-      if (Array.isArray(response) && response.length > 0) {
-        setUsers(() =>
-          response.map((item) => ({
-            id: item.PK,
-            firstName: item.GSI1SK.split('#')[1],
-            lastName: item.GSI1SK.split('#')[2],
-            email: item.GSI1SK.split('#')[3],
-            role: item.GSI1SK.split('#')[0] as User['role'],
-          }))
-        );
-      }
-    } catch (err) {
-      toast.error('Error fetching users');
-    }
-  };
-
-  // fetch user list
-  useEffect(() => {
-    fetchUsers();
-  }, []);
+  const { user: userList } = useUserStore();
 
   // Fetch unit list
   useEffect(() => {
@@ -90,16 +66,14 @@ export default function AdminPtlf() {
 
         const response = data as IUnitList[];
 
-
         if (Array.isArray(response) && response.length > 0) {
           setUnits(() =>
             response.map((item) => ({
               id: item.PK,
-              unitNumber: item.GSI1SK.split('#')[1],
-              floor: item.GSI1SK.split('#')[3],
-              zone: item.GSI1SK.split('#')[5],
-              area: 0, // Placeholder, replace with actual area if available
-              categoryName: "", // Placeholder, replace with actual category name if available
+              unitNumber: item.unitNumber,
+              floor: item.floor,
+              zone: item.zone,
+              area: item.area, // Placeholder, replace with actual area if available
             }))
           );
         }
@@ -213,6 +187,16 @@ export default function AdminPtlf() {
                 ...prevValues,
                 unitNumber: response.unitNumber,
                 floor: response.floor,
+                designerId: response.designerId,
+                designerFirstName: response.designerFirstName,
+                designerLastName: response.designerLastName,
+                designerInitials: response.designerInitials,
+                designerEmail: response.designerEmail,
+                deliveryId: response.deliveryId,
+                deliveryFirstName: response.deliveryFirstName,
+                deliveryLastName: response.deliveryLastName,
+                deliveryInitials: response.deliveryInitials,
+                deliveryEmail: response.deliveryEmail,
                 unitDetails: {
                   ...prevValues.unitDetails,
                   unitNumber: response.unitNumber,
@@ -298,52 +282,69 @@ export default function AdminPtlf() {
     }
   }, [values?.parentCompanyId]);
 
-  // set tar delivery fields
-  useEffect(() => {
-    const deliveryId = values?.deliveryId;
+  // // set tar delivery fields
+  // useEffect(() => {
+  //   const deliveryId = values?.deliveryId;
 
-    if (deliveryId) {
-      const selectedDelivery = users.find((user) => user.id === deliveryId);
+  //   if (deliveryId) {
+  //     const selectedDelivery = users.find((user) => user.id === deliveryId);
 
-      if (selectedDelivery) {
-        reset((prevValues) => ({
-          ...prevValues,
-          deliveryId : selectedDelivery.id,
-          deliveryEmail : selectedDelivery.email,
-          deliveryFirstName : selectedDelivery.firstName,
-          deliveryLastName : selectedDelivery.lastName,
-          deliveryInitials : `${selectedDelivery.firstName.charAt(0)}${selectedDelivery.lastName.charAt(0)}`,
-        }));
-      }
-    }
-  }, [values?.deliveryId]);
+  //     if (selectedDelivery) {
+  //       reset((prevValues) => ({
+  //         ...prevValues,
+  //         deliveryId : selectedDelivery.id,
+  //         deliveryEmail : selectedDelivery.email,
+  //         deliveryFirstName : selectedDelivery.firstName,
+  //         deliveryLastName : selectedDelivery.lastName,
+  //         deliveryInitials : `${selectedDelivery.firstName.charAt(0)}${selectedDelivery.lastName.charAt(0)}`,
+  //       }));
+  //     }
+  //   }
+  // }, [values?.deliveryId]);
 
-  // set designer fields
-  useEffect(() => {
-    const designerId = values?.designerId;
-    if (designerId) {
-      const selectedDesigner = users.find((user) => user.id === designerId);
-      if (selectedDesigner) {
-        reset((prevValues) => ({
-          ...prevValues,
-          designerId: selectedDesigner.id,
-          designerEmail: selectedDesigner.email,
-          designerFirstName: selectedDesigner.firstName,
-          designerLastName: selectedDesigner.lastName,
-          designerInitials: `${selectedDesigner.firstName.charAt(0)}${selectedDesigner.lastName.charAt(0)}`,
-        }));
-      }
-    }
-  }, [values?.designerId]);
+  // // set designer fields
+  // useEffect(() => {
+  //   const designerId = values?.designerId;
+  //   if (designerId) {
+  //     const selectedDesigner = users.find((user) => user.id === designerId);
+  //     if (selectedDesigner) {
+  //       reset((prevValues) => ({
+  //         ...prevValues,
+  //         designerId: selectedDesigner.id,
+  //         designerEmail: selectedDesigner.email,
+  //         designerFirstName: selectedDesigner.firstName,
+  //         designerLastName: selectedDesigner.lastName,
+  //         designerInitials: `${selectedDesigner.firstName.charAt(0)}${selectedDesigner.lastName.charAt(0)}`,
+  //       }));
+  //     }
+  //   }
+  // }, [values?.designerId]);
 
   const onSubmit = handleSubmit(async (form) => {
+
+    const findCar = userList.find(user => user.role === "CAR");
+
+    if (!findCar) {
+      toast.error("No CAR found");
+      return;
+    }
+
     try {
-      console.log(form);
+      
+      const fetchCar = await getUserDetails(findCar.id);
+
       const { data } = await awsAxios.post(POSTPTLFAPI, {
         ...form,
         customFields: {},
-        // statusId: undefined,
+        carId: findCar.id,
+        carFirstName: findCar.firstName,
+        carLastName: findCar.lastName,
+        carInitials: `${findCar.firstName.charAt(0)}${findCar.lastName.charAt(0)}`,
+        carEmail: findCar.email,
+        carContact: fetchCar.contact,
       });
+
+      console.log("data", data);
 
       if ("error" in data) {
 
@@ -362,7 +363,7 @@ export default function AdminPtlf() {
       toast.error("Error submitting form");
     }
   }, (err) => {
-
+    console.log(err);
     toast.error("Missing form values.")
   });
 
@@ -439,7 +440,7 @@ export default function AdminPtlf() {
             label="Leasing Contact Person"
             placeholder='Select Leasing Contact Person'
           >
-            {users.map((user) => (
+            {userList.map((user) => (
               <MenuItem key={user.id} value={user.id}>
                 {user.firstName} {user.lastName}
               </MenuItem>
@@ -464,63 +465,6 @@ export default function AdminPtlf() {
 
         {/* <Field.Text name="tenantDetails.officeAddress" label="Office Address" multiline rows={4} /> */}
         <Field.Text name="tenantDetails.contactComments" label="Comments" multiline rows={4} />
-      </Stack>
-    </Card>
-  );
-
-  const renderAppointment = (
-    <Card>
-      <CardHeader
-        title="APPOINTMENT OF TENANT COORDINATION TEAM"
-        subheader="Tenant Coordination Team"
-        sx={{ mb: 3 }}
-      />
-      <Divider />
-      <Stack spacing={3} sx={{ p: 3 }}>
-        <Box
-          columnGap={2}
-          rowGap={3}
-          display="grid"
-          gridTemplateColumns={{
-            xs: 'repeat(1, 1fr)',
-            md: 'repeat(2, 1fr)',
-          }}
-        >
-          <Field.Select
-            name="designerId"
-            label="Designer"
-            placeholder='Select Designer'
-          >
-            {users.filter(user => user.role === "DESIGNER").map((user) => (
-              <MenuItem key={user.id} value={user.id}>
-                {user.firstName} {user.lastName}
-              </MenuItem>
-            ))}
-          </Field.Select>
-          <Field.Select
-            name="deliveryId"
-            label="Delivery"
-            placeholder='Select Delivery'
-          >
-            {users.filter(item => item.role === "DELIVERY").map((user) => (
-              <MenuItem key={user.id} value={user.id}>
-                {user.firstName} {user.lastName}
-              </MenuItem>
-            ))}
-          </Field.Select>
-        </Box>
-        <Button
-          color='primary'
-          variant="contained"
-          size='large'
-          type="button"
-          onClick={() => {
-            setUserModal(true);
-          }
-          }
-        >
-          Create New User
-        </Button>
       </Stack>
     </Card>
   );
@@ -658,7 +602,6 @@ export default function AdminPtlf() {
         <FormInformation isApproved={false} description='PROPOSAL TO LEASE FORM' edit unitList={units} categoryList={categories} />
         {renderContactDetails}
         {renderKeyDates}
-        {renderAppointment}
         {/* {renderNotes} */}
         {renderNotificationToReleaseUnitDrawings}
         {renderNotifyKickOff}
@@ -666,16 +609,6 @@ export default function AdminPtlf() {
       </Stack>
     </Form>
     </div>
-    <UserDialog
-      open={userModal}
-      onClose={() => setUserModal(false)}
-      onSave={() => {
-        fetchUsers();
-        setUserModal(false);
-      }}
-      editMode={false}
-      currentUser={null}
-    />
     </DashboardContent>
   );
 }

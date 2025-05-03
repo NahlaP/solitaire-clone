@@ -1,7 +1,10 @@
+import { fetchAuthSession } from 'aws-amplify/auth';
 import axios from 'axios';
 
+export const baseURL = 'https://bvrjroym3a.execute-api.eu-north-1.amazonaws.com/dev';
+
 const awsAxios = axios.create({
-  baseURL: 'https://bvrjroym3a.execute-api.eu-north-1.amazonaws.com/dev',
+  baseURL: baseURL,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -23,8 +26,9 @@ awsAxios.interceptors.request.use(
 
 // Replace this function with your actual logic to retrieve the JWT token
 async function getJwtToken(): Promise<string | null> {
+  const fetchSession = await fetchAuthSession();
   // Example: Retrieve token from localStorage or a secure storage
-  return localStorage.getItem('jwtToken');
+  return fetchSession.tokens?.accessToken?.toString() || null;
 }
 
 export default awsAxios;
