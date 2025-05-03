@@ -6,6 +6,8 @@ import { useAuthContext } from "src/auth/hooks";
 import awsAxios from "src/utils/aws-axios";
 import { IUserList, USERAPI } from "src/types/official/user";
 import { User } from "src/sections/user-main/view/user-list";
+import { useCategoryStore } from "./useCategories";
+import { useCompaniesStore } from "./useCompanies";
 
 const StateWrapper:React.FC<{
   children: React.ReactNode;
@@ -13,6 +15,8 @@ const StateWrapper:React.FC<{
 
   const { user } = useAuthContext();
   const { setUser } = useUserStore();
+  const { fetchCategories } = useCategoryStore();
+  const { fetchComapanies } = useCompaniesStore();
 
   const fetchUser = async () => {
     try {
@@ -42,6 +46,8 @@ const StateWrapper:React.FC<{
   useEffect(() => {
     if (user) {
       fetchUser();
+      fetchCategories();
+      fetchComapanies();0
     } else {
       setUser([]);
     }

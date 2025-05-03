@@ -24,7 +24,7 @@ const CompanySchema = z.object({
   isOrphan: z.boolean(),
 });
 
-interface Company {
+export interface Company {
   id: string;
   name: string;
   isParentCompany: boolean;
