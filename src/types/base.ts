@@ -50,22 +50,22 @@ export const BaseFormSchema = z.object({
   deliveryFirstName: z.string().optional(), // Optional string
   deliveryLastName: z.string().optional(), // Optional string
   deliveryInitials: z.string().optional(), // Optional string
-  deliveryEmail: z.string().email("Delivery Email must be a valid email").optional(), // Optional valid email
+  deliveryEmail: z.string().optional(), // Optional valid email
   designerId: z.string().optional(), // Optional string
   designerFirstName: z.string().optional(), // Optional string
   designerLastName: z.string().optional(), // Optional string
   designerInitials: z.string().optional(), // Optional string
-  designerEmail: z.string().email("Designer Email must be a valid email").optional(), // Optional valid email
+  designerEmail: z.string().optional(), // Optional valid email
   tarId: z.string().optional(), // Optional string
   tarFirstName: z.string().optional(), // Optional string
   tarLastName: z.string().optional(), // Optional string
   tarInitials: z.string().optional(), // Optional string
   tarEmail: z.string().optional(), // Optional valid email
-  carId: z.string().min(1, "Car ID is required"), // Must be a non-empty string
-  carFirstName: z.string().min(1, "Car First Name is required"), // Must be a non-empty string
-  carLastName: z.string().min(1, "Car Last Name is required"), // Must be a non-empty string
-  carEmail: z.string().email("Car Email must be a valid email").min(1, "Car Email is required"), // Must be a valid email
-  carContact: z.string().min(1, "Car Contact is required"), // Must be a non-empty string
+  carId: z.string().optional(), // Must be a non-empty string
+  carFirstName: z.string().optional(), // Must be a non-empty string
+  carLastName: z.string().optional(), // Must be a non-empty string
+  carEmail: z.string().optional(), // Must be a valid email
+  carContact: z.string().optional(), // Must be a non-empty string
   companyId: z.string().min(1, "Company ID is required"), // Must be a non-empty string
   companyName: z.string().min(1, "Company Name is required"), // Must be a non-empty string
   parentCompanyId: z.string().min(1, "Parent Company ID is required"), // Must be a non-empty string

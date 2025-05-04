@@ -37,7 +37,7 @@ export function Form02EditView({ unitId }: Props) {
         />
       </div>
       <div style={{ marginTop: '16px' }}>
-        <Form02NewEditForm unitId={unitId} currentForm02={FORM02DATA} />
+        <Form02NewEditForm unitId={unitId}  />
       </div>
     </DashboardContent>
   );

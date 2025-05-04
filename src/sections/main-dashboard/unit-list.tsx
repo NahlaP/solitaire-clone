@@ -47,7 +47,8 @@ export default function UnitList() {
   // on mounth fetch unit list depending on user role
   const fetchUnitList = async () => {
     try {
-      if (user?.role === "SMT") {
+      // TODO - test rest of the roles (DESIGNER, TAR, DELIVERY)
+      // if (user?.role === "SMT" || user?.role === "CAR") {
         const { data } = await awsAxios.get("/forms/units");
 
         const response = data as IUnitForm[];
@@ -57,7 +58,7 @@ export default function UnitList() {
           unit: item.unitNumber,
           shop: item.shopName
         })));
-      }
+      // }
     } catch (error) {
       toast.error("Error fetching unit list");
     }

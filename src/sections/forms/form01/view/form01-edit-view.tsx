@@ -10,10 +10,11 @@ import  Form01NewEditForm  from '../form01-new-edit-form';
 import { IForm01 } from 'src/types/forms/form01';
 import Chip from 'src/components/custom-chip/Chips';
 import useIsMobile from 'src/hooks/use-mobile';
+import { IPostPtlf } from 'src/types/ptlf';
 
 type Props = {
   unitId: string;
-  currentForm01?: IForm01 | undefined;
+  currentForm01?: IPostPtlf| undefined;
 }
 
 export function Form01EditView ({unitId, currentForm01}: Props){
@@ -35,7 +36,7 @@ export function Form01EditView ({unitId, currentForm01}: Props){
           { name: 'New Form 01' },
         ]}
         sx={{ mb: { xs: 3, md: 3 } }}
-        action={currentForm01?.recordStatus === "APPROVED" && <Chip />}
+        action={currentForm01?.statusId === 1 && <Chip />}
         />
       </div>
       <div style={{ marginTop: '16px' }}>

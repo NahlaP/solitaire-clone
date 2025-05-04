@@ -352,7 +352,7 @@ export default function AdminPtlf() {
 
       } else {
 
-        toast.success(data.message);
+        toast.success(`PTLF for ${form.shopName} created successfully`);
 
         router.push("/");
 

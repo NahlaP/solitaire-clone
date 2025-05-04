@@ -66,7 +66,7 @@ export function TicketListView() {
         </Card>
       ) : (
         <Card sx={{ p: 3 }}>
-          <TicketList currentUserRole={user?.role ? user?.role : "USER"} canCreateOverride/>
+          <TicketList currentUserRole={user?.role || "CAR"} canCreateOverride/>
         </Card>
       )}
     </DashboardContent>

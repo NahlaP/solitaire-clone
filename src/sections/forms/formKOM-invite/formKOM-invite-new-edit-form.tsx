@@ -45,83 +45,6 @@ import { useCategoryStore } from 'src/store/useCategories';
 import awsAxios from 'src/utils/aws-axios';
 import { POSTPTLFAPI } from 'src/types/ptlf';
 
-const INVITE_MOCK:IInviteModel[] = [
-  {
-    id: 1,
-    email: "tester@tester.com",
-    title: 'KOM Design',
-    meetingDetails: "",
-    date: new Date(),
-    status: 'Pending',
-  },
-  {
-    id: 2,
-    email: "john_doe@tester.com",
-    title: 'Material Fault',
-    meetingDetails: "",
-    date: new Date(),
-    status: 'Confirmed',
-  }
-];
-
-const columns: GridColDef[] = [
-  // {
-  //   field: 'photoReference',
-  //   headerName: 'Photo Reference',
-  //   flex: 1,
-  //   minWidth: 160,
-  //   filterable: false,
-  //   // renderCell: (params) => <RenderCellPhotoRef params={params} />,
-  // },
-  {
-    field: 'email',
-    headerName: 'Email',
-    flex: 1,
-    minWidth: 260,
-    filterable: false,
-    hideable: false,
-  },
-  {
-    field: 'title',
-    headerName: 'Title',
-    flex: 1,
-    minWidth: 260,
-    filterable: false,
-    hideable: false,
-  },
-  {
-    field: 'date',
-    headerName: 'Date',
-    flex: 1,
-    minWidth: 160,
-    filterable: true,
-    // renderCell: (params) => <RenderCellPhotoRef params={params} />,
-  },
-  {
-    field: 'status',
-    headerName: 'Status',
-    filterable: true,
-    // renderCell: (params) => <RenderCellStatus params={params} />,
-  },
-  {
-    field: 'actions',
-    type: 'actions',
-    disableColumnMenu: true,
-    sortable: false,
-    filterable: false,
-    align: 'right',
-    headerAlign: 'right',
-    getActions: () => [
-      <GridActionsCellItem label="View" showInMenu icon={<Iconify icon="solar:eye-bold" />} />,
-      <GridActionsCellItem label="Edit" showInMenu icon={<Iconify icon="solar:pen-bold" />} />,
-      <GridActionsCellItem
-        label="Delete"
-        showInMenu
-        icon={<Iconify icon="solar:trash-bin-trash-bold" />}
-      />,
-    ],
-  },
-];
 
 type Props = {
   currentFormMaterialSample?: IFormKOMInvite;
@@ -142,7 +65,7 @@ export default function FormKOMInviteNewEditForm({
     defaultValues: currentFormMaterialSample,
   });
 
-  const isApproved = typeof currentFormMaterialSample?.statusId === 'number' && currentFormMaterialSample.statusId >= 1;
+  const isApproved = currentFormMaterialSample?.statusId === 1;
 
   useEffect(() => {
     if (currentFormMaterialSample?.formFields.to) {
@@ -185,17 +108,10 @@ export default function FormKOMInviteNewEditForm({
     }
   }, [categories]);
 
-  useEffect(() => {
-    setValue('formFields.to', emails);
-  }, [emails])
-
-
   const router = useRouter();
 
   const savedDraft = handleSubmit(async ( data ) => {
     try {
-      console.log('saved draft', data);
-
       const { data:response } = await awsAxios.post(
         POSTPTLFAPI,
         {
@@ -207,6 +123,7 @@ export default function FormKOMInviteNewEditForm({
       if ("message" in response) {
         toast.error("Saved as draft");
       } else {
+        toast.success("Form saved now redirecting to edit page");
         router.replace(`/forms/formKOMInvite/${unitNo}/edit`)
       }
 
@@ -271,9 +188,9 @@ export default function FormKOMInviteNewEditForm({
       <CardHeader title="RECIPIENT DETAILS" sx={{ mb: 3 }} />
       <Divider />
       <Stack spacing={3} sx={{ p: 3 }}>
-        <EmailInput label='to:' value={emails} onChange={setEmails} />
-        <EmailInput label='cc:' value={cc} onChange={setCC} />
-        <EmailInput label='bcc:' value={bcc} onChange={setBCC} />
+        <EmailInput label='to:' value={emails} onChange={setEmails} disabled={isApproved}  />
+        <EmailInput label='cc:' value={cc} onChange={setCC} disabled={isApproved} />
+        <EmailInput label='bcc:' value={bcc} onChange={setBCC} disabled={isApproved} />
       </Stack>
     </Card>
   )
@@ -290,13 +207,15 @@ export default function FormKOMInviteNewEditForm({
           <Field.Text 
             name='formFields.meetingLink'
             label='Meeting Link'
+            disabled={isApproved}
           />
           <Field.MobileDateTimePicker
             name='formFields.meetingTime'
             label='Time'
+            disabled={isApproved}
           />
         </Stack>
-        <Field.Text name="formFields.message" label="Message" multiline rows={4} />
+        <Field.Text name="formFields.message" label="Message" multiline rows={4} disabled={isApproved} />
       </Stack>
     </Card>
   )
@@ -306,7 +225,7 @@ export default function FormKOMInviteNewEditForm({
       <CardHeader title="RECIPIENT DETAILS" sx={{ mb: 3 }} />
       <Divider />
       <Stack spacing={3} sx={{ p: 3 }}>
-        <Field.Text name="formFields.remarks" label="Comment" multiline rows={4} />
+        <Field.Text name="formFields.comment" label="Comment" multiline rows={4} disabled={isApproved} />
       </Stack>
     </Card>
   )
@@ -337,13 +256,8 @@ export default function FormKOMInviteNewEditForm({
   );
 
   return (
-    <Form methods={methods} onSubmit={onSubmit}>
+    <Form methods={methods} onSubmit={savedDraft}>
       <Stack direction="column" spacing={4}>
-        {/* <Card>
-          <CardHeader title="INVITE COMMENT" />
-          {renderUnitDetails}
-        </Card>
-        <Divider sx={{ borderStyle: 'dashed' }} /> */}
         {renderEmailHeader}
         {renderMeetingDetails}
         {renderComment}

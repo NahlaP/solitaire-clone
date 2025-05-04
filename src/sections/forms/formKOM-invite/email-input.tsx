@@ -7,9 +7,10 @@ interface EmailInputProps {
   label: string;
   value: string[];
   onChange: (emails: string[]) => void;
+  disabled?: boolean; // New disabled prop
 }
 
-const EmailInput: React.FC<EmailInputProps> = ({ label, value, onChange }) => {
+const EmailInput: React.FC<EmailInputProps> = ({ label, value, onChange, disabled = false }) => {
   const [inputValue, setInputValue] = useState<string>('');
 
   // Email validation function
@@ -19,7 +20,7 @@ const EmailInput: React.FC<EmailInputProps> = ({ label, value, onChange }) => {
   };
 
   const handleAddEmail = () => {
-    if (!inputValue) return;
+    if (!inputValue || disabled) return;
 
     if (!validateEmail(inputValue)) {
       toast.error('Invalid email format');
@@ -36,14 +37,17 @@ const EmailInput: React.FC<EmailInputProps> = ({ label, value, onChange }) => {
   };
 
   const handleDeleteEmail = (emailToDelete: string) => () => {
+    if (disabled) return;
     onChange(value.filter((email) => email !== emailToDelete));
   };
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (disabled) return;
     setInputValue(event.target.value);
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (disabled) return;
     if (event.key === 'Enter') {
       event.preventDefault();
       handleAddEmail();
@@ -61,11 +65,12 @@ const EmailInput: React.FC<EmailInputProps> = ({ label, value, onChange }) => {
         fullWidth
         InputProps={{
           endAdornment: (
-            <IconButton onClick={handleAddEmail}>
+            <IconButton onClick={handleAddEmail} disabled={disabled}>
               +
             </IconButton>
           ),
         }}
+        disabled={disabled} // Disable the input field
       />
       <Box sx={{ mt: 2, display: 'flex', flexWrap: 'wrap', gap: 1 }}>
         {value.map((email, index) => (
@@ -73,6 +78,7 @@ const EmailInput: React.FC<EmailInputProps> = ({ label, value, onChange }) => {
             key={index}
             label={email}
             onDelete={handleDeleteEmail(email)}
+            disabled={disabled} // Disable chip deletion
           />
         ))}
       </Box>

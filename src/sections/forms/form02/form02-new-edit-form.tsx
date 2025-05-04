@@ -1,5 +1,5 @@
 import { toast } from 'sonner';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -24,69 +24,24 @@ import { Badge } from '@mui/material';
 import Chip from 'src/components/custom-chip/Chips';
 import FormInformation from '../shared/FormInformation';
 import Signature from 'src/components/signature/signature';
+import { useCategoryStore } from 'src/store/useCategories';
+import { setBaseData } from 'src/lib/api';
 
 type Props = {
   currentForm02?: IForm02;
   unitId: string;
 };
 
-const defaultAttachment = [
-  { id: 1, document: 'Company Profile', fileName: '', fileId: '', file: null },
-  { id: 2, document: 'Trade License', fileName: '', fileId: '', file: null },
-  { id: 3, document: 'List of Manpower', fileName: '', fileId: '', file: null },
-  { id: 4, document: 'List of On-going Retail Projects', fileName: '', fileId: '', file: null },
-  { id: 5, document: 'List of Completed Projects', fileName: '', fileId: '', file: null },
-];
-
 export default function Form02NewEditForm({ unitId, currentForm02 }: Props) {
+
+  const { categories } = useCategoryStore();
+
   const defaultValues = useMemo(
-    () => ({
-      ...SetFormDefaultValues(currentForm02),
-      ...{
-        fields: currentForm02?.fields || {
-          tarName: '',
-          tarDesignation: '',
-          tarContactNo: '',
-          tarEmail: '',
-          designerName: '',
-          designerContactNo: '',
-          designerEmail: '',
-          designerCompany: '',
-          designerAddress: '',
-          designerWebsite: '',
-          designerAtt1Name: '',
-          designerAtt1Id: '',
-          designerAtt2Name: '',
-          designerAtt2Id: '',
-          designerAtt3Name: '',
-          designerAtt3Id: '',
-          designerAtt4Name: '',
-          designerAtt4Id: '',
-          designerAtt5Name: '',
-          designerAtt5Id: '',
-          contractorName: '',
-          contractorContactNo: '',
-          contractorEmail: '',
-          contractorCompany: '',
-          contractorAddress: '',
-          contractorWebsite: '',
-          contractorAtt1Name: '',
-          contractorAtt1Id: '',
-          contractorAtt2Name: '',
-          contractorAtt2Id: '',
-          contractorAtt3Name: '',
-          contractorAtt3Id: '',
-          contractorAtt4Name: '',
-          contractorAtt4Id: '',
-          contractorAtt5Name: '',
-          contractorAtt5Id: '',
-        },
-      },
-    }),
+    () => currentForm02 ? currentForm02 : undefined,
     [currentForm02]
   );
 
-  const isApproved = currentForm02?.recordStatus === 'APPROVED';
+  const isApproved = currentForm02?.statusId === 1;
 
   const methods = useForm<Form02SchemaType>({
     resolver: zodResolver(Form02Schema),
@@ -101,6 +56,28 @@ export default function Form02NewEditForm({ unitId, currentForm02 }: Props) {
   } = methods;
 
   const values = watch();
+
+   // if edit then fetch the ptlf to insert base data
+  useEffect(() => {
+    if (categories.length > 0) {
+      const fetchData = async () => {
+        if (!currentForm02) {
+          const data = await setBaseData(unitId || "", 3);
+
+          const findCategory = categories.find((category) => category.id === data.categoryId);
+          const findSubCategory = categories.find((category) => category.id === data.subcategoryId);
+
+          reset({
+            ...data,
+            categoryName: findCategory?.name || "",
+            subcategoryName: findSubCategory?.name || "",
+          });
+        }
+      };
+  
+      fetchData();
+    }
+  }, [categories]);
 
   const onSubmit = handleSubmit(async (data) => {
     try {
@@ -299,10 +276,10 @@ export default function Form02NewEditForm({ unitId, currentForm02 }: Props) {
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
         {/* {renderLease} */}
-        <FormInformation isApproved={isApproved} description='TAR, DESIGNER & CONTRACTOR APPOINTMENT APPROVAL'/>
+        <FormInformation nonPtlf isApproved={isApproved} description='TAR, DESIGNER & CONTRACTOR APPOINTMENT APPROVAL' categoryList={categories}/>
         {renderTAR}
-        {renderDesigner}
-        {renderContractor}
+        {/* {renderDesigner}
+        {renderContractor} */}
         {renderStatement}
         {renderActions}
       </Stack>

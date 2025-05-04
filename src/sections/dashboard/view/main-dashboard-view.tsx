@@ -31,6 +31,7 @@ import { UNITAPI } from 'src/types/official/unit';
 import { IBaseForm, IResponseForm } from 'src/types/base';
 import { set } from 'nprogress';
 import { getFormInformation } from 'src/lib/api';
+import { cu } from '@fullcalendar/core/internal-common';
 
 export default function MainDashboardView({
   data
@@ -83,7 +84,7 @@ export default function MainDashboardView({
 
         }
         // find max form id in currentProcess
-        const maxFormId = Math.max(...currentProcess.map((form) => form.id));
+        const maxFormId = currentProcess.length === 0 ? 1 : Math.max(...currentProcess.map((form) => form.id));
         
 
         setCurrentForm(() => [
@@ -139,13 +140,13 @@ export default function MainDashboardView({
     }
 
     if (!formsLoading) {
-      console.log("Fetching forms");
       fetchForms();
     }
     // fetchForms();
 
 
   }, [data.unitId]);
+
 
   return (
     <>

@@ -58,7 +58,7 @@ const FormInformation:React.FC<{
           </Field.Select>
         )}
 
-        <Field.Text name="shopName" label="Proposed Shop Name" disabled={nonPtlf} />
+        <Field.Text name="shopName" label="Proposed Shop Name" disabled={nonPtlf} key={nonPtlf ? `${Math.random()}`: undefined} />
 
         <Box
           columnGap={2}
@@ -77,7 +77,7 @@ const FormInformation:React.FC<{
             placeholder='Select Category'
             name="categoryId"
             label="Unit Category"
-            disabled={isApproved}
+            disabled={isApproved || nonPtlf}
             sx={{
               textTransform: "capitalize",
             }}
@@ -92,7 +92,7 @@ const FormInformation:React.FC<{
             placeholder='Select Subcategory'
             name="subcategoryId"
             label="Unit Subcategory"
-            disabled={isApproved}
+            disabled={isApproved || nonPtlf}
           >
             {categoryList?.filter(item => !item.isParent).map((unit) => (
               <MenuItem key={unit.id} value={unit.id} sx={{textTransform: "capitalize"}}>
