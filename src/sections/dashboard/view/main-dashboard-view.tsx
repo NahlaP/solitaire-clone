@@ -158,7 +158,7 @@ export default function MainDashboardView({
             }
             links={[
               { name: 'Dashboard', href: "/dashboard" },
-              { name: 'TORY BURCH (#GF-09)' },
+              { name: `${data.shopName} - (#${data.unitNumber})`},
               
             ]}
             sx={{ mb: { xs: 3, md: 3 } }}

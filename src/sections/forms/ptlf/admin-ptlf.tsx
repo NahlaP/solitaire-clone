@@ -435,7 +435,7 @@ export default function AdminPtlf() {
           <Field.Text name="tenantDetails.leasingContactDesignation1" label="Designation" />
           <Field.Text name="tenantDetails.leasingContactNumber1" label="Telephone / Mobile Number" />
           <Field.Text name="tenantDetails.leasingContactEmail1" label="Email" /> */}
-          <Field.Select
+          {/* <Field.Select
             name='formFields.contactPerson1'
             label="Leasing Contact Person"
             placeholder='Select Leasing Contact Person'
@@ -445,7 +445,11 @@ export default function AdminPtlf() {
                 {user.firstName} {user.lastName}
               </MenuItem>
             ))}
-          </Field.Select>
+          </Field.Select> */}
+          <Field.Text
+            name='formFields.contactPerson1'
+            label="Leasing Contact Person"
+          />
         </Box>
 
         {/* <Box

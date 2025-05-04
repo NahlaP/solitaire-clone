@@ -320,6 +320,12 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
           <Field.Text name="tenantDetails.leasingContactDesignation1" label="Designation" />
           <Field.Text name="tenantDetails.leasingContactNumber1" label="Telephone / Mobile Number" />
           <Field.Text name="tenantDetails.leasingContactEmail1" label="Email" /> */}
+
+          <Field.Text
+            name='formFields.contactPerson1'
+            label="Leasing Contact Person"
+            disabled={isApproved}
+          />
         </Box>
 
         {/* <Box

@@ -26,6 +26,7 @@ import { IRoles } from 'src/types/official/user';
 import { useAuthContext } from 'src/auth/hooks';
 import awsAxios from 'src/utils/aws-axios';
 import { toast } from 'sonner';
+import axios from 'axios';
 
 const ticketSchema = z.object({
   subject: z.string().min(1, 'Subject is required'),
@@ -216,14 +217,14 @@ export default function TicketNewEditForm({
               const file = attachments[index];
               const url = uploadUrl.uploadUrl;
 
-              return awsAxios.put(url, file, {
+              return axios.put(url, file, {
                 headers: {
                   'Content-Type': file.type,
                 },
               });
             });
 
-            await Promise.all(uploadPromises);
+            const uploadData = await Promise.all(uploadPromises);
           }
 
 

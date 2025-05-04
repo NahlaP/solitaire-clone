@@ -85,6 +85,19 @@ export default function FormKOMInviteNewEditForm({
     formState: { isSubmitting },
   } = methods;
 
+  const values = watch();
+
+  useEffect(() => {
+      setValue("formFields.to", emails.length > 0 ? emails : []);
+  }, [emails]);
+
+  useEffect(() => {
+      setValue("formFields.cc", cc.length > 0 ? cc : []);
+  }, [cc]);
+  
+  useEffect(() => {
+      setValue("formFields.bcc", bcc.length > 0 ? bcc : []);
+  }, [bcc]);
 
   // if edit then fetch the ptlf to insert base data
   useEffect(() => {
@@ -130,8 +143,9 @@ export default function FormKOMInviteNewEditForm({
     } catch (error) {
       console.error(error);
     }
-  }, () => {
+  }, (err) => {
     toast.error("Please fill in all required fields");
+    console.log("error", err);
   })
 
   const onSubmit = handleSubmit(async (data) => {

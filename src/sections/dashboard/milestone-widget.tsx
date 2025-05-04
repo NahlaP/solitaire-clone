@@ -18,7 +18,11 @@ const milestoneHeaders = [
   {id: 'date', label: 'Date & Action Needed by Tenant'},
 ]
 
-export default function MilestoneWidget(){
+export default function MilestoneWidget({
+  dates
+}: {
+  dates?:any
+}){
 
   const tabs = useTabs('design');
 
