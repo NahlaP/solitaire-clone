@@ -170,7 +170,7 @@ export default function TicketList({ currentUserRole, canCreateOverride, tab }: 
       if (index !== -1) {
         return prevTickets.map((t) => (t.id === updatedTicket.id ? updatedTicket : t));
       }
-      return [...prevTickets, updatedTicket];
+      return [updatedTicket,...prevTickets];
     });
 
     addEditTicket.onFalse();

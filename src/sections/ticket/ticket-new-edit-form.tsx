@@ -201,8 +201,6 @@ export default function TicketNewEditForm({
           uploads: existingFiles
         });
 
-        console.log(serverResponse.data);
-
         if ("error" in serverResponse.data) {
           toast.error(serverResponse.data.error);
         } else {
