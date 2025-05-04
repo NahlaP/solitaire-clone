@@ -22,6 +22,11 @@ export interface IBaseForm {
   tarLastName?: string; // e.g., "Client" (optional)
   tarInitials?: string; // e.g., "TC" (optional)
   tarEmail?: string; // e.g., "tom@example.com" (optional)
+  carId: string; // e.g., "USER#456" (mandatory)
+  carFirstName: string; // e.g., "Car" (mandatory)
+  carLastName: string; // e.g., "Driver" (mandatory)
+  carEmail: string; // e.g., "car@example.com" (mandatory)
+  carContact: string; // e.g., "1234567890" (mandatory)
   companyId: string; // e.g., "COMPANY#123"
   companyName: string; // e.g., "Example Company"
   parentCompanyId: string; // e.g., "COMPANY#456"
@@ -55,7 +60,12 @@ export const BaseFormSchema = z.object({
   tarFirstName: z.string().optional(), // Optional string
   tarLastName: z.string().optional(), // Optional string
   tarInitials: z.string().optional(), // Optional string
-  tarEmail: z.string().email("TAR Email must be a valid email").optional(), // Optional valid email
+  tarEmail: z.string().optional(), // Optional valid email
+  carId: z.string().min(1, "Car ID is required"), // Must be a non-empty string
+  carFirstName: z.string().min(1, "Car First Name is required"), // Must be a non-empty string
+  carLastName: z.string().min(1, "Car Last Name is required"), // Must be a non-empty string
+  carEmail: z.string().email("Car Email must be a valid email").min(1, "Car Email is required"), // Must be a valid email
+  carContact: z.string().min(1, "Car Contact is required"), // Must be a non-empty string
   companyId: z.string().min(1, "Company ID is required"), // Must be a non-empty string
   companyName: z.string().min(1, "Company Name is required"), // Must be a non-empty string
   parentCompanyId: z.string().min(1, "Parent Company ID is required"), // Must be a non-empty string
@@ -70,3 +80,91 @@ export const BaseFormSchema = z.object({
 });
 
 export type BaseFormSchemaType = z.infer<typeof BaseFormSchema>;
+
+export interface IResponseForm {
+  "GSI-Delivery-Units-SK": string;
+  carContact: string;
+  companyId: string;
+  formId: number;
+  carFirstName: string;
+  updatedBy: string;
+  isDeleted: boolean;
+  tarFirstName: string;
+  designerId: string;
+  createdBy: string;
+  deliveryFirstName: string;
+  shopName: string;
+  designerInitials: string;
+  designerFirstName: string;
+  "GSI-Designer-Units-SK": string;
+  SK: string;
+  parentCompanyId: string;
+  rddLeadInitials: string;
+  tarLastName: string;
+  subcategoryId: string;
+  rddLeadFirstName: string;
+  createdAt: string;
+  floor: string;
+  uploads: any[]; // Assuming this is an array of files or objects
+  tarContact: string;
+  carEmail: string;
+  designerEmail: string;
+  deliveryEmail: string;
+  "GSI-Designer-Units-PK": string;
+  mepFirstName: string;
+  PK: string;
+  mepEmail: string;
+  categoryName: string;
+  customFields: Record<string, any>; // Assuming this is a key-value object
+  subcategoryName: string;
+  unitId: string;
+  deliveryContact: string;
+  mepLastName: string;
+  tarInitials: string;
+  deliveryId: string;
+  deliveryInitials: string;
+  formFields: {
+    buildingOpeningDate: string;
+    dateIssued: string;
+    conceptDesignDate: string;
+    permittedUse: string;
+    handOverDate: string;
+    approvedLeasingName: string;
+    estimatedOpeningDate: string;
+    leasingAdminName: string;
+    Term: string;
+    detailedDesignDate: string;
+    commencementDate: string;
+    dateContacted: string;
+    leaseExpiryDate: string;
+    notifiedBy: string;
+    contactPerson1: string;
+    fitOutPeriodDays: number;
+  };
+  mepId: string;
+  categoryId: string;
+  rddLeadLastName: string;
+  mepInitials: string;
+  "GSI-Units-SK": string;
+  designerContact: string;
+  rddLeadId: string;
+  deliveryLastName: string;
+  carLastName: string;
+  "GSI-Delivery-Units-PK": string;
+  version: number;
+  rddLeadEmail: string;
+  companyName: string;
+  unitNumber: string;
+  tarEmail: string;
+  zone: string;
+  designerLastName: string;
+  statusId: number;
+  estimatedTradeDate: string;
+  mepContact: string;
+  updatedAt: string;
+  "GSI-Units-PK": string;
+  rddLeadContact: string;
+  tarId: string;
+  carId: string;
+  parentCompanyName: string;
+}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { TextField, Chip, Box, IconButton } from '@mui/material';
 import { Field } from 'src/components/hook-form';
+import { toast } from 'sonner'; // Import toast for error messages
 
 interface EmailInputProps {
   label: string;
@@ -11,11 +12,27 @@ interface EmailInputProps {
 const EmailInput: React.FC<EmailInputProps> = ({ label, value, onChange }) => {
   const [inputValue, setInputValue] = useState<string>('');
 
+  // Email validation function
+  const validateEmail = (email: string): boolean => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  };
+
   const handleAddEmail = () => {
-    if (inputValue && !value.includes(inputValue)) {
-      onChange([inputValue, ...value]); // Prepend the new email
-      setInputValue('');
+    if (!inputValue) return;
+
+    if (!validateEmail(inputValue)) {
+      toast.error('Invalid email format');
+      return;
     }
+
+    if (value.includes(inputValue)) {
+      toast.error('Email already added');
+      return;
+    }
+
+    onChange([inputValue, ...value]); // Prepend the new email
+    setInputValue('');
   };
 
   const handleDeleteEmail = (emailToDelete: string) => () => {
@@ -36,7 +53,7 @@ const EmailInput: React.FC<EmailInputProps> = ({ label, value, onChange }) => {
   return (
     <Box>
       <Field.Text
-        name=''
+        name=""
         label={label}
         value={inputValue}
         onChange={handleInputChange}

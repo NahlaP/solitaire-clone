@@ -28,8 +28,9 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import awsAxios from 'src/utils/aws-axios';
 import { UNITAPI } from 'src/types/official/unit';
-import { IBaseForm } from 'src/types/base';
+import { IBaseForm, IResponseForm } from 'src/types/base';
 import { set } from 'nprogress';
+import { getFormInformation } from 'src/lib/api';
 
 export default function MainDashboardView({
   data
@@ -47,51 +48,101 @@ export default function MainDashboardView({
   }[]>([
  
   ]);
+  const [formsLoading, setFormsLoading] = useState(false);
 
   // fetch current listing for form
   useEffect(() => {
 
     // fetch all forms to display
     const fetchForms = async () => {
+      setFormsLoading(true);
       try {
-        const { data:res } =  await awsAxios.get(
-          `/forms/unit/${encodeURIComponent(data.unitId)}`,
-        );
+        let controlFlow = true;
+        let formNumber = 1;
+        let currentProcess: typeof currentForm = [];
 
-        const response = res as IBaseForm[];
+        while (controlFlow) {
 
-        /**
-         * THIS CURRENTLY ONLY SUPPORTS 3 FORMS
-         * PTLF - 1
-         * KOM Invite - 2
-         * Tenant Project Team Nomination - 3
-         * TODO - Create enum to display form names of all forms
-         */
+          formNumber++;
 
-        const forms = response.map((form) => {
-          return {
-            // TODO - Create enum to display form names
-            id: form.formId,
-            title: form.formId === 1 ? "PTLF" : form.formId === 2 ? "KOM Invite" : "Tenant Project Team Nomination",
-            status: form.statusId === 0 ? "in-progress" : typeof form.statusId === "number" && form.statusId >= 1 ? "done" : "not-started" as "done" | "in-progress" | "not-started" 
-          };
-        });
+          const formData = await getFormInformation(encodeURIComponent(data.unitId), formNumber) as IResponseForm | null;
 
-        // find the max form id
-        const maxFormId = Math.max(...forms.map((form) => form.id));
-        setCurrentForm([...forms, {
-          id: maxFormId + 1,
-          title: maxFormId + 1 === 1 ? "PTLF" : maxFormId + 1 === 2 ? "KOM Invite" : "Tenant Project Team Nomination",
-          status: "not-started"
-        }]);
+          if (!formData) {
+            controlFlow = false;
+            break;
+          }
+
+          currentProcess = [
+            ...currentProcess,
+            {
+              id: formNumber,
+              title: formNumber === 1 ? "PTLF" : formNumber === 2 ? "KOM Invite" : formNumber === 3 ? "Tenant Project Team Nomination": "", 
+              status: formData.statusId === 0 ? "in-progress" : typeof formData.statusId === "number" && formData.statusId === 1 ? "done" : "not-started" as "done" | "in-progress" | "not-started"
+            }
+          ]
+
+        }
+        // find max form id in currentProcess
+        const maxFormId = Math.max(...currentProcess.map((form) => form.id));
+        
+
+        setCurrentForm(() => [
+          {
+            id: 1,
+            title: "PTLF",
+            status: "done"
+          },
+           ...currentProcess,
+           {
+            id: maxFormId + 1,
+            title: maxFormId + 1 === 1 ? "PTLF" : maxFormId + 1 === 2 ? "KOM Invite" : maxFormId + 1 === 3 ? "Tenant Project Team Nomination": "Minutes of the Meeting", 
+            status: "not-started"
+           }
+          ])
+
+        // const { data:res } =  await awsAxios.get(
+        //   `/forms/unit/${encodeURIComponent(data.unitId)}`,
+        // );
+
+        // const response = res as IBaseForm[];
+
+        // /**
+        //  * THIS CURRENTLY ONLY SUPPORTS 3 FORMS
+        //  * PTLF - 1
+        //  * KOM Invite - 2
+        //  * Tenant Project Team Nomination - 3
+        //  * TODO - Create enum to display form names of all forms
+        //  */
+
+        // const forms = response.map((form) => {
+        //   return {
+        //     // TODO - Create enum to display form names
+        //     id: form.formId,
+        //     title: form.formId === 1 ? "PTLF" : form.formId === 2 ? "KOM Invite" : "Tenant Project Team Nomination",
+        //     status: form.statusId === 0 ? "in-progress" : typeof form.statusId === "number" && form.statusId >= 1 ? "done" : "not-started" as "done" | "in-progress" | "not-started" 
+        //   };
+        // });
+
+        // // find the max form id
+        // const maxFormId = Math.max(...forms.map((form) => form.id));
+        // setCurrentForm([...forms, {
+        //   id: maxFormId + 1,
+        //   title: maxFormId + 1 === 1 ? "PTLF" : maxFormId + 1 === 2 ? "KOM Invite" : "Tenant Project Team Nomination",
+        //   status: "not-started"
+        // }]);
 
       } catch (error) {
         console.error('Error fetching forms:', error);
         toast.error('Error fetching forms');
       }
+      setFormsLoading(false);
     }
 
-    fetchForms();
+    if (!formsLoading) {
+      console.log("Fetching forms");
+      fetchForms();
+    }
+    // fetchForms();
 
 
   }, [data.unitId]);

@@ -40,6 +40,10 @@ import NewMaterialDialog from './formKOM-invite-new-item-dialog';
 import EmailInput from './email-input';
 import { FormKOMInviteSchema, IFormKOMInvite } from 'src/types/forms/formKOM-invite';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { getFormInformation, setBaseData } from 'src/lib/api';
+import { useCategoryStore } from 'src/store/useCategories';
+import awsAxios from 'src/utils/aws-axios';
+import { POSTPTLFAPI } from 'src/types/ptlf';
 
 const INVITE_MOCK:IInviteModel[] = [
   {
@@ -128,10 +132,7 @@ export default function FormKOMInviteNewEditForm({
   currentFormMaterialSample,
   unitNo,
 }: Props) {
-  const confirmDeleteRows = useBoolean();
-  const addEditMaterialList = useBoolean();
-  const [selectedRowIds, setSelectedRowIds] = useState<GridRowSelectionModel>([]);
-  const [inviteList, setInviteList] = useState<IInviteModel[]>(INVITE_MOCK);
+  const { categories } = useCategoryStore();
   const [emails,setEmails] = useState<string[]>([]);
   const [cc, setCC] = useState<string[]>([]);
   const [bcc, setBCC] = useState<string[]>([]);
@@ -141,12 +142,14 @@ export default function FormKOMInviteNewEditForm({
     defaultValues: currentFormMaterialSample,
   });
 
+  const isApproved = typeof currentFormMaterialSample?.statusId === 'number' && currentFormMaterialSample.statusId >= 1;
+
   useEffect(() => {
-    if (currentFormMaterialSample?.fields.to) {
-      setEmails(currentFormMaterialSample.fields.to);
+    if (currentFormMaterialSample?.formFields.to) {
+      setEmails(currentFormMaterialSample.formFields.to);
     }
-    if (currentFormMaterialSample?.fields.cc) {
-      setCC(currentFormMaterialSample.fields.cc);
+    if (currentFormMaterialSample?.formFields.cc) {
+      setCC(currentFormMaterialSample.formFields.cc);
     }
   }, [currentFormMaterialSample]);
 
@@ -159,7 +162,60 @@ export default function FormKOMInviteNewEditForm({
     formState: { isSubmitting },
   } = methods;
 
+
+  // if edit then fetch the ptlf to insert base data
+  useEffect(() => {
+    if (categories.length > 0) {
+      const fetchData = async () => {
+        if (!currentFormMaterialSample) {
+          const data = await setBaseData(unitNo || "", 2);
+
+          const findCategory = categories.find((category) => category.id === data.categoryId);
+          const findSubCategory = categories.find((category) => category.id === data.subcategoryId);
+
+          reset({
+            ...data,
+            categoryName: findCategory?.name || "",
+            subcategoryName: findSubCategory?.name || "",
+          });
+        }
+      };
+  
+      fetchData();
+    }
+  }, [categories]);
+
+  useEffect(() => {
+    setValue('formFields.to', emails);
+  }, [emails])
+
+
   const router = useRouter();
+
+  const savedDraft = handleSubmit(async ( data ) => {
+    try {
+      console.log('saved draft', data);
+
+      const { data:response } = await awsAxios.post(
+        POSTPTLFAPI,
+        {
+          ...data,
+          statusId: 0,
+        }
+      );
+
+      if ("message" in response) {
+        toast.error("Saved as draft");
+      } else {
+        router.replace(`/forms/formKOMInvite/${unitNo}/edit`)
+      }
+
+    } catch (error) {
+      console.error(error);
+    }
+  }, () => {
+    toast.error("Please fill in all required fields");
+  })
 
   const onSubmit = handleSubmit(async (data) => {
     try {
@@ -217,7 +273,7 @@ export default function FormKOMInviteNewEditForm({
       <Stack spacing={3} sx={{ p: 3 }}>
         <EmailInput label='to:' value={emails} onChange={setEmails} />
         <EmailInput label='cc:' value={cc} onChange={setCC} />
-        <EmailInput label='bcc:' value={emails} onChange={setEmails} />
+        <EmailInput label='bcc:' value={bcc} onChange={setBCC} />
       </Stack>
     </Card>
   )
@@ -232,15 +288,15 @@ export default function FormKOMInviteNewEditForm({
             name='Date'
           /> */}
           <Field.Text 
-            name='fields.meetingLink'
+            name='formFields.meetingLink'
             label='Meeting Link'
           />
           <Field.MobileDateTimePicker
-            name='fields.meetingTime'
+            name='formFields.meetingTime'
             label='Time'
           />
         </Stack>
-        <Field.Text name="fields.message" label="Message" multiline rows={4} />
+        <Field.Text name="formFields.message" label="Message" multiline rows={4} />
       </Stack>
     </Card>
   )
@@ -250,10 +306,35 @@ export default function FormKOMInviteNewEditForm({
       <CardHeader title="RECIPIENT DETAILS" sx={{ mb: 3 }} />
       <Divider />
       <Stack spacing={3} sx={{ p: 3 }}>
-        <Field.Text name="fields.remarks" label="Comment" multiline rows={4} />
+        <Field.Text name="formFields.remarks" label="Comment" multiline rows={4} />
       </Stack>
     </Card>
   )
+
+  const renderActions = (
+    <Box sx={{ width: '100%' }}>
+      <Stack spacing={3} direction="row" justifyContent="flex-end" flexWrap="wrap">
+        {!isApproved && (
+          <LoadingButton
+            color="inherit"
+            size="large"
+            variant="outlined"
+            type='button'
+            loading={isSubmitting}
+            disabled={isApproved}
+            onClick={savedDraft}
+          >
+            Save as draft
+          </LoadingButton>
+      )}
+      {!isApproved && (
+        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting} disabled={isApproved}>
+          {!currentFormMaterialSample ? 'Submit' : 'Save changes'}
+        </LoadingButton>
+      )}
+      </Stack>
+    </Box>
+  );
 
   return (
     <Form methods={methods} onSubmit={onSubmit}>
@@ -266,6 +347,7 @@ export default function FormKOMInviteNewEditForm({
         {renderEmailHeader}
         {renderMeetingDetails}
         {renderComment}
+        {renderActions}
       </Stack>
     </Form>
   );
