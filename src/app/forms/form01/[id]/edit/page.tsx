@@ -14,7 +14,6 @@ export default async function Page( { params: { id } }: Props ){
 
   const data = await getFormInformation(id, 1);
 
-  console.log("Form data", data);
 
   return <Form01EditView unitId={id} currentForm01={data} />
 }

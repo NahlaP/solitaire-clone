@@ -78,7 +78,7 @@ export default function MainDashboardView({
             {
               id: formNumber,
               title: formNumber === 1 ? "PTLF" : formNumber === 2 ? "KOM Invite" : formNumber === 3 ? "Tenant Project Team Nomination": "", 
-              status: formData.statusId === 0 ? "in-progress" : typeof formData.statusId === "number" && formData.statusId === 1 ? "done" : "not-started" as "done" | "in-progress" | "not-started"
+              status: formData.statusId === 0 ? "in-progress" : typeof formData.statusId === "number" && formData.statusId >= 1 ? "done" : "not-started" as "done" | "in-progress" | "not-started"
             }
           ]
 
@@ -234,7 +234,8 @@ export default function MainDashboardView({
                                 ? 'form01'
                                 : form.id === 2
                                 ? 'formKOMInvite'
-                                : 'form02'
+                                : form.id === 3 ? 'form02':
+                                "formKOM2"
                             }/${encodeURIComponent(data.unitId)}/${
                               form.status === 'not-started' ? 'create' : 'edit'
                             }`

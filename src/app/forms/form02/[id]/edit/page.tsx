@@ -1,3 +1,4 @@
+import { getFormInformation } from "src/lib/api";
 import { Form02EditView } from "src/sections/forms/form02/view";
 
 export const metadata = {
@@ -8,7 +9,10 @@ export const metadata = {
     params: {id: string};
   };
   
-  export default function Page( { params: {id} }: Props ){
-    return <Form02EditView unitId={id} />;
+  export default async function Page( { params: {id} }: Props ){
+
+    const data = await getFormInformation(id, 3);
+
+    return <Form02EditView unitId={id} data={data} />;
   }
   

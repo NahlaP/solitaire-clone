@@ -81,6 +81,7 @@ const FormInformation:React.FC<{
             sx={{
               textTransform: "capitalize",
             }}
+            key={ nonPtlf ?`${Math.random()}`: undefined}
           >
             {categoryList?.filter(item => item.isParent).map((unit) => (
               <MenuItem key={unit.id} value={unit.id} sx={{textTransform: "capitalize"}}>
@@ -93,6 +94,7 @@ const FormInformation:React.FC<{
             name="subcategoryId"
             label="Unit Subcategory"
             disabled={isApproved || nonPtlf}
+            key={ nonPtlf ?`${Math.random()}`: undefined}
           >
             {categoryList?.filter(item => !item.isParent).map((unit) => (
               <MenuItem key={unit.id} value={unit.id} sx={{textTransform: "capitalize"}}>
