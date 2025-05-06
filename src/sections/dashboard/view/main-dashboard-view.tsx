@@ -32,6 +32,7 @@ import { IBaseForm, IResponseForm } from 'src/types/base';
 import { set } from 'nprogress';
 import { getFormInformation } from 'src/lib/api';
 import { cu } from '@fullcalendar/core/internal-common';
+import { FORMFLOW, IStatusNames, STATUSNAMES } from 'src/types/forms/form-names';
 
 export default function MainDashboardView({
   data
@@ -45,7 +46,7 @@ export default function MainDashboardView({
   const [currentForm, setCurrentForm] = useState<{
     id: number;
     title: string;
-    status: "done" | "in-progress" | "not-started";
+    status: string;
   }[]>([
  
   ]);
@@ -77,27 +78,27 @@ export default function MainDashboardView({
             ...currentProcess,
             {
               id: formNumber,
-              title: formNumber === 1 ? "PTLF" : formNumber === 2 ? "KOM Invite" : formNumber === 3 ? "Tenant Project Team Nomination": "", 
-              status: formData.statusId === 0 ? "in-progress" : typeof formData.statusId === "number" && formData.statusId >= 1 ? "done" : "not-started" as "done" | "in-progress" | "not-started"
+              title: FORMFLOW[formNumber.toString()].title,
+              status: STATUSNAMES[formData.statusId.toString() as IStatusNames]
             }
           ]
 
         }
+
         // find max form id in currentProcess
         const maxFormId = currentProcess.length === 0 ? 1 : Math.max(...currentProcess.map((form) => form.id));
         
-
         setCurrentForm(() => [
           {
             id: 1,
             title: "PTLF",
-            status: "done"
+            status: STATUSNAMES["2"]
           },
            ...currentProcess,
            {
             id: maxFormId + 1,
-            title: maxFormId + 1 === 1 ? "PTLF" : maxFormId + 1 === 2 ? "KOM Invite" : maxFormId + 1 === 3 ? "Tenant Project Team Nomination": "Minutes of the Meeting", 
-            status: "not-started"
+            title: FORMFLOW[(maxFormId + 1).toString()].title,
+            status: STATUSNAMES["7"]
            }
           ])
 
@@ -215,7 +216,7 @@ export default function MainDashboardView({
                           justifyContent: 'space-between',
                           p: 2,
                           backgroundColor:
-                            form.status === 'done'
+                            form.status === 'AWC'
                               ? 'rgba(76, 175, 80, 0.1)' // Green for "done"
                               : form.status === 'in-progress'
                               ? 'rgba(255, 193, 7, 0.1)' // Yellow for "in-progress"
@@ -228,18 +229,24 @@ export default function MainDashboardView({
                           },
                         }}
                         onClick={() => {
+                          // router.push(
+                          //   `/forms/${
+                          //     form.id === 1
+                          //       ? 'form01'
+                          //       : form.id === 2
+                          //       ? 'formKOMInvite'
+                          //       : form.id === 3 ? 'form02':
+                          //       "formKOM2"
+                          //   }/${encodeURIComponent(data.unitId)}/${
+                          //     form.status === 'not-started' ? 'create' : 'edit'
+                          //   }`
+                          // );
                           router.push(
-                            `/forms/${
-                              form.id === 1
-                                ? 'form01'
-                                : form.id === 2
-                                ? 'formKOMInvite'
-                                : form.id === 3 ? 'form02':
-                                "formKOM2"
-                            }/${encodeURIComponent(data.unitId)}/${
-                              form.status === 'not-started' ? 'create' : 'edit'
-                            }`
-                          );
+                            FORMFLOW[form.id.toString()].link(
+                              encodeURIComponent(data.unitId),
+                              form.status !== "Not Started"
+                            )
+                          )
                         }}
                       >
                         <Typography variant="h6" gutterBottom>

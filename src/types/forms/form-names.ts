@@ -1,11 +1,11 @@
 import type { IRoles } from "../official/user"
 
-export const FORMTITLES: Record<string, {
+export const FORMFLOW: Record<string, {
   title: string;
   reviser: IRoles[],
   submitter: IRoles[],
   reviewer?: IRoles[],
-  link: (unitId:string, edit:boolean) => void;
+  link: (unitId:string, edit:boolean) => string;
   optional?: boolean;
 }> = {
   "1": {
@@ -214,5 +214,16 @@ export const FORMTITLES: Record<string, {
     reviser: [ "DELIVERY", "LEAD"],
     link: (unitId:string, edit:boolean) => `/forms/formHGR/${unitId}/${edit ? "edit" : "create"}`,
   }
-
 }
+
+export const STATUSNAMES = {
+  "0": "Save as Draft",
+  "1": "Submitted",
+  "2": "AWC",
+  "3": "Revise and resubmit",
+  "4": "Incomplete",
+  "5": "Under Review",
+  "6": "In Progress",
+  "7": "Not Started",
+} as const;
+export type IStatusNames = keyof typeof STATUSNAMES;
