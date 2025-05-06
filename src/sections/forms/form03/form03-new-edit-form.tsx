@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -24,6 +24,13 @@ import { Form, Field } from 'src/components/hook-form';
 import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IForm03, Form03Schema, type Form03SchemaType } from 'src/types/forms/form03';
 import FormInformation from '../shared/FormInformation';
+import { useCategoryStore } from 'src/store/useCategories';
+import { editData, saveData, setBaseData } from 'src/lib/api';
+import awsAxios from 'src/utils/aws-axios';
+import { POSTPTLFAPI } from 'src/types/ptlf';
+import { useUserStore } from 'src/store/useUserStore';
+import { useAuthContext } from 'src/auth/hooks';
+import { FORMFLOW } from 'src/types/forms/form-names';
 
 type Props = {
   currentForm03?: IForm03;
@@ -31,45 +38,17 @@ type Props = {
 };
 
 export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
+
+
+  const { categories } = useCategoryStore();
+
+  const { user } = useAuthContext();
   const defaultValues = useMemo(
-    () => ({
-      ...SetFormDefaultValues(currentForm03),
-      ...{
-        fields: currentForm03?.fields || {
-          komDate: '',
-          tarAppointmentDate: '',
-          designerAppointmentDate: '',
-          conceptDesignSubmissionDate: '',
-          archDetailCompliantSubmissionDate: '',
-          mepDrawingCompliantSubmissionDate: '',
-          contractorAppointmentDate: '',
-          fitOutAsPerLeaseDate: '',
-          municipalityBuildingPermitDate: '',
-          civilDefenseFireLifeSafetyApprovalDate: '',
-          civilDefenseShopDrawingApprovalLPGDate: '',
-          weDrawingApprovalDate: '',
-          othersDate: '',
-          earlyUnitHandoverDate: '',
-          siteMobilizationNOCDate: '',
-          leaseFitOutCommencementDate: '',
-          ceilingClosureDate: '',
-          shopFrontStartDate: '',
-          secondFixStartDate: '',
-          shopFrontCompletionAndSignageDate: '',
-          mepServicesEnergisationStartDate: '',
-          merchandisingStartDate: '',
-          estimatedOpeningTradeDate: '',
-          penalty: 0,
-          time: 0,
-          tarConfirmationDate: '',
-          landlordConfirmationDate: '',
-        },
-      },
-    }),
+    () => currentForm03 ? currentForm03 : undefined,
     [currentForm03]
   );
 
-  const isApproved = currentForm03?.recordStatus === "APPROVED"
+  const isApproved = currentForm03?.statusId === 2
 
   const methods = useForm<Form03SchemaType>({
     resolver: zodResolver(Form03Schema),
@@ -85,43 +64,127 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
     formState: { isSubmitting },
   } = methods;
 
-  const onSubmit = handleSubmit(async (data) => {
+   // if edit then fetch the ptlf to insert base data
+  useEffect(() => {
+    if (categories.length > 0) {
+      const fetchData = async () => {
+        if (!currentForm03) {
+          const data = await setBaseData(unitNo || "", 2);
+
+          const findCategory = categories.find((category) => category.id === data.categoryId);
+          const findSubCategory = categories.find((category) => category.id === data.subcategoryId);
+
+          reset({
+            ...data,
+            categoryName: findCategory?.name || "",
+            subcategoryName: findSubCategory?.name || "",
+          });
+        }
+      };
+  
+      fetchData();
+    }
+  }, [categories]);
+
+  const saveAsDraft = handleSubmit(async (data) => {
     try {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      reset();
-      toast.success(currentForm03 ? 'Update success!' : 'Create success!');
-      router.push(paths.dashboard.product.root);
-      console.info('DATA', data);
+
+      let response: {
+        success: boolean;
+        message:string;
+      } = {
+        success: false,
+        message: "",
+      };
+
+      if (!currentForm03) {
+        const serverResponse = await saveData({
+          ...data,
+          statusId: 0
+        })
+
+        response = serverResponse;
+
+      } else {
+        const serverResponse = await editData(
+          unitNo || "",
+          2,
+          {
+            ...data,
+            statusId: 0
+          },
+          user?.userId || ""
+        );
+
+        response = serverResponse;
+      }
+
+      if (response.success) {
+        toast.success(response.message);
+        router.refresh()
+      } else {
+        toast.error(response.message);
+      }      
+      
     } catch (error) {
       console.error(error);
+      toast.error('Something went wrong');
     }
+  }, (err) => {
+    console.error(err);
+    toast.error('Please fill all required fields');
   });
 
-  const renderLease = (
-    <Card>
-      <CardHeader title="UNIT DETAILS" subheader="Unit Information" sx={{ mb: 3 }} />
-      <Divider />
 
-      <Stack spacing={3} sx={{ p: 3 }}>
-        <Box
-          columnGap={2}
-          rowGap={3}
-          display="grid"
-          gridTemplateColumns={{
-            xs: 'repeat(1, 1fr)',
-            md: 'repeat(2, 1fr)',
-          }}
-        >
-          <Field.Text name="tenantDetails.shop" label="Shop Name" disabled />
-          <Field.Text name="unitDetails.unitNumber" label="Unit Number" disabled />
+  const onSubmit = handleSubmit(async (data) => {
+    try {
 
-          <Field.Text name="unitDetails.floor" label="Location" disabled />
+      let response: {
+        success: boolean;
+        message:string;
+      } = {
+        success: false,
+        message: "",
+      };
 
-          <Field.DatePicker disabled={isApproved} name="Date" label="Date" />
-        </Box>
-      </Stack>
-    </Card>
-  );
+      if (!currentForm03) {
+        const serverResponse = await saveData({
+          ...data,
+          statusId: 1
+        })
+
+        response = serverResponse;
+
+      } else {
+        const serverResponse = await editData(
+          unitNo || "",
+          2,
+          {
+            ...data,
+            statusId: 1
+          },
+          user?.userId || ""
+        );
+
+        response = serverResponse;
+      }
+
+      if (response.success) {
+        toast.success(response.message);
+        router.refresh()
+      } else {
+        toast.error(response.message);
+      }
+      
+      
+    } catch (error) {
+      console.error(error);
+      toast.error('Something went wrong');
+    }
+  }, (err) => {
+    console.error(err);
+    toast.error('Please fill all required fields');
+  });
 
   const renderMilestoneList = (
     <Card>
@@ -155,7 +218,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
             disabled
           />
 
-          <Field.DatePicker disabled={isApproved} name="fields.komDate" label="Date" />
+          <Field.DatePicker disabled={isApproved} name="formFields.komDate" label="Date" />
         </Box>
 
         <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
@@ -180,7 +243,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
             disabled
           />
 
-          <Field.DatePicker disabled={isApproved} name="fields.tarAppointmentDate" label="Date" />
+          <Field.DatePicker disabled={isApproved} name="formFields.tarAppointmentDate" label="Date" />
         </Box>
         <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
           3. Designer Appointment (Form 2)
@@ -204,7 +267,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
             disabled
           />
 
-          <Field.DatePicker disabled={isApproved} name="fields.designerAppointmentDate" label="Date" />
+          <Field.DatePicker disabled={isApproved} name="formFields.designerAppointmentDate" label="Date" />
         </Box>
 
         <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
@@ -229,7 +292,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
             disabled
           />
 
-          <Field.DatePicker disabled={isApproved} name="fields.conceptDesignSubmissionDate" label="Date" />
+          <Field.DatePicker disabled={isApproved} name="formFields.conceptDesignSubmissionDate" label="Date" />
         </Box>
 
         <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
@@ -254,7 +317,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
             disabled
           />
 
-          <Field.DatePicker disabled={isApproved} name="fields.archDetailCompliantSubmissionDate" label="Date" />
+          <Field.DatePicker disabled={isApproved} name="formFields.archDetailCompliantSubmissionDate" label="Date" />
         </Box>
 
         <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
@@ -279,7 +342,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
             disabled
           />
 
-          <Field.DatePicker disabled={isApproved} name="fields.mepDrawingCompliantSubmissionDate" label="Date" />
+          <Field.DatePicker disabled={isApproved} name="formFields.mepDrawingCompliantSubmissionDate" label="Date" />
         </Box>
 
         <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
@@ -304,7 +367,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
             disabled
           />
 
-          <Field.DatePicker disabled={isApproved} name="fields.contractorAppointmentDate" label="Date" />
+          <Field.DatePicker disabled={isApproved} name="formFields.contractorAppointmentDate" label="Date" />
         </Box>
 
         <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
@@ -329,7 +392,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
             disabled
           />
 
-          <Field.DatePicker disabled={isApproved} name="fields.fitOutAsPerLeaseDate" label="Date" />
+          <Field.DatePicker disabled={isApproved} name="formFields.fitOutAsPerLeaseDate" label="Date" />
         </Box>
 
         <Divider sx={{ borderStyle: 'dashed' }} />
@@ -360,7 +423,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
             disabled
           />
 
-          <Field.DatePicker disabled={isApproved} name="fields.municipalityBuildingPermitDate" label="Date" />
+          <Field.DatePicker disabled={isApproved} name="formFields.municipalityBuildingPermitDate" label="Date" />
         </Box>
 
         <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
@@ -385,7 +448,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
             disabled
           />
 
-          <Field.DatePicker disabled={isApproved} name="fields.civilDefenseFireLifeSafetyApprovalDate" label="Date" />
+          <Field.DatePicker disabled={isApproved} name="formFields.civilDefenseFireLifeSafetyApprovalDate" label="Date" />
         </Box>
 
         <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
@@ -410,7 +473,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
             disabled
           />
 
-          <Field.DatePicker disabled={isApproved} name="fields.civilDefenseShopDrawingApprovalLPGDate" label="Date" />
+          <Field.DatePicker disabled={isApproved} name="formFields.civilDefenseShopDrawingApprovalLPGDate" label="Date" />
         </Box>
 
         <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
@@ -435,7 +498,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
             disabled
           />
 
-          <Field.DatePicker disabled={isApproved} name="fields.weDrawingApprovalDate" label="Date" />
+          <Field.DatePicker disabled={isApproved} name="formFields.weDrawingApprovalDate" label="Date" />
         </Box>
 
         <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
@@ -460,7 +523,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
             disabled
           />
 
-          <Field.DatePicker disabled={isApproved} name="fields.othersDate" label="Date" />
+          <Field.DatePicker disabled={isApproved} name="formFields.othersDate" label="Date" />
         </Box>
 
         <Divider sx={{ borderStyle: 'dashed' }} />
@@ -491,7 +554,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
             disabled
           />
 
-          <Field.DatePicker disabled={isApproved} name="fields.earlyUnitHandoverDate" label="Date" />
+          <Field.DatePicker disabled={isApproved} name="formFields.earlyUnitHandoverDate" label="Date" />
         </Box>
 
         <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
@@ -516,7 +579,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
             disabled
           />
 
-          <Field.DatePicker disabled={isApproved} name="fields.siteMobilizationNOCDate" label="Date" />
+          <Field.DatePicker disabled={isApproved} name="formFields.siteMobilizationNOCDate" label="Date" />
         </Box>
 
         <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
@@ -541,7 +604,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
             disabled
           />
 
-          <Field.DatePicker disabled={isApproved} name="fields.ceilingClosureDate" label="Date" />
+          <Field.DatePicker disabled={isApproved} name="formFields.ceilingClosureDate" label="Date" />
         </Box>
 
         <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
@@ -566,7 +629,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
             disabled
           />
 
-          <Field.DatePicker disabled={isApproved} name="fields.shopFrontStartDate" label="Date" />
+          <Field.DatePicker disabled={isApproved} name="formFields.shopFrontStartDate" label="Date" />
         </Box>
 
         <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
@@ -591,7 +654,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
             disabled
           />
 
-          <Field.DatePicker disabled={isApproved} name="fields.secondFixStartDate" label="Date" />
+          <Field.DatePicker disabled={isApproved} name="formFields.secondFixStartDate" label="Date" />
         </Box>
 
         <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
@@ -616,7 +679,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
             disabled
           />
 
-          <Field.DatePicker disabled={isApproved} name="fields.shopFrontCompletionAndSignageDate" label="Date" />
+          <Field.DatePicker disabled={isApproved} name="formFields.shopFrontCompletionAndSignageDate" label="Date" />
         </Box>
 
         <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
@@ -641,7 +704,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
             disabled
           />
 
-          <Field.DatePicker disabled={isApproved} name="fields.mepServicesEnergisationStartDate" label="Date" />
+          <Field.DatePicker disabled={isApproved} name="formFields.mepServicesEnergisationStartDate" label="Date" />
         </Box>
 
         <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
@@ -666,7 +729,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
             disabled
           />
 
-          <Field.DatePicker disabled={isApproved} name="fields.merchandisingStartDate" label="Date" />
+          <Field.DatePicker disabled={isApproved} name="formFields.merchandisingStartDate" label="Date" />
         </Box>
 
         <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
@@ -691,7 +754,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
             disabled
           />
 
-          <Field.DatePicker disabled={isApproved} name="fields.estimatedOpeningTradeDate" label="Date" />
+          <Field.DatePicker disabled={isApproved} name="formFields.estimatedOpeningTradeDate" label="Date" />
         </Box>
       </Stack>
     </Card>
@@ -764,7 +827,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
             autoHighlight
             options={['Approved', 'Not Approved']}
           />
-          <Field.DatePicker disabled={isApproved} name="fields.tarConfirmationDate" label="Confirmation Date" />
+          <Field.DatePicker disabled={isApproved} name="formFields.tarConfirmationDate" label="Confirmation Date" />
         </Box>
 
         <Divider sx={{ borderStyle: 'dashed' }} />
@@ -788,7 +851,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
             value={"Approved"}
             options={['Approved', 'Not Approved']}
           />
-          <Field.DatePicker disabled={isApproved} name="fields.landlordConfirmationDate" label="Confirmation Date" />
+          <Field.DatePicker disabled={isApproved} name="formFields.landlordConfirmationDate" label="Confirmation Date" />
         </Box>
       </Stack>
     </Card>
@@ -796,7 +859,14 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
 
   const renderActions = (
     <Box sx={{ width: '100%' }}>
-      <Stack spacing={3} direction="column" alignItems="flex-end" flexWrap="wrap">
+      <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
+        <LoadingButton
+          variant="outlined"
+          size="large"
+          onClick={saveAsDraft}
+          loading={isSubmitting}
+          disabled={isApproved}
+        >Save as Draft</LoadingButton>
         <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting} disabled={isApproved}>
           {!currentForm03 ? 'Submit' : 'Save changes'}
         </LoadingButton>
@@ -807,10 +877,10 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
   return (
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        <FormInformation isApproved={isApproved} description="TENANT'S FIT-OUT PROGRAMME MILESTONE" />
+        <FormInformation isApproved={isApproved} description="TENANT'S FIT-OUT PROGRAMME MILESTONE" nonPtlf categoryList={categories} />
         {renderMilestoneList}
-        {renderPenalty}
-        {renderConfirmation}
+        {/* {renderPenalty} */}
+        {/* {renderConfirmation} */}
         {renderActions}
       </Stack>
     </Form>

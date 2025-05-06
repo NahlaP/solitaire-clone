@@ -11,12 +11,14 @@ import Form03NewEditForm from '../form03-new-edit-form';
 import FORM03DATA from "@units/GF-09/FORM03.json";
 import Chip from 'src/components/custom-chip/Chips';
 import useIsMobile from 'src/hooks/use-mobile';
+import { IForm03 } from 'src/types/forms/form03';
 
 type Props = {
   unitId: string;
+  data: IForm03
 }
 
-export function Form03EditView({ unitId }: Props) {
+export function Form03EditView({ unitId, data }: Props) {
 
   const isMobile = useIsMobile();
 
@@ -34,11 +36,11 @@ export function Form03EditView({ unitId }: Props) {
             { name: 'Form 03' },
           ]}
           sx={{ mb: { xs: 3, md: 5 } }}
-          action={FORM03DATA?.recordStatus === "APPROVED" && <Chip />}
+          action={data.statusId === 2 && <Chip />}
         />
       </div>
       <div style={{ marginTop: '16px' }}>
-        <Form03NewEditForm unitNo={unitId} currentForm03={FORM03DATA} />
+        <Form03NewEditForm unitNo={unitId} currentForm03={data}  />
       </div>
     </DashboardContent>
   );

@@ -41,6 +41,7 @@ import { useAuthContext } from 'src/auth/hooks';
 import { dA } from '@fullcalendar/core/internal-common';
 import { useUserStore } from 'src/store/useUserStore';
 import { getUserDetails } from 'src/sections/unit-main/view/unit-functions';
+import { useCompaniesStore } from 'src/store/useCompanies';
 
 export default function AdminPtlf() {
   const router = useRouter();
@@ -54,7 +55,7 @@ export default function AdminPtlf() {
 
   const [units, setUnits] = useState<Unit[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [companies, setCompanies] = useState<Company[]>([]);
+  const { companies } = useCompaniesStore();
   const [users, setUsers] = useState<User[]>([]);
   const { user: userList } = useUserStore();
 
@@ -107,31 +108,6 @@ export default function AdminPtlf() {
     };
     fetchCategories();
   }, []);
-
-  // fetch company list
-  useEffect(() => {
-    const fetchCompanies = async () => {
-      try {
-        const { data } = await awsAxios.get('/companies');
-        const response = data as ICompanyList[];
-        if (Array.isArray(response) && response.length > 0) {
-          setCompanies(() =>
-            response.map((item) => ({
-              id: item.PK,
-              name: item.GSI1SK.split('#')[1],
-              isParentCompany: item.GSI1SK.split('#')[2] === 'PARENT',
-              isOrphan: item.GSI1SK.split('#')[3] === 'ORPHAN',
-              parentCompanyId: item.GSI1SK.split('#')[4],
-            }))
-          );
-        }
-      } catch (err) {
-        toast.error('Error fetching companies');
-      }
-    };
-    fetchCompanies();
-  }, []);
-
 
   const methods = useForm({
     resolver: zodResolver(PostPtlfSchema),

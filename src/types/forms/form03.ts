@@ -1,9 +1,10 @@
 import { z as zod } from 'zod';
 
-import { type IBaseForm, FormBaseSchema } from 'src/types/forms/form';
+import { IBaseForm, BaseFormSchema } from '../base';
+
 
 export type IForm03 = IBaseForm & {
-  fields: {
+  formFields: {
     komDate: string;
     tarAppointmentDate: string;
     designerAppointmentDate: string;
@@ -19,7 +20,6 @@ export type IForm03 = IBaseForm & {
     othersDate: string;
     earlyUnitHandoverDate: string;
     siteMobilizationNOCDate: string;
-    leaseFitOutCommencementDate: string;
     ceilingClosureDate: string;
     shopFrontStartDate: string;
     secondFixStartDate: string;
@@ -27,15 +27,11 @@ export type IForm03 = IBaseForm & {
     mepServicesEnergisationStartDate: string;
     merchandisingStartDate: string;
     estimatedOpeningTradeDate: string;
-    penalty: number;
-    time: number;
-    tarConfirmationDate: string;
-    landlordConfirmationDate: string;
   };
 }
 
-export const Form03Schema = FormBaseSchema.merge(zod.object({
-  fields: zod.object({
+export const Form03Schema = BaseFormSchema.merge(zod.object({
+  formFields: zod.object({
     komDate: zod.string(),
     tarAppointmentDate: zod.string(),
     designerAppointmentDate: zod.string(),
@@ -51,7 +47,6 @@ export const Form03Schema = FormBaseSchema.merge(zod.object({
     othersDate: zod.string(),
     earlyUnitHandoverDate: zod.string(),
     siteMobilizationNOCDate: zod.string(),
-    leaseFitOutCommencementDate: zod.string(),
     ceilingClosureDate: zod.string(),
     shopFrontStartDate: zod.string(),
     secondFixStartDate: zod.string(),
@@ -59,10 +54,6 @@ export const Form03Schema = FormBaseSchema.merge(zod.object({
     mepServicesEnergisationStartDate: zod.string(),
     merchandisingStartDate: zod.string(),
     estimatedOpeningTradeDate: zod.string(),
-    penalty: zod.number(),
-    time: zod.number(),
-    tarConfirmationDate: zod.string(),
-    landlordConfirmationDate: zod.string(),
   })
 }));
 

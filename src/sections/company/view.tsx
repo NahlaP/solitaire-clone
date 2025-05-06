@@ -44,8 +44,6 @@ export default function CompanyList() {
 
         const response = data as ICompanyList[];
 
-        console.log("Company List", response);
-
         if (Array.isArray(response) && response.length > 0) {
           const transformedCompanies: Company[] = response.map((item) => {
 

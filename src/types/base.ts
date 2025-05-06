@@ -74,9 +74,9 @@ export const BaseFormSchema = z.object({
   createdBy: z.string().min(1, "Created By is required"), // Must be a non-empty string
   estimatedTradeDate: z.string().datetime({ offset: true }), // Must be a valid ISO date string
   categoryId: z.string().min(1, "Category ID is required"), // Must be a non-empty string
-  categoryName: z.string().min(1, "Category Name is required"), // Must be a non-empty string
+  categoryName: z.string().optional(), // Must be a non-empty string
   subcategoryId: z.string().min(1, "Subcategory ID is required"), // Must be a non-empty string
-  subcategoryName: z.string().min(1, "Subcategory Name is required"), // Must be a non-empty string
+  subcategoryName: z.string().optional(), // Must be a non-empty string
 });
 
 export type BaseFormSchemaType = z.infer<typeof BaseFormSchema>;

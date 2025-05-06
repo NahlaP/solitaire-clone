@@ -1,13 +1,16 @@
+import { s } from "@fullcalendar/core/internal-common";
 import { form } from "src/theme/core/components/form";
 import { IBaseForm, IResponseForm } from "src/types/base";
-import { baseURL } from "src/utils/aws-axios";
+import { POSTPTLFAPI } from "src/types/ptlf";
+import awsAxios, { baseURL } from "src/utils/aws-axios";
 
 export async function getFormInformation(id: string, formNumber: number) {
   const response = await fetch(`${baseURL}/forms/unit/${id}/form/${formNumber}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
-    }
+    },
+    cache: "no-store"
   });
 
   if (!response.ok) {
@@ -72,4 +75,79 @@ export async function setBaseData(id: string, formId: number):Promise<IBaseForm>
     zone: result.zone || "",
     carId: result.carId
   };
+}
+
+/**
+ * 
+ * @param form JSON DATA TO SUBMIT
+ */
+export async function saveData(form: Object) {
+  try {
+    
+    const { data } = await awsAxios.post(
+      POSTPTLFAPI,
+      {
+        ...form
+      }
+    )
+
+    if ("message" in data) {
+      return {
+        success: false,
+        message: data.message as string,
+      }
+    } else {
+      return {
+        success: true,
+        message: "Form saved successfully",
+      }
+    }
+
+  } catch (error) {
+    return {
+      success: false,
+      message: "Failed to save data",
+    };
+  }
+}
+
+/** 
+  * 
+  * @param id Units ID, must be url encoded
+  * @param formId Form ID 1-31
+  * @param form JSON DATA TO SUBMIT
+  * @param userId User ID of editing user
+*/
+export async function editData(id: string, formId: number, form: Object, userId: string) {
+  try {
+    console.log({
+      url: `${POSTPTLFAPI}/unit/${id}/form/${formId}`,
+      data: {
+        ...form,
+        updatedBy: userId,
+      }
+    })
+    const { data } = await awsAxios.put(
+      `${POSTPTLFAPI}/unit/${id}/form/${formId}`,
+      {
+        ...form,
+        updatedBy: userId,
+      }
+    )
+
+    if ("message" in data) {
+      return {
+        success: false,
+        message: data.message as string,
+      }
+    } else {
+      return {
+        success: true,
+        message: "Form saved successfully",
+      }
+    }
+
+  } catch (error) {
+    throw error;
+  }
 }
