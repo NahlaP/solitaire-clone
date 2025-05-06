@@ -44,16 +44,17 @@ export default function CompanyList() {
 
         const response = data as ICompanyList[];
 
+        console.log("Company List", response);
+
         if (Array.isArray(response) && response.length > 0) {
           const transformedCompanies: Company[] = response.map((item) => {
-            const parsedData = extractCompanyData(item.GSI1SK);
 
             return {
               id: item.PK, // Use the primary key as the unique identifier
-              name: parsedData.name, // Extracted name
-              isParentCompany: parsedData.type === 'PARENT', // Determine if it's a parent company
-              isOrphan: parsedData.type === 'ORPHAN', // Determine if it's an orphan
-              parentCompanyId: parsedData.parentId || '', // Extract parent company ID or set to empty
+              name: item.extractedFormattedName, // Extracted name
+              isParentCompany: item.companyType === "PARENT", // Determine if it's a parent company
+              isOrphan: item.companyType === "ORPHAN", // Determine if it's an orphan
+              parentCompanyId: item.extractedParentId || '', // Extract parent company ID or set to empty
             };
           });
 
@@ -126,7 +127,7 @@ export default function CompanyList() {
       headerName: 'Parent Company',
       flex: 1,
       renderCell: (params) =>
-        params.value ? companies.find((company) => company.id === params.value)?.name || '' : '',
+        params.value ? companies.find((company) => company.name === params.value)?.name || '' : '',
     },
     {
       field: 'actions',

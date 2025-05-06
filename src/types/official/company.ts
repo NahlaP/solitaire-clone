@@ -1,11 +1,13 @@
 export const COMPANYAPI = "/companies" as const;
 
 export interface ICompanyList {
-  GSI1PK: string; // e.g., "COMPANY"
   SK: string; // e.g., "META"
-  isDeleted: boolean; // e.g., false
-  PK: string; // e.g., "COMPANY#1744313926665-yen4r6ad"
-  GSI1SK: string; // e.g., "NAME#test_company_v2#COMPANY#1744313819444-mdaq7tg5"
+  "GSI-Shared-PK": string; // e.g., "COMPANY"
+  PK: string; // e.g., "COMPANY#1746469109641-7vlvryd0"
+  "GSI-Shared-SK": string; // e.g., "TYPE#CHILD#COMPANY#1746469034941-58m3vr21#NAME#AF Global Trading Co"
+  companyType: string; // e.g., "CHILD"
+  extractedParentId?: string; // e.g., "COMPANY"
+  extractedFormattedName: string; // e.g., "AF Global Trading Co"
 }
 
 export interface ICompany {
