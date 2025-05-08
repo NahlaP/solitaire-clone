@@ -10,7 +10,7 @@ export async function getFormInformation(id: string, formNumber: number) {
     headers: {
       'Content-Type': 'application/json',
     },
-    cache: "no-store"
+    cache: "no-cache"
   });
 
   if (!response.ok) {
@@ -90,6 +90,8 @@ export async function saveData(form: Object) {
         ...form
       }
     )
+
+    console.log("SERVER RESPONSE",data)
 
     if ("message" in data) {
       return {

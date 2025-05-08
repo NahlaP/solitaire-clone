@@ -120,8 +120,17 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
       }
 
       if (response.success) {
+
         toast.success(response.message);
-        router.refresh()
+
+        if (!currentForm03) {
+          router.replace(`/forms/form03/${unitNo}/edit`);
+        }
+
+        if (currentForm03) {
+
+          router.refresh();
+        }
       } else {
         toast.error(response.message);
       }      
@@ -150,7 +159,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
       if (!currentForm03) {
         const serverResponse = await saveData({
           ...data,
-          statusId: 1
+          statusId: 2
         })
 
         response = serverResponse;
@@ -161,7 +170,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
           2,
           {
             ...data,
-            statusId: 1
+            statusId: 2
           },
           user?.userId || ""
         );
@@ -170,8 +179,18 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
       }
 
       if (response.success) {
+        
         toast.success(response.message);
-        router.refresh()
+
+        if (!currentForm03) {
+          router.replace(`/forms/form03/${unitNo}/edit`);
+        }
+
+        if (currentForm03) {
+
+          router.refresh();
+        }
+
       } else {
         toast.error(response.message);
       }

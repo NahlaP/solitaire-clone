@@ -13,7 +13,9 @@ type Props = {
 export default async function FormKOMInviteEditPage({ params }: Props) {
   const { id } = params;
 
-  const data = await getFormInformation(id, 2);
+  const data = await getFormInformation(id, 3);
+
+  console.log("Form KOM Invite Edit Page Data: ", data);
 
   return <FormKOMInviteEditView unitId={id} data={data}  />;
 }

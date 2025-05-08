@@ -13,7 +13,7 @@ export const metadata = {
 
     const data = await getFormInformation(id, 2);
 
-    console.log(data);
-    
+    console.log("Form 03 Edit Page Data: ", data);
+
     return <Form03EditView unitId={id} data={data} />
   }

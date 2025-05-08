@@ -30,7 +30,8 @@ export const FORMFLOW: Record<string, {
     title: "TENANT NOMINATION ASSIGN TAR (FORM 02)",
     submitter: [ "DELIVERY", "LEAD" ],
     reviser: [ "DELIVERY", "LEAD" ],
-    link: (unitId:string, edit:boolean) => `/forms/form02/${unitId}/${edit ? "edit" : "create"}?nominate=tar`,
+    reviewer: [ "TAR" ],
+    link: (unitId:string, edit:boolean) => `/forms/form02A/${unitId}/${edit ? "edit" : "create"}`,
   },
   "5": {
     title: "MINUTES OF THE MEETING (MOM)",
@@ -44,7 +45,7 @@ export const FORMFLOW: Record<string, {
     submitter: [ "TAR" ],
     reviser: [ "TAR" ],
     reviewer: [ "DELIVERY", "LEAD" ],
-    link: (unitId:string, edit:boolean) => `/forms/form02/${unitId}/${edit ? "edit" : "create"}?nominate=designer`,
+    link: (unitId:string, edit:boolean) => `/forms/form02B/${unitId}/${edit ? "edit" : "create"}?nominate=designer`,
   },
   "7": {
     title: "CONCEPT DESIGN (FORM 04)",
@@ -214,7 +215,7 @@ export const FORMFLOW: Record<string, {
     reviser: [ "DELIVERY", "LEAD"],
     link: (unitId:string, edit:boolean) => `/forms/formHGR/${unitId}/${edit ? "edit" : "create"}`,
   }
-}
+} as const;
 
 export const STATUSNAMES = {
   "0": "Save as Draft",

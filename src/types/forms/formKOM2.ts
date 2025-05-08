@@ -1,15 +1,22 @@
-import { z as zod } from 'zod';
-
-import { type IBaseForm, FormBaseSchema } from 'src/types/forms/form';
+import { string, z as zod } from 'zod';
+import { BaseFormSchema, IBaseForm,  } from '../base';
 
 export interface IMOM {
-  id: number;
+  id: string;
   subject: string;
   meetingDate: string;
+  description: string;
 }
 
+export const MOMResolver = zod.object({
+  id: zod.string(),
+  subject: zod.string().min(1, "Needs a subject"),
+  meetingDate: zod.string().min(1, "Required"),
+  description: zod.string().min(1, "Required")
+})
+
 export type IFormKOM2 = IBaseForm & {
-  fields: {
+  formFields: {
     checklist: {
       milestoneDocument: boolean;
       archTenantManual: boolean;
@@ -27,8 +34,8 @@ export type IFormKOM2 = IBaseForm & {
   };
 }
 
-export const FormKOM2Schema = FormBaseSchema.merge(zod.object({
-  fields: zod.object({
+export const FormKOM2Schema = BaseFormSchema.merge(zod.object({
+  formFields: zod.object({
     checklist: zod.object({
       milestoneDocument: zod.boolean(),
       archTenantManual: zod.boolean(),
@@ -42,9 +49,10 @@ export const FormKOM2Schema = FormBaseSchema.merge(zod.object({
       komDate: zod.string(),
     }),
     meetingList: zod.array(zod.object({
-      id: zod.number(),
+      id: zod.string(),
       subject: zod.string(),
       meetingDate: zod.string(),
+      description: zod.string()
     })),
     tarAcknowledgementDate: zod.string(),
   })

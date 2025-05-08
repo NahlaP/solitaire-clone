@@ -12,7 +12,8 @@ export default async function Page({params: { id }}:Props) {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-      }
+      },
+      // cache: "no-cache"
     });
 
     if (!response.ok) {

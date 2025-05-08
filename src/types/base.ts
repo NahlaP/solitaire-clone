@@ -38,6 +38,7 @@ export interface IBaseForm {
   categoryName: string; // e.g., "Category Name"
   subcategoryId: string; // e.g., "CAT#002"
   subcategoryName: string; // e.g., "Subcategory Name"
+  reviewerComments?: string;
 }
 
 export const BaseFormSchema = z.object({
@@ -70,7 +71,7 @@ export const BaseFormSchema = z.object({
   companyName: z.string().min(1, "Company Name is required"), // Must be a non-empty string
   parentCompanyId: z.string().min(1, "Parent Company ID is required"), // Must be a non-empty string
   parentCompanyName: z.string().min(1, "Parent Company Name is required"), // Must be a non-empty string
-  statusId: z.number().int().positive("Status ID must be a positive integer").optional(), // Must be a positive integer
+  statusId: z.number().int().optional(), // Must be a positive integer
   createdBy: z.string().min(1, "Created By is required"), // Must be a non-empty string
   estimatedTradeDate: z.string().datetime({ offset: true }), // Must be a valid ISO date string
   categoryId: z.string().min(1, "Category ID is required"), // Must be a non-empty string
