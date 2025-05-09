@@ -1,4 +1,4 @@
-import { useMemo, useState, useCallback } from 'react';
+import { useMemo, useState, useCallback, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -39,6 +39,11 @@ import FormKOM2DownloadButton from './formKOM2-download-button';
 import { TAR_VALUE } from '@units/GF-09/default';
 import useIsMobile from 'src/hooks/use-mobile';
 import { FORMFLOW } from 'src/types/forms/form-names';
+import { useCategoryStore } from 'src/store/useCategories';
+import { editData, saveData, setBaseData } from 'src/lib/api';
+import { useAuthContext } from 'src/auth/hooks';
+import { isFieldEditable } from 'src/utils/isFieldEditable';
+import { LoadingButton } from '@mui/lab';
 
 const MEETING_LIST_MOCK = [
   { id: 1, subject: 'Subject 01', meetingDate: Date() },
@@ -74,8 +79,8 @@ const columns: GridColDef[] = [
     align: 'right',
     headerAlign: 'right',
     getActions: () => [
-      <GridActionsCellItem label="View" showInMenu icon={<Iconify icon="solar:eye-bold" />} />,
-      <GridActionsCellItem label="Edit" showInMenu icon={<Iconify icon="solar:pen-bold" />} />,
+      // <GridActionsCellItem label="View" showInMenu icon={<Iconify icon="solar:eye-bold" />} />,
+      // <GridActionsCellItem label="Edit" showInMenu icon={<Iconify icon="solar:pen-bold" />} />,
       <GridActionsCellItem
         label="Delete"
         showInMenu
@@ -101,9 +106,27 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
     // mutate(endpoints.users.create);
     toast('Meeting successfully added!');
   }, []);
+  const { categories } = useCategoryStore();
+  const { user } = useAuthContext();
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  // access control section
+  const permissions = FORMFLOW["5"]
+  const isEditor = permissions.submitter.some((role) => role === user?.role);
+  const isReviser = permissions.reviewer?.some((role) => role === user?.role);
+  const isSubmmited = currentFormKOM2?.statusId === 1;
+  const isEditable =  isFieldEditable({
+    isEditor,
+    statusId: currentFormKOM2?.statusId,
+  })
 
   const defaultValues = useMemo(
-    () => currentFormKOM2 ? currentFormKOM2 : undefined,
+    () => currentFormKOM2 ? currentFormKOM2 : {
+      formFields: {
+        meetingList: []
+      }
+    },
     [currentFormKOM2]
   );
   
@@ -125,23 +148,208 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
 
   const router = useRouter();
 
+  const values = watch();
   const dataRow = watch("formFields.meetingList");
 
   const addRow = (meeting:IMOM) => {
     setValue("formFields.meetingList", [...dataRow, meeting])
   }
 
-  const onSubmit = handleSubmit(async (data) => {
+  // if edit then fetch the ptlf to insert base data
+  useEffect(() => {
+    if (categories.length > 0) {
+      const fetchData = async () => {
+        if (!currentFormKOM2) {
+          const data = await setBaseData(unitNo || "", 5);
+
+          const findCategory = categories.find((category) => category.id === data.categoryId);
+          const findSubCategory = categories.find((category) => category.id === data.subcategoryId);
+
+          reset({
+            ...watch(),
+            ...data,
+            categoryName: findCategory?.name || "",
+            subcategoryName: findSubCategory?.name || "",
+          });
+        }
+      };
+  
+      fetchData();
+    }
+  }, [categories]);
+
+  const saveAsDraft = handleSubmit(async (data) => {
     try {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      reset();
-      toast.success(currentFormKOM2 ? 'Update success!' : 'Create success!');
-      router.push(paths.dashboard.product.root);
-      console.info('DATA', data);
+
+      let response = {
+        success: false,
+        message: ""
+      }
+
+      if (!currentFormKOM2) {
+        const serverResponse = await saveData({
+          ...data,
+          statusId: 0
+        });
+
+        response = serverResponse;
+      }
+
+      if (currentFormKOM2) {
+
+        const serverResponse = await editData(
+          unitNo || "",
+          5,
+          {
+            ...data,
+            statusId: 0
+          },
+          user?.PK || ""
+        );
+
+        response = serverResponse;
+
+      }
+
+      if (response.success) {
+        toast.success("Draft saved successfully");
+
+        if (!currentFormKOM2) {
+          router.replace(permissions.link(
+            unitNo || "",
+            true
+          ))
+        }
+
+        if (currentFormKOM2) {
+          router.refresh();
+        }
+      } else {
+        toast.error(response.message);
+      }
+      
     } catch (error) {
       console.error(error);
+      toast.error("Error while saving the draft");
     }
+  }, (err) => {
+    console.log(err);
+    toast.error("Missing required fields");
   });
+
+  const onSubmit = handleSubmit(async (data) => {
+    try {
+
+      let response = {
+        success: false,
+        message: ""
+      }
+
+      if (!currentFormKOM2) {
+        const serverResponse = await saveData({
+          ...data,
+          statusId: 1
+        });
+
+        response = serverResponse;
+      }
+
+      if (currentFormKOM2) {
+
+        const serverResponse = await editData(
+          unitNo || "",
+          5,
+          {
+            ...data,
+            statusId: 1
+          },
+          user?.PK || ""
+        );
+
+        response = serverResponse;
+
+      }
+
+      if (response.success) {
+        toast.success("Draft saved successfully");
+
+        if (!currentFormKOM2) {
+          router.replace(permissions.link(
+            unitNo || "",
+            true
+          ))
+        }
+
+        if (currentFormKOM2) {
+          router.refresh();
+        }
+      } else {
+        toast.error(response.message);
+      }
+      
+    } catch (error) {
+      console.error(error);
+      toast.error("Error while saving the draft");
+    }
+  }, (err) => {
+    console.log(err);
+    toast.error("Missing required fields");
+  });
+
+  const cancelSubmission = async () => {
+    setLoading(true);
+    const response = await editData(
+      unitNo || "",
+      5,
+      {
+        ...currentFormKOM2,
+        statusId: 0,
+      },
+      user?.PK || ""
+    );
+
+    if (response.success) {
+      toast.success("Submission cancelled");
+      router.refresh();
+    } else {
+      toast.error(response.message);
+    }
+
+    setLoading(false);
+  } 
+
+  const tarApprove = handleSubmit(async (data) => {
+
+    if (!data.formFields.tarAcknowledgementDate || !data.formFields.tarName) {
+      toast.error("Please fill the TAR name and date");
+      return;
+    }
+
+    const response = await editData(
+      unitNo || "",
+      5,
+      {
+        ...data,
+        statusId: 2,
+      },
+      user?.PK || ""
+    )
+
+    if (response.success)  {
+      toast.success("Acknowledged successfully");
+      router.refresh();
+    }
+
+    if (!response.success) {
+      toast.error(response.message);
+    }
+
+  }, (err) => {
+    console.log(err);
+    toast.error("Missing required fields");
+  });
+
+  
 
   const renderUnitDetails = (
     <Box
@@ -154,19 +362,19 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Unit No.:
           </Box>
-          {currentFormKOM2?.unitId}
+          {values.unitNumber}
         </Stack>
         <Stack direction="row">
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Unit Name:
           </Box>
-          {currentFormKOM2?.shopName}
+          {values.shopName}
         </Stack>
         <Stack direction="row">
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Location:
           </Box>
-          {currentFormKOM2?.floor}
+          {values.floor}
         </Stack>
       </Stack>
       <Stack sx={{ typography: 'body2' }}>
@@ -175,7 +383,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
             Date:
           </Box>
           {/* {currentFormKOM2?.} */}
-          {new Date().toLocaleDateString()}
+
         </Stack>
       </Stack>
     </Box>
@@ -274,7 +482,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
             md: 'repeat(4, 1fr)',
           }}
         >
-          <Field.DatePicker name="KOMDate" label=" KOM Date" />
+          <Field.DatePicker name="formFields.KOMDate" label=" KOM Date" />
         </Box>
 
         <Divider sx={{ borderStyle: 'dashed' }} />
@@ -293,7 +501,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
         >
 
           <Box>
-            <Field.Checkbox disabled={isApproved}
+            <Field.Checkbox disabled={!isEditable}
               name="formFields.checklist.milestoneDocument"
               label="Milestone Document (Form 3)"
             />
@@ -303,7 +511,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
           </Box>
 
           <Box>
-            <Field.Checkbox disabled={isApproved}
+            <Field.Checkbox disabled={!isEditable}
               name="formFields.checklist.archTenantManual"
               label="Design Criteria / Tenant Manual - ARCH"
             />
@@ -311,7 +519,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
           </Box>
 
           <Box>
-            <Field.Checkbox disabled={isApproved}
+            <Field.Checkbox disabled={!isEditable}
               name="formFields.checklist.mepMatrix"
               label="Condition of Premises / MEP Matrix (refer to LOD)"
             />
@@ -319,7 +527,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
           </Box>
 
           <Box>
-          <Field.Checkbox disabled={isApproved}
+          <Field.Checkbox disabled={!isEditable}
             name="formFields.checklist.archLOD"
             label="Architectural Lease Outline Diagram (LOD)"
           />
@@ -327,7 +535,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
           </Box>
 
           <Box>
-          <Field.Checkbox disabled={isApproved}
+          <Field.Checkbox disabled={!isEditable}
             name="formFields.checklist.mepTenanManual"
             label="Design Criteria / Tenant Manual - MEP"
           />
@@ -335,7 +543,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
           </Box>
 
           <Box>
-          <Field.Checkbox disabled={isApproved}
+          <Field.Checkbox disabled={!isEditable}
             name="formFields.checklist.mepLOD"
             label="MEP Lease Outline Diagram (LOD)"
           />
@@ -343,7 +551,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
           </Box>
 
           <Box>
-          <Field.Checkbox disabled={isApproved}
+          <Field.Checkbox disabled={!isEditable}
             name="formFields.checklist.rddProccessForm"
             label="RDD Process Forms 1a, 2, 3, 4, 5/5a, 6"
           />
@@ -351,7 +559,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
           </Box>
 
           <Box>
-          <Field.Checkbox disabled={isApproved}
+          <Field.Checkbox disabled={!isEditable}
             name="formFields.checklist.archMepRequirements"
             label="Others - ARCH & MEP Mandatory Requirements"
           />
@@ -359,14 +567,14 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
           </Box>
 
           <Box>
-          <Field.Checkbox disabled={isApproved}
+          <Field.Checkbox disabled={!isEditable}
             name="formFields.checklist.logisticsManual"
             label="Logistic Manual - To Handover to Tenant's PM/Contractore at the time of Pre-Mobilization Meeting"
           />
           <FormKOM2DownloadButton />
           </Box>
         </Box>
-        <Field.Text disabled={isApproved} name="Overall Comment" label="Overall Comment" multiline />
+        <Field.Text disabled={!isEditable} name="Overall Comment" label="Overall Comment" multiline />
       </Stack>
     </Card>
   );
@@ -408,12 +616,65 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="TARName" value={TAR_VALUE} label="TAR" disabled />
+          <Field.Text name="formFields.tarName" label="TAR" disabled={isEditor || currentFormKOM2?.statusId === 2} />
 
-          <Field.DatePicker name="formFields.tarAcknowledgementDate" label="Acknowledgement Date" disabled={isApproved} />
+          <Field.DatePicker name="formFields.tarAcknowledgementDate" label="Acknowledgement Date" disabled={isEditor || currentFormKOM2?.statusId === 2} />
         </Box>
       </Stack>
     </Card>
+  );
+
+    const renderActions = (
+    <Box sx={{ width: '100%' }}>
+      <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
+        {isReviser && currentFormKOM2?.statusId === 1 && (
+          <LoadingButton
+            color="inherit"
+            size="large"
+            variant="contained"
+            type="button"
+            onClick={tarApprove}
+          >
+            Acknowledge
+          </LoadingButton>
+        )}
+        {isSubmmited && isEditor && (
+          <LoadingButton
+            color="inherit"
+            size="large"
+            variant="outlined"
+            type="button"
+            loading={loading}
+            onClick={cancelSubmission} 
+          >
+            Cancel Submission
+          </LoadingButton>
+        )}
+        {!isSubmmited && isEditor && !isApproved &&  (
+          <>
+          <LoadingButton
+          color="inherit"
+          size="large"
+          variant="outlined"
+          type="button"
+          loading={isSubmitting}
+          onClick={saveAsDraft}
+        >
+          Save as draft
+        </LoadingButton>
+        <LoadingButton
+          type="submit"
+          variant="contained"
+          size="large"
+          loading={isSubmitting}
+          disabled={!isEditable || isSubmitting}
+        >
+          {!currentFormKOM2 ? 'Submit' : 'Save changes'}
+        </LoadingButton>
+        </>
+      )}
+      </Stack>
+    </Box>
   );
 
   return (
@@ -429,6 +690,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
           </Card>
           {renderAcknowledgementReceipt}
           {renderConfirmation}
+          {renderActions}
         </Box>
       </Form>
       <ConfirmDialog

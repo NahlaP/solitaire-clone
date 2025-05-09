@@ -18,6 +18,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { IMOM, MOMResolver } from 'src/types/forms/formKOM2';
 import { toast } from 'sonner';
 import { z } from "zod";
+import { uuidv4 } from 'src/utils/uuidv4';
 
 type Props = {
   open: boolean;
@@ -26,7 +27,12 @@ type Props = {
 };
 
 export default function NewMeeting({ open, onClose, onEditCreate }: Props) {
-  const defaultValues = useMemo(() => ({}), []);
+  const defaultValues = useMemo(() => ({
+    id: uuidv4(),
+    subject: '',
+    meetingDate: new Date().toISOString(),
+    description: '',
+  }), [open, onClose]);
 
   const methods = useForm({
     // resolver: yupResolver(NewTicketSchema),
@@ -45,7 +51,9 @@ export default function NewMeeting({ open, onClose, onEditCreate }: Props) {
   const values = watch();
 
   const submit = handleSubmit((data) => {
-
+    onEditCreate(data);
+    reset();
+    onClose();
   }, (err) => {
     toast.error("Missing fields.");
     console.log(err);

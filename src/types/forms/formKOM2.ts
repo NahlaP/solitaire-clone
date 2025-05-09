@@ -30,23 +30,25 @@ export type IFormKOM2 = IBaseForm & {
       komDate: string;
     },
     meetingList: Array<IMOM>;
-    tarAcknowledgementDate: string;
+    tarAcknowledgementDate?: string;
+    tarName?: string;
+    KOMDate: string;
   };
 }
 
 export const FormKOM2Schema = BaseFormSchema.merge(zod.object({
   formFields: zod.object({
     checklist: zod.object({
-      milestoneDocument: zod.boolean(),
-      archTenantManual: zod.boolean(),
-      mepMatrix: zod.boolean(),
-      archLOD: zod.boolean(),
-      mepTenanManual: zod.boolean(),
-      mepLOD: zod.boolean(),
-      rddProccessForm: zod.boolean(),
-      archMepRequirements: zod.boolean(),
-      logisticsManual: zod.boolean(),
-      komDate: zod.string(),
+      milestoneDocument: zod.boolean().optional(),
+      archTenantManual: zod.boolean().optional(),
+      mepMatrix: zod.boolean().optional(),
+      archLOD: zod.boolean().optional(),
+      mepTenanManual: zod.boolean().optional(),
+      mepLOD: zod.boolean().optional(),
+      rddProccessForm: zod.boolean().optional(),
+      archMepRequirements: zod.boolean().optional(),
+      logisticsManual: zod.boolean().optional(),
+      komDate: zod.string().optional(),
     }),
     meetingList: zod.array(zod.object({
       id: zod.string(),
@@ -54,7 +56,9 @@ export const FormKOM2Schema = BaseFormSchema.merge(zod.object({
       meetingDate: zod.string(),
       description: zod.string()
     })),
-    tarAcknowledgementDate: zod.string(),
+    tarAcknowledgementDate: zod.string().optional(),
+    tarName: zod.string().optional(),
+    KOMDate: zod.string(),
   })
 }));
 
