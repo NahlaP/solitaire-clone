@@ -18,6 +18,7 @@ const ROOTS = {
   TICKETS: '/tickets',
   NOTES: '/notes',
   UNITS: '/unit',
+  FILES: '/smt-file-management',
   TENANTS: '/tenant',
   SETUP: '/setup'
 };
@@ -289,6 +290,9 @@ export const paths = {
     },
     category: {
       root: "/category",
+    },
+    files: {
+      root: `${ROOTS.FILES}/files`,
     },
     clientSetup: {
       root: `${ROOTS.SETUP}/client`,

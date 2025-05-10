@@ -154,6 +154,11 @@ export const navData = [
         path: paths.dashboard.category.root,
         icon: ICONS.file,
       },
+      {
+        title: 'File Management',
+        path: paths.dashboard.files.root,
+        icon: ICONS.file,
+      },
     ],
   },
   /**
@@ -166,7 +171,7 @@ export const navData = [
         title: 'Client Setup',
         path: paths.dashboard.clientSetup.root,
         icon: ICONS.job,
-      }
+      },
     ],
   },
 
@@ -198,7 +203,6 @@ export const navData = [
    * Item State
    */
 ];
-
 
 export const getFilteredNavData = (isAdmin: boolean) => {
   return navData.filter((group) => {
