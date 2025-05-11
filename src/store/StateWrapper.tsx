@@ -8,6 +8,7 @@ import { IUserList, USERAPI } from "src/types/official/user";
 import { User } from "src/sections/user-main/view/user-list";
 import { useCategoryStore } from "./useCategories";
 import { useCompaniesStore } from "./useCompanies";
+import { useFileStore } from "./useFileStore";
 
 const StateWrapper:React.FC<{
   children: React.ReactNode;
@@ -17,6 +18,7 @@ const StateWrapper:React.FC<{
   const { setUser } = useUserStore();
   const { fetchCategories } = useCategoryStore();
   const { fetchComapanies } = useCompaniesStore();
+  const { fetchFiles, fetchFileTypes } = useFileStore();
 
   const fetchUser = async () => {
     try {
@@ -47,7 +49,9 @@ const StateWrapper:React.FC<{
     if (user) {
       fetchUser();
       fetchCategories();
-      fetchComapanies();0
+      fetchComapanies();
+      fetchFiles();
+      fetchFileTypes();
     } else {
       setUser([]);
     }
