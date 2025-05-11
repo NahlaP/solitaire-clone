@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Button, FormControl, InputLabel, Select, MenuItem, Typography } from '@mui/material';
+import { Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Button, FormControl, InputLabel, Select, MenuItem, Typography, Checkbox, ListItemText } from '@mui/material';
 import { LoadingButton } from '@mui/lab'; // Import LoadingButton
 import { z } from 'zod';
 import { User as UserList } from './user-list';
@@ -7,6 +7,8 @@ import { toast } from 'sonner';
 import awsAxios from 'src/utils/aws-axios';
 import { IUser, USERAPI } from 'src/types/official/user';
 import { set } from 'nprogress';
+import { UnitType } from 'src/sections/main-dashboard/unit-list';
+import { IUnitForm } from 'src/types/official/unit';
 
 interface User {
   id: string;
@@ -17,6 +19,10 @@ interface User {
   address: string;
   initials: string;
   role: "SMT" | "CAR" | "LEAD" | "DELIVERY" | "DESIGNER" | "TAR" | "LEASING";
+  units: {
+    unitId: string;
+    unitNumber: string;
+  }[],
   createdBy?: string; // Optional field
 }
 
@@ -45,6 +51,32 @@ export default function UserDialog({ open, editMode, currentUser, onClose, onSav
   const [localUser, setLocalUser] = useState<Partial<User>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false); // Add loading state
+  const [initialList, setInitialList] = useState<UnitType[]>([]);
+
+  // FECHT UNIT LIST FOR PTLF ASSIGNEMNTS
+  // on mounth fetch unit list depending on user role
+  const fetchUnitList = async () => {
+    try {
+      // TODO - test rest of the roles (DESIGNER, TAR, DELIVERY)
+      // if (user?.role === "SMT" || user?.role === "CAR") {
+        const { data } = await awsAxios.get("/forms/units");
+
+        const response = data as IUnitForm[];
+
+        setInitialList(response.map((item) => ({
+          id: item.PK,
+          unit: item.unitNumber,
+          shop: item.shopName
+        })));
+      // }
+    } catch (error) {
+      toast.error("Error fetching unit list");
+    }
+  }
+  
+  useEffect(() => {
+    fetchUnitList();
+  }, []);
 
   useEffect(() => {
     setErrors({});
@@ -72,6 +104,7 @@ export default function UserDialog({ open, editMode, currentUser, onClose, onSav
             address: userData.address,
             initials: userData.initials,
             role: userData.role as User['role'],
+            units: userData.units,
           });
         } catch (error) {
           toast.error('Error fetching user details');
@@ -121,7 +154,7 @@ export default function UserDialog({ open, editMode, currentUser, onClose, onSav
             address: localUser.address,
             initials: localUser.initials,
             role: localUser.role,
-            temporaryPassword: "Password123!",
+            // temporaryPassword: "Password123!",
             createdBy: "",
           });
 
@@ -148,6 +181,7 @@ export default function UserDialog({ open, editMode, currentUser, onClose, onSav
             address: localUser.address,
             initials: localUser.initials,
             role: localUser.role,
+            units: localUser.units,
             // TODO - ADD smt ID
             updatedBy: "",
           });
@@ -230,7 +264,7 @@ export default function UserDialog({ open, editMode, currentUser, onClose, onSav
             helperText={errors.initials}
           />
           <FormControl fullWidth error={!!errors.role}>
-            <InputLabel>Role</InputLabel>
+            <InputLabel sx={{background: "#fff"}}>Role</InputLabel>
             <Select
               value={localUser?.role || ''}
               onChange={(e) => setLocalUser({ ...localUser!, role: e.target.value as User['role'] })}
@@ -248,6 +282,34 @@ export default function UserDialog({ open, editMode, currentUser, onClose, onSav
               {errors.role}
             </Typography>
           </FormControl>
+          {localUser.role === "TAR" && (
+            <FormControl fullWidth>
+              <InputLabel sx={{background: "#fff"}}>Assign to Units</InputLabel>
+              <Select
+                multiple
+                value={localUser.units?.map((unit) => unit.unitId) || []}
+                onChange={(e) => {
+                  const selectedUnits = e.target.value as string[];
+                  const updatedUnits = selectedUnits.map((unitId) => ({
+                    unitId,
+                    unitNumber: initialList.find((unit) => unit.id === unitId)?.unit || '',
+                  }));
+                  setLocalUser({ ...localUser!, units: updatedUnits });
+                }}
+                renderValue={(selected) => {
+                  const selectedUnits = initialList.filter((unit) => selected.includes(unit.id));
+                  return selectedUnits.map((unit) => unit.unit).join(', ');
+                }}
+              >
+                {initialList.map((unit) => (
+                  <MenuItem key={unit.id} value={unit.id}>
+                    <Checkbox checked={localUser.units?.some((u) => u.unitId === unit.id) || false} />
+                    <ListItemText primary={unit.unit} />
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          )} 
         </Stack>
       </DialogContent>
       <DialogActions>

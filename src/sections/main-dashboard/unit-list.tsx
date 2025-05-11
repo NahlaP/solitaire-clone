@@ -29,7 +29,7 @@ const UNITS = [
 
 ];
 
-interface UnitType {
+export interface UnitType {
   id: string,
   unit: string;
   shop: string;

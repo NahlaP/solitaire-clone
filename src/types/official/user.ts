@@ -23,6 +23,10 @@ export interface IUser {
   createdBy: string;
   updatedBy: string;
   isSetup?: boolean;
+  units: {
+    unitId: string;
+    unitNumber: string;
+  }[]
 }
 
 export interface IUserList {
