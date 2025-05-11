@@ -1,7 +1,6 @@
 import { z as zod } from 'zod';
 
-import { type IBaseForm, FormBaseSchema } from 'src/types/forms/form';
-
+import { IBaseForm, BaseFormSchema } from '../base';
 export type IForm04 = IBaseForm & {
   fields: {
     file: string;
@@ -29,9 +28,8 @@ export type IForm04 = IBaseForm & {
   };
 }
 
-export const Form04Schema = FormBaseSchema.merge(zod.object({
+export const Form04Schema = BaseFormSchema.merge(zod.object({
   fields: zod.object({
-    file: zod.string(),
     checklist1: zod.boolean(),
     checklist2: zod.boolean(),
     checklist3: zod.boolean(),

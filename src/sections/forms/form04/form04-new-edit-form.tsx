@@ -26,6 +26,11 @@ import { type IForm04, Form04Schema, type Form04SchemaType } from 'src/types/for
 import PDFViewer from 'src/components/error-card/error-card';
 import FormInformation from '../shared/FormInformation';
 import { getFiles } from 'src/utils/get-files';
+import { FORMFLOW } from 'src/types/forms/form-names';
+import { isFieldEditable } from 'src/utils/isFieldEditable';
+import { useAuthContext } from 'src/auth/hooks';
+import { useCategoryStore } from 'src/store/useCategories';
+import { setBaseData } from 'src/lib/api';
 
 type Props = {
   currentForm04?: IForm04;
@@ -37,40 +42,27 @@ const FILES = [
 ];
 
 export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
+
+  const { categories } = useCategoryStore();
+
   const defaultValues = useMemo(
-    () => ({
-      ...SetFormDefaultValues(currentForm04),
-      ...{
-        fields: currentForm04?.fields || {
-          file: '',
-          checklist1: false,
-          checklist2: false,
-          checklist3: false,
-          checklist4: false,
-          checklist5: false,
-          checklist6: false,
-          checklist7: false,
-          checklist8: false,
-          checklist9: false,
-          others: '',
-          checklist10: false,
-          checklist11: false,
-          checklist12: false,
-          checklist13: false,
-          checklist14: false,
-          checklist15: false,
-          checklist16: false,
-          checklist17: false,
-          checklist18: false,
-          rddComments: '',
-          tarApprovalDate: '',
-        },
-      },
-    }),
+    () => currentForm04 ? currentForm04 : undefined,
     [currentForm04]
   );
 
-  const isApproved = currentForm04?.recordStatus === "APPROVED" || currentForm04?.recordStatus === "REJECTED";
+  // access control
+  const { user } = useAuthContext();
+  const permissions = FORMFLOW["7"];
+  const isEditor = permissions?.submitter.some((permission) => permission === user?.role);
+  const isApprover = permissions?.reviewer?.some((permission) => permission === user?.role);
+  const isSubmitted = currentForm04?.statusId === 1;
+  const isEditable = isFieldEditable({
+    isEditor,
+    statusId: currentForm04?.statusId,
+  });
+  
+  
+  const isApproved = currentForm04?.statusId === 2;
 
   const methods = useForm<Form04SchemaType>({
     resolver: zodResolver(Form04Schema),
@@ -87,6 +79,28 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
     getValues,
     formState: { isSubmitting },
   } = methods;
+  
+  // if edit then fetch the ptlf to insert base data
+  useEffect(() => {
+    if (categories.length > 0) {
+      const fetchData = async () => {
+        if (!currentForm04) {
+          const data = await setBaseData(unitNo || "", 7);
+
+          const findCategory = categories.find((category) => category.id === data.categoryId);
+          const findSubCategory = categories.find((category) => category.id === data.subcategoryId);
+
+          reset({
+            ...data,
+            categoryName: findCategory?.name || "",
+            subcategoryName: findSubCategory?.name || "",
+          });
+        }
+      };
+  
+      fetchData();
+    }
+  }, [categories]);
 
   const fetchFiles = async () => {
 
@@ -380,8 +394,8 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
         
-        {errorCard(currentForm04?.fields.rddComments || "", currentForm04?.version === 1 ? "/assets/GF09/drawings/TORYDESIGN.pdf":"")}
-        <FormInformation isApproved={isApproved} description="CONCEPT DESIGN SUBMISSION LIST" />
+        {/* {errorCard(currentForm04?.fields.rddComments || "", currentForm04?.version === 1 ? "/assets/GF09/drawings/TORYDESIGN.pdf":"")} */}
+        <FormInformation isApproved={isApproved} description="CONCEPT DESIGN SUBMISSION LIST" nonPtlf categoryList={categories} />
         {renderFileUpload}
         {/* TODO - THIS IS STATIC */}
         {/* <PDFViewer fileUrl='/assets/GF09/drawings/TORYDESIGN.pdf' /> */}

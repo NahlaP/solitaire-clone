@@ -86,7 +86,9 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
     }
   }, [categories]);
 
-  const saveAsDraft = handleSubmit(async (data) => {
+  const saveAsDraft = async () => {
+    const data = watch();
+
     try {
 
       let response: {
@@ -100,7 +102,8 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
       if (!currentForm03) {
         const serverResponse = await saveData({
           ...data,
-          statusId: 0
+          statusId: 0,
+          createdByName: `${user?.firstName} ${user?.lastName}`,
         })
 
         response = serverResponse;
@@ -111,7 +114,8 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
           2,
           {
             ...data,
-            statusId: 0
+            statusId: 0,
+            updatedByName: `${user?.firstName} ${user?.lastName}`,
           },
           user?.userId || ""
         );
@@ -133,16 +137,13 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
         }
       } else {
         toast.error(response.message);
-      }      
+  }      
       
     } catch (error) {
       console.error(error);
       toast.error('Something went wrong');
     }
-  }, (err) => {
-    console.error(err);
-    toast.error('Please fill all required fields');
-  });
+  };
 
 
   const onSubmit = handleSubmit(async (data) => {
@@ -159,7 +160,8 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
       if (!currentForm03) {
         const serverResponse = await saveData({
           ...data,
-          statusId: 2
+          statusId: 2,
+          createdByName: `${user?.firstName} ${user?.lastName}`
         })
 
         response = serverResponse;
@@ -170,7 +172,8 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
           2,
           {
             ...data,
-            statusId: 2
+            statusId: 2,
+            updatedByName: `${user?.firstName} ${user?.lastName}`,
           },
           user?.userId || ""
         );

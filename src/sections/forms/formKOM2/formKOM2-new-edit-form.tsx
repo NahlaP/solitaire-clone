@@ -44,6 +44,9 @@ import { editData, saveData, setBaseData } from 'src/lib/api';
 import { useAuthContext } from 'src/auth/hooks';
 import { isFieldEditable } from 'src/utils/isFieldEditable';
 import { LoadingButton } from '@mui/lab';
+import { NotFoundView } from 'src/sections/error';
+import UnderConstruction from 'src/sections/error/under-contruction';
+import NoAccess from 'src/sections/error/no-access';
 
 const MEETING_LIST_MOCK = [
   { id: 1, subject: 'Subject 01', meetingDate: Date() },
@@ -178,7 +181,13 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
     }
   }, [categories]);
 
-  const saveAsDraft = handleSubmit(async (data) => {
+  const saveAsDraft = async () => {
+
+    setLoading(true);
+
+    const data = values;
+
+    
     try {
 
       let response = {
@@ -189,7 +198,8 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
       if (!currentFormKOM2) {
         const serverResponse = await saveData({
           ...data,
-          statusId: 0
+          statusId: 0,
+          createdByName: `${user?.firstName} ${user?.lastName}`,
         });
 
         response = serverResponse;
@@ -202,7 +212,8 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
           5,
           {
             ...data,
-            statusId: 0
+            statusId: 0,
+            updatedByName: `${user?.firstName} ${user?.lastName}`,
           },
           user?.PK || ""
         );
@@ -232,10 +243,9 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
       console.error(error);
       toast.error("Error while saving the draft");
     }
-  }, (err) => {
-    console.log(err);
-    toast.error("Missing required fields");
-  });
+
+    setLoading(false);
+  }
 
   const onSubmit = handleSubmit(async (data) => {
     try {
@@ -248,7 +258,8 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
       if (!currentFormKOM2) {
         const serverResponse = await saveData({
           ...data,
-          statusId: 1
+          statusId: 1,
+          createdByName: `${user?.firstName} ${user?.lastName}`,
         });
 
         response = serverResponse;
@@ -261,7 +272,8 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
           5,
           {
             ...data,
-            statusId: 1
+            statusId: 1,
+            updatedByName: `${user?.firstName} ${user?.lastName}`,
           },
           user?.PK || ""
         );
@@ -646,6 +658,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
             type="button"
             loading={loading}
             onClick={cancelSubmission} 
+
           >
             Cancel Submission
           </LoadingButton>
@@ -657,7 +670,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
           size="large"
           variant="outlined"
           type="button"
-          loading={isSubmitting}
+          loading={isSubmitting || loading}
           onClick={saveAsDraft}
         >
           Save as draft
@@ -666,7 +679,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
           type="submit"
           variant="contained"
           size="large"
-          loading={isSubmitting}
+          loading={isSubmitting || loading}
           disabled={!isEditable || isSubmitting}
         >
           {!currentFormKOM2 ? 'Submit' : 'Save changes'}
@@ -676,6 +689,10 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
       </Stack>
     </Box>
   );
+
+  if (isReviser && currentFormKOM2?.statusId === 0) return (
+    <NoAccess />
+  )
 
   return (
     <>

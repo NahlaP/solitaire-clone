@@ -134,7 +134,10 @@ export default function FormKOMInviteNewEditForm({
 
   const router = useRouter();
 
-  const savedDraft = handleSubmit(async ( data ) => {
+  const savedDraft = async () => {
+    setLoading(true);
+    const data = values;
+
     try {
 
       let response = {
@@ -147,6 +150,7 @@ export default function FormKOMInviteNewEditForm({
         const responseData = await saveData({
           ...data,
           statusId: 0,
+          createdByName: `${user?.firstName} ${user?.lastName}`,
         })
 
         response = responseData;
@@ -159,6 +163,7 @@ export default function FormKOMInviteNewEditForm({
           {
             ...data,
             statusId: 0,
+            updatedByName: `${user?.firstName} ${user?.lastName}`,
           },
           user?.PK || ""
         );
@@ -177,10 +182,8 @@ export default function FormKOMInviteNewEditForm({
     } catch (error) {
       console.error(error);
     }
-  }, (err) => {
-    toast.error("Please fill in all required fields");
-    console.log("error", err);
-  })
+    setLoading(false);
+  }
 
   const onSubmit = handleSubmit(async (data) => {
      try {
@@ -195,6 +198,7 @@ export default function FormKOMInviteNewEditForm({
         const responseData = await saveData({
           ...data,
           statusId: 2,
+          createdByName: `${user?.firstName} ${user?.lastName}`,
         })
 
         response = responseData;
@@ -207,6 +211,7 @@ export default function FormKOMInviteNewEditForm({
           {
             ...data,
             statusId: 2,
+            updatedByName: `${user?.firstName} ${user?.lastName}`
           },
           user?.PK || ""
         );
@@ -352,7 +357,7 @@ export default function FormKOMInviteNewEditForm({
   const renderActions = (
     <Box sx={{ width: "100%" }}>
       <Stack spacing={3} direction="row" justifyContent="flex-end" flexWrap="wrap">
-        {isSubmitted && (
+        {/* {isSubmitted && (
           <LoadingButton
             type="button"
             variant="contained"
@@ -362,8 +367,8 @@ export default function FormKOMInviteNewEditForm({
           >
             Cancel Submission
           </LoadingButton>
-        )}
-        {!isApproved && isEditor && !isSubmitted && (
+        )} */}
+        {/* {!isApproved && isEditor && !isSubmitted && (
           <LoadingButton
             color="inherit"
             size="large"
@@ -374,7 +379,7 @@ export default function FormKOMInviteNewEditForm({
           >
             Save as draft
           </LoadingButton>
-        )}
+        )} */}
         {!isApproved && isEditor && !isSubmitted && (
           <LoadingButton
             type="submit"

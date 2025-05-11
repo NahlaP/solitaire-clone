@@ -39,6 +39,9 @@ export interface IBaseForm {
   subcategoryId: string; // e.g., "CAT#002"
   subcategoryName: string; // e.g., "Subcategory Name"
   reviewerComments?: string;
+  createdByName: string; // e.g., "John Doe"
+  updatedByName: string; // e.g., "Jane Doe"
+  userName: string; // e.g., "John Doe"
 }
 
 export const BaseFormSchema = z.object({
@@ -78,6 +81,9 @@ export const BaseFormSchema = z.object({
   categoryName: z.string().optional(), // Must be a non-empty string
   subcategoryId: z.string().min(1, "Subcategory ID is required"), // Must be a non-empty string
   subcategoryName: z.string().optional(), // Must be a non-empty string
+  createdByName: z.string().optional(), // Must be a non-empty string
+  updatedByName: z.string().optional(), // Must be a non-empty string
+  userName: z.string().optional() // Must be a non-empty string
 });
 
 export type BaseFormSchemaType = z.infer<typeof BaseFormSchema>;

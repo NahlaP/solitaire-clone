@@ -57,49 +57,21 @@ export default function CommentStatusModal({ open, onClose, formNumber, unitId }
   const handleFormSubmit = async (data: CommentStatusFormType) => {
     try {
 
-      console.log(`${baseURL}/forms/unit/${unitId}/form/${formNumber}/status`);
-      console.log({
+   
+
+      const { data:response }= await awsAxios.put(
+        `/forms/unit/${unitId}/form/${formNumber}/status`,
+        {
           statusId: parseInt(data.status),
           reviewerComments: data.comment ? data.comment: undefined,
           userId: user?.PK,
-        });
-
-
-      const response = await fetch(
-        `${baseURL}/forms/unit/${unitId}/form/${formNumber}/status`,
-        {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            statusId: parseInt(data.status),
-            reviewerComments: data.comment ? data.comment : undefined,
-            userId: user?.PK,
-          }),
         }
       );
 
-      const res = await response.json();
 
-      console.log(res);
-
-      // const { data:response }= await awsAxios.put(
-      //   `/forms/unit/${unitId}/form/${formNumber}/status`,
-      //   {
-      //     statusId: parseInt(data.status),
-      //     reviewerComments: data.comment ? data.comment: undefined,
-      //     userId: user?.PK,
-      //   }
-      // );
-      // console.log('Form status response:', response);
-
-
-      // if (response.success) {
-      //   toast.success('Form status updated successfully');
-      //   router.refresh();
-      //   onClose();
-      // }
+      toast.success('Form status updated successfully');
+      router.refresh();
+      onClose();
 
     } catch (error) {
       toast.error('Error submitting form');

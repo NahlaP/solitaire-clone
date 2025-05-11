@@ -108,7 +108,12 @@ export default function Form02ANewEditForm({ unitId, currentForm02 }: Props) {
     }
   }, [categories]);
 
-  const saveAsDraft = handleSubmit(async (data) => {
+  const saveAsDraft = async () => {
+    const data = values;
+
+    setLoading(true);
+
+
     try {
 
       let response = {
@@ -162,10 +167,9 @@ export default function Form02ANewEditForm({ unitId, currentForm02 }: Props) {
       console.error(error);
       toast.error("Error while saving the draft");
     }
-  }, (err) => {
-    console.log(err);
-    toast.error("Missing required fields");
-  })
+
+    setLoading(false);
+  }
 
   const onSubmit = handleSubmit(async (data) => {
 
@@ -263,10 +267,12 @@ export default function Form02ANewEditForm({ unitId, currentForm02 }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="formFields.tarName" label="Name" disabled={!isEditable} />
+          <Field.Text name="formFields.tarFirstName" label="First Name" disabled={!isEditable} />
+          <Field.Text name="formFields.tarLastName" label="Last Name" disabled={!isEditable} />
           <Field.Text name="formFields.tarDesignation" label="Designation" disabled={!isEditable} />
           <Field.Text name="formFields.tarContactNo" label="Contact Number" disabled={!isEditable} />
           <Field.Text name="formFields.tarEmail" label="Email" disabled={!isEditable} />
+          <Field.Text name="formFields.tarAddress" label="Address" disabled={!isEditable} />
         </Box>
       </Stack>
     </Card>
@@ -429,7 +435,7 @@ export default function Form02ANewEditForm({ unitId, currentForm02 }: Props) {
           size="large"
           variant="outlined"
           type="button"
-          loading={isSubmitting}
+          loading={isSubmitting || loading}
           onClick={saveAsDraft}
         >
           Save as draft
@@ -438,8 +444,8 @@ export default function Form02ANewEditForm({ unitId, currentForm02 }: Props) {
           type="submit"
           variant="contained"
           size="large"
-          loading={isSubmitting}
-          disabled={!isEditable || isSubmitting}
+          loading={isSubmitting || loading}
+          disabled={!isEditable || isSubmitting || loading}
         >
           {!currentForm02 ? 'Submit' : 'Save changes'}
         </LoadingButton>
