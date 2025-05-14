@@ -16,9 +16,11 @@ import Chip from 'src/components/custom-chip/Chips';
 import VersionList, { IVersionList } from 'src/components/version-list/version-list';
 import { useSearchParams } from 'next/navigation';
 import useIsMobile from 'src/hooks/use-mobile';
+import { IForm04 } from 'src/types/forms/form04';
 
 type Props = {
   unitId: string;
+  data: IForm04;
 }
 
 const versions:IVersionList[] = [
@@ -27,7 +29,7 @@ const versions:IVersionList[] = [
   { version: 'AWC', submitted: '03/10/2022', reviewed:"01/16/2021", status: 'APPROVED', link: "/forms/form04/GF09/edit" },
 ];
 
-export function Form04EditView ({unitId}: Props){
+export function Form04EditView ({unitId, data}: Props){
 
   const isMobile = useIsMobile();
 
@@ -54,12 +56,12 @@ export function Form04EditView ({unitId}: Props){
             { name: 'New Form 04' },
           ]}
           sx={{ mb: { xs: 0, md: 2 } }}
-          action={<Chip type={currentForm.recordStatus === "APPROVED" ? "success":"error"} message={currentForm.recordStatus} />}
+          action={data.statusId === 2 && <Chip type={currentForm.recordStatus === "APPROVED" ? "success":"error"} message={currentForm.recordStatus} />}
         />
-        <VersionList isOpen={versionList} setIsOpen={setVersionList} data={versions} />
+        {/* <VersionList isOpen={versionList} setIsOpen={setVersionList} data={versions} /> */}
       </div>
       <div style={{ marginTop: '16px' }}>
-      <Form04NewEditForm unitNo={unitId} currentForm04={currentForm}/>
+      <Form04NewEditForm unitNo={unitId} currentForm04={data} />
       </div>
     </DashboardContent>
   );

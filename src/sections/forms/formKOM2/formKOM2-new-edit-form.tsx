@@ -9,7 +9,7 @@ import Stack from '@mui/material/Stack';
 import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
 import CardHeader from '@mui/material/CardHeader';
-import { Button } from '@mui/material';
+import { Button, Input } from '@mui/material';
 import type { GridColDef, GridRowSelectionModel } from '@mui/x-data-grid';
 import {
   DataGrid,
@@ -514,20 +514,10 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
 
           <Box>
             <Field.Checkbox disabled={!isEditable}
-              name="formFields.checklist.milestoneDocument"
-              label="Milestone Document (Form 3)"
-            />
-            <Button onClick={() => router.push("/forms/form03/UNIT%2301/create")} variant="contained" size="small" color="primary" sx={{ mt: 0.5 }}>
-              Assign Miletstones
-            </Button>
-          </Box>
-
-          <Box>
-            <Field.Checkbox disabled={!isEditable}
               name="formFields.checklist.archTenantManual"
               label="Design Criteria / Tenant Manual - ARCH"
             />
-            <FormKOM2DownloadButton />
+            {isReviser && <FormKOM2DownloadButton />}
           </Box>
 
           <Box>
@@ -535,7 +525,6 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
               name="formFields.checklist.mepMatrix"
               label="Condition of Premises / MEP Matrix (refer to LOD)"
             />
-            <FormKOM2DownloadButton />
           </Box>
 
           <Box>
@@ -543,7 +532,8 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
             name="formFields.checklist.archLOD"
             label="Architectural Lease Outline Diagram (LOD)"
           />
-          <FormKOM2DownloadButton />
+            {isReviser && <FormKOM2DownloadButton />}
+            
           </Box>
 
           <Box>
@@ -551,7 +541,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
             name="formFields.checklist.mepTenanManual"
             label="Design Criteria / Tenant Manual - MEP"
           />
-          <FormKOM2DownloadButton />
+            {isReviser && <FormKOM2DownloadButton />}
           </Box>
 
           <Box>
@@ -559,15 +549,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
             name="formFields.checklist.mepLOD"
             label="MEP Lease Outline Diagram (LOD)"
           />
-          <FormKOM2DownloadButton />
-          </Box>
-
-          <Box>
-          <Field.Checkbox disabled={!isEditable}
-            name="formFields.checklist.rddProccessForm"
-            label="RDD Process Forms 1a, 2, 3, 4, 5/5a, 6"
-          />
-          <FormKOM2DownloadButton />
+            {isReviser && <FormKOM2DownloadButton />}
           </Box>
 
           <Box>
@@ -575,7 +557,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
             name="formFields.checklist.archMepRequirements"
             label="Others - ARCH & MEP Mandatory Requirements"
           />
-          <FormKOM2DownloadButton />
+            {isReviser && <FormKOM2DownloadButton />}
           </Box>
 
           <Box>
@@ -583,7 +565,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
             name="formFields.checklist.logisticsManual"
             label="Logistic Manual - To Handover to Tenant's PM/Contractore at the time of Pre-Mobilization Meeting"
           />
-          <FormKOM2DownloadButton />
+            {isReviser && <FormKOM2DownloadButton />}
           </Box>
         </Box>
         <Field.Text disabled={!isEditable} name="Overall Comment" label="Overall Comment" multiline />

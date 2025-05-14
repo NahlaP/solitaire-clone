@@ -160,7 +160,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
       if (!currentForm03) {
         const serverResponse = await saveData({
           ...data,
-          statusId: 2,
+          statusId: 1,
           createdByName: `${user?.firstName} ${user?.lastName}`
         })
 
@@ -172,7 +172,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
           2,
           {
             ...data,
-            statusId: 2,
+            statusId: 1,
             updatedByName: `${user?.firstName} ${user?.lastName}`,
           },
           user?.userId || ""

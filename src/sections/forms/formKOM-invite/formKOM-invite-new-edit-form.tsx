@@ -194,11 +194,25 @@ export default function FormKOMInviteNewEditForm({
       }
 
       if (!currentFormMaterialSample) {
-
+        // console.log(user?.email)
+        // console.log({
+        //   ...data,
+        //   formFields: {
+        //     ...data.formFields,
+        //     from: user?.email,
+        //   },
+        //   statusId: 2,
+        //   createdByName: `${user?.firstName} ${user?.lastName}`,
+        // });
         const responseData = await saveData({
           ...data,
-          statusId: 2,
+          formFields: {
+            ...data.formFields,
+            from: user?.email,
+          },
+          statusId: 1,
           createdByName: `${user?.firstName} ${user?.lastName}`,
+          
         })
 
         response = responseData;
@@ -210,7 +224,11 @@ export default function FormKOMInviteNewEditForm({
           3,
           {
             ...data,
-            statusId: 2,
+            formFields: {
+              ...data.formFields,
+              from: user?.email,
+            },
+            statusId: 1,
             updatedByName: `${user?.firstName} ${user?.lastName}`
           },
           user?.PK || ""

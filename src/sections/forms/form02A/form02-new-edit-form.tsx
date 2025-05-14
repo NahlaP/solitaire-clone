@@ -175,24 +175,70 @@ export default function Form02ANewEditForm({ unitId, currentForm02 }: Props) {
 
     try {
 
-      const { data:response } = await awsAxios.post(
-        POSTPTLFAPI,
-        {
-          ...data,
-          statusId: 1
-        }
-      );
+      let response = {
+        success: false,
+        message: ""
+      }
 
-      if ("message" in response) {
-        toast.error(response.message);
-      } else {
-        toast.success("Form saved now redirecting to edit page");
+      if (!currentForm02) {
+        const serverResponse = await saveData({
+          ...data,
+          createdBy: user?.PK || "",
+          createdByName: `${user?.firstName} ${user?.lastName}`,
+          statusId: 1
+        });
+
+        response = serverResponse;
+      }
+      if (currentForm02) {
+        const serverResponse = await editData(
+          unitId,
+          4,
+          {
+            ...data,
+            statusId: 1
+          },
+          user?.PK || ""
+        );
+        response = serverResponse;
+      }
+      if (response.success) {
+
+        toast.success("Form submitted successfully");
+
         if (!currentForm02) {
-        router.replace(`/forms/form02/${unitId}/edit`)
-        } else {
+          router.replace(permissions.link(
+            unitId,
+            true
+          ))
+        }
+
+        if (currentForm02) {
           router.refresh();
         }
+
+      } else {
+        toast.error(response.message);
       }
+
+      // const { data:response } = await awsAxios.post(
+      //   POSTPTLFAPI,
+      //   {
+      //     ...data,
+      //     statusId: 1
+      //   }
+      // );
+
+      // if ("message" in response) {
+      //   toast.error(response.message);
+      // } else {
+      //   toast.success("Form saved now redirecting to edit page");
+      //   if (!currentForm02) {
+      //   router.replace(`/forms/form02/${unitId}/edit`)
+      //   } else {
+      //     router.refresh();
+      //   }
+      // }
 
       // toast.success(currentForm02 ? 'Edit Success!' : 'Create Success!');
     } catch (error) {
@@ -254,7 +300,7 @@ export default function Form02ANewEditForm({ unitId, currentForm02 }: Props) {
 
   const renderTAR = (
     <Card>
-      <CardHeader title="TAR" subheader="Contact Details" sx={{ mb: 3 }} action={isApproved && <Chip />} />
+      <CardHeader title="TAR" subheader="Contact Details" sx={{ mb: 3 }}  />
       <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
@@ -479,10 +525,10 @@ export default function Form02ANewEditForm({ unitId, currentForm02 }: Props) {
       unitId={unitId || ""}
       formNumber={4}
     />
-    <ShowComment
+    {/* <ShowComment
       comment={currentForm02?.reviewerComments}
       status={currentForm02?.statusId}
-    />
+    /> */}
     </>
   );
 }

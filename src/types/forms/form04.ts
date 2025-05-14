@@ -2,8 +2,7 @@ import { z as zod } from 'zod';
 
 import { IBaseForm, BaseFormSchema } from '../base';
 export type IForm04 = IBaseForm & {
-  fields: {
-    file: string;
+  formFields: {
     checklist1: boolean;
     checklist2: boolean;
     checklist3: boolean;
@@ -23,23 +22,21 @@ export type IForm04 = IBaseForm & {
     checklist16: boolean;
     checklist17: boolean;
     checklist18: boolean;
-    rddComments: string;
-    tarApprovalDate: string;
   };
 }
 
 export const Form04Schema = BaseFormSchema.merge(zod.object({
-  fields: zod.object({
-    checklist1: zod.boolean(),
-    checklist2: zod.boolean(),
-    checklist3: zod.boolean(),
-    checklist4: zod.boolean(),
-    checklist5: zod.boolean(),
-    checklist6: zod.boolean(),
-    checklist7: zod.boolean(),
-    checklist8: zod.boolean(),
-    checklist9: zod.boolean(),
-    others: zod.string(),
+  formFields: zod.object({
+    checklist1: zod.boolean().optional(),
+    checklist2: zod.boolean().optional(),
+    checklist3: zod.boolean().optional(),
+    checklist4: zod.boolean().optional(),
+    checklist5: zod.boolean().optional(),
+    checklist6: zod.boolean().optional(),
+    checklist7: zod.boolean().optional(),
+    checklist8: zod.boolean().optional(),
+    checklist9: zod.boolean().optional(),
+    others: zod.string().optional(),
     checklist10: zod.boolean(),
     checklist11: zod.boolean(),
     checklist12: zod.boolean(),
@@ -49,8 +46,6 @@ export const Form04Schema = BaseFormSchema.merge(zod.object({
     checklist16: zod.boolean(),
     checklist17: zod.boolean(),
     checklist18: zod.boolean(),
-    rddComments: zod.string(),
-    tarApprovalDate: zod.string(),
   })
 }));
 

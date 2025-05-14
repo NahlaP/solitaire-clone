@@ -1,5 +1,19 @@
 import { z } from "zod";
 
+export interface IUpload {
+  field:string;
+  fileName:string;
+  fileKey:string;
+  downloadUrl:string;
+}
+
+export interface IUploadUrl {
+  field: string;
+  fileName: string;
+  fileKey: string;
+  uploadUrl: string;
+}
+
 export interface IBaseForm {
   unitId: string; // e.g., "UNIT#1234"
   formId: number; // e.g., 5
@@ -41,7 +55,8 @@ export interface IBaseForm {
   reviewerComments?: string;
   createdByName: string; // e.g., "John Doe"
   updatedByName: string; // e.g., "Jane Doe"
-  userName: string; // e.g., "John Doe"
+  userName: string; // e.g., "John Doe
+  uploads: IUpload[]; // Array of file objects
 }
 
 export const BaseFormSchema = z.object({
@@ -112,7 +127,7 @@ export interface IResponseForm {
   rddLeadFirstName: string;
   createdAt: string;
   floor: string;
-  uploads: any[]; // Assuming this is an array of files or objects
+  uploads: IUpload[]; // Assuming this is an array of files or objects
   tarContact: string;
   carEmail: string;
   designerEmail: string;
@@ -174,4 +189,7 @@ export interface IResponseForm {
   tarId: string;
   carId: string;
   parentCompanyName: string;
+  createdByName: string;
+  updatedByName: string;
+  userName: string;
 }

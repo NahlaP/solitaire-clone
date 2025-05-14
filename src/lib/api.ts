@@ -1,6 +1,7 @@
 import { s } from "@fullcalendar/core/internal-common";
+import axios from "axios";
 import { form } from "src/theme/core/components/form";
-import { IBaseForm, IResponseForm } from "src/types/base";
+import { IBaseForm, IResponseForm, IUpload, IUploadUrl } from "src/types/base";
 import { POSTPTLFAPI } from "src/types/ptlf";
 import awsAxios, { baseURL } from "src/utils/aws-axios";
 
@@ -73,7 +74,11 @@ export async function setBaseData(id: string, formId: number):Promise<IBaseForm>
     carLastName: result.carLastName,
     carEmail: result.carEmail,
     zone: result.zone || "",
-    carId: result.carId
+    carId: result.carId,
+    createdByName: result.createdByName,
+    updatedByName: result.updatedByName,
+    userName: result.userName,
+    uploads: result.uploads || [],
   };
 }
 
@@ -81,17 +86,28 @@ export async function setBaseData(id: string, formId: number):Promise<IBaseForm>
  * 
  * @param form JSON DATA TO SUBMIT
  */
-export async function saveData(form: Object) {
+export async function saveData(form: Object, uploads?: {
+  field:string;
+  file: File;
+}[]) {
   try {
+
+    const uploadList = uploads?.map((upload) => ({
+      field: upload.field,
+      fileName: upload.file.name,
+    })) || [];
     
     const { data } = await awsAxios.post(
       POSTPTLFAPI,
       {
-        ...form
+        ...form,
+        uploads: uploadList,
       }
-    )
+    );
 
-    console.log("SERVER RESPONSE",data)
+    console.log("Save Data Response: ", data);
+
+
 
     if ("message" in data) {
       return {
@@ -99,6 +115,29 @@ export async function saveData(form: Object) {
         message: data.message as string,
       }
     } else {
+      
+      if (uploads) {
+
+        const uploadUrls:IUploadUrl[] = data.uploadUrls;
+
+        await Promise.all(
+          uploadUrls.map((upload) => {
+            const uploadUrl = upload.uploadUrl;
+            const file = uploads.find((file) => file.field === upload.field)?.file;
+            if (!file) {
+              throw new Error(`File not found for field: ${upload.field}`);
+            }
+            return axios.put(uploadUrl, file, {
+              headers: {
+                "Content-Type": file.type,
+              },
+            });
+          })
+        )
+
+      }
+
+
       return {
         success: true,
         message: "Form saved successfully",
@@ -106,6 +145,7 @@ export async function saveData(form: Object) {
     }
 
   } catch (error) {
+    console.error("Error saving data", error);
     return {
       success: false,
       message: "Failed to save data",

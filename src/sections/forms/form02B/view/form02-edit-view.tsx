@@ -37,6 +37,7 @@ export function Form02BEditView({ unitId, data }: Props) {
             { name: 'New Form 02' },
           ]}
           sx={{ mb: { xs: 0, md: 2 } }}
+          action={data.statusId === 2 && <Chip comment={data.reviewerComments} />}
         />
       </div>
       <div style={{ marginTop: '16px' }}>

@@ -1,4 +1,4 @@
-import { useMemo, useCallback, useEffect } from 'react';
+import { useMemo, useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -30,14 +30,18 @@ import { FORMFLOW } from 'src/types/forms/form-names';
 import { isFieldEditable } from 'src/utils/isFieldEditable';
 import { useAuthContext } from 'src/auth/hooks';
 import { useCategoryStore } from 'src/store/useCategories';
-import { setBaseData } from 'src/lib/api';
+import { editData, saveData, setBaseData } from 'src/lib/api';
+import FileViwer from 'src/components/file-viewer/file-viewer';
+import NoAccess from 'src/sections/error/no-access';
+import { cu } from '@fullcalendar/core/internal-common';
+import { ClipPath } from '@react-pdf/renderer';
+import CommentStatusModal from '../confirmation-modal/coment-status-modal';
 
 type Props = {
   currentForm04?: IForm04;
   unitNo?: string;
 };
 
-const FILES = ['/assets/GF09/drawings/TORYDESIGN.pdf'];
 
 export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
 
@@ -49,6 +53,8 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
   );
 
   // access control
+  const [loading, setLoading] = useState(false);
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const { user } = useAuthContext();
   const permissions = FORMFLOW["7"];
   const isEditor = permissions?.submitter.some((permission) => permission === user?.role);
@@ -67,6 +73,8 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
     defaultValues,
   });
 
+  const [files, setFiles] = useState<File[]>([]);
+
   const router = useRouter();
 
   const {
@@ -74,8 +82,11 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
     handleSubmit,
     setValue,
     getValues,
+    watch,
     formState: { isSubmitting },
   } = methods;
+
+  const values = watch()
   
   // if edit then fetch the ptlf to insert base data
   useEffect(() => {
@@ -99,48 +110,177 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
     }
   }, [categories]);
 
-  const fetchFiles = async () => {
-    const files = await getFiles(FILES);
-
-    if (Array.isArray(files)) {
-      // @ts-ignore
-      setValue('photoReference', files);
-    }
-  };
-
-  useEffect(() => {
-    reset(defaultValues);
-
-    fetchFiles();
-  }, [currentForm04, reset, defaultValues]);
-
   const handleDrop = useCallback(
     (acceptedFiles: File[]) => {
-      const newFiles = acceptedFiles.map((file) =>
-        Object.assign(file, { preview: URL.createObjectURL(file) })
-      );
-
+      
+      setFiles((prevFiles) => [...prevFiles, ...acceptedFiles]);
       // const currentFiles = getValues('photoReference') || [];
       // setValue('photoReference', [...currentFiles, ...newFiles], { shouldValidate: true });
     },
     [getValues, setValue]
   );
 
-  const handleRemoveFile = useCallback(() => {
-    // setValue('photoReference', null)
+  const handleRemoveFile = useCallback((file:File | string) => {
+
+    if (typeof file !== 'string') {
+      setFiles((prevFiles) => prevFiles.filter((f) => f.name !== file.name));
+    }
+
   }, []);
 
-  const onSubmit = handleSubmit(async (data) => {
+  const saveAsDraft = async() => {
+
+    const data = values;
+
     try {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      reset();
-      toast.success(currentForm04 ? 'Update success!' : 'Create success!');
-      router.push(paths.dashboard.product.root);
-      console.info('DATA', data);
+
+      let response = {
+        success: false,
+        message: ""
+      }
+
+      if (!currentForm04) {
+        const serverResponse = await saveData({
+          ...data,
+          statusId: 0,
+          createdByName: `${user?.firstName} ${user?.lastName}`,
+        });
+
+        response = serverResponse;
+      }
+
+      if (currentForm04) {
+
+        const serverResponse = await editData(
+          unitNo || "",
+          7,
+          {
+            ...data,
+            statusId: 0,
+            createdByName: `${user?.firstName} ${user?.lastName}`,
+          },
+          user?.PK || ""
+        );
+
+        response = serverResponse;
+
+      }
+
+      if (response.success) {
+        toast.success("Draft saved successfully");
+
+        if (!currentForm04) {
+          router.replace(permissions.link(
+            unitNo || "",
+            true
+          ))
+        }
+
+        if (currentForm04) {
+          router.refresh();
+        }
+      } else {
+        toast.error(response.message);
+      }
+      
     } catch (error) {
       console.error(error);
+      toast.error("Error while saving the draft");
     }
+  }
+
+  const onSubmit = handleSubmit(async (data) => {
+
+    if (files.length === 0 && (!currentForm04 || (currentForm04?.uploads && currentForm04?.uploads.length === 0))) {
+      toast.error("Please upload at least one file");
+      return;
+    }
+
+
+    try {
+
+      let response = {
+        success: false,
+        message: ""
+      }
+
+      if (!currentForm04) {
+        const serverResponse = await saveData({
+          ...data,
+          statusId: 1,
+          updatedByName: `${user?.firstName} ${user?.lastName}`,
+        }, files.map((file) => ({
+          field: "conceptDesign",
+          file
+        })));
+
+        response = serverResponse;
+      }
+
+      if (currentForm04) {
+
+        const serverResponse = await editData(
+          unitNo || "",
+          7,
+          {
+            ...data,
+            statusId: 1,
+            updatedByName: `${user?.firstName} ${user?.lastName}`,
+          },
+          user?.PK || ""
+        );
+
+        response = serverResponse;
+
+      }
+
+      if (response.success) {
+        toast.success("Form submitted successfully");
+
+        if (!currentForm04) {
+          router.replace(permissions.link(
+            unitNo || "",
+            true
+          ))
+        }
+
+        if (currentForm04) {
+          router.refresh();
+        }
+      } else {
+        toast.error(response.message);
+      }
+      // toast.success(currentForm02 ? 'Edit Success!' : 'Create Success!');
+    } catch (error) {
+      console.log(error);
+      toast.error("Error while submitting the form");
+    }
+  }, (err) => {
+    console.log(err);
+    toast.error("Missing required formFields");
   });
+
+  const cancelSubmission = async () => {
+    setLoading(true);
+    const response = await editData(
+      unitNo || "",
+      7,
+      {
+        ...currentForm04,
+        statusId: 0,
+      },
+      user?.PK || ""
+    );
+
+    if (response.success) {
+      toast.success("Submission cancelled");
+      router.refresh();
+    } else {
+      toast.error(response.message);
+    }
+
+    setLoading(false);
+  } 
 
   const renderLease = (
     <Card>
@@ -171,15 +311,25 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
     <Card>
       <CardHeader title="CONCEPT DESIGN UPLOAD" sx={{ mb: 3 }} />
       <Divider />
-      <Stack spacing={3} sx={{ px: 3 }}>
-        <Field.Upload
+      <Stack spacing={3} sx={{ p: 3 }}>
+        {isEditable && <Field.Upload
           name="photoReference"
-          disabled
+          // @ts-ignore
+          accept={["*"]}
+          value={files}
           multiple
-          maxSize={3145728}
           onDrop={handleDrop}
-          onDelete={handleRemoveFile}
-        />
+          onRemove={handleRemoveFile}
+        />}
+        {
+          (currentForm04 && !isEditable) && (
+            <FileViwer
+              files={
+                currentForm04.uploads || []
+              }
+            />
+          )
+        }
       </Stack>
     </Card>
   );
@@ -208,60 +358,60 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
         </Typography>
 
         <Field.Checkbox
-          disabled={isApproved}
-          name="fields.checklist1"
+          disabled={!isEditable}
+          name="formFields.checklist1"
           label="1 Set of all drawings (hard copy) on A3 size & 1 soft copy in PDF"
         />
 
         <Field.Checkbox
-          disabled={isApproved}
-          name="fields.checklist2"
+          disabled={!isEditable}
+          name="formFields.checklist2"
           label="All Drawings are fully dimensioned (metric)"
         />
 
         <Field.Checkbox
-          disabled={isApproved}
-          name="fields.checklist3"
+          disabled={!isEditable}
+          name="formFields.checklist3"
           label="All Drawings are fully referenced in English"
         />
 
         <Field.Checkbox
-          disabled={isApproved}
-          name="fields.checklist4"
+          disabled={!isEditable}
+          name="formFields.checklist4"
           label="Line shops and restaurants use: 1/50 scale"
         />
 
         <Field.Checkbox
-          disabled={isApproved}
-          name="fields.checklist5"
+          disabled={!isEditable}
+          name="formFields.checklist5"
           label="Anchors and mini-majors : 1/100 scale"
         />
 
         <Field.Checkbox
-          disabled={isApproved}
-          name="fields.checklist6"
+          disabled={!isEditable}
+          name="formFields.checklist6"
           label="Materials are clearly referenced on drawings"
         />
 
         <Field.Checkbox
-          disabled={isApproved}
-          name="fields.checklist7"
+          disabled={!isEditable}
+          name="formFields.checklist7"
           label="Names of materials manufactures to be included"
         />
 
         <Field.Checkbox
-          disabled={isApproved}
-          name="fields.checklist8"
+          disabled={!isEditable}
+          name="formFields.checklist8"
           label="Photos of actual materials sample to be included"
         />
 
         <Field.Checkbox
-          disabled={isApproved}
-          name="fields.checklist9"
+          disabled={!isEditable}
+          name="formFields.checklist9"
           label="Others - please indicate here:"
         />
 
-        <Field.Text name="fields.others" disabled={isApproved} label="Others" multiline rows={4} />
+        <Field.Text name="formFields.others" disabled={!isEditable} label="Others" multiline rows={4} />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
@@ -270,65 +420,65 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
         </Typography>
 
         <Field.Checkbox
-          disabled={isApproved}
+          disabled={!isEditable}
           required
-          name="fields.checklist10"
+          name="formFields.checklist10"
           label="Furniture layout plan with merchandising & services"
         />
 
         <Field.Checkbox
-          disabled={isApproved}
+          disabled={!isEditable}
           required
-          name="fields.checklist11"
+          name="formFields.checklist11"
           label="Flooring Plan"
         />
 
         <Field.Checkbox
-          disabled={isApproved}
+          disabled={!isEditable}
           required
-          name="fields.checklist12"
+          name="formFields.checklist12"
           label="Reflected Ceiling Plan with lighting and AC Diffuser layout"
         />
 
         <Field.Checkbox
-          disabled={isApproved}
+          disabled={!isEditable}
           required
-          name="fields.checklist13"
+          name="formFields.checklist13"
           label="Interior section elevation (at least 2)"
         />
 
         <Field.Checkbox
-          disabled={isApproved}
+          disabled={!isEditable}
           required
-          name="fields.checklist14"
+          name="formFields.checklist14"
           label="Shopfront elevation with SIGNAGE"
         />
 
         <Field.Checkbox
-          disabled={isApproved}
+          disabled={!isEditable}
           required
-          name="fields.checklist15"
+          name="formFields.checklist15"
           label="Shopfront section (at least 1 through entrance and 1 through window display)"
         />
 
         <Field.Checkbox
-          disabled={isApproved}
+          disabled={!isEditable}
           required
-          name="fields.checklist16"
+          name="formFields.checklist16"
           label="Photos of previous shops or anything that helps explain the concept"
         />
 
         <Field.Checkbox
-          disabled={isApproved}
+          disabled={!isEditable}
           required
-          name="fields.checklist17"
+          name="formFields.checklist17"
           label="3D rendered perspective of Shopfront with Signage minimum 3 views"
         />
 
         <Field.Checkbox
-          disabled={isApproved}
+          disabled={!isEditable}
           required
-          name="fields.checklist18"
+          name="formFields.checklist18"
           label="3D Interior rendered perspectives with minimum 3 views"
         />
       </Stack>
@@ -367,7 +517,7 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
             options={['Approved', 'Not Approved']}
           />
 
-          <Field.DatePicker name="fields.tarApprovalDate" disabled label="Date" />
+          <Field.DatePicker name="formFields.tarApprovalDate" disabled label="Date" />
         </Box>
       </Stack>
     </Card>
@@ -380,7 +530,7 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Field.Text
-          name="fields.rddComments"
+          name="formFields.rddComments"
           label="Comments/Remarks"
           multiline
           rows={4}
@@ -392,54 +542,84 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
 
   const renderActions = (
     <Box sx={{ width: '100%' }}>
-      <Stack spacing={3} direction="column" alignItems="flex-end" flexWrap="wrap">
+      <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
+        {isApprover && (currentForm04?.statusId === 1 || currentForm04?.statusId === 5) && (
+          <LoadingButton
+            color="inherit"
+            size="large"
+            variant="contained"
+            type="button"
+            onClick={() => {setReviewModalOpen(true)}}
+          >
+            Approve
+          </LoadingButton>
+        )}
+        {/* TODO - Uncomment after */}
+        {/* {isSubmitted && isEditor && (
+          <LoadingButton
+            color="inherit"
+            size="large"
+            variant="outlined"
+            type="button"
+            loading={loading}
+            onClick={cancelSubmission} 
+          >
+            Cancel Submission
+          </LoadingButton>
+        )} */}
+        {!isSubmitted && isEditor && !isApproved &&  (
+          <>
+          <LoadingButton
+          color="inherit"
+          size="large"
+          variant="outlined"
+          type="button"
+          loading={isSubmitting}
+          onClick={saveAsDraft}
+        >
+          Save as draft
+        </LoadingButton>
         <LoadingButton
           type="submit"
           variant="contained"
           size="large"
           loading={isSubmitting}
-          disabled
+          disabled={!isEditable || isSubmitting}
         >
           {!currentForm04 ? 'Submit' : 'Save changes'}
         </LoadingButton>
+        </>
+      )}
       </Stack>
     </Box>
   );
 
-  const errorCard = (message: string, link?: string) => {
-    if (!message) return null;
-
-    return (
-      <Alert severity="error">
-        {message}
-        {link && (
-          <a
-            href="/assets/GF09/drawings/TORYDESIGN.pdf"
-            target="_blank"
-            rel="noreferrer"
-            style={{ display: 'block' }}
-          >
-            Attached File
-          </a>
-        )}
-      </Alert>
-    );
-  };
+  if ((!currentForm04 || currentForm04?.statusId === 0) && isApprover) return (
+    <NoAccess />
+  )
 
   return (
+    <>
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
         
-        {/* {errorCard(currentForm04?.fields.rddComments || "", currentForm04?.version === 1 ? "/assets/GF09/drawings/TORYDESIGN.pdf":"")} */}
-        <FormInformation isApproved={isApproved} description="CONCEPT DESIGN SUBMISSION LIST" nonPtlf categoryList={categories} />
+        {/* {errorCard(currentForm04?.formFields.rddComments || "", currentForm04?.version === 1 ? "/assets/GF09/drawings/TORYDESIGN.pdf":"")} */}
+        <FormInformation isApproved description="CONCEPT DESIGN SUBMISSION LIST" nonPtlf categoryList={categories} />
         {renderFileUpload}
         {/* TODO - THIS IS STATIC */}
         {/* <PDFViewer fileUrl='/assets/GF09/drawings/TORYDESIGN.pdf' /> */}
         {renderSubmittalChecklist}
-        {renderTARRequest}
-        {renderRDDComments}
+        {/* {renderTARRequest} */}
+        {/* {renderRDDComments} */}
         {renderActions}
       </Stack>
     </Form>
+    <CommentStatusModal
+      open={reviewModalOpen}
+      onClose={() => setReviewModalOpen(false)}
+      unitId={unitNo || ""}
+      formNumber={7}
+    />
+    </>
   );
 }

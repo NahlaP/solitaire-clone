@@ -109,7 +109,10 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
     }
   }, [categories]);
 
-  const saveAsDraft = handleSubmit(async (data) => {
+  const saveAsDraft = async() => {
+
+    const data = values;
+
     try {
 
       let response = {
@@ -120,7 +123,8 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
       if (!currentForm02) {
         const serverResponse = await saveData({
           ...data,
-          statusId: 0
+          statusId: 0,
+          createdByName: `${user?.firstName} ${user?.lastName}`,
         });
 
         response = serverResponse;
@@ -133,7 +137,8 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
           6,
           {
             ...data,
-            statusId: 0
+            statusId: 0,
+            createdByName: `${user?.firstName} ${user?.lastName}`,
           },
           user?.PK || ""
         );
@@ -163,10 +168,7 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
       console.error(error);
       toast.error("Error while saving the draft");
     }
-  }, (err) => {
-    console.log(err);
-    toast.error("Missing required fields");
-  })
+  }
 
   const onSubmit = handleSubmit(async (data) => {
 
@@ -180,7 +182,8 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
       if (!currentForm02) {
         const serverResponse = await saveData({
           ...data,
-          statusId: 1
+          statusId: 1,
+          updatedByName: `${user?.firstName} ${user?.lastName}`,
         });
 
         response = serverResponse;
@@ -193,7 +196,8 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
           6,
           {
             ...data,
-            statusId: 1
+            statusId: 1,
+            updatedByName: `${user?.firstName} ${user?.lastName}`,
           },
           user?.PK || ""
         );
@@ -301,7 +305,7 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
 
   const renderDesigner = (
     <Card>
-      <CardHeader title="DESIGNER" subheader="Contact Details" sx={{ mb: 3 }} action={isApproved && <Chip />} />
+      <CardHeader title="DESIGNER" subheader="Contact Details" sx={{ mb: 3 }} />
       <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
@@ -405,7 +409,7 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
   const renderActions = (
     <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
-        {isApprover && currentForm02?.statusId === 1 && (
+        {isApprover && (currentForm02?.statusId === 1 || currentForm02?.statusId === 5) && (
           <LoadingButton
             color="inherit"
             size="large"
@@ -479,10 +483,10 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
       unitId={unitId || ""}
       formNumber={6}
     />
-    <ShowComment
+    {/* <ShowComment
       comment={currentForm02?.reviewerComments}
       status={currentForm02?.statusId}
-    />
+    /> */}
     </>
   );
 }

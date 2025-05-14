@@ -9,6 +9,7 @@ import { IUser, USERAPI } from 'src/types/official/user';
 import { set } from 'nprogress';
 import { UnitType } from 'src/sections/main-dashboard/unit-list';
 import { IUnitForm } from 'src/types/official/unit';
+import { useAuthContext } from 'src/auth/hooks';
 
 interface User {
   id: string;
@@ -48,6 +49,7 @@ const userSchema = z.object({
 });
 
 export default function UserDialog({ open, editMode, currentUser, onClose, onSave }: UserDialogProps) {
+  const { user } = useAuthContext();
   const [localUser, setLocalUser] = useState<Partial<User>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false); // Add loading state
@@ -155,7 +157,8 @@ export default function UserDialog({ open, editMode, currentUser, onClose, onSav
             initials: localUser.initials,
             role: localUser.role,
             // temporaryPassword: "Password123!",
-            createdBy: "",
+            units: localUser.role === "TAR" ?  localUser.units : undefined,
+            createdBy: user?.PK
           });
 
           if ("error" in data) {
@@ -173,6 +176,7 @@ export default function UserDialog({ open, editMode, currentUser, onClose, onSav
         }
 
         if (result.success && editMode) {
+          console.log("EDITING USER", localUser.units);
           const { data } = await awsAxios.put(`${USERAPI}/${encodeURIComponent(currentUser || "")}`, {
             firstName: localUser.firstName,
             lastName: localUser.lastName,
@@ -183,7 +187,7 @@ export default function UserDialog({ open, editMode, currentUser, onClose, onSav
             role: localUser.role,
             units: localUser.units,
             // TODO - ADD smt ID
-            updatedBy: "",
+            updatedBy: user?.PK
           });
 
           if ("error" in data) {

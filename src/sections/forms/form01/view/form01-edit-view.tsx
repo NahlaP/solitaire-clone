@@ -36,7 +36,7 @@ export function Form01EditView ({unitId, currentForm01}: Props){
           { name: 'New Form 01' },
         ]}
         sx={{ mb: { xs: 3, md: 3 } }}
-        action={currentForm01?.statusId === 1 && <Chip />}
+        action={currentForm01?.statusId === 2 && <Chip />}
         />
       </div>
       <div style={{ marginTop: '16px' }}>

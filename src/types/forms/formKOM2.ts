@@ -39,13 +39,11 @@ export type IFormKOM2 = IBaseForm & {
 export const FormKOM2Schema = BaseFormSchema.merge(zod.object({
   formFields: zod.object({
     checklist: zod.object({
-      milestoneDocument: zod.boolean().optional(),
       archTenantManual: zod.boolean().optional(),
       mepMatrix: zod.boolean().optional(),
       archLOD: zod.boolean().optional(),
       mepTenanManual: zod.boolean().optional(),
       mepLOD: zod.boolean().optional(),
-      rddProccessForm: zod.boolean().optional(),
       archMepRequirements: zod.boolean().optional(),
       logisticsManual: zod.boolean().optional(),
       komDate: zod.string().optional(),
