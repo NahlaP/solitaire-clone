@@ -1,5 +1,6 @@
 import { s } from "@fullcalendar/core/internal-common";
 import axios from "axios";
+import { arrayLast } from "embla-carousel/components/utils";
 import { form } from "src/theme/core/components/form";
 import { IBaseForm, IResponseForm, IUpload, IUploadUrl } from "src/types/base";
 import { POSTPTLFAPI } from "src/types/ptlf";
@@ -82,32 +83,39 @@ export async function setBaseData(id: string, formId: number):Promise<IBaseForm>
   };
 }
 
+export interface IUploadForm {
+  field: string;
+  file: File
+}
+
 /**
  * 
  * @param form JSON DATA TO SUBMIT
  */
-export async function saveData(form: Object, uploads?: {
-  field:string;
-  file: File;
-}[]) {
+export async function saveData(form: Record<string, any>, uploads?: IUploadForm[], removeFiles?: string[]) {
   try {
-
     const uploadList = uploads?.map((upload) => ({
       field: upload.field,
       fileName: upload.file.name,
     })) || [];
-    
+
+    const payload: any = {
+      ...form,
+    };
+    if (uploadList.length > 0) {
+      payload.uploads = [
+        // ...payload.uploads,
+        // ...(payload.uploads || []),
+        ...uploadList
+      ];
+    } else {
+      
+    }
+
     const { data } = await awsAxios.post(
       POSTPTLFAPI,
-      {
-        ...form,
-        uploads: uploadList,
-      }
+      payload
     );
-
-    console.log("Save Data Response: ", data);
-
-
 
     if ("message" in data) {
       return {
@@ -115,11 +123,8 @@ export async function saveData(form: Object, uploads?: {
         message: data.message as string,
       }
     } else {
-      
-      if (uploads) {
-
-        const uploadUrls:IUploadUrl[] = data.uploadUrls;
-
+      if (Array.isArray(data.uploadUrls) && data.uploadUrls.length > 0 && uploads) {
+        const uploadUrls: IUploadUrl[] = data.uploadUrls;
         await Promise.all(
           uploadUrls.map((upload) => {
             const uploadUrl = upload.uploadUrl;
@@ -134,16 +139,13 @@ export async function saveData(form: Object, uploads?: {
             });
           })
         )
-
       }
-
 
       return {
         success: true,
         message: "Form saved successfully",
       }
     }
-
   } catch (error) {
     console.error("Error saving data", error);
     return {
@@ -159,8 +161,10 @@ export async function saveData(form: Object, uploads?: {
   * @param formId Form ID 1-31
   * @param form JSON DATA TO SUBMIT
   * @param userId User ID of editing user
+  * @param uploads List of files to upload
+  * @param removeFiles List of files to remove (KEY FROM AWS S3)
 */
-export async function editData(id: string, formId: number, form: Object, userId: string) {
+export async function editData(id: string, formId: number, form: Record<string, any>, userId: string, uploads?: IUploadForm[], removeFiles?: string[]) {
   try {
     console.log({
       url: `${POSTPTLFAPI}/unit/${id}/form/${formId}`,
@@ -169,13 +173,46 @@ export async function editData(id: string, formId: number, form: Object, userId:
         updatedBy: userId,
       }
     })
+
+    const uploadList = uploads?.map((upload) => ({
+      field: upload.field,
+      fileName: upload.file.name,
+    })) || [];
+
+    console.log("Upload List", uploadList);
+
+    const payload: any = {
+      ...form,
+    };
+
+    if (uploadList.length > 0) {
+      // payload.uploads = [
+      //   // ...payload.uploads,
+      //   ...(payload.uploads || []),
+      //   ...uploadList
+      // ];
+      payload.uploadList= uploadList;
+     
+    } else {
+      // delete payload.uploads;
+
+    }
+
+    if (removeFiles && removeFiles.length > 0) {
+      payload.deleteList = removeFiles;
+    }
+
+    console.log("SENT PAYLOAD ",payload);
+
     const { data } = await awsAxios.put(
       `${POSTPTLFAPI}/unit/${id}/form/${formId}`,
       {
-        ...form,
+        ...payload,
         updatedBy: userId,
       }
-    )
+    );
+
+    console.log("Server Resonse", data)
 
     if ("message" in data) {
       return {
@@ -183,6 +220,27 @@ export async function editData(id: string, formId: number, form: Object, userId:
         message: data.message as string,
       }
     } else {
+
+      if (uploads && Array.isArray(data.uploadUrls) && data.uploadUrls.length > 0) {
+        const uploadUrls: IUploadUrl[] = data.uploadUrls;
+        const dataAWS = await Promise.all(
+          uploadUrls.map((upload) => {
+            const uploadUrl = upload.uploadUrl;
+            const file = uploads.find((file) => file.field === upload.field)?.file;
+            if (!file) {
+              throw new Error(`File not found for field: ${upload.field}`);
+            }
+            return axios.put(uploadUrl, file, {
+              headers: {
+                "Content-Type": file.type,
+              },
+            });
+          })
+        )
+
+        console.log("AWS Response", dataAWS);
+      }
+
       return {
         success: true,
         message: "Form saved successfully",

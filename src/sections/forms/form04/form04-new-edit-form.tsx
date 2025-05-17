@@ -144,7 +144,10 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
           ...data,
           statusId: 0,
           createdByName: `${user?.firstName} ${user?.lastName}`,
-        });
+        }, files.map(file => ({
+          field: "conceptDesign",
+          file: file
+        })));
 
         response = serverResponse;
       }
@@ -321,15 +324,12 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
           onDrop={handleDrop}
           onRemove={handleRemoveFile}
         />}
-        {
-          (currentForm04 && !isEditable) && (
-            <FileViwer
-              files={
-                currentForm04.uploads || []
-              }
-            />
-          )
+      <FileViwer
+        edit
+        files={
+          currentForm04?.uploads || []
         }
+      />
       </Stack>
     </Card>
   );
@@ -555,7 +555,7 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
           </LoadingButton>
         )}
         {/* TODO - Uncomment after */}
-        {/* {isSubmitted && isEditor && (
+        {isSubmitted && isEditor && (
           <LoadingButton
             color="inherit"
             size="large"
@@ -566,7 +566,7 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
           >
             Cancel Submission
           </LoadingButton>
-        )} */}
+        )}
         {!isSubmitted && isEditor && !isApproved &&  (
           <>
           <LoadingButton

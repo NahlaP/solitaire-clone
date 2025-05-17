@@ -57,6 +57,7 @@ export interface IBaseForm {
   updatedByName: string; // e.g., "Jane Doe"
   userName: string; // e.g., "John Doe
   uploads: IUpload[]; // Array of file objects
+  reviewerUploads?: IUpload[]; // Array of file objects
 }
 
 export const BaseFormSchema = z.object({

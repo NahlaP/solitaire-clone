@@ -29,10 +29,12 @@ import { toast } from 'sonner';
 import awsAxios from 'src/utils/aws-axios';
 import { UNITAPI } from 'src/types/official/unit';
 import { IBaseForm, IResponseForm } from 'src/types/base';
-import { set } from 'nprogress';
+import { set, status } from 'nprogress';
 import { getFormInformation } from 'src/lib/api';
 import { cu } from '@fullcalendar/core/internal-common';
 import { FORMFLOW, IStatusNames, STATUSNAMES } from 'src/types/forms/form-names';
+import { idID } from '@mui/material/locale';
+import { title } from 'process';
 
 export default function MainDashboardView({
   data
@@ -87,7 +89,9 @@ export default function MainDashboardView({
 
         // find max form id in currentProcess
         const maxFormId = currentProcess.length === 0 ? 1 : Math.max(...currentProcess.map((form) => form.id));
-        
+        const maxFormStatus = currentProcess[currentProcess.length - 1].status === "AWC";
+        console.log("MAX FORM STATUS", maxFormStatus);
+        console.log("LIST", currentProcess);
         setCurrentForm(() => [
           {
             id: 1,
@@ -95,11 +99,16 @@ export default function MainDashboardView({
             status: STATUSNAMES["2"]
           },
            ...currentProcess,
-           {
+           ...(maxFormStatus ? [{
             id: maxFormId + 1,
             title: FORMFLOW[(maxFormId + 1).toString()].title,
             status: STATUSNAMES["7"]
-           }
+           },] : []),
+          //  ...(maxFormId + 1 === 8 && maxFormStatus ? [{
+          //   id: 9,
+          //   title: FORMFLOW[9].title,
+          //   status: STATUSNAMES["7"]
+          //  }] : [])
           ])
 
         // const { data:res } =  await awsAxios.get(
@@ -199,12 +208,13 @@ export default function MainDashboardView({
           </Grid>
 
           <Grid xs={12}>
-            <Card style={{ height: '75vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+            <Card style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
               <CardHeader
                 title="Substitute Flow"
                 sx={{ pb: 2, mb: 1, backgroundColor: "rgba(0,0,0,0.05)" }}
               />
               <CardContent>
+                
                 <Grid container spacing={2}>
                   {currentForm.map((form) => (
                     <Grid xs={12} sm={6} md={4} key={form.id}>

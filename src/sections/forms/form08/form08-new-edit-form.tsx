@@ -1,6 +1,6 @@
 // import {useGetForms} from "../../api/form";
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -26,6 +26,11 @@ import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IForm08, Form08Schema, type Form08SchemaType } from 'src/types/forms/form08';
 import { TAR_DESIGNATION, TAR_VALUE } from '@units/GF-09/default';
 import FormInformation from '../shared/FormInformation';
+import { useCategoryStore } from 'src/store/useCategories';
+import { setBaseData } from 'src/lib/api';
+import { useAuthContext } from 'src/auth/hooks';
+import { FORMFLOW } from 'src/types/forms/form-names';
+import { isFieldEditable } from 'src/utils/isFieldEditable';
 
 type Props = {
   currentForm08?: IForm08;
@@ -34,109 +39,24 @@ type Props = {
 
 export default function Form08NewEditForm({ currentForm08, unitNo }: Props) {
   const defaultValues = useMemo(
-    () => ({
-      ...SetFormDefaultValues(currentForm08),
-      ...{
-        fields: currentForm08?.fields || {
-          civilChecklist1: false,
-          civilChecklist2: false,
-          civilChecklist3: false,
-          civilChecklist4: false,
-          civilChecklist5: false,
-          civilChecklist6: false,
-          civilChecklist7: false,
-          civilChecklist8: false,
-          civilChecklist9: false,
-          civilChecklist10: false,
-          civilChecklist11: false,
-          civilChecklist12: false,
-          civilChecklist13: false,
-          civilComments1: '',
-          civilComments2: '',
-          civilComments3: '',
-          civilComments4: '',
-          civilComments5: '',
-          civilComments6: '',
-          civilComments7: '',
-          civilComments8: '',
-          civilComments9: '',
-          civilComments10: '',
-          civilComments11: '',
-          civilComments12: '',
-          civilComments13: '',
-          fireSafetyChecklist1: false,
-          fireSafetyChecklist2: false,
-          fireSafetyChecklist3: false,
-          fireSafetyChecklist4: false,
-          fireSafetyChecklist5: false,
-          fireSafetyChecklist6: false,
-          fireSafetyChecklist7: false,
-          fireSafetyChecklist8: false,
-          fireSafetyChecklist9: false,
-          fireSafetyChecklist10: false,
-          fireSafetyComments1: '',
-          fireSafetyComments2: '',
-          fireSafetyComments3: '',
-          fireSafetyComments4: '',
-          fireSafetyComments5: '',
-          fireSafetyComments6: '',
-          fireSafetyComments7: '',
-          fireSafetyComments8: '',
-          fireSafetyComments9: '',
-          fireSafetyComments10: '',
-          mechanicalChecklist1: false,
-          mechanicalChecklist2: false,
-          mechanicalChecklist3: false,
-          mechanicalChecklist4: false,
-          mechanicalChecklist5: false,
-          mechanicalChecklist6: false,
-          mechanicalComments1: '',
-          mechanicalComments2: '',
-          mechanicalComments3: '',
-          mechanicalComments4: '',
-          mechanicalComments5: '',
-          mechanicalComments6: '',
-          electricalChecklist1: false,
-          electricalChecklist2: false,
-          electricalChecklist3: false,
-          electricalChecklist4: false,
-          electricalChecklist5: false,
-          electricalComments1: '',
-          electricalComments2: '',
-          electricalComments3: '',
-          electricalComments4: '',
-          electricalComments5: '',
-          plumbingChecklist1: false,
-          plumbingChecklist2: false,
-          plumbingChecklist3: false,
-          plumbingChecklist4: false,
-          plumbingChecklist5: false,
-          plumbingChecklist6: false,
-          plumbingChecklist7: false,
-          plumbingComments1: '',
-          plumbingComments2: '',
-          plumbingComments3: '',
-          plumbingComments4: '',
-          plumbingComments5: '',
-          plumbingComments6: '',
-          plumbingComments7: '',
-          othersChecklist1: false,
-          othersChecklist2: false,
-          othersChecklist3: false,
-          othersComments1: '',
-          othersComments2: '',
-          othersComments3: '',
-          tarDesignation: '',
-          tarConfirmationDate: '',
-          rddDesignation: '',
-          rddConfirmationDate: '',
-        },
-      },
-    }),
+    () => currentForm08 ? currentForm08 : undefined,
     [currentForm08]
   );
 
-  const isApproved = currentForm08?.recordStatus === "APPROVED";
+  const { categories} = useCategoryStore();
+  const [loading, setLoading] = useState(false);
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const { user } = useAuthContext();
+  const permissions = FORMFLOW["7"];
+  const isEditor = permissions?.submitter.some((permission) => permission === user?.role);
+  const isApprover = permissions?.reviewer?.some((permission) => permission === user?.role);
+  const isSubmitted = currentForm08?.statusId === 1;
+  const isEditable = isFieldEditable({
+    isEditor,
+    statusId: currentForm08?.statusId,
+  });
+  
+
 
   const methods = useForm<Form08SchemaType>({
     resolver: zodResolver(Form08Schema),
@@ -152,7 +72,31 @@ export default function Form08NewEditForm({ currentForm08, unitNo }: Props) {
     formState: { isSubmitting },
   } = methods;
 
+  const values = watch();
+
   const router = useRouter();
+
+  // if edit then fetch the ptlf to insert base data
+  useEffect(() => {
+    if (categories.length > 0) {
+      const fetchData = async () => {
+        if (!currentForm08) {
+          const data = await setBaseData(unitNo || "", 7);
+
+          const findCategory = categories.find((category) => category.id === data.categoryId);
+          const findSubCategory = categories.find((category) => category.id === data.subcategoryId);
+
+          reset({
+            ...data,
+            categoryName: findCategory?.name || "",
+            subcategoryName: findSubCategory?.name || "",
+          });
+        }
+      };
+  
+      fetchData();
+    }
+  }, [categories]);
 
   const onSubmit = handleSubmit(async (data) => {
     try {

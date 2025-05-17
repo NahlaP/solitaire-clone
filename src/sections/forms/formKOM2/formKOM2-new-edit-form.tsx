@@ -1,5 +1,5 @@
 import { useMemo, useState, useCallback, useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm, useFormContext } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 // mui
@@ -47,6 +47,7 @@ import { LoadingButton } from '@mui/lab';
 import { NotFoundView } from 'src/sections/error';
 import UnderConstruction from 'src/sections/error/under-contruction';
 import NoAccess from 'src/sections/error/no-access';
+import { useFileStore } from 'src/store/useFileStore';
 
 const MEETING_LIST_MOCK = [
   { id: 1, subject: 'Subject 01', meetingDate: Date() },
@@ -113,6 +114,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
   const { user } = useAuthContext();
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const { fetchFiles, files } = useFileStore();
 
   // access control section
   const permissions = FORMFLOW["5"]
@@ -157,6 +159,21 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
   const addRow = (meeting:IMOM) => {
     setValue("formFields.meetingList", [...dataRow, meeting])
   }
+
+  // REFETCH FILES TO MAKE SURE IT HAS A FRESH DOWNLOAD LINK
+  useEffect(() => {
+
+    // only fetch when reviser as they are the only ones who can download
+    if (isReviser) {
+      fetchFiles();
+
+    }
+
+  }, [isReviser])
+
+  useEffect(() => {
+    console.log("Files: ", files);
+  }, [files])
 
   // if edit then fetch the ptlf to insert base data
   useEffect(() => {
@@ -494,7 +511,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
             md: 'repeat(4, 1fr)',
           }}
         >
-          <Field.DatePicker name="formFields.KOMDate" label=" KOM Date" />
+          <Field.DatePicker name="formFields.KOMDate" label=" KOM Date" disabled={!isEditable} />
         </Box>
 
         <Divider sx={{ borderStyle: 'dashed' }} />
@@ -513,59 +530,112 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
         >
 
           <Box>
-            <Field.Checkbox disabled={!isEditable}
+            <Field.Checkbox
               name="formFields.checklist.archTenantManual"
               label="Design Criteria / Tenant Manual - ARCH"
+              checked={values?.formFields?.checklist?.archTenantManual || false}
+              disabled
             />
-            {isReviser && <FormKOM2DownloadButton />}
+            {isReviser && <FormKOM2DownloadButton
+                file={files.find(item => item.documentType === "archCritManual")?.downloadUrl || ""}
+                onDownload={() => {
+                  setValue("formFields.checklist.archTenantManual", true);
+                }}
+            />}
           </Box>
 
           <Box>
-            <Field.Checkbox disabled={!isEditable}
+            <Field.Checkbox
               name="formFields.checklist.mepMatrix"
               label="Condition of Premises / MEP Matrix (refer to LOD)"
+              checked={values?.formFields?.checklist?.mepMatrix || false}
+              disabled
             />
+            {isReviser && <FormKOM2DownloadButton
+              file={files.find(item => item.documentType === "premisesMepMatrix")?.downloadUrl || ""}
+              onDownload={() => {
+                setValue("formFields.checklist.mepMatrix", true);
+              }}
+            />}
           </Box>
 
           <Box>
-          <Field.Checkbox disabled={!isEditable}
+          <Field.Checkbox disabled
             name="formFields.checklist.archLOD"
             label="Architectural Lease Outline Diagram (LOD)"
+            checked={values?.formFields?.checklist?.archLOD || false}
           />
-            {isReviser && <FormKOM2DownloadButton />}
+            {isReviser && <FormKOM2DownloadButton
+              file={currentFormKOM2?.uploads.find(item => item.field === "archLOD")?.downloadUrl || ""}
+              onDownload={() => {
+                setValue("formFields.checklist.archLOD", true);
+              }}
+            />}
+            {isEditable && (
+              <>
+                
+              </>
+            )}
             
           </Box>
 
           <Box>
-          <Field.Checkbox disabled={!isEditable}
+          <Field.Checkbox
             name="formFields.checklist.mepTenanManual"
             label="Design Criteria / Tenant Manual - MEP"
+            disabled
+            checked={values?.formFields?.checklist?.mepTenanManual || false}
           />
-            {isReviser && <FormKOM2DownloadButton />}
+            {isReviser && <FormKOM2DownloadButton
+              onDownload={() => {
+                setValue("formFields.checklist.mepTenanManual", true);
+              }} 
+              file={files.find(item => item.documentType === "mepCritManual")?.downloadUrl || ""}
+            />}
+
           </Box>
 
           <Box>
-          <Field.Checkbox disabled={!isEditable}
+          <Field.Checkbox
             name="formFields.checklist.mepLOD"
             label="MEP Lease Outline Diagram (LOD)"
+            disabled
+            checked={values?.formFields?.checklist?.mepLOD || false}
           />
-            {isReviser && <FormKOM2DownloadButton />}
+            {isReviser && <FormKOM2DownloadButton
+              onDownload={() => {
+                setValue("formFields.checklist.mepLOD", true);
+              }}
+              file={currentFormKOM2?.uploads.find(item => item.field === "mepLOD")?.downloadUrl || ""}
+            />}
           </Box>
 
           <Box>
-          <Field.Checkbox disabled={!isEditable}
+          <Field.Checkbox disabled
             name="formFields.checklist.archMepRequirements"
             label="Others - ARCH & MEP Mandatory Requirements"
+            checked={values?.formFields?.checklist?.archMepRequirements || false}
           />
-            {isReviser && <FormKOM2DownloadButton />}
+            {isReviser && <FormKOM2DownloadButton
+              file={files.find(item => item.documentType === "othersMandatoryReq")?.downloadUrl || ""}
+              onDownload={() => {
+                setValue("formFields.checklist.archMepRequirements", true);
+              }}
+            />}
           </Box>
 
           <Box>
-          <Field.Checkbox disabled={!isEditable}
+          <Field.Checkbox disabled
             name="formFields.checklist.logisticsManual"
             label="Logistic Manual - To Handover to Tenant's PM/Contractore at the time of Pre-Mobilization Meeting"
+            checked={values?.formFields?.checklist?.logisticsManual || false}
           />
-            {isReviser && <FormKOM2DownloadButton />}
+            {isReviser && <FormKOM2DownloadButton
+              file={files.find(item => item.documentType === "logisticManual")?.downloadUrl || ""}
+              onDownload={() => {
+                setValue("formFields.checklist.logisticsManual", true);
+              }}
+            />}
           </Box>
         </Box>
         <Field.Text disabled={!isEditable} name="Overall Comment" label="Overall Comment" multiline />
@@ -688,7 +758,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
             {renderDataGrid}
           </Card>
           {renderAcknowledgementReceipt}
-          {renderConfirmation}
+          {isReviser && renderConfirmation}
           {renderActions}
         </Box>
       </Form>

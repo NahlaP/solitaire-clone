@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Dialog,
   DialogTitle,
@@ -9,6 +9,7 @@ import {
   Divider,
   MenuItem,
   Menu,
+  Input,
 } from '@mui/material';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -20,6 +21,8 @@ import awsAxios, { baseURL } from 'src/utils/aws-axios';
 import { status } from 'nprogress';
 import { useAuthContext } from 'src/auth/hooks';
 import { useRouter } from 'next/navigation';
+import { IUploadUrl } from 'src/types/base';
+import axios from 'axios';
 
 const CommentStatusSchema = z.object({
   comment: z.string().optional(),
@@ -40,6 +43,7 @@ type Props = {
 export default function CommentStatusModal({ open, onClose, formNumber, unitId }: Props) {
   const router = useRouter();
   const { user } = useAuthContext();
+  const [file, setFile] = useState<File | null>(null);
 
   const methods = useForm<CommentStatusFormType>({
     resolver: zodResolver(CommentStatusSchema),
@@ -56,17 +60,40 @@ export default function CommentStatusModal({ open, onClose, formNumber, unitId }
 
   const handleFormSubmit = async (data: CommentStatusFormType) => {
     try {
-
    
-
       const { data:response }= await awsAxios.put(
         `/forms/unit/${unitId}/form/${formNumber}/status`,
         {
           statusId: parseInt(data.status),
           reviewerComments: data.comment ? data.comment: undefined,
           userId: user?.PK,
+          reviewerUploads: file ? [
+            {
+              field: "reviewerUploads",
+              fileName: file.name,
+            }
+          ] : [],
         }
       );
+
+      console.log("Form status response: ", response);
+
+      if (file && Array.isArray(response.data.uploadUrls) && response.data.uploadUrls.length > 0) {
+
+        const uploadUrls: IUploadUrl[] = response.data.uploadUrls;
+
+        
+
+        const responseAws = await axios.put(uploadUrls[0].uploadUrl, file, {
+          headers: {
+            "Content-Type": file.type,
+          },
+        });
+
+        console.log("File upload response: ", responseAws);
+
+        setFile(null); // Clear the file after upload
+      }
 
 
       toast.success('Form status updated successfully');
@@ -101,7 +128,18 @@ export default function CommentStatusModal({ open, onClose, formNumber, unitId }
               <MenuItem value="4">Incomplete</MenuItem>
               <MenuItem value="5">Under Review</MenuItem>
             </Field.Select>
+            <Input
+              type="file"
+              fullWidth
+              onChange={(e) => {
+                const selectedFile = (e.target as HTMLInputElement).files?.[0];
+                if (selectedFile) {
+                  setFile(selectedFile);
+                }
+              }}
+            />
           </Stack>
+          
         </DialogContent>
         {/* <Divider /> */}
         <DialogActions>
