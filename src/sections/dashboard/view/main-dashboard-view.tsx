@@ -99,7 +99,7 @@ export default function MainDashboardView({
             status: STATUSNAMES["2"]
           },
            ...currentProcess,
-           ...(maxFormStatus ? [{
+           ...(true ? [{
             id: maxFormId + 1,
             title: FORMFLOW[(maxFormId + 1).toString()].title,
             status: STATUSNAMES["7"]

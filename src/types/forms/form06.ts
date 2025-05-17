@@ -1,10 +1,9 @@
 import { z as zod } from 'zod';
+import { BaseFormSchema, IBaseForm } from '../base';
 
-import { type IBaseForm, FormBaseSchema } from 'src/types/forms/form';
 
 export type IForm06 = IBaseForm & {
-  fields: {
-    file: string;
+  formFields: {
     checklist1: boolean;
     checklist2: boolean;
     checklist3: boolean;
@@ -45,14 +44,11 @@ export type IForm06 = IBaseForm & {
     checklist38: boolean;
     checklist39: boolean;
     checklist40: boolean;
-    rddComments: string;
-    tarApprovalDate: string;
   };
 }
 
-export const Form06Schema = FormBaseSchema.merge(zod.object({
-  fields: zod.object({
-    file: zod.string(),
+export const Form06Schema = BaseFormSchema.merge(zod.object({
+  formFields: zod.object({
     checklist1: zod.boolean(),
     checklist2: zod.boolean(),
     checklist3: zod.boolean(),
@@ -93,8 +89,6 @@ export const Form06Schema = FormBaseSchema.merge(zod.object({
     checklist38: zod.boolean(),
     checklist39: zod.boolean(),
     checklist40: zod.boolean(),
-    rddComments: zod.string(),
-    tarApprovalDate: zod.string(),
   })
 }));
 
