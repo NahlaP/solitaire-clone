@@ -3,7 +3,7 @@ import { BaseFormSchema, IBaseForm} from '../base';
 
 
 export type IForm08 = IBaseForm & {
-  fields: {
+  formFields: {
     civilChecklist1: boolean;
     civilChecklist2: boolean;
     civilChecklist3: boolean;
@@ -92,15 +92,15 @@ export type IForm08 = IBaseForm & {
     othersComments1: string;
     othersComments2: string;
     othersComments3: string;
-    tarDesignation: string;
-    tarConfirmationDate: string;
-    rddDesignation: string;
-    rddConfirmationDate: string;
+    // tarDesignation: string;
+    // tarConfirmationDate: string;
+    // rddDesignation: string;
+    // rddConfirmationDate: string;
   };
 }
 
 export const Form08Schema = BaseFormSchema.merge(zod.object({
-  fields: zod.object({
+  formFields: zod.object({
     civilChecklist1: zod.boolean(),
     civilChecklist2: zod.boolean(),
     civilChecklist3: zod.boolean(),
@@ -189,10 +189,10 @@ export const Form08Schema = BaseFormSchema.merge(zod.object({
     othersComments1: zod.string(),
     othersComments2: zod.string(),
     othersComments3: zod.string(),
-    tarDesignation: zod.string(),
-    tarConfirmationDate: zod.string(),
-    rddDesignation: zod.string(),
-    rddConfirmationDate: zod.string(),
+    // tarDesignation: zod.string(),
+    // tarConfirmationDate: zod.string(),
+    // rddDesignation: zod.string(),
+    // rddConfirmationDate: zod.string(),
   })
 }));
 

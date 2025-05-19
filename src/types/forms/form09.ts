@@ -1,10 +1,10 @@
 import { z as zod } from 'zod';
+import { BaseFormSchema, IBaseForm } from '../base';
 
-import { type IBaseForm, FormBaseSchema } from 'src/types/forms/form';
 
 // dont combine with 9A for now. need clarification on the fields
 export type IForm09 = IBaseForm & {
-  fields: {
+  formFields: {
     checklist1: boolean;
     checklist2: boolean;
     checklist3: boolean;
@@ -16,32 +16,24 @@ export type IForm09 = IBaseForm & {
     checklist9: boolean;
     checklist10: boolean;
     checklist11: boolean;
-    checklist12: boolean;
-    rddRemarks: string;
-    rddComments: string;
-    tarConfirmationDate: string;
-    rddConfirmationDate: string;
+    rddRemarks?: string;
   };
 }
 
-export const Form09Schema = FormBaseSchema.merge(zod.object({
-  fields: zod.object({
-    checklist1: zod.boolean(),
-    checklist2: zod.boolean(),
-    checklist3: zod.boolean(),
-    checklist4: zod.boolean(),
-    checklist5: zod.boolean(),
-    checklist6: zod.boolean(),
-    checklist7: zod.boolean(),
-    checklist8: zod.boolean(),
-    checklist9: zod.boolean(),
-    checklist10: zod.boolean(),
-    checklist11: zod.boolean(),
-    checklist12: zod.boolean(),
-    rddRemarks: zod.string(),
-    rddComments: zod.string(),
-    tarConfirmationDate: zod.string(),
-    rddConfirmationDate: zod.string(),
+export const Form09Schema = BaseFormSchema.merge(zod.object({
+  formFields: zod.object({
+    checklist1: zod.boolean().optional(),
+    checklist2: zod.boolean().optional(),
+    checklist3: zod.boolean().optional(),
+    checklist4: zod.boolean().optional(),
+    checklist5: zod.boolean().optional(),
+    checklist6: zod.boolean().optional(),
+    checklist7: zod.boolean().optional(),
+    checklist8: zod.boolean().optional(),
+    checklist9: zod.boolean().optional(),
+    checklist10: zod.boolean().optional(),
+    checklist11: zod.boolean().optional(),
+    rddRemarks: zod.string().max(500, { message: 'Maximum 500 characters' }).optional(),
   })
 }));
 

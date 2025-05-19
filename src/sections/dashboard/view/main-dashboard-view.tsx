@@ -66,10 +66,12 @@ export default function MainDashboardView({
         let currentProcess: typeof currentForm = [];
 
         while (controlFlow) {
-
+          
           formNumber++;
 
           const formData = await getFormInformation(encodeURIComponent(data.unitId), formNumber) as IResponseForm | null;
+
+          console.log(formData);
 
           if (!formData) {
             controlFlow = false;
@@ -81,7 +83,7 @@ export default function MainDashboardView({
             {
               id: formNumber,
               title: FORMFLOW[formNumber.toString()].title,
-              status: STATUSNAMES[formData.statusId.toString() as IStatusNames]
+              status: STATUSNAMES[formData.statusId.toString() as IStatusNames || "0"] 
             }
           ]
 
@@ -89,9 +91,7 @@ export default function MainDashboardView({
 
         // find max form id in currentProcess
         const maxFormId = currentProcess.length === 0 ? 1 : Math.max(...currentProcess.map((form) => form.id));
-        const maxFormStatus = currentProcess[currentProcess.length - 1].status === "AWC";
-        console.log("MAX FORM STATUS", maxFormStatus);
-        console.log("LIST", currentProcess);
+        
         setCurrentForm(() => [
           {
             id: 1,

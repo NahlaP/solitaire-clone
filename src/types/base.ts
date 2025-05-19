@@ -99,7 +99,13 @@ export const BaseFormSchema = z.object({
   subcategoryName: z.string().optional(), // Must be a non-empty string
   createdByName: z.string().optional(), // Must be a non-empty string
   updatedByName: z.string().optional(), // Must be a non-empty string
-  userName: z.string().optional() // Must be a non-empty string
+  userName: z.string().optional(), // Must be a non-empty string
+  uploads: z.array(z.object({
+    field: z.string().min(1, "Field is required"), // Must be a non-empty string
+    fileName: z.string().min(1, "File Name is required"), // Must be a non-empty string
+    fileKey: z.string().min(1, "File Key is required"), // Must be a non-empty string
+    downloadUrl: z.string().url("Invalid URL") // Must be a valid URL
+  })).optional(), // Optional array of file objects
 });
 
 export type BaseFormSchemaType = z.infer<typeof BaseFormSchema>;

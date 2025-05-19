@@ -48,6 +48,7 @@ import { NotFoundView } from 'src/sections/error';
 import UnderConstruction from 'src/sections/error/under-contruction';
 import NoAccess from 'src/sections/error/no-access';
 import { useFileStore } from 'src/store/useFileStore';
+import DisplayStatus from '../confirmation-modal/display-status';
 
 const MEETING_LIST_MOCK = [
   { id: 1, subject: 'Subject 01', meetingDate: Date() },
@@ -750,6 +751,16 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
     <>
       <Form methods={methods} onSubmit={onSubmit}>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+          <DisplayStatus
+            message={currentFormKOM2?.reviewerComments || ""}
+            statusId={currentFormKOM2?.statusId || 0}
+            upload={
+              currentFormKOM2?.reviewerUploads && currentFormKOM2?.reviewerUploads.length > 0 ? {
+                fileName: currentFormKOM2?.reviewerUploads[0].fileName,
+                downloadUrl: currentFormKOM2?.reviewerUploads[0].downloadUrl,
+              } : undefined
+            }
+          />
           <Card>
             <CardHeader title="Unit Details" subheader={isMobile && "MOM"} sx={{ mb: 3 }} />
             <Divider />

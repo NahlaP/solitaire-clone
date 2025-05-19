@@ -38,6 +38,7 @@ export function Form02CEditView({ unitId, data }: Props) {
             { name: 'New Form 02' },
           ]}
           sx={{ mb: { xs: 0, md: 2 } }}
+          action={data.statusId === 2 && <Chip type={"success"} message={"APPROVED"} />}
         />
       </div>
       <div style={{ marginTop: '16px' }}>

@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 
 // mui
 import Stack from '@mui/material/Stack';
@@ -14,14 +14,17 @@ import DialogActions from '@mui/material/DialogActions';
 // components
 import { Form, Field } from 'src/components/hook-form';
 
-import { type documentListItem } from 'src/types/forms/formCivilDefenseDrawing';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { civilDefenseDrawingListItemSchema, civilDefenseDrawingListItemType } from 'src/types/forms/formCivilDefenseDrawing';
+import { Input } from '@mui/material';
+import { uuidv4 } from 'src/utils/uuidv4';
 
 type Props = {
   open: boolean;
   onClose: VoidFunction;
-  onEditCreate: (item: documentListItem) => void;
+  onEditCreate: (item: civilDefenseDrawingListItemType) => void;
   newId: number;
-  currentItem?: documentListItem;
+  // currentItem?: documentListItem;
 };
 
 export default function NewDocumentDialog({
@@ -29,11 +32,12 @@ export default function NewDocumentDialog({
   onClose,
   onEditCreate,
   newId,
-  currentItem,
+  // currentItem,
 }: Props) {
-  const methods = useForm({
+  const methods = useForm<civilDefenseDrawingListItemType>({
     // resolver: yupResolver(snagItemSchema),
     // defaultValues,
+    resolver: zodResolver(civilDefenseDrawingListItemSchema),
   });
 
   const {
@@ -42,44 +46,57 @@ export default function NewDocumentDialog({
     formState: { isSubmitting },
   } = methods;
 
-  const handleDrop = useCallback(
-    (acceptedFiles: File[]) => {
-      const file = acceptedFiles[0];
-
-      const newFile = Object.assign(file, { preview: URL.createObjectURL(file) });
-
-      if (file) {
-        setValue('fields.fileReference', newFile, { shouldValidate: true });
-      }
-    },
-    [setValue]
-  );
-
-  const handleRemoveFile = useCallback(() => {
-    // setValue('photoReference', null)
-  }, []);
+  const onSumbit = handleSubmit((data) => {
+    onEditCreate({
+      ...data,
+      id: uuidv4(),
+      uploadDate: new Date().toISOString(),
+    });
+    onClose();
+    // reset();
+  }, (err) => {
+    console.log(err);
+    // toast.error("Missing field or file.");
+  });
 
   return (
-    <Form methods={methods}>
       <Dialog fullWidth maxWidth="sm" open={open} onClose={onClose}>
-        <DialogTitle> {currentItem ? 'Edit Document Item' : 'Add New Document Item'}</DialogTitle>
+        <Form methods={methods} onSubmit={onSumbit}>
+        <DialogTitle> {false ? 'Edit Document Item' : 'Add New Document Item'}</DialogTitle>
         <DialogContent dividers>
-          <Stack spacing={3}>
+          <Stack spacing={3} pt={1}>
             <Field.Text
-              name="documentDescription"
-              label="Document Description"
+              name="documentName"
+              label="Document Name"
               multiline
               rows={1}
             />
-            <Field.Text name="documentDetails" label="Document Details" multiline rows={4} />
+            {/* <Field.Text name="documentDetails" label="Document Details" multiline rows={4} /> */}
             <Stack spacing={1.5}>
               <Typography variant="subtitle2">File Reference</Typography>
-              <Field.Upload
+              {/* <Field.Upload
                 name="fileReference"
                 multiple
                 maxSize={3145728}
                 onDrop={handleDrop}
                 onDelete={handleRemoveFile}
+              /> */}
+              <Controller
+                name="photoReference"
+                control={methods.control}
+                render={({ field }) => (
+                  <Input
+                    type="file"
+                    fullWidth
+                    sx={{ mb: 3 }}
+                    inputProps={{ accept: "*" }}
+                    onChange={e => {
+                      const input = e.target as HTMLInputElement;
+                      const file = input.files?.[0] || null;
+                      field.onChange(file);
+                    }}
+                  />
+                )}
               />
               {/* <Field.Autocomplete name="status" options={['OPEN', 'CLOSED']} /> */}
             </Stack>
@@ -90,10 +107,11 @@ export default function NewDocumentDialog({
             Cancel
           </Button>
           <LoadingButton type="submit" variant="contained" loading={isSubmitting}>
-            {currentItem ? 'Save' : 'Add'}
+            {/* {currentItem ? 'Save' : 'Add'} */}
+            Add
           </LoadingButton>
         </DialogActions>
+        </Form>
       </Dialog>
-    </Form>
   );
 }

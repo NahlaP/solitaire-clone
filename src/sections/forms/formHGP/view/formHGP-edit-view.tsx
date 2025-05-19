@@ -6,16 +6,17 @@ import { DashboardContent } from 'src/layouts/dashboard';
 
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
-import DATA from "@units/GF-09/FORMHGP.json";
-
 import FormHGPNewEditForm from '../formHGP-new-edit-form';
 import useIsMobile from 'src/hooks/use-mobile';
+import { IFormHGP } from 'src/types/forms/formHGP';
+import Chip from 'src/components/custom-chip/Chips';
 
 type Props = {
   unitId: string;
+  data: IFormHGP
 };
 
-export function FormHGPEditView({ unitId }: Props) {
+export function FormHGPEditView({ unitId, data }: Props) {
 
   const isMobile = useIsMobile();
 
@@ -32,10 +33,11 @@ export function FormHGPEditView({ unitId }: Props) {
             { name: 'Form Hoarding Graphics' },
           ]}
           sx={{ mb: { xs: 3, md: 3 } }}
+          action={ data.statusId === 2 && <Chip type="success" />}
         />
       </div>
       <div style={{ marginTop: '16px' }}>
-        <FormHGPNewEditForm unitNo={unitId} currentFormHGP={DATA} />
+        <FormHGPNewEditForm unitNo={unitId} currentFormHGP={data} />
       </div>
     </DashboardContent>
   );

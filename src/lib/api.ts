@@ -7,6 +7,7 @@ import { POSTPTLFAPI } from "src/types/ptlf";
 import awsAxios, { baseURL } from "src/utils/aws-axios";
 
 export async function getFormInformation(id: string, formNumber: number) {
+
   const response = await fetch(`${baseURL}/forms/unit/${id}/form/${formNumber}`, {
     method: 'GET',
     headers: {
@@ -14,6 +15,7 @@ export async function getFormInformation(id: string, formNumber: number) {
     },
     cache: "no-cache"
   });
+
 
   if (!response.ok) {
     return null;
@@ -174,6 +176,8 @@ export async function editData(id: string, formId: number, form: Record<string, 
       }
     })
 
+    console.log("TO REMOVE", removeFiles);
+
     const uploadList = uploads?.map((upload) => ({
       field: upload.field,
       fileName: upload.file.name,
@@ -202,7 +206,7 @@ export async function editData(id: string, formId: number, form: Record<string, 
       payload.deleteList = removeFiles;
     }
 
-    console.log("SENT PAYLOAD ",payload);
+    console.log("SENT PAYLOAD ",payload.deleteList);
 
     const { data } = await awsAxios.put(
       `${POSTPTLFAPI}/unit/${id}/form/${formId}`,

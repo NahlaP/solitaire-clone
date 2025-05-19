@@ -687,60 +687,6 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
     </Card>
   );
 
-  const renderTARRequest = (
-    <Card>
-      <CardHeader title="SUBMITTED BY" sx={{ mb: 3 }} />
-      <Divider />
-
-      <Stack spacing={3} sx={{ p: 3 }}>
-        <Box
-          columnGap={2}
-          rowGap={3}
-          display="grid"
-          gridTemplateColumns={{
-            xs: 'repeat(1, 1fr)',
-            md: 'repeat(2, 1fr)',
-          }}
-        >
-          {/* TODO CHANGE LATER */}
-          <Field.Text disabled={!isEditable} name="TARName" label="Tenant Authorized Representative(TAR)" value="Nancy Azzi" />
-          <Field.Text disabled={!isEditable} name="TARDesignation" label="Designation" value="Design Supervisor" />
-
-          <Field.Autocomplete
-            name="ConfirmationStatus"
-            label="Confirmation Status"
-            autoHighlight
-            disabled
-            options={['Approved', 'Not Approved']}
-          />
-
-          <Field.DatePicker name="formFields.tarApprovalDate" label="Date" disabled />
-        </Box>
-      </Stack>
-    </Card>
-  );
-
-  const renderRDDComments = (
-    <Card>
-      <CardHeader title="RDD COMMENTS/ REVIEW STATUS" sx={{ mb: 3 }} />
-      <Divider />
-
-      <Stack spacing={3} sx={{ p: 3 }}>
-        <Field.Text disabled={!isEditable} name="formFields.rddComments" label="Comments/Remarks" multiline rows={4} />
-      </Stack>
-    </Card>
-  );
-
-  const errorCard = (message:string) => {
-
-    if (!message) return null;
-
-    return (
-      <Alert severity="error">
-        {message}
-      </Alert>
-    );
-  }
 
   const renderActions = (
     <Box sx={{ width: '100%' }}>

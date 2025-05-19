@@ -38,6 +38,7 @@ import { set } from 'nprogress';
 import ShowComment from '../confirmation-modal/show-comment';
 import { isFieldEditable } from 'src/utils/isFieldEditable';
 import { Form02BSchema, Form02BSchemaType, IForm02B } from 'src/types/forms/form02B';
+import DisplayStatus from '../confirmation-modal/display-status';
 
 type Props = {
   currentForm02?: IForm02B;
@@ -469,6 +470,16 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
         {/* {renderLease} */}
+        <DisplayStatus  
+          message={currentForm02?.reviewerComments || ""}
+          statusId={currentForm02?.statusId || 0}
+          upload={
+            currentForm02?.reviewerUploads && currentForm02?.reviewerUploads.length > 0 ? {
+              fileName: currentForm02?.reviewerUploads[0].fileName,
+              downloadUrl: currentForm02?.reviewerUploads[0].downloadUrl,
+            } : undefined
+          }
+        />
         <FormInformation nonPtlf isApproved={isApproved} description='TAR, DESIGNER & CONTRACTOR APPOINTMENT APPROVAL' categoryList={categories}/>
         {/* {renderTAR} */}
         {renderDesigner}

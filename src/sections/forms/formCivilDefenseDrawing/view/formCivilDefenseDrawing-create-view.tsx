@@ -10,9 +10,11 @@ import DATA from "@units/GF-09/CIVDEFDRAWING.json";
 
 import FormCivilDefenseDrawingNewEditForm from 'src/sections/forms/formCivilDefenseDrawing/formCivilDefenseDrawing-new-edit-form';
 import useIsMobile from 'src/hooks/use-mobile';
+import { ICivilDefenseDrawing } from 'src/types/forms/formCivilDefenseDrawing';
 
 type Props = {
   unitId: string;
+  // data: ICivilDefenseDrawing
 };
 
 export function CivilDefenseDrawingCreateView({ unitId }: Props) {
@@ -36,7 +38,7 @@ export function CivilDefenseDrawingCreateView({ unitId }: Props) {
         />
       </div>
       <div style={{ marginTop: '16px' }}>
-        <FormCivilDefenseDrawingNewEditForm unitNo={unitId} currentFormCivilDefenseDrawing={DATA} />
+        <FormCivilDefenseDrawingNewEditForm unitNo={unitId} />
       </div>
     </DashboardContent>
   );

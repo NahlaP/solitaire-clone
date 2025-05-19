@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 // mui
@@ -36,9 +36,15 @@ import { Form, Field } from 'src/components/hook-form';
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
 
-import { type ICivilDefenseDrawing } from 'src/types/forms/formCivilDefenseDrawing';
+import { CivilDefenseDrawingFormSchema, civilDefenseDrawingListItemType, type ICivilDefenseDrawing } from 'src/types/forms/formCivilDefenseDrawing';
 import NewDocumentDialog from './formCivilDefenseDrawing-new-item-dialog';
 import useIsMobile from 'src/hooks/use-mobile';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useAuthContext } from 'src/auth/hooks';
+import { FORMFLOW } from 'src/types/forms/form-names';
+import { isFieldEditable } from 'src/utils/isFieldEditable';
+import { useCategoryStore } from 'src/store/useCategories';
+import { editData, saveData, setBaseData } from 'src/lib/api';
 
 const DOCUMENT_LIST_MOCK = [
   {
@@ -78,14 +84,59 @@ const DOCUMENT_LIST_MOCK = [
   },
 ];
 
-const columns: GridColDef[] = [
+const columns: GridColDef<civilDefenseDrawingListItemType>[] = [
   {
     field: 'fileReference',
     headerName: 'File Reference',
     flex: 1,
     minWidth: 160,
     filterable: false,
-    renderCell: (params) => (<a href={params.value} target='_blank'>{params.value}</a>)
+    renderCell: ({ row }) => {
+      const value = row.photoReference;
+      if (value instanceof File) {
+        // Don't revoke here, just create a new URL each render
+        const url = URL.createObjectURL(value);
+        return (
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ textDecoration: "underline", color: "#1976d2" }}
+            // onClick={() => setTimeout(() => URL.revokeObjectURL(url), 1000)}
+          >
+            {value.name}
+          </a>
+        );
+      }
+      // If it's a string and looks like an image URL
+      if (typeof value === "string" && value.match(/\.(jpeg|jpg|png|gif|webp)$/i)) {
+        return (
+          <a
+            href={value}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ textDecoration: "underline", color: "#1976d2" }}
+          >
+            {value}
+          </a>
+        );
+      }
+      // Otherwise, show file name or string as plain text
+      
+      if (typeof value === "string") {
+        return (
+          <a
+            href={value}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ textDecoration: "underline", color: "#1976d2" }}
+          >
+            {value}
+          </a>
+        );
+      }
+      return null;
+    },
     // renderCell: (params) => <RenderCellPhotoRef params={params} />,
   },
   {
@@ -139,14 +190,29 @@ export default function FormCivilDefenseDrawingNewEditForm({
   currentFormCivilDefenseDrawing,
   unitNo,
 }: Props) {
+
+  const {categories} = useCategoryStore();
   const isMobile = useIsMobile();
   const confirmDeleteRows = useBoolean();
   const addEditDocumentList = useBoolean();
   const [selectedRowIds, setSelectedRowIds] = useState<GridRowSelectionModel>([]);
 
+  const [loading, setLoading] = useState(false);
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const { user } = useAuthContext();
+  const isSubmitted = currentFormCivilDefenseDrawing?.statusId === 1;
+  const isApproved = currentFormCivilDefenseDrawing?.statusId === 2;
+  const permissions = FORMFLOW["14"];
+  const isEditor = permissions?.submitter.some((permission) => permission === user?.role);
+  const isApprover = permissions?.reviewer?.some((permission) => permission === user?.role);
+  const isEditable = isFieldEditable({
+    isEditor,
+    statusId: currentFormCivilDefenseDrawing?.statusId,
+  });
+
   const methods = useForm({
-    // resolver: zodResolver(Form14Schema),
-    // defaultValues
+    resolver: zodResolver(CivilDefenseDrawingFormSchema),
+    defaultValues: currentFormCivilDefenseDrawing
   });
 
   const {
@@ -158,19 +224,246 @@ export default function FormCivilDefenseDrawingNewEditForm({
     formState: { isSubmitting },
   } = methods;
 
+  const values = watch();
+
+  // if edit then fetch the ptlf to insert base data
+  useEffect(() => {
+    if (categories.length > 0) {
+      const fetchData = async () => {
+        if (!currentFormCivilDefenseDrawing) {
+          const data = await setBaseData(unitNo || "", 14);
+
+          console.log('data', data);
+
+          const findCategory = categories.find((category) => category.id === data.categoryId);
+          const findSubCategory = categories.find((category) => category.id === data.subcategoryId);
+
+          reset({
+            ...data,
+            categoryName: findCategory?.name || "",
+            subcategoryName: findSubCategory?.name || "",
+          });
+        }
+      };
+  
+      fetchData();
+    }
+  }, [categories]);
+
   const router = useRouter();
 
-  const onSubmit = handleSubmit(async (data) => {
+  const saveAsDraft = async() => {
+
+    const data = values;
+
     try {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      reset();
-      toast.success(currentFormCivilDefenseDrawing ? 'Update success!' : 'Create success!');
-      router.push(paths.dashboard.product.root);
-      console.info('DATA', data);
+
+      let response = {
+        success: false,
+        message: ""
+      }
+
+      const uploadList = data.formFields.documentList?.filter((item) => typeof item.photoReference !== "string");
+
+      if (!currentFormCivilDefenseDrawing) {
+        const serverResponse = await saveData({
+          ...data,
+          formFields: {
+            documentList: data.formFields.documentList?.filter(item => item.photoReference).map((item) => {
+
+              if (typeof item.photoReference !== "string") return {
+                ...item,
+                photoReference: item.id || ""
+              }
+
+              return item
+              
+            })
+          },
+          statusId: 0,
+          createdByName: `${user?.firstName} ${user?.lastName}`,
+        }, uploadList?.map((item) => ({
+          field: item.id || "",
+          file: item.photoReference as File,
+        })));
+
+        response = serverResponse;
+      }
+
+      if (currentFormCivilDefenseDrawing) {
+
+        const serverResponse = await editData(
+          unitNo || "",
+          14,
+          {
+            ...data,
+            formFields: {
+              documentList: data.formFields.documentList?.filter(item => item.photoReference).map((item) => {
+
+                if (typeof item.photoReference !== "string") return {
+                  ...item,
+                  photoReference: item.id || ""
+                }
+
+                return item
+                
+              })
+            },
+            statusId: 0,
+            createdByName: `${user?.firstName} ${user?.lastName}`,
+          },
+          user?.PK || "",
+          uploadList?.map((item) => ({
+            field: item.id || "",
+            file: item.photoReference as File,
+          }))
+        );
+
+        response = serverResponse;
+
+      }
+
+      if (response.success) {
+        toast.success("Draft saved successfully");
+
+        if (!currentFormCivilDefenseDrawing) {
+          router.replace(permissions.link(
+            unitNo || "",
+            true
+          ))
+        }
+
+        if (currentFormCivilDefenseDrawing) {
+          router.refresh();
+        }
+      } else {
+        toast.error(response.message);
+      }
+      
     } catch (error) {
       console.error(error);
+      toast.error("Error while saving the draft");
     }
+  }
+
+  const onSubmit = handleSubmit(async (data) => {
+
+    try {
+
+      let response = {
+        success: false,
+        message: ""
+      }
+
+      const uploadList = data.formFields.documentList?.filter((item) => typeof item.photoReference !== "string");
+      if (!currentFormCivilDefenseDrawing) {
+
+        // create upload list
+
+        const serverResponse = await saveData({
+          ...data,
+          formFields: {
+            documentList: data.formFields.documentList?.map((item) => {
+
+              if (typeof item.photoReference !== "string") return {
+                ...item,
+                photoReference: item.id || ""
+              }
+
+              return item
+              
+            })
+          },
+          statusId: 1,
+          updatedByName: `${user?.firstName} ${user?.lastName}`,
+        }, uploadList?.map((item) => ({
+          field: item.id || "",
+          file: item.photoReference as File,
+        })));
+
+        response = serverResponse;
+      }
+
+      if (currentFormCivilDefenseDrawing) {
+
+        const serverResponse = await editData(
+          unitNo || "",
+          14,
+          {
+            ...data,
+            formFields: {
+              documentList: data.formFields.documentList?.map((item) => {
+
+                if (typeof item.photoReference !== "string") return {
+                  ...item,
+                  photoReference: item.id || ""
+                }
+
+                return item
+                
+              })
+            },
+            statusId: 1,
+            updatedByName: `${user?.firstName} ${user?.lastName}`,
+          },
+          user?.PK || "",
+          uploadList?.map((item) => ({
+            field: item.id || "",
+            file: item.photoReference as File,
+          }))
+        );
+
+        response = serverResponse;
+
+      }
+
+      if (response.success) {
+        toast.success("Form submitted successfully");
+
+        if (!currentFormCivilDefenseDrawing) {
+          router.replace(permissions.link(
+            unitNo || "",
+            true
+          ))
+        }
+
+        if (currentFormCivilDefenseDrawing) {
+          router.refresh();
+        }
+      } else {
+        toast.error(response.message);
+      }
+      // toast.success(currentForm02 ? 'Edit Success!' : 'Create Success!');
+    } catch (error) {
+      console.log(error);
+      toast.error("Error while submitting the form");
+    }
+  }, (err) => {
+    console.log(err);
+    toast.error("Missing required formFields");
   });
+
+  const cancelSubmission = async () => {
+    setLoading(true);
+    const response = await editData(
+      unitNo || "",
+      14,
+      {
+        ...currentFormCivilDefenseDrawing,
+        statusId: 0,
+      },
+      user?.PK || ""
+    );
+
+    if (response.success) {
+      toast.success("Submission cancelled");
+      router.refresh();
+    } else {
+      toast.error(response.message);
+    }
+
+    setLoading(false);
+  } 
 
   const renderUnitDetails = (
     <Box
@@ -183,19 +476,19 @@ export default function FormCivilDefenseDrawingNewEditForm({
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Unit No.:
           </Box>
-          {DATA.unitId}
+          {values.unitId}
         </Stack>
         <Stack direction="row">
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Unit Name:
           </Box>
-          {DATA.tenantDetails.shop}
+          {values.shopName}
         </Stack>
         <Stack direction="row">
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Location:
           </Box>
-          {DATA.unitDetails.floor}
+          {values.floor}
         </Stack>
       </Stack>
       <Stack sx={{ typography: 'body2' }}>
@@ -203,16 +496,44 @@ export default function FormCivilDefenseDrawingNewEditForm({
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Date:
           </Box>
-          {DATA.metaData.dateCreated}
+          {new Date().toDateString()}
         </Stack>
       </Stack>
     </Box>
   );
 
+  const renderRows = useMemo(() => {
+    return values.formFields?.documentList?.map((item, index) => {
+
+      if (typeof item.photoReference === "string") {
+        const uploadRefrence = currentFormCivilDefenseDrawing?.uploads?.find((upload) => upload.field === item.photoReference);
+
+        return {
+          id: item.id || index.toString(),
+          documentName: item.documentName,
+          photoReference: uploadRefrence?.downloadUrl || "",
+          uploadDate: item.uploadDate,
+        }
+
+      }
+
+  
+      return {
+        id: item.id || index.toString(),
+        documentName: item.documentName,
+        photoReference: item.photoReference,
+        uploadDate: item.uploadDate,
+      }
+
+    }) || [];
+    
+  }, [values.formFields?.documentList, values?.uploads]);
+
+
   const renderDataGrid = (
     <DataGrid
       columns={columns}
-      rows={currentFormCivilDefenseDrawing?.fields.documentList || []}
+      rows={renderRows}
       checkboxSelection
       disableRowSelectionOnClick
       pageSizeOptions={[5, 10, 25]}
@@ -236,6 +557,7 @@ export default function FormCivilDefenseDrawingNewEditForm({
                     size="small"
                     startIcon={<Iconify icon="mingcute:add-line" />}
                     onClick={addEditDocumentList.onTrue}
+                    disabled={!isEditable}
                   >
                     Add
                   </Button>
@@ -262,6 +584,60 @@ export default function FormCivilDefenseDrawingNewEditForm({
     />
   );
 
+  const renderActions = (
+    <Box sx={{ width: '100%', mt: 4 }}>
+      <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
+        {isApprover && (currentFormCivilDefenseDrawing?.statusId === 1 || currentFormCivilDefenseDrawing?.statusId === 5) && (
+          <LoadingButton
+            color="inherit"
+            size="large"
+            variant="contained"
+            type="button"
+            onClick={() => {setReviewModalOpen(true)}}
+          >
+            Approve
+          </LoadingButton>
+        )}
+        {/* TODO - Uncomment after */}
+        {isSubmitted && isEditor && (
+          <LoadingButton
+            color="inherit"
+            size="large"
+            variant="outlined"
+            type="button"
+            loading={loading}
+            onClick={cancelSubmission} 
+          >
+            Cancel Submission
+          </LoadingButton>
+        )}
+        {!isSubmitted && isEditor && !isApproved &&  (
+          <>
+          <LoadingButton
+          color="inherit"
+          size="large"
+          variant="outlined"
+          type="button"
+          loading={isSubmitting}
+          onClick={saveAsDraft}
+        >
+          Save as draft
+        </LoadingButton>
+        <LoadingButton
+          type="submit"
+          variant="contained"
+          size="large"
+          loading={isSubmitting}
+          disabled={!isEditable || isSubmitting}
+        >
+          {!currentFormCivilDefenseDrawing ? 'Submit' : 'Save changes'}
+        </LoadingButton>
+        </>
+      )}
+      </Stack>
+    </Box>
+  );
+
   return (
     <>
       <Form methods={methods} onSubmit={onSubmit}>
@@ -271,6 +647,7 @@ export default function FormCivilDefenseDrawingNewEditForm({
           <Divider sx={{ borderStyle: 'dashed' }} />
           {renderDataGrid}
         </Card>
+        {renderActions}
       </Form>
       <ConfirmDialog
         title="Delete"
@@ -286,7 +663,20 @@ export default function FormCivilDefenseDrawingNewEditForm({
       <NewDocumentDialog
         open={addEditDocumentList.value}
         onClose={addEditDocumentList.onFalse}
-        onEditCreate={() => null}
+        onEditCreate={(data) => {
+          const newDocumentList = [
+            ...(values.formFields?.documentList || []),
+            {
+              id: data.id,
+              documentName: data.documentName,
+              photoReference: data.photoReference,
+              uploadDate: new Date().toISOString(),
+            },
+          ];
+
+          setValue('formFields.documentList', newDocumentList);
+          
+        }} 
         newId={0}
       />
     </>

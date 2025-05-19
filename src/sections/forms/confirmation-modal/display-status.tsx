@@ -17,9 +17,6 @@ const statusColor = (statusId: number): "success" | "info" | "warning" | "error"
 
 const DisplayStatus: React.FC<DisplayStatusProps> = ({ message, statusId, upload }) => {
 
-  useEffect(() => {
-    console.log("Status ID:", upload);
-  }, [upload])
 
   if (statusId === 0 || statusId === 1) return null;
 

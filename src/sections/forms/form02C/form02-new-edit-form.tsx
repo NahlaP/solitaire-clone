@@ -25,6 +25,8 @@ import CommentStatusModal from '../confirmation-modal/coment-status-modal';
 import ShowComment from '../confirmation-modal/show-comment';
 import { isFieldEditable } from 'src/utils/isFieldEditable';
 import { IForm02C, Form02CSchema, Form02CSchemaType } from 'src/types/forms/form02C';
+import DisplayStatus from '../confirmation-modal/display-status';
+import { cu } from '@fullcalendar/core/internal-common';
 
 type Props = {
   currentForm02?: IForm02C;
@@ -48,7 +50,6 @@ export default function Form02CNewEditForm({ unitId, currentForm02 }: Props) {
     isEditor,
     statusId: currentForm02?.statusId,
   });
-
   const [loading, setLoading] = useState(false);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
 
@@ -79,7 +80,7 @@ export default function Form02CNewEditForm({ unitId, currentForm02 }: Props) {
     if (categories.length > 0) {
       const fetchData = async () => {
         if (!currentForm02) {
-          const data = await setBaseData(unitId || "", 6);
+          const data = await setBaseData(unitId || "", 12);
 
           const findCategory = categories.find((category) => category.id === data.categoryId);
           const findSubCategory = categories.find((category) => category.id === data.subcategoryId);
@@ -316,7 +317,7 @@ export default function Form02CNewEditForm({ unitId, currentForm02 }: Props) {
 
   const renderContractor = (
     <Card>
-      <CardHeader title="CONTRACTOR" subheader="Contact Details" sx={{ mb: 3 }} action={isApproved && <Chip />} />
+      <CardHeader title="CONTRACTOR" subheader="Contact Details" sx={{ mb: 3 }} />
       <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
@@ -369,7 +370,7 @@ export default function Form02CNewEditForm({ unitId, currentForm02 }: Props) {
   const renderActions = (
     <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
-        {isApprover && currentForm02?.statusId === 1 && (
+        {isApprover && (currentForm02?.statusId === 1 || currentForm02?.statusId === 5) && (
           <LoadingButton
             color="inherit"
             size="large"
@@ -428,6 +429,16 @@ export default function Form02CNewEditForm({ unitId, currentForm02 }: Props) {
     /> */}
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
+        <DisplayStatus
+          statusId={currentForm02?.statusId || 0} 
+          message={currentForm02?.reviewerComments || ""}
+          upload={
+            currentForm02?.reviewerUploads?.length && currentForm02.reviewerUploads.length > 0 ?  {
+              fileName: currentForm02?.reviewerUploads[0].fileName,
+              downloadUrl: currentForm02?.reviewerUploads[0].downloadUrl,
+            }: undefined
+          }
+        />
         {/* {renderLease} */}
         <FormInformation nonPtlf isApproved={isApproved} description='TAR, DESIGNER & CONTRACTOR APPOINTMENT APPROVAL' categoryList={categories}/>
         {/* {renderTAR} */}
@@ -441,12 +452,12 @@ export default function Form02CNewEditForm({ unitId, currentForm02 }: Props) {
       open={reviewModalOpen}
       onClose={() => setReviewModalOpen(false)}
       unitId={unitId || ""}
-      formNumber={6}
+      formNumber={12}
     />
-    <ShowComment
+    {/* <ShowComment
       comment={currentForm02?.reviewerComments}
       status={currentForm02?.statusId}
-    />
+    /> */}
     </>
   );
 }

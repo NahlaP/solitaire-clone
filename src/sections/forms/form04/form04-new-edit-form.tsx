@@ -36,6 +36,7 @@ import NoAccess from 'src/sections/error/no-access';
 import { cu } from '@fullcalendar/core/internal-common';
 import { ClipPath } from '@react-pdf/renderer';
 import CommentStatusModal from '../confirmation-modal/coment-status-modal';
+import DisplayStatus from '../confirmation-modal/display-status';
 
 type Props = {
   currentForm04?: IForm04;
@@ -65,7 +66,7 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
     statusId: currentForm04?.statusId,
   });
   
-  
+  const [toRemove, setToRemove] = useState<string[]>([]);
   const isApproved = currentForm04?.statusId === 2;
 
   const methods = useForm<Form04SchemaType>({
@@ -162,7 +163,12 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
             statusId: 0,
             createdByName: `${user?.firstName} ${user?.lastName}`,
           },
-          user?.PK || ""
+          user?.PK || "",
+          files.map(file => ({
+            field: "conceptDesign",
+            file: file
+          })),
+          toRemove
         );
 
         response = serverResponse;
@@ -199,7 +205,6 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
       return;
     }
 
-
     try {
 
       let response = {
@@ -230,7 +235,12 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
             statusId: 1,
             updatedByName: `${user?.firstName} ${user?.lastName}`,
           },
-          user?.PK || ""
+          user?.PK || "",
+          files.map((file) => ({
+            field: "conceptDesign",
+            file
+          })),
+          toRemove
         );
 
         response = serverResponse;
@@ -239,6 +249,9 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
 
       if (response.success) {
         toast.success("Form submitted successfully");
+
+        setFiles([]);
+        setToRemove([]);
 
         if (!currentForm04) {
           router.replace(permissions.link(
@@ -325,7 +338,8 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
           onRemove={handleRemoveFile}
         />}
       <FileViwer
-        edit
+        edit={isEditable}
+        onChange={setToRemove}
         files={
           currentForm04?.uploads || []
         }
@@ -602,7 +616,16 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
     <>
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        
+        <DisplayStatus  
+          message={currentForm04?.reviewerComments || ""}
+          statusId={currentForm04?.statusId || 0}
+          upload={
+            currentForm04?.reviewerUploads && currentForm04?.reviewerUploads.length > 0 ? {
+              fileName: currentForm04?.reviewerUploads[0].fileName,
+              downloadUrl: currentForm04?.reviewerUploads[0].downloadUrl,
+            } : undefined
+          }
+        />
         {/* {errorCard(currentForm04?.formFields.rddComments || "", currentForm04?.version === 1 ? "/assets/GF09/drawings/TORYDESIGN.pdf":"")} */}
         <FormInformation isApproved description="CONCEPT DESIGN SUBMISSION LIST" nonPtlf categoryList={categories} />
         {renderFileUpload}
