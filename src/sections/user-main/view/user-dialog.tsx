@@ -141,7 +141,18 @@ export default function UserDialog({ open, editMode, currentUser, onClose, onSav
               fieldErrors[error.path[0] as string] = error.message;
             }
           });
+
+          if (localUser.role === "TAR" && (!localUser.units || localUser.units.length === 0)) {
+            fieldErrors.units = 'Units are required for TAR role';
+          }
+
           setErrors(fieldErrors);
+          setIsSaving(false); // Reset loading state
+          return;
+        }
+
+        if (localUser.role === "TAR" && (!localUser.units || localUser.units.length === 0)) {
+          setErrors((prev) => ({ ...prev, units: 'Units are required for TAR role' }));
           setIsSaving(false); // Reset loading state
           return;
         }
@@ -157,7 +168,7 @@ export default function UserDialog({ open, editMode, currentUser, onClose, onSav
             initials: localUser.initials,
             role: localUser.role,
             temporaryPassword: "Password123!",
-            units: localUser.role === "TAR" ?  localUser.units : undefined,
+            units: (localUser.role === "TAR" && localUser.units) ?  localUser.units : localUser.role === "TAR" ?  [] : undefined,
             createdBy: user?.PK
           });
 
@@ -176,7 +187,6 @@ export default function UserDialog({ open, editMode, currentUser, onClose, onSav
         }
 
         if (result.success && editMode) {
-          console.log("EDITING USER", localUser.units);
           const { data } = await awsAxios.put(`${USERAPI}/${encodeURIComponent(currentUser || "")}`, {
             firstName: localUser.firstName,
             lastName: localUser.lastName,
@@ -292,6 +302,8 @@ export default function UserDialog({ open, editMode, currentUser, onClose, onSav
               <Select
                 multiple
                 value={localUser.units?.map((unit) => unit.unitId) || []}
+                error={!!errors.units}
+                
                 onChange={(e) => {
                   const selectedUnits = e.target.value as string[];
                   const updatedUnits = selectedUnits.map((unitId) => ({
@@ -312,6 +324,9 @@ export default function UserDialog({ open, editMode, currentUser, onClose, onSav
                   </MenuItem>
                 ))}
               </Select>
+              <Typography variant="caption" color="error" px={1.5} mt={1}>
+              {errors.units}
+            </Typography>
             </FormControl>
           )} 
         </Stack>
