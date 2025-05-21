@@ -6,7 +6,9 @@ import { IBaseForm, BaseFormSchema } from '../base';
 
 export type IForm02A = IBaseForm &  {
     formFields: {
-        tarName: string;
+        tarFirstName: string;
+        tarLastName: string;
+        tarAddress: string;
         tarDesignation: string;
         tarContactNo: string;
         tarEmail: string;

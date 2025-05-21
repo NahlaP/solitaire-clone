@@ -15,6 +15,8 @@ export default async function FormKOM2EditPage({ params }: Props) {
 
   const data = await getFormInformation(id, 5);
 
+  console.log('data', data);
+
   if (!data) return <NotFoundView hideLayout />
 
   return <FormKOM2EditView unitId={id} data={data} />;

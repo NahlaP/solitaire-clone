@@ -10,7 +10,9 @@ export type IForm02B = IBaseForm &  {
         // tarDesignation: string;
         // tarContactNo: string;
         // tarEmail: string;
-        designerName: string;
+        // designerName: string;
+        designerFirstName: string;
+        designerLastName: string;
         designerContactNo: string;
         designerEmail: string;
         designerCompany: string;
@@ -51,7 +53,8 @@ export const Form02BSchema = BaseFormSchema.merge(  zod.object({
     // tarDesignation: zod.string().min(1, { message: 'Designation is required' }),
     // tarContactNo: zod.string().min(1, { message: 'Contact No is required' }),
     // tarEmail: zod.string().min(1, { message: 'Email is required' }),
-    designerName: zod.string(),
+    designerFirstName: zod.string().min(1, { message: 'First Name is required' }),
+    designerLastName: zod.string().min(1, { message: 'Last Name is required' }),
     designerContactNo: zod.string(),
     designerEmail: zod.string(),
     designerCompany: zod.string(),

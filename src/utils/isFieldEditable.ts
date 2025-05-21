@@ -1,7 +1,7 @@
 export function isFieldEditable({
   isEditor,
   statusId,
-  editableStatuses = [0, 3, 4, 5],
+  editableStatuses = [0, 3, 4, ],
 }: {
   isEditor: boolean;
   statusId?: number;

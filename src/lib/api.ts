@@ -114,6 +114,8 @@ export async function saveData(form: Record<string, any>, uploads?: IUploadForm[
       
     }
 
+    console.log("Payload", payload);
+
     const { data } = await awsAxios.post(
       POSTPTLFAPI,
       payload
@@ -206,7 +208,7 @@ export async function editData(id: string, formId: number, form: Record<string, 
       payload.deleteList = removeFiles;
     }
 
-    console.log("SENT PAYLOAD ",payload.deleteList);
+    console.log("SENT PAYLOAD ",payload);
 
     const { data } = await awsAxios.put(
       `${POSTPTLFAPI}/unit/${id}/form/${formId}`,

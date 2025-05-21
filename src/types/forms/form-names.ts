@@ -87,7 +87,7 @@ export const FORMFLOW: Record<string, {
     title: "TENANT NOMINATION CONTRACTOR (FORM 02)",
     submitter: [ "TAR"],
     reviser: [ "TAR" ],
-    reviewer: [ "DESIGNER", "LEAD"],
+    reviewer: [ "DELIVERY", "LEAD"],
     link: (unitId:string, edit:boolean) => `/forms/form02C/${unitId}/${edit ? "edit" : "create"}/?nominate=contractor`,
   },
   "13": {

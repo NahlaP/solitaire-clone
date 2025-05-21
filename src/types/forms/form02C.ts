@@ -6,6 +6,13 @@ import { IBaseForm, BaseFormSchema } from '../base';
 
 export type IForm02C = IBaseForm &  {
     formFields: {
+        contractorFirstName: string;
+        contractorLastName: string;
+        contractorContactNo: string;
+        contractorEmail: string;
+        contractorCompany: string;
+        contractorAddress: string;
+        contractorWebsite: string;
         // tarName: string;
         // tarDesignation: string;
         // tarContactNo: string;
@@ -67,7 +74,8 @@ export const Form02CSchema = BaseFormSchema.merge(  zod.object({
     // designerAtt4Id: zod.string(),
     // designerAtt5Name: zod.string(),
     // designerAtt5Id: zod.string(),
-    contractorName: zod.string(),
+    contractorFirstName: zod.string(),
+    contractorLastName: zod.string(),
     contractorContactNo: zod.string(),
     contractorEmail: zod.string(),
     contractorCompany: zod.string(),

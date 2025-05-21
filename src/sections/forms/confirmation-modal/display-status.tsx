@@ -31,7 +31,7 @@ const DisplayStatus: React.FC<DisplayStatusProps> = ({ message, statusId, upload
       <Typography variant="body2" sx={{ mb: upload ? 0.5 : 0 }}>
         {message}
       </Typography>
-      {upload && (
+      {(upload && statusId !== 2) && (
         <Stack direction="row" alignItems="center" spacing={1} sx={{ mt: 0.5 }}>
           <Typography variant="caption" color="text.secondary">
             {upload.fileName}
