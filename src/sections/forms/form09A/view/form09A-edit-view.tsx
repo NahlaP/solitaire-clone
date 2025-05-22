@@ -10,12 +10,14 @@ import FORM09ADATA from "@units/GF-09/FORM09A.json";
 import Form09ANewEditForm from '../form09A-new-edit-form';
 import Chip from 'src/components/custom-chip/Chips';
 import useIsMobile from 'src/hooks/use-mobile';
+import { IForm09A } from 'src/types/forms/form09A';
 
 type Props = {
   unitId: string;
+  data: IForm09A
 }
 
-export function Form09AEditView({ unitId }: Props) {
+export function Form09AEditView({ unitId, data }: Props) {
 
   const isMobile = useIsMobile();
 
@@ -32,11 +34,11 @@ export function Form09AEditView({ unitId }: Props) {
             { name: 'New Form 09A' },
           ]}
           sx={{ mb: { xs: 3, md: 5 } }}
-          action={FORM09ADATA?.recordStatus === "APPROVED" && <Chip />}
+          action={data.statusId === 2 && <Chip />}
         />
       </div>
       <div style={{ marginTop: '16px' }}>
-        <Form09ANewEditForm unitNo={unitId} currentForm09A={FORM09ADATA} />
+        <Form09ANewEditForm unitNo={unitId} currentForm09A={data} />
       </div>
     </DashboardContent>
   );
