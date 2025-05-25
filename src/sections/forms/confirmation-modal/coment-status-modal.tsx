@@ -63,6 +63,21 @@ export default function CommentStatusModal({ open, onClose, formNumber, unitId }
 
   const handleFormSubmit = async (data: CommentStatusFormType) => {
     try {
+
+      console.log(
+        "Reviewer Form Requst Data: ",
+        {
+          statusId: parseInt(data.status),
+          reviewerComments: data.comment ? data.comment: undefined,
+          userId: user?.PK,
+          reviewerUploads: file ? [
+            {
+              field: "reviewerUploads",
+              fileName: file.name,
+            }
+          ] : [],
+        }
+      )
    
       const { data:response }= await awsAxios.put(
         `/forms/unit/${unitId}/form/${formNumber}/status`,

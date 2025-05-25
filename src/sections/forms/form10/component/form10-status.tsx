@@ -1,37 +1,45 @@
 import { Grid } from "@mui/material";
 import { Field } from "src/components/hook-form";
+import StatusField from "../../fields/status-field";
 
 interface Props {
   name?: string;
+  disabled?: boolean;
+  isTar?: boolean;
+  isTarDisabled?: boolean;
+  isApprover?: boolean;
 }
 
-const Form10Status:React.FC<Props> = () => (
+const Form10Status: React.FC<Props> = ({
+  name,
+  disabled,
+  isTar,
+  isApprover,
+  isTarDisabled
+}) => (
   <Grid container spacing={2} mb={2}>
     <Grid item md={12} lg={4}>
       <Field.DatePicker
-      name=""
-      label="Requested Date"
-      disabled
+        name={`formFields.${name}request`}
+        label="Requested Date"
+        disabled={disabled || !isTar || isTarDisabled}
       />
     </Grid>
     <Grid item md={12} lg={4}>
       <Field.DatePicker
-      name=""
-      disabled
-      label="Inspection Date"
+        name={`formFields.${name}inspection`}
+        disabled={disabled || !isApprover}
+        label="Inspection Date"
       />
     </Grid>
     <Grid item md={12} lg={4}>
-      <Field.Autocomplete
-        name=""
+      <StatusField
+        name={`formFields.${name}status`}
         label="Status"
-        disabled
-        value="Approved"
-        options={['Approved', 'Not Approved']}
+        disabled={disabled || !isApprover}
       />
     </Grid>
-  </Grid>  
+  </Grid>
 );
-
 
 export default Form10Status;

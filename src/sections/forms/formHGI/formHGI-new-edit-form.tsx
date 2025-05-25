@@ -128,7 +128,10 @@ export default function FormHGINewEditForm({ currentFormHGI, unitNo }: Props) {
 
   }, []);
   
-  const saveAsDraft = handleSubmit(async (data) => {
+  const saveAsDraft = async () => {
+
+    const data = values;
+
     try {
 
       let response = {
@@ -195,10 +198,7 @@ export default function FormHGINewEditForm({ currentFormHGI, unitNo }: Props) {
       console.error(error);
       toast.error("Error while saving the draft");
     }
-  }, (err) => {
-    console.log(err);
-    toast.error("Missing required fields");
-  })
+  }
 
   const onSubmit = handleSubmit(async (data) => {
 

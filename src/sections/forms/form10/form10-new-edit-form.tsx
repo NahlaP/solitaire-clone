@@ -1,5 +1,5 @@
 // types
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -26,6 +26,12 @@ import { type IForm10, Form10Schema, type Form10SchemaType } from 'src/types/for
 import { Grid } from '@mui/material';
 import Form10Status from './component/form10-status';
 import FormInformation from '../shared/FormInformation';
+import { useCategoryStore } from 'src/store/useCategories';
+import { FORMFLOW } from 'src/types/forms/form-names';
+import { useAuthContext } from 'src/auth/hooks';
+import { isFieldEditable } from 'src/utils/isFieldEditable';
+import { editData, saveData, setBaseData } from 'src/lib/api';
+import DisplayStatus from '../confirmation-modal/display-status';
 
 type Props = {
   currentForm10?: IForm10;
@@ -33,40 +39,27 @@ type Props = {
 };
 
 export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
+
+
+  const formId = 19;
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const permissions = FORMFLOW[formId.toString()];
+  const { categories } = useCategoryStore();
+  const { user } = useAuthContext();
+  const isEditor = permissions?.submitter.some((permission) => permission === user?.role);
+  const isApprover = permissions?.reviewer?.some((permission) => permission === user?.role);
+  const isApproved = typeof currentForm10?.statusId === "number"  &&  currentForm10.statusId === 2;
+  const isSubmitted = currentForm10?.statusId === 1;
+  const isEditable = isFieldEditable({
+    isEditor,
+    statusId: currentForm10?.statusId,
+  });
+
   const defaultValues = useMemo(
-    () => ({
-      ...SetFormDefaultValues(currentForm10),
-      ...{
-        fields: currentForm10?.fields || {
-          checklist1: false,
-          checklist2: false,
-          checklist3: false,
-          checklist4: false,
-          checklist5: false,
-          checklist6: false,
-          checklist7: false,
-          checklist8: false,
-          checklist9: false,
-          checklist10: false,
-          checklist11: false,
-          checklist12: false,
-          checklist13: false,
-          checklist14: false,
-          checklist15: false,
-          checklist16: false,
-          others: '',
-          tarApprovalDate: '',
-          rddApprovalDate: '',
-          landlordComments: '',
-          landlordName: '',
-          landlordApprovalDate: '',
-        },
-      },
-    }),
+    () => currentForm10,
     [currentForm10]
   );
-
-  const isApproved = currentForm10?.recordStatus === 'APPROVED';
 
   const methods = useForm<Form10SchemaType>({
     resolver: zodResolver(Form10Schema),
@@ -76,56 +69,200 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
   const {
     reset,
     handleSubmit,
+    watch,
     formState: { isSubmitting },
   } = methods;
 
+  const values = watch();
+
   const router = useRouter();
 
-  const onSubmit = handleSubmit(async (data) => {
+   // if edit then fetch the ptlf to insert base data
+  useEffect(() => {
+    if (categories.length > 0) {
+      const fetchData = async () => {
+        if (!currentForm10) {
+          const data = await setBaseData(unitNo || "", formId);
+
+          const findCategory = categories.find((category) => category.id === data.categoryId);
+          const findSubCategory = categories.find((category) => category.id === data.subcategoryId);
+
+          reset({
+            ...data,
+            categoryName: findCategory?.name || "",
+            subcategoryName: findSubCategory?.name || "",
+          });
+        }
+      };
+  
+      fetchData();
+    }
+  }, [categories]);
+
+  const saveAsDraft = async () => {
+    const data = values;
+
+    setLoading(true);
+
+
     try {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      reset();
-      toast.success(currentForm10 ? 'Update success!' : 'Create success!');
-      router.push(paths.dashboard.product.root);
-      console.info('DATA', data);
+
+      let response = {
+        success: false,
+        message: ""
+      }
+
+      if (!currentForm10) {
+        const serverResponse = await saveData({
+          ...data,
+          statusId: 0
+        });
+
+        response = serverResponse;
+      }
+
+      if (currentForm10) {
+
+        const serverResponse = await editData(
+          unitNo || "",
+          formId,
+          {
+            ...data,
+            statusId: 0
+          },
+          user?.PK || ""
+        );
+
+        response = serverResponse;
+
+      }
+
+      if (response.success) {
+        toast.success("Draft saved successfully");
+
+        if (!currentForm10) {
+          router.replace(permissions.link(
+            unitNo || "",
+            true
+          ))
+        }
+
+        if (currentForm10) {
+          router.refresh();
+        }
+      } else {
+        toast.error(response.message);
+      }
+      
     } catch (error) {
       console.error(error);
+      toast.error("Error while saving the draft");
     }
+
+    setLoading(false);
+  }
+
+  const onSubmit = handleSubmit(async (data) => {
+
+    try {
+
+      let response = {
+        success: false,
+        message: ""
+      }
+
+      if (!currentForm10) {
+        const serverResponse = await saveData({
+          ...data,
+          createdBy: user?.PK || "",
+          createdByName: `${user?.firstName} ${user?.lastName}`,
+          statusId: 1
+        });
+
+        response = serverResponse;
+      }
+      if (currentForm10) {
+        const serverResponse = await editData(
+          unitNo || "",
+          formId,
+          {
+            ...data,
+            statusId: 1
+          },
+          user?.PK || ""
+        );
+        response = serverResponse;
+      }
+      if (response.success) {
+
+        toast.success("Form submitted successfully");
+
+        if (!currentForm10) {
+          router.replace(permissions.link(
+            unitNo || "",
+            true
+          ))
+        }
+
+        if (currentForm10) {
+          router.refresh();
+        }
+
+      } else {
+        toast.error(response.message);
+      }
+    } catch (error) {
+      console.log(error);
+      toast.error("Error while submitting the form");
+    }
+  }, (err) => {
+    console.log(err);
+    toast.error("Missing required fields");
   });
 
-  const renderLease = (
-    <Card>
-      <CardHeader title="Unit Details" subheader="Unit Information" sx={{ mb: 3 }} />
-      <Divider />
+  const cancelSubmission = async () => {
+    setLoading(true);
+    const response = await editData(
+      unitNo || "",
+      formId,
+      {
+        ...currentForm10,
+        statusId: 0,
+      },
+      user?.PK || ""
+    );
 
-      <Stack spacing={3} sx={{ p: 3 }}>
-        <Box
-          columnGap={2}
-          rowGap={3}
-          display="grid"
-          gridTemplateColumns={{
-            xs: 'repeat(1, 1fr)',
-            md: 'repeat(2, 1fr)',
-          }}
-        >
-          <Field.Text name="tenantDetails.shop" label="Shop Name" disabled />
-          <Field.Text name="unitDetails.unitNumber" label="Unit Number" disabled />
+    if (response.success) {
+      toast.success("Submission cancelled");
+      router.refresh();
+    } else {
+      toast.error(response.message);
+    }
 
-          <Field.Text name="unitDetails.floor" label="Location" disabled />
-          <Field.Autocomplete
-            name="TenancyType"
-            label="Tenancy Type"
-            autoHighlight
-            value="Line"
-            disabled={isApproved}
-            options={['Line', 'F&B', 'Anchor']}
-          />
+    setLoading(false);
+  } 
 
-          <Field.DatePicker disabled={isApproved} name="Date" label="Date" />
-        </Box>
-      </Stack>
-    </Card>
-  );
+  const reviewAction = async (close?:boolean) => {
+     setLoading(true);
+    const response = await editData(
+      unitNo || "",
+      formId,
+      {
+        ...currentForm10,
+        statusId: close ? 2 : 5,
+      },
+      user?.PK || ""
+    );
+
+    if (response.success) {
+      toast.success("Submission cancelled");
+      router.refresh();
+    } else {
+      toast.error(response.message);
+    }
+
+    setLoading(false);
+  }
 
   const renderInspectionChecklist = (
     <Card>
@@ -144,89 +281,199 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
 
         <Divider />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.checklist1"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.checklist1"
           label="Base floor waterproofing Dry areas with 2 coats bitumen paint application inspection"
         />
-        <Form10Status name="" />    
-
-        <Field.Checkbox disabled={isApproved}
-          name="fields.checklist2"
-          label="Base floor waterproofing Wet areas with 2 coats 4mm membrane application inspection
-                for pond test"
+        <Form10Status
+          name="checklist1"
+          isTar={isEditor}
+          isTarDisabled={!isEditable}
+          isApprover={isApprover}
+          disabled={isApproved || !values.formFields?.checklist1}
         />
-        <Form10Status name="" />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.checklist3"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.checklist2"
+          label="Base floor waterproofing Wet areas with 2 coats 4mm membrane application inspection for pond test"
+        />
+        <Form10Status
+          name="checklist2"
+          isTar={isEditor}
+          isTarDisabled={!isEditable}
+          isApprover={isApprover}
+          disabled={isApproved || !values.formFields?.checklist2}
+        />
+
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.checklist3"
           label="Drainage pipe inspection for gravity and flow test"
         />
-        <Form10Status name="" />
+        <Form10Status
+          name="checklist3"
+          isTar={isEditor}
+          isTarDisabled={!isEditable}
+          isApprover={isApprover}
+          disabled={isApproved || !values.formFields?.checklist3}
+        />
 
-        <Field.Checkbox disabled={isApproved} name="fields.checklist4" label="Ceiling closure / MEP 1st Fix inspection" />
-        <Form10Status name="" />
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.checklist4"
+          label="Ceiling closure / MEP 1st Fix inspection"
+        />
+        <Form10Status
+          name="checklist4"
+          isTar={isEditor}
+          isTarDisabled={!isEditable}
+          isApprover={isApprover}
+          disabled={isApproved || !values.formFields?.checklist4}
+        />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.checklist5"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.checklist5"
           label="Sprinkler pipe pressure test inspection @ 12 bar"
         />
-        <Form10Status name="" />
+        <Form10Status
+          name="checklist5"
+          isTar={isEditor}
+          isTarDisabled={!isEditable}
+          isApprover={isApprover}
+          disabled={isApproved || !values.formFields?.checklist5}
+        />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.checklist6"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.checklist6"
           label="Chilled water pipe pressure test inspection @ 14 bar"
         />
-        <Form10Status name="" />
+        <Form10Status
+          name="checklist6"
+          isTar={isEditor}
+          isTarDisabled={!isEditable}
+          isApprover={isApprover}
+          disabled={isApproved || !values.formFields?.checklist6}
+        />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.checklist7"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.checklist7"
           label="Chemical flushing inspection with service provider"
         />
-        <Form10Status name="" />
+        <Form10Status
+          name="checklist7"
+          isTar={isEditor}
+          isTarDisabled={!isEditable}
+          isApprover={isApprover}
+          disabled={isApproved || !values.formFields?.checklist7}
+        />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.checklist8"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.checklist8"
           label="Water pipe pressure test inspection @ 10 bar"
         />
-        <Form10Status name="" />
+        <Form10Status
+          name="checklist8"
+          isTar={isEditor}
+          isTarDisabled={!isEditable}
+          isApprover={isApprover}
+          disabled={isApproved || !values.formFields?.checklist8}
+        />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.checklist9"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.checklist9"
           label="Chlorination treatment inspection with service provider"
         />
-        <Form10Status name="" />
+        <Form10Status
+          name="checklist9"
+          isTar={isEditor}
+          isTarDisabled={!isEditable}
+          isApprover={isApprover}
+          disabled={isApproved || !values.formFields?.checklist9}
+        />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.checklist10"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.checklist10"
           label="Fire alarm test inspection with CD consultant/agency"
         />
-        <Form10Status name="" />
+        <Form10Status
+          name="checklist10"
+          isTar={isEditor}
+          isTarDisabled={!isEditable}
+          isApprover={isApprover}
+          disabled={isApproved || !values.formFields?.checklist10}
+        />
 
-        <Field.Checkbox disabled={isApproved} name="fields.checklist11" label="DB- Cold/Megger test inspection" />
-        <Form10Status name="" />
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.checklist11"
+          label="DB- Cold/Megger test inspection"
+        />
+        <Form10Status
+          name="checklist11"
+          isTar={isEditor}
+          isTarDisabled={!isEditable}
+          isApprover={isApprover}
+          disabled={isApproved || !values.formFields?.checklist11}
+        />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.checklist12"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.checklist12"
           label="DB- live test inspection with 3rd Party agency"
         />
-        <Form10Status name="" />
+        <Form10Status
+          name="checklist12"
+          isTar={isEditor}
+          isTarDisabled={!isEditable}
+          isApprover={isApprover}
+          disabled={isApproved || !values.formFields?.checklist12}
+        />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.checklist13"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.checklist13"
           label="LPG Pressure Test inspection with CD consultant/agency"
         />
-        <Form10Status name="" />
+        <Form10Status
+          name="checklist13"
+          isTar={isEditor}
+          isTarDisabled={!isEditable}
+          isApprover={isApprover}
+          disabled={isApproved || !values.formFields?.checklist13}
+        />
 
-        <Field.Checkbox disabled={isApproved} name="fields.checklist14" label="Roof Inspection" />
-        <Form10Status name="" />
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.checklist14"
+          label="Roof Inspection"
+        />
+        <Form10Status
+          name="checklist14"
+          isTar={isEditor}
+          isTarDisabled={!isEditable}
+          isApprover={isApprover}
+          disabled={isApproved || !values.formFields?.checklist14}
+        />
 
-        <Field.Checkbox disabled={isApproved} name="fields.checklist15" label="Grease Trap installation" />
-        <Form10Status name="" />
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.checklist15"
+          label="Grease Trap installation"
+        />
+        <Form10Status
+          name="checklist15"
+          isTar={isEditor}
+          isTarDisabled={!isEditable}
+          isApprover={isApprover}
+          disabled={isApproved || !values.formFields?.checklist15}
+        />
 
-        <Field.Checkbox disabled={isApproved} name="fields.checklist16" label="Others" />
-        <Form10Status name="" />
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.checklist16"
+          label="Others"
+        />
+        <Form10Status
+          name="checklist16"
+          isTar={isEditor}
+          isTarDisabled={!isEditable}
+          isApprover={isApprover}
+          disabled={isApproved || !values.formFields?.checklist16}
+        />
 
-        <Field.Text name="fields.others" label="Others" multiline rows={2} />
+        <Field.Text name="formFields.others" label="Others" multiline rows={2} />
       </Stack>
     </Card>
   );
@@ -252,12 +499,12 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
             name="ConfirmationStatus"
             label="Confirmation Status"
             autoHighlight
-            disabled={isApproved}
+            disabled={!isEditable}
             value="Approved"
             options={['Approved', 'Not Approved']}
           />
 
-          <Field.DatePicker disabled={isApproved} name="fields.tarApprovalDate" label="Approval Date" />
+          <Field.DatePicker disabled={!isEditable} name="formFields.tarApprovalDate" label="Approval Date" />
         </Box>
       </Stack>
     </Card>
@@ -284,12 +531,12 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
             name="ConfirmationStatus"
             label="Confirmation Status"
             autoHighlight
-            disabled={isApproved}
+            disabled={!isEditable}
             value="Approved"
             options={['Approved', 'Not Approved']}
           />
 
-          <Field.DatePicker disabled={isApproved} name="fields.rddApprovalDate" label="Approval Date" />
+          <Field.DatePicker disabled={!isEditable} name="formFields.rddApprovalDate" label="Approval Date" />
         </Box>
       </Stack>
     </Card>
@@ -304,7 +551,7 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
       <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
-        <Field.Text disabled={isApproved} name="fields.landlorComments" label="Comments/Remarks" multiline rows={4} />
+        <Field.Text disabled={!isEditable} name="formFields.landlorComments" label="Comments/Remarks" multiline rows={4} />
       </Stack>
     </Card>
   );
@@ -324,18 +571,18 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="fields.landlordName" disabled label="Landlord/PM-FM Representative" />
+          <Field.Text name="formFields.landlordName" disabled label="Landlord/PM-FM Representative" />
 
           <Field.Autocomplete
             name="ConfirmationStatus"
             label="Confirmation Status"
             autoHighlight
             value="Approved"
-            disabled={isApproved}
+            disabled={!isEditable}
             options={['Approved', 'Not Approved']}
           />
 
-          <Field.DatePicker disabled={isApproved} name="fields.landlordApprovalDate" label="Approval Date" />
+          <Field.DatePicker disabled={!isEditable} name="formFields.landlordApprovalDate" label="Approval Date" />
         </Box>
       </Stack>
     </Card>
@@ -343,10 +590,77 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
 
   const renderActions = (
     <Box sx={{ width: '100%' }}>
-      <Stack spacing={3} direction="column" alignItems="flex-end" flexWrap="wrap">
-        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting} disabled={isApproved}>
+      <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
+        {(isApprover && (currentForm10?.statusId === 1 || currentForm10?.statusId === 5)) && (
+          // <LoadingButton
+          //   color="inherit"
+          //   size="large"
+          //   variant="contained"
+          //   type="button"
+          //   onClick={() => {setReviewModalOpen(true)}}
+          // >
+          //   Approve
+          // </LoadingButton>
+          <>
+          <LoadingButton
+            color="inherit"
+            size="large"
+            variant="outlined"
+            type="button"
+            loading={loading}
+            disabled={isEditable || isSubmitting || loading}
+            onClick={() => reviewAction(false)}
+          >
+            Save
+          </LoadingButton>
+          <LoadingButton
+            type="submit"
+            variant="contained"
+            size="large"
+            loading={isSubmitting || loading}
+            disabled={isEditable || isSubmitting || loading}
+            onClick={() => reviewAction(true)}
+          >
+            Approve
+          </LoadingButton>
+          
+          </>
+        )}
+        {isSubmitted && isEditor && (
+          <LoadingButton
+            color="inherit"
+            size="large"
+            variant="outlined"
+            type="button"
+            loading={loading}
+            onClick={cancelSubmission} 
+          >
+            Cancel Submission
+          </LoadingButton>
+        )}
+        {!isSubmitted && isEditor && !isApproved &&  (
+          <>
+          <LoadingButton
+          color="inherit"
+          size="large"
+          variant="outlined"
+          type="button"
+          loading={isSubmitting || loading}
+          onClick={saveAsDraft}
+        >
+          Save as draft
+        </LoadingButton>
+        <LoadingButton
+          type="submit"
+          variant="contained"
+          size="large"
+          loading={isSubmitting || loading}
+          disabled={!isEditable || isSubmitting || loading}
+        >
           {!currentForm10 ? 'Submit' : 'Save changes'}
         </LoadingButton>
+        </>
+      )}
       </Stack>
     </Box>
   );
@@ -354,12 +668,16 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
   return (
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        <FormInformation isApproved={isApproved} description="WORK INSPECTION REQUEST" />
+        <DisplayStatus
+          message={currentForm10?.reviewerComments || ""}
+          statusId={currentForm10?.statusId || 0}
+         />
+        <FormInformation isApproved nonPtlf description="WORK INSPECTION REQUEST" categoryList={categories} />
         {renderInspectionChecklist}
-        {renderTARRequest}
-        {renderRDDEndorsement}
-        {renderLandlordComments}
-        {renderLandlordWitnessing}
+        {/* {renderTARRequest} */}
+        {/* {renderRDDEndorsement} */}
+        {/* {renderLandlordComments} */}
+        {/* {renderLandlordWitnessing} */}
         {renderActions}
       </Stack>
     </Form>

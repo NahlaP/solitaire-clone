@@ -114,12 +114,14 @@ export async function saveData(form: Record<string, any>, uploads?: IUploadForm[
       
     }
 
-    console.log("Payload", payload);
+    console.log("Create DATA PAYLOAD:", payload);
 
     const { data } = await awsAxios.post(
       POSTPTLFAPI,
       payload
     );
+
+    console.log("Server Resonse FORM API CREATE FORM", data)
 
     if ("message" in data) {
       return {
@@ -178,37 +180,25 @@ export async function editData(id: string, formId: number, form: Record<string, 
       }
     })
 
-    console.log("TO REMOVE", removeFiles);
-
     const uploadList = uploads?.map((upload) => ({
       field: upload.field,
       fileName: upload.file.name,
     })) || [];
 
-    console.log("Upload List", uploadList);
 
     const payload: any = {
       ...form,
     };
 
     if (uploadList.length > 0) {
-      // payload.uploads = [
-      //   // ...payload.uploads,
-      //   ...(payload.uploads || []),
-      //   ...uploadList
-      // ];
       payload.uploadList= uploadList;
-     
-    } else {
-      // delete payload.uploads;
-
     }
 
     if (removeFiles && removeFiles.length > 0) {
       payload.deleteList = removeFiles;
     }
 
-    console.log("SENT PAYLOAD ",payload);
+    console.log("SENT EDIT FORM PAYLOAD ",payload);
 
     const { data } = await awsAxios.put(
       `${POSTPTLFAPI}/unit/${id}/form/${formId}`,
@@ -218,7 +208,7 @@ export async function editData(id: string, formId: number, form: Record<string, 
       }
     );
 
-    console.log("Server Resonse", data)
+    console.log("Server Resonse FORM API EDIT", data)
 
     if ("message" in data) {
       return {
