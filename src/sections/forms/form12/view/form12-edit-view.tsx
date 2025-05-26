@@ -11,12 +11,14 @@ import FORM12DATA from "@units/GF-09/FORM12.json";
 import Form12NewEditForm from '../form12-new-edit-form';
 import Chip from 'src/components/custom-chip/Chips';
 import useIsMobile from 'src/hooks/use-mobile';
+import { IForm12 } from 'src/types/forms/form12';
 
 type Props = {
   unitId: string;
+  data: IForm12
 }
 
-export function Form12EditView({ unitId }: Props) {
+export function Form12EditView({ unitId, data }: Props) {
 
   const isMobile = useIsMobile();
 
@@ -33,11 +35,11 @@ export function Form12EditView({ unitId }: Props) {
             { name: 'Form 12' },
           ]}
           sx={{ mb: { xs: 3, md: 5 } }}
-          action={FORM12DATA?.recordStatus === "APPROVED" && <Chip />}
+          action={data.statusId === 2 && <Chip />}
         />
       </div>
       <div style={{ marginTop: '16px' }}>
-        <Form12NewEditForm unitNo={unitId} currentForm12={FORM12DATA} />
+        <Form12NewEditForm unitNo={unitId} currentForm12={data} />
       </div>
     </DashboardContent>
   );

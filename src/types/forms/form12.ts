@@ -1,9 +1,9 @@
 import { z as zod } from 'zod';
+import { BaseFormSchema, IBaseForm } from '../base';
 
-import { type IBaseForm, FormBaseSchema } from 'src/types/forms/form';
 
 export type IForm12 = IBaseForm & {
-  fields: {
+  formFields: {
     drainageConnectionChecklist: boolean;
     drainageConnectionSubChecklist1: boolean;
     drainageConnectionSubChecklist2: boolean;
@@ -30,43 +30,45 @@ export type IForm12 = IBaseForm & {
     lpgSubChecklist1: boolean;
     lpgSubChecklist2: boolean;
     lpgSubChecklist3: boolean;
-    rddConfirmationDate: string;
-    landLordName: string;
-    landLordConfirmationDate: string;
+    // rddConfirmationDate: string;
+    // landLordName: string;
+    // landLordConfirmationDate: string;
   };
 }
 
-export const Form12Schema = FormBaseSchema.merge(zod.object({
-  fields: zod.object({
-    drainageConnectionChecklist: zod.boolean(),
-    drainageConnectionSubChecklist1: zod.boolean(),
-    drainageConnectionSubChecklist2: zod.boolean(),
-    drainageConnectionSubChecklist3: zod.boolean(),
-    waterSupplyConnectionChecklist: zod.boolean(),
-    waterSupplyConnectionSubChecklist1: zod.boolean(),
-    waterSupplyConnectionSubChecklist2: zod.boolean(),
-    waterSupplyConnectionSubChecklist3: zod.boolean(),
-    waterSupplyConnectionSubChecklist4: zod.boolean(),
-    energisingTenantDBChecklist: zod.boolean(),
-    energisingTenantDBSubChecklist1: zod.boolean(),
-    energisingTenantDBSubChecklist2: zod.boolean(),
-    fireAlarmConnectionChecklist: zod.boolean(),
-    fireAlarmConnectionSubChecklist1: zod.boolean(),
-    fireAlarmConnectionSubChecklist2: zod.boolean(),
-    fireFightingChecklist: zod.boolean(),
-    fireFightingSubChecklist1: zod.boolean(),
-    fireFightingSubChecklist2: zod.boolean(),
-    chilledWaterConnectionChecklist: zod.boolean(),
-    chilledWaterConnectionSubChecklist1: zod.boolean(),
-    chilledWaterConnectionSubChecklist2: zod.boolean(),
-    chilledWaterConnectionSubChecklist3: zod.boolean(),
-    lpgChecklist: zod.boolean(),
-    lpgSubChecklist1: zod.boolean(),
-    lpgSubChecklist2: zod.boolean(),
-    lpgSubChecklist3: zod.boolean(),
-    rddConfirmationDate: zod.string(),
-    landLordName: zod.string(),
-    landLordConfirmationDate: zod.string(),
+const mustBeTrue = zod.boolean().refine(value => value === true, {message: 'This checkbox must be true'});
+
+export const Form12Schema = BaseFormSchema.merge(zod.object({
+  formFields: zod.object({
+    drainageConnectionChecklist: mustBeTrue,
+    drainageConnectionSubChecklist1: mustBeTrue,
+    drainageConnectionSubChecklist2: mustBeTrue,
+    drainageConnectionSubChecklist3: mustBeTrue,
+    waterSupplyConnectionChecklist: mustBeTrue,
+    waterSupplyConnectionSubChecklist1: mustBeTrue,
+    waterSupplyConnectionSubChecklist2: mustBeTrue,
+    waterSupplyConnectionSubChecklist3: mustBeTrue,
+    waterSupplyConnectionSubChecklist4: mustBeTrue,
+    energisingTenantDBChecklist: mustBeTrue,
+    energisingTenantDBSubChecklist1: mustBeTrue,
+    energisingTenantDBSubChecklist2: mustBeTrue,
+    fireAlarmConnectionChecklist: mustBeTrue,
+    fireAlarmConnectionSubChecklist1: mustBeTrue,
+    fireAlarmConnectionSubChecklist2: mustBeTrue,
+    fireFightingChecklist: mustBeTrue,
+    fireFightingSubChecklist1: mustBeTrue,
+    fireFightingSubChecklist2: mustBeTrue,
+    chilledWaterConnectionChecklist: mustBeTrue,
+    chilledWaterConnectionSubChecklist1: mustBeTrue,
+    chilledWaterConnectionSubChecklist2: mustBeTrue,
+    chilledWaterConnectionSubChecklist3: mustBeTrue,
+    lpgChecklist: mustBeTrue,
+    lpgSubChecklist1: mustBeTrue,
+    lpgSubChecklist2: mustBeTrue,
+    lpgSubChecklist3: mustBeTrue,
+    // rddConfirmationDate: zod.string(),
+    // landLordName: zod.string(),
+    // landLordConfirmationDate: zod.string(),
   })
 }));
 

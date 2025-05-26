@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -22,6 +22,12 @@ import { Form, Field } from 'src/components/hook-form';
 import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IForm12, Form12Schema, type Form12SchemaType } from 'src/types/forms/form12';
 import FormInformation from '../shared/FormInformation';
+import { FORMFLOW } from 'src/types/forms/form-names';
+import { useCategoryStore } from 'src/store/useCategories';
+import { useAuthContext } from 'src/auth/hooks';
+import { isFieldEditable } from 'src/utils/isFieldEditable';
+import { editData, saveData, setBaseData } from 'src/lib/api';
+import { watch } from 'fs';
 
 type Props = {
   currentForm12?: IForm12;
@@ -30,46 +36,24 @@ type Props = {
 
 export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
   const defaultValues = useMemo(
-    () => ({
-      ...SetFormDefaultValues(currentForm12),
-      ...{
-        fields: currentForm12?.fields || {
-          drainageConnectionChecklist: false,
-          drainageConnectionSubChecklist1: false,
-          drainageConnectionSubChecklist2: false,
-          drainageConnectionSubChecklist3: false,
-          waterSupplyConnectionChecklist: false,
-          waterSupplyConnectionSubChecklist1: false,
-          waterSupplyConnectionSubChecklist2: false,
-          waterSupplyConnectionSubChecklist3: false,
-          waterSupplyConnectionSubChecklist4: false,
-          energisingTenantDBChecklist: false,
-          energisingTenantDBSubChecklist1: false,
-          energisingTenantDBSubChecklist2: false,
-          fireAlarmConnectionChecklist: false,
-          fireAlarmConnectionSubChecklist1: false,
-          fireAlarmConnectionSubChecklist2: false,
-          fireFightingChecklist: false,
-          fireFightingSubChecklist1: false,
-          fireFightingSubChecklist2: false,
-          chilledWaterConnectionChecklist: false,
-          chilledWaterConnectionSubChecklist1: false,
-          chilledWaterConnectionSubChecklist2: false,
-          chilledWaterConnectionSubChecklist3: false,
-          lpgChecklist: false,
-          lpgSubChecklist1: false,
-          lpgSubChecklist2: false,
-          lpgSubChecklist3: false,
-          rddConfirmationDate: '',
-          landLordName: '',
-          landLordConfirmationDate: '',
-        },
-      },
-    }),
+    () => currentForm12,
     [currentForm12]
   );
 
-  const isApproved = currentForm12?.recordStatus === "APPROVED";
+  const permissions = FORMFLOW["22"];
+  const { categories } = useCategoryStore();
+  const { user } = useAuthContext();
+  const isEditor = permissions?.submitter.some((permission) => permission === user?.role);
+  const isApprover = permissions?.reviewer?.some((permission) => permission === user?.role);
+  const isApproved = typeof currentForm12?.statusId === "number"  &&  currentForm12.statusId === 2;
+  const isSubmitted = currentForm12?.statusId === 1;
+  const isEditable = isFieldEditable({
+    isEditor,
+    statusId: currentForm12?.statusId,
+  });
+
+  const [loading, setLoading] = useState(false);
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
 
   const methods = useForm<Form12SchemaType>({
     resolver: zodResolver(Form12Schema),
@@ -79,22 +63,179 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
   const {
     reset,
     handleSubmit,
+    watch,
     formState: { isSubmitting },
   } = methods;
 
+  const values = watch();
+
+   // if edit then fetch the ptlf to insert base data
+  useEffect(() => {
+    if (categories.length > 0) {
+      const fetchData = async () => {
+        if (!currentForm12) {
+          const data = await setBaseData(unitNo || "", 22);
+
+          const findCategory = categories.find((category) => category.id === data.categoryId);
+          const findSubCategory = categories.find((category) => category.id === data.subcategoryId);
+
+          reset({
+            ...data,
+            categoryName: findCategory?.name || "",
+            subcategoryName: findSubCategory?.name || "",
+          });
+        }
+      };
+  
+      fetchData();
+    }
+  }, [categories]);
+
   const router = useRouter();
 
-  const onSubmit = handleSubmit(async (data) => {
+
+  const saveAsDraft = async () => {
+    const data = values;
+
+    setLoading(true);
+
     try {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      reset();
-      toast.success(currentForm12 ? 'Update success!' : 'Create success!');
-      router.push(paths.dashboard.product.root);
-      console.info('DATA', data);
+
+      let response = {
+        success: false,
+        message: ""
+      }
+
+      if (!currentForm12) {
+        const serverResponse = await saveData({
+          ...data,
+          statusId: 0
+        });
+
+        response = serverResponse;
+      }
+
+      if (currentForm12) {
+
+        const serverResponse = await editData(
+          unitNo || "",
+          22,
+          {
+            ...data,
+            statusId: 0
+          },
+          user?.PK || ""
+        );
+
+        response = serverResponse;
+
+      }
+
+      if (response.success) {
+        toast.success("Draft saved successfully");
+
+        if (!currentForm12) {
+          router.replace(permissions.link(
+            unitNo || "",
+            true
+          ))
+        }
+
+        if (currentForm12) {
+          router.refresh();
+        }
+      } else {
+        toast.error(response.message);
+      }
+      
     } catch (error) {
       console.error(error);
+      toast.error("Error while saving the draft");
     }
+
+    setLoading(false);
+  }
+
+  const onSubmit = handleSubmit(async (data) => {
+
+    try {
+
+      let response = {
+        success: false,
+        message: ""
+      }
+
+      if (!currentForm12) {
+        const serverResponse = await saveData({
+          ...data,
+          createdBy: user?.PK || "",
+          createdByName: `${user?.firstName} ${user?.lastName}`,
+          statusId: 2
+        });
+
+        response = serverResponse;
+      }
+      if (currentForm12) {
+        const serverResponse = await editData(
+          unitNo || "",
+          22,
+          {
+            ...data,
+            statusId: 2
+          },
+          user?.PK || ""
+        );
+        response = serverResponse;
+      }
+      if (response.success) {
+
+        toast.success("Form submitted successfully");
+
+        if (!currentForm12) {
+          router.replace(permissions.link(
+            unitNo || "",
+            true
+          ))
+        }
+
+        if (currentForm12) {
+          router.refresh();
+        }
+
+      } else {
+        toast.error(response.message);
+      }
+
+    } catch (error) {
+      console.log(error);
+      toast.error("Error while submitting the form");
+    }
+  }, (err) => {
+    console.log(err);
+    toast.error("Missing required fields");
   });
+
+  const cancelSubmission = async () => {
+    setLoading(true);
+    const response = await editData(
+      unitNo || "" || "",
+      22,
+      {
+        ...currentForm12,
+        statusId: 0,
+      },
+      user?.PK || ""
+    );
+
+    if (response.success) {
+      toast.success("Submission cancelled");
+      router.refresh();
+    } else {
+      toast.error(response.message);
+    }
+
+    setLoading(false);
+  } 
 
   const renderLease = (
     <Card>
@@ -120,11 +261,11 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
             label="Tenancy Type"
             autoHighlight
             value="Line"
-            disabled={isApproved}
+            disabled={!isEditable}
             options={['Line', 'F&B', 'Anchor']}
           />
 
-          <Field.DatePicker name="Date" label="Date" disabled={isApproved} />
+          <Field.DatePicker name="Date" label="Date" disabled={!isEditable} />
         </Box>
       </Stack>
     </Card>
@@ -144,27 +285,27 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
           REQUIREMENTS (To Attach with LL-PM/FM Approved Form 10)
         </Typography>
 
-        <Field.Checkbox disabled={isApproved} name="fields.drainageConnectionChecklist" label="Drainage Connection" />
+        <Field.Checkbox disabled={!isEditable} name="formFields.drainageConnectionChecklist" label="Drainage Connection" />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.drainageConnectionSubChecklist1"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.drainageConnectionSubChecklist1"
           label="Drainage pipe network photos"
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.drainageConnectionSubChecklist2"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.drainageConnectionSubChecklist2"
           label="Gravity and flow test report for 24 hours with time stamped before & after photos"
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.drainageConnectionSubChecklist3"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.drainageConnectionSubChecklist3"
           label="Drainage & Water Undertaking letter on Tenant's letterhead"
         />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.waterSupplyConnectionChecklist"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.waterSupplyConnectionChecklist"
           label={
             <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
               Water Supply Connection
@@ -172,106 +313,106 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
           }
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.waterSupplyConnectionSubChecklist1"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.waterSupplyConnectionSubChecklist1"
           label="Pressure test report @ 10 Bar for 24 hours with time stamped before & after photos"
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.waterSupplyConnectionSubChecklist2"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.waterSupplyConnectionSubChecklist2"
           label="Pressure gauge photos"
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.waterSupplyConnectionSubChecklist3"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.waterSupplyConnectionSubChecklist3"
           label="Calibration Certificate for Pressure Gauge"
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.waterSupplyConnectionSubChecklist4"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.waterSupplyConnectionSubChecklist4"
           label="Chlorination Lab test report / certificate"
         />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
-        <Field.Checkbox disabled={isApproved} name="fields.energisingTenantDBChecklist" label="Energising Tenant's DB" />
+        <Field.Checkbox disabled={!isEditable} name="formFields.energisingTenantDBChecklist" label="Energising Tenant's DB" />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.energisingTenantDBSubChecklist1"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.energisingTenantDBSubChecklist1"
           label="Megger/Cold test report"
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.energisingTenantDBSubChecklist2"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.energisingTenantDBSubChecklist2"
           label="Insulation Resistance and Continuity Test Certificate"
         />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
-        <Field.Checkbox disabled={isApproved} name="fields.fireAlarmConnectionChecklist" label="Fire Alarm Connection" />
+        <Field.Checkbox disabled={!isEditable} name="formFields.fireAlarmConnectionChecklist" label="Fire Alarm Connection" />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.fireAlarmConnectionSubChecklist1"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.fireAlarmConnectionSubChecklist1"
           label="Fire Alarm Continuity test"
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.fireAlarmConnectionSubChecklist2"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.fireAlarmConnectionSubChecklist2"
           label="Programming, testing and commissioning certificate from service provider"
         />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.fireFightingChecklist"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.fireFightingChecklist"
           label="Fire Fighting - SPR Connection ZCV Valve Opening"
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.fireFightingSubChecklist1"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.fireFightingSubChecklist1"
           label="Pressure test report @ 12 Bar for 24 hours with time stamped before & photos"
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.fireFightingSubChecklist2"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.fireFightingSubChecklist2"
           label="Calibrations Certificate for Pressure Gauge"
         />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.chilledWaterConnectionChecklist"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.chilledWaterConnectionChecklist"
           label="Chilled Water Connection CHW Valve Opening"
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.chilledWaterConnectionSubChecklist1"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.chilledWaterConnectionSubChecklist1"
           label="Pressure test report @ 14 Bar for 24 hours with time stamped before and after photos"
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.chilledWaterConnectionSubChecklist2"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.chilledWaterConnectionSubChecklist2"
           label="Calibration Certificate for Pressure Gauge"
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.chilledWaterConnectionSubChecklist3"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.chilledWaterConnectionSubChecklist3"
           label="Chilled Water Network Flushing Analysis Report by LL service provider"
         />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
-        <Field.Checkbox disabled={isApproved} name="fields.lpgChecklist" label="lpg" />
+        <Field.Checkbox disabled={!isEditable} name="formFields.lpgChecklist" label="lpg" />
 
-        <Field.Checkbox disabled={isApproved} name="fields.lpgSubChecklist1" label="CD Certificate / Mall NOC" />
+        <Field.Checkbox disabled={!isEditable} name="formFields.lpgSubChecklist1" label="CD Certificate / Mall NOC" />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.lpgSubChecklist2"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.lpgSubChecklist2"
           label="Pressure Test Certificate from 3rd party"
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.lpgSubChecklist3"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.lpgSubChecklist3"
           label="Copy of Tenant lpg supply agreement"
         />
       </Stack>
@@ -300,11 +441,11 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
             label="Confirmation Status"
             autoHighlight
             value="Approved"
-            disabled={isApproved}
+            disabled={!isEditable}
             options={['Approved', 'Not Approved']}
           />
 
-          <Field.DatePicker name="fields.rddConfirmationDate" label="Confirmation Date" disabled={isApproved} />
+          <Field.DatePicker name="formFields.rddConfirmationDate" label="Confirmation Date" disabled={!isEditable} />
         </Box>
       </Stack>
     </Card>
@@ -325,16 +466,16 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="fields.landLordName" label="LL PM/FM Manager" disabled />
+          <Field.Text name="formFields.landLordName" label="LL PM/FM Manager" disabled />
           <Field.Autocomplete
             name="ConfirmationStatus"
             label="Confirmation Status"
             autoHighlight
             value={"Approved"}
-            disabled={isApproved}
+            disabled={!isEditable}
             options={['Approved', 'Not Approved']}
           />
-          <Field.DatePicker name="fields.landlordConfirmationDate" label="Confirmation Date" disabled={isApproved} />
+          <Field.DatePicker name="formFields.landlordConfirmationDate" label="Confirmation Date" disabled={!isEditable} />
         </Box>
       </Stack>
     </Card>
@@ -342,10 +483,54 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
 
   const renderActions = (
     <Box sx={{ width: '100%' }}>
-      <Stack spacing={3} direction="column" alignItems="flex-end" flexWrap="wrap">
-        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting} disabled={isApproved}>
+      <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
+        {isApprover && (currentForm12?.statusId === 1 || currentForm12?.statusId === 5) && (
+          <LoadingButton
+            color="inherit"
+            size="large"
+            variant="contained"
+            type="button"
+            onClick={() => {setReviewModalOpen(true)}}
+          >
+            Approve
+          </LoadingButton>
+        )}
+        {isSubmitted && isEditor && (
+          <LoadingButton
+            color="inherit"
+            size="large"
+            variant="outlined"
+            type="button"
+            loading={loading}
+            onClick={cancelSubmission} 
+          >
+            Cancel Submission
+          </LoadingButton>
+        )}
+        {!isSubmitted && isEditor && !isApproved &&  (
+          <>
+          <LoadingButton
+          color="inherit"
+          size="large"
+          variant="outlined"
+          type="button"
+          loading={isSubmitting || loading}
+          onClick={saveAsDraft}
+          disabled={!isEditable || isSubmitting}
+        >
+          Save as draft
+        </LoadingButton>
+        <LoadingButton
+          type="submit"
+          variant="contained"
+          size="large"
+          loading={isSubmitting || loading}
+          disabled={!isEditable || isSubmitting}
+        >
           {!currentForm12 ? 'Submit' : 'Save changes'}
         </LoadingButton>
+        </>
+      )}
       </Stack>
     </Box>
   );
@@ -353,10 +538,10 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
   return (
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        <FormInformation isApproved={isApproved} description="SERVICE CONNECTION/ENERGIZATION REQUEST" />
+        <FormInformation isApproved nonPtlf description="SERVICE CONNECTION/ENERGIZATION REQUEST" categoryList={categories} />
         {renderConnectionChecklist}
-        {renderRDDEndorsement}
-        {renderLandLordTeamApproval}
+        {/* {renderRDDEndorsement}
+        {renderLandLordTeamApproval} */}
         {renderActions}
       </Stack>
     </Form>

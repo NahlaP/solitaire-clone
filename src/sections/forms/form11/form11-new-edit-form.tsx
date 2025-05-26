@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -26,165 +26,40 @@ import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IForm11, Form11Schema, type Form11SchemaType } from 'src/types/forms/form11';
 import { RDD_VALUE, TAR_VALUE } from '@units/GF-09/default';
 import FormInformation from '../shared/FormInformation';
+import { FORMFLOW } from 'src/types/forms/form-names';
+import { useCategoryStore } from 'src/store/useCategories';
+import { useAuthContext } from 'src/auth/hooks';
+import { isFieldEditable } from 'src/utils/isFieldEditable';
+import { editData, saveData, setBaseData } from 'src/lib/api';
+import CommentStatusModal from '../confirmation-modal/coment-status-modal';
+import DisplayStatus from '../confirmation-modal/display-status';
 
 type Props = {
   currentForm11?: IForm11;
   unitNo?: string;
-  onClose?: VoidFunction;
 };
 
-export default function Form11NewEditForm({ currentForm11, unitNo, onClose }: Props) {
+export default function Form11NewEditForm({ currentForm11, unitNo }: Props) {
   const loadingSave = useBoolean();
   const defaultValues = useMemo(
-    () => ({
-      ...SetFormDefaultValues(currentForm11),
-      ...{
-        fields: currentForm11?.fields || {
-          generalChecklist1: false,
-          generalChecklist2: false,
-          generalChecklist3: false,
-          generalChecklist4: false,
-          generalChecklist5: false,
-          generalComments1: '',
-          generalComments2: '',
-          generalComments3: '',
-          generalComments4: '',
-          generalComments5: '',
-          powerAndLightingChecklist1: false,
-          powerAndLightingChecklist2: false,
-          powerAndLightingChecklist3: false,
-          powerAndLightingChecklist4: false,
-          powerAndLightingChecklist5: false,
-          powerAndLightingChecklist6: false,
-          powerAndLightingChecklist7: false,
-          powerAndLightingChecklist8: false,
-          powerAndLightingChecklist9: false,
-          powerAndLightingChecklist10: false,
-          powerAndLightingChecklist11: false,
-          powerAndLightingChecklist12: false,
-          powerAndLightingChecklist13: false,
-          powerAndLightingChecklist14: false,
-          powerAndLightingChecklist15: false,
-          powerAndLightingComments1: '',
-          powerAndLightingComments2: '',
-          powerAndLightingComments3: '',
-          powerAndLightingComments4: '',
-          powerAndLightingComments5: '',
-          powerAndLightingComments6: '',
-          powerAndLightingComments7: '',
-          powerAndLightingComments8: '',
-          powerAndLightingComments9: '',
-          powerAndLightingComments10: '',
-          powerAndLightingComments11: '',
-          powerAndLightingComments12: '',
-          powerAndLightingComments13: '',
-          powerAndLightingComments14: '',
-          powerAndLightingComments15: '',
-          fireAlarmChecklist1: false,
-          fireAlarmChecklist2: false,
-          fireAlarmChecklist3: false,
-          fireAlarmChecklist4: false,
-          fireAlarmChecklist5: false,
-          fireAlarmChecklist6: false,
-          fireAlarmChecklist7: false,
-          fireAlarmChecklist8: false,
-          fireAlarmChecklist9: false,
-          fireAlarmChecklist10: false,
-          fireAlarmChecklist11: false,
-          fireAlarmChecklist12: false,
-          fireAlarmChecklist13: false,
-          fireAlarmComments1: '',
-          fireAlarmComments2: '',
-          fireAlarmComments3: '',
-          fireAlarmComments4: '',
-          fireAlarmComments5: '',
-          fireAlarmComments6: '',
-          fireAlarmComments7: '',
-          fireAlarmComments8: '',
-          fireAlarmComments9: '',
-          fireAlarmComments10: '',
-          fireAlarmComments11: '',
-          fireAlarmComments12: '',
-          fireAlarmComments13: '',
-          communicationsChecklist1: false,
-          communicationsChecklist2: false,
-          communicationsChecklist3: false,
-          communicationsChecklist4: false,
-          communicationsChecklist5: false,
-          communicationsChecklist6: false,
-          communicationsComments1: '',
-          communicationsComments2: '',
-          communicationsComments3: '',
-          communicationsComments4: '',
-          communicationsComments5: '',
-          communicationsComments6: '',
-          fireFightingChecklist1: false,
-          fireFightingChecklist2: false,
-          fireFightingChecklist3: false,
-          fireFightingChecklist4: false,
-          fireFightingChecklist5: false,
-          fireFightingComments1: '',
-          fireFightingComments2: '',
-          fireFightingComments3: '',
-          fireFightingComments4: '',
-          fireFightingComments5: '',
-          hvacChecklist1: false,
-          hvacChecklist2: false,
-          hvacChecklist3: false,
-          hvacChecklist4: false,
-          hvacChecklist5: false,
-          hvacChecklist6: false,
-          hvacChecklist7: false,
-          hvacChecklist8: false,
-          hvacChecklist9: false,
-          hvacChecklist10: false,
-          hvacChecklist11: false,
-          hvacChecklist12: false,
-          hvacChecklist13: false,
-          hvacChecklist14: false,
-          hvacComments1: '',
-          hvacComments2: '',
-          hvacComments3: '',
-          hvacComments4: '',
-          hvacComments5: '',
-          hvacComments6: '',
-          hvacComments7: '',
-          hvacComments8: '',
-          hvacComments9: '',
-          hvacComments10: '',
-          hvacComments11: '',
-          hvacComments12: '',
-          hvacComments13: '',
-          hvacComments14: '',
-          waterSupplyChecklist1: false,
-          waterSupplyChecklist2: false,
-          waterSupplyChecklist3: false,
-          waterSupplyChecklist4: false,
-          waterSupplyComments1: '',
-          waterSupplyComments2: '',
-          waterSupplyComments3: '',
-          waterSupplyComments4: '',
-          testingCertificatesChecklist1: false,
-          testingCertificatesChecklist2: false,
-          testingCertificatesChecklist3: false,
-          testingCertificatesChecklist4: false,
-          testingCertificatesChecklist5: false,
-          testingCertificatesComments1: '',
-          testingCertificatesComments2: '',
-          testingCertificatesComments3: '',
-          testingCertificatesComments4: '',
-          testingCertificatesComments5: '',
-          rddComments: '',
-          tarAcknowledgementDate: '',
-          rddInspectionDate: '',
-          landLordApprovalDate: '',
-        },
-      },
-    }),
+    () => currentForm11,
     [currentForm11]
   );
 
-  const isApproved = currentForm11?.recordStatus === "APPROVED";
+  const permissions = FORMFLOW["21"];
+  const { categories } = useCategoryStore();
+  const { user } = useAuthContext();
+  const isEditor = permissions?.submitter.some((permission) => permission === user?.role);
+  const isApprover = permissions?.reviewer?.some((permission) => permission === user?.role);
+  const isApproved = typeof currentForm11?.statusId === "number"  &&  currentForm11.statusId === 2;
+  const isSubmitted = currentForm11?.statusId === 1;
+  const isEditable = isFieldEditable({
+    isEditor,
+    statusId: currentForm11?.statusId,
+  });
+
+  const [loading, setLoading] = useState(false);
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
 
   const methods = useForm<Form11SchemaType>({
     resolver: zodResolver(Form11Schema),
@@ -194,61 +69,180 @@ export default function Form11NewEditForm({ currentForm11, unitNo, onClose }: Pr
   const {
     reset,
     handleSubmit,
+    watch,
     formState: { isSubmitting },
   } = methods;
 
-  const handleSaveAsDraft = handleSubmit(async (data) => {
-    loadingSave.onTrue();
+  const values = watch();
+  
+   // if edit then fetch the ptlf to insert base data
+  useEffect(() => {
+    if (categories.length > 0) {
+      const fetchData = async () => {
+        if (!currentForm11) {
+          const data = await setBaseData(unitNo || "", 21);
 
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      reset();
-      loadingSave.onFalse();
-      router.push(paths.dashboard.invoice.root);
-      console.info('DATA', JSON.stringify(data, null, 2));
-    } catch (error) {
-      console.error(error);
-      loadingSave.onFalse();
+          const findCategory = categories.find((category) => category.id === data.categoryId);
+          const findSubCategory = categories.find((category) => category.id === data.subcategoryId);
+
+          reset({
+            ...data,
+            categoryName: findCategory?.name || "",
+            subcategoryName: findSubCategory?.name || "",
+          });
+        }
+      };
+  
+      fetchData();
     }
-  });
+  }, [categories]);
+
+  
 
   const router = useRouter();
 
-  const onSubmit = handleSubmit(async (data) => {
+  const saveAsDraft = async () => {
+    const data = values;
+
+    setLoading(true);
+
     try {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      reset();
-      toast.success(currentForm11 ? 'Update success!' : 'Create success!');
-      router.push(paths.dashboard.product.root);
-      console.info('DATA', data);
+
+      let response = {
+        success: false,
+        message: ""
+      }
+
+      if (!currentForm11) {
+        const serverResponse = await saveData({
+          ...data,
+          statusId: 0
+        });
+
+        response = serverResponse;
+      }
+
+      if (currentForm11) {
+
+        const serverResponse = await editData(
+          unitNo || "",
+          21,
+          {
+            ...data,
+            statusId: 0
+          },
+          user?.PK || ""
+        );
+
+        response = serverResponse;
+
+      }
+
+      if (response.success) {
+        toast.success("Draft saved successfully");
+
+        if (!currentForm11) {
+          router.replace(permissions.link(
+            unitNo || "",
+            true
+          ))
+        }
+
+        if (currentForm11) {
+          router.refresh();
+        }
+      } else {
+        toast.error(response.message);
+      }
+      
     } catch (error) {
       console.error(error);
+      toast.error("Error while saving the draft");
     }
+
+    setLoading(false);
+  }
+
+  const onSubmit = handleSubmit(async (data) => {
+
+    try {
+
+      let response = {
+        success: false,
+        message: ""
+      }
+
+      if (!currentForm11) {
+        const serverResponse = await saveData({
+          ...data,
+          createdBy: user?.PK || "",
+          createdByName: `${user?.firstName} ${user?.lastName}`,
+          statusId: 1
+        });
+
+        response = serverResponse;
+      }
+      if (currentForm11) {
+        const serverResponse = await editData(
+          unitNo || "",
+          21,
+          {
+            ...data,
+            statusId: 1
+          },
+          user?.PK || ""
+        );
+        response = serverResponse;
+      }
+      if (response.success) {
+
+        toast.success("Form submitted successfully");
+
+        if (!currentForm11) {
+          router.replace(permissions.link(
+            unitNo || "",
+            true
+          ))
+        }
+
+        if (currentForm11) {
+          router.refresh();
+        }
+
+      } else {
+        toast.error(response.message);
+      }
+
+    } catch (error) {
+      console.log(error);
+      toast.error("Error while submitting the form");
+    }
+  }, (err) => {
+    console.log(err);
+    toast.error("Missing required fields");
   });
 
-  const renderLease = (
-    <Card>
-      <CardHeader title="UNIT DETAILS" subheader="Unit Information" sx={{ mb: 3 }} />
-      <Divider />
+  const cancelSubmission = async () => {
+    setLoading(true);
+    const response = await editData(
+      unitNo || "" || "",
+      21,
+      {
+        ...currentForm11,
+        statusId: 0,
+      },
+      user?.PK || ""
+    );
 
-      <Stack spacing={3} sx={{ p: 3 }}>
-        <Box
-          columnGap={2}
-          rowGap={3}
-          display="grid"
-          gridTemplateColumns={{
-            xs: 'repeat(1, 1fr)',
-            md: 'repeat(2, 1fr)',
-          }}
-        >
-          <Field.Text disabled={isApproved} name="tenantDetails.shop" label="Shop Name" />
-          <Field.Text disabled={isApproved} name="unitDetails.unitNumber" label="Unit Number" />
+    if (response.success) {
+      toast.success("Submission cancelled");
+      router.refresh();
+    } else {
+      toast.error(response.message);
+    }
 
-          <Field.Text disabled={isApproved} name="unitDetails.floor" label="Location" />
-        </Box>
-      </Stack>
-    </Card>
-  );
+    setLoading(false);
+  } 
 
   const renderChecklist = (
     <Card>
@@ -260,32 +254,32 @@ export default function Form11NewEditForm({ currentForm11, unitNo, onClose }: Pr
           General
         </Typography>
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.generalChecklist1"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.generalChecklist1"
           label="1. Access platform for the land lord services (FF supervisory valve, IFU, CHW.Stub-out, Ceiling void detectors, Fire dampers, Power Isolator, ONTC, etc), FCU/AHU filter & Valve pacakge, Power Isolators, Fire dampers, Water heater, Ecology unit, FAHU, VAVs, Control Panels, etc."
         />
-        <Field.Text disabled={isApproved} name="fields.generalComments1" label="Comments" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.generalComments1" label="Comments" multiline rows={1} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.generalChecklist2"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.generalChecklist2"
           label="2. Identification tags provided for all systems / services with flow direction (If applicable)"
         />
-        <Field.Text disabled={isApproved} name="fields.generalComments2" label="Comments" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.generalComments2" label="Comments" multiline rows={1} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.generalChecklist3"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.generalChecklist3"
           label="3. Tenant MEP design consultant confirmation that all installation are in accordance to tenant design intent. "
         />
-        <Field.Text disabled={isApproved} name="fields.generalComments3" label="Comments" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.generalComments3" label="Comments" multiline rows={1} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.generalChecklist4"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.generalChecklist4"
           label="4. Above ceiling condition, cleanliness, wall & slab gap sealed"
         />
-        <Field.Text disabled={isApproved} name="fields.generalComments4" label="Comments" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.generalComments4" label="Comments" multiline rows={1} />
 
-        <Field.Checkbox disabled={isApproved} name="fields.generalChecklist5" label="5. Ceiling grids installed" />
-        <Field.Text disabled={isApproved} name="fields.generalComments5" label="Comments" multiline rows={1} />
+        <Field.Checkbox disabled={!isEditable} name="formFields.generalChecklist5" label="5. Ceiling grids installed" />
+        <Field.Text disabled={!isEditable} name="formFields.generalComments5" label="Comments" multiline rows={1} />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
@@ -293,166 +287,166 @@ export default function Form11NewEditForm({ currentForm11, unitNo, onClose }: Pr
           Power, Lighting & Emergency Lighting
         </Typography>
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.powerAndLightingChecklist1"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.powerAndLightingChecklist1"
           label="1. Existing emergency lights not damaged or altered"
         />
-        <Field.Text disabled={isApproved}
-          name="fields.powerAndLightingComments1"
+        <Field.Text disabled={!isEditable}
+          name="formFields.powerAndLightingComments1"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.powerAndLightingChecklist2"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.powerAndLightingChecklist2"
           label="2. Containment from Base Build Isolator to Tenant SMDB/DB i.e cable try/trunking, EMT conduits"
         />
-        <Field.Text disabled={isApproved}
-          name="fields.powerAndLightingComments2"
+        <Field.Text disabled={!isEditable}
+          name="formFields.powerAndLightingComments2"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.powerAndLightingChecklist3"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.powerAndLightingChecklist3"
           label="3. Cable termination from mall Isolator to Tenant SMDB/DB"
         />
-        <Field.Text disabled={isApproved}
-          name="fields.powerAndLightingComments3"
+        <Field.Text disabled={!isEditable}
+          name="formFields.powerAndLightingComments3"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.powerAndLightingChecklist4"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.powerAndLightingChecklist4"
           label="4. Containment & cabling to power points, lighting, EM light - EMT conduits with flexible mettalic conduits (if applicable)"
         />
-        <Field.Text disabled={isApproved}
-          name="fields.powerAndLightingComments4"
+        <Field.Text disabled={!isEditable}
+          name="formFields.powerAndLightingComments4"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.powerAndLightingChecklist5"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.powerAndLightingChecklist5"
           label="5. Isolator provided for FCU/AHU/FAHU/Equipment"
         />
-        <Field.Text disabled={isApproved}
-          name="fields.powerAndLightingComments5"
+        <Field.Text disabled={!isEditable}
+          name="formFields.powerAndLightingComments5"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.powerAndLightingChecklist6"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.powerAndLightingChecklist6"
           label="6. Plug in type ceiling roses are used, dropped at just above ceiling (not fixed to soffit) for lighting"
         />
-        <Field.Text disabled={isApproved}
-          name="fields.powerAndLightingComments6"
+        <Field.Text disabled={!isEditable}
+          name="formFields.powerAndLightingComments6"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.powerAndLightingChecklist7"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.powerAndLightingChecklist7"
           label="7. Provision of isolator for signage (with timer)"
         />
-        <Field.Text disabled={isApproved}
-          name="fields.powerAndLightingComments7"
+        <Field.Text disabled={!isEditable}
+          name="formFields.powerAndLightingComments7"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.powerAndLightingChecklist8"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.powerAndLightingChecklist8"
           label="8. LSF cables/wires used for power cabling"
         />
-        <Field.Text disabled={isApproved}
-          name="fields.powerAndLightingComments8"
+        <Field.Text disabled={!isEditable}
+          name="formFields.powerAndLightingComments8"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.powerAndLightingChecklist9"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.powerAndLightingChecklist9"
           label="9. FP cables/wires used for emergency lighting cabling"
         />
-        <Field.Text disabled={isApproved}
-          name="fields.powerAndLightingComments9"
+        <Field.Text disabled={!isEditable}
+          name="formFields.powerAndLightingComments9"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.powerAndLightingChecklist10"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.powerAndLightingChecklist10"
           label="10. Heat resistant cables used for light fixtures (105 degrees)"
         />
-        <Field.Text disabled={isApproved}
-          name="fields.powerAndLightingComments10"
+        <Field.Text disabled={!isEditable}
+          name="formFields.powerAndLightingComments10"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.powerAndLightingChecklist11"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.powerAndLightingChecklist11"
           label="11. Approved make of Transformers Used and mounted on Inverted cable tray for proper ventilation"
         />
-        <Field.Text disabled={isApproved}
-          name="fields.powerAndLightingComments11"
+        <Field.Text disabled={!isEditable}
+          name="formFields.powerAndLightingComments11"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.powerAndLightingChecklist12"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.powerAndLightingChecklist12"
           label="12. LED strip light transformers located at accessible location"
         />
-        <Field.Text disabled={isApproved}
-          name="fields.powerAndLightingComments12"
+        <Field.Text disabled={!isEditable}
+          name="formFields.powerAndLightingComments12"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.powerAndLightingChecklist13"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.powerAndLightingChecklist13"
           label="13. Monitoring panel for emergency lighting system used. Location as per approved Civil Defence drawings."
         />
-        <Field.Text disabled={isApproved}
-          name="fields.powerAndLightingComments13"
+        <Field.Text disabled={!isEditable}
+          name="formFields.powerAndLightingComments13"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.powerAndLightingChecklist14"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.powerAndLightingChecklist14"
           label="14. EM/EX Light Fixtures with 3 Hrs Battery Pack"
         />
-        <Field.Text disabled={isApproved}
-          name="fields.powerAndLightingComments14"
+        <Field.Text disabled={!isEditable}
+          name="formFields.powerAndLightingComments14"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.powerAndLightingChecklist15"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.powerAndLightingChecklist15"
           label="15. EM/EX Light Fixtures location as per approved Civil defence drawings."
         />
-        <Field.Text disabled={isApproved}
-          name="fields.powerAndLightingComments15"
+        <Field.Text disabled={!isEditable}
+          name="formFields.powerAndLightingComments15"
           label="Comments/Remarks"
           multiline
           rows={1}
@@ -464,83 +458,83 @@ export default function Form11NewEditForm({ currentForm11, unitNo, onClose }: Pr
           Fire Alarm
         </Typography>
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.fireAlarmChecklist1"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.fireAlarmChecklist1"
           label="1. Existing mall smoke detectors not damaged or altered"
         />
-        <Field.Text disabled={isApproved} name="fields.fireAlarmComments1" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.fireAlarmComments1" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.fireAlarmChecklist2"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.fireAlarmChecklist2"
           label="2. FP cable drop down for remote LED indicator for mall void detectors"
         />
-        <Field.Text disabled={isApproved} name="fields.fireAlarmComments2" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.fireAlarmComments2" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.fireAlarmChecklist3"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.fireAlarmChecklist3"
           label="3. Smoke Detectors below ceiling - Qty/Location/Installation as per Civil Defense approved drawing"
         />
-        <Field.Text disabled={isApproved} name="fields.fireAlarmComments3" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.fireAlarmComments3" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.fireAlarmChecklist4"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.fireAlarmChecklist4"
           label="4. BGU/Flasher/ Hooter - Acceptable Location/Installation - Entrance & Exits"
         />
-        <Field.Text disabled={isApproved} name="fields.fireAlarmComments4" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.fireAlarmComments4" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.fireAlarmChecklist5"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.fireAlarmChecklist5"
           label="5. FACP location shall be near to the Exit / Entrance"
         />
-        <Field.Text disabled={isApproved} name="fields.fireAlarmComments5" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.fireAlarmComments5" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.fireAlarmChecklist6"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.fireAlarmChecklist6"
           label="6. Smoke detectors provided in show windows, fitting rooms and based on ceiling profiles"
         />
-        <Field.Text disabled={isApproved} name="fields.fireAlarmComments6" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.fireAlarmComments6" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.fireAlarmChecklist7"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.fireAlarmChecklist7"
           label="7. Heat detectors installed in hot kitchen area, Steam and sauna areas"
         />
-        <Field.Text disabled={isApproved} name="fields.fireAlarmComments7" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.fireAlarmComments7" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.fireAlarmChecklist8"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.fireAlarmChecklist8"
           label="8. Interface with Ceiling mounted Smoke/Heat Detectors, Manual Call Point, Sounder, FCUs, Firefighting Supervisory Valve, IFUs (Interface unit), FAHU & Ecology unit, Fire suppression, Access control system, LPG panel, Smoke curtains, Roller shutter, Mall FACP, etc."
         />
-        <Field.Text disabled={isApproved} name="fields.fireAlarmComments8" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.fireAlarmComments8" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.fireAlarmChecklist9"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.fireAlarmChecklist9"
           label="9. All cooking appliances below the kitchen hood that requires power point provisions such as salamander, and all other cooking appliance - Interface"
         />
-        <Field.Text disabled={isApproved} name="fields.fireAlarmComments9" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.fireAlarmComments9" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.fireAlarmChecklist10"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.fireAlarmChecklist10"
           label="10. Music system interface with mall IFUs - control module"
         />
-        <Field.Text disabled={isApproved} name="fields.fireAlarmComments10" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.fireAlarmComments10" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.fireAlarmChecklist11"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.fireAlarmChecklist11"
           label="11. Fire resistant cables & EMT conduits installed"
         />
-        <Field.Text disabled={isApproved} name="fields.fireAlarmComments11" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.fireAlarmComments11" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.fireAlarmChecklist12"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.fireAlarmChecklist12"
           label="12. Verify wire sizes: 1.5mm for Fire alarm detectors looping. 2.5mm for Speakers. 2.5mm for Emergency lighting (Fire rated White color)."
         />
-        <Field.Text disabled={isApproved} name="fields.fireAlarmComments12" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.fireAlarmComments12" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.fireAlarmChecklist13"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.fireAlarmChecklist13"
           label="13. Existing ceiling void detector covers removed"
         />
-        <Field.Text disabled={isApproved} name="fields.fireAlarmComments13" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.fireAlarmComments13" label="Comments/Remarks" multiline rows={1} />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
@@ -548,67 +542,67 @@ export default function Form11NewEditForm({ currentForm11, unitNo, onClose }: Pr
           CCTV, BGM, Telephone, Data & WIFI
         </Typography>
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.communicationsChecklist1"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.communicationsChecklist1"
           label="1. Junction Box secured and properly wired"
         />
-        <Field.Text disabled={isApproved}
-          name="fields.communicationsComments1"
+        <Field.Text disabled={!isEditable}
+          name="formFields.communicationsComments1"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.communicationsChecklist2"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.communicationsChecklist2"
           label="2. Telephone Points - Proper Containment Provided"
         />
-        <Field.Text disabled={isApproved}
-          name="fields.communicationsComments2"
+        <Field.Text disabled={!isEditable}
+          name="formFields.communicationsComments2"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.communicationsChecklist3"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.communicationsChecklist3"
           label="3. Telephone Points - Proper Cabling Provided"
         />
-        <Field.Text disabled={isApproved}
-          name="fields.communicationsComments3"
+        <Field.Text disabled={!isEditable}
+          name="formFields.communicationsComments3"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.communicationsChecklist4"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.communicationsChecklist4"
           label="4. Location of CCTV, Speakers, Telephone, DATA & WiFi points provided as per approved drawings"
         />
-        <Field.Text disabled={isApproved}
-          name="fields.communicationsComments4"
+        <Field.Text disabled={!isEditable}
+          name="formFields.communicationsComments4"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.communicationsChecklist5"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.communicationsChecklist5"
           label="5. CCTVs should not be focus on Change rooms"
         />
-        <Field.Text disabled={isApproved}
-          name="fields.communicationsComments5"
+        <Field.Text disabled={!isEditable}
+          name="formFields.communicationsComments5"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.communicationsChecklist6"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.communicationsChecklist6"
           label="6. Speakers at BOH areas are provided and BGM system is compatible with Building Voice and Evacution system."
         />
-        <Field.Text disabled={isApproved}
-          name="fields.communicationsComments6"
+        <Field.Text disabled={!isEditable}
+          name="formFields.communicationsComments6"
           label="Comments/Remarks"
           multiline
           rows={1}
@@ -620,56 +614,56 @@ export default function Form11NewEditForm({ currentForm11, unitNo, onClose }: Pr
           Fire Fighting
         </Typography>
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.fireFightingSystemChecklist1"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.fireFightingSystemChecklist1"
           label="1. Pipe sizes, sprinkler head locations are as per Civil Defence approved drawing."
         />
-        <Field.Text disabled={isApproved}
-          name="fields.fireFightingSystemComments1"
+        <Field.Text disabled={!isEditable}
+          name="formFields.fireFightingSystemComments1"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.fireFightingSystemChecklist2"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.fireFightingSystemChecklist2"
           label="2. Sprinkler heads  provided in show windows, fittings rooms and based on ceiling profiles"
         />
-        <Field.Text disabled={isApproved}
-          name="fields.fireFightingSystemComments2"
+        <Field.Text disabled={!isEditable}
+          name="formFields.fireFightingSystemComments2"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.fireFightingSystemChecklist3"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.fireFightingSystemChecklist3"
           label="3. Sprinkler heads are installed and pressure tested at 12 bar"
         />
-        <Field.Text disabled={isApproved}
-          name="fields.fireFightingSystemComments3"
+        <Field.Text disabled={!isEditable}
+          name="formFields.fireFightingSystemComments3"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.fireFightingSystemChecklist4"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.fireFightingSystemChecklist4"
           label="4. Piping   and   location of the   fire hose cabinet as per CD approved drawing."
         />
-        <Field.Text disabled={isApproved}
-          name="fields.fireFightingSystemComments4"
+        <Field.Text disabled={!isEditable}
+          name="formFields.fireFightingSystemComments4"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.fireFightingSystemChecklist5"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.fireFightingSystemChecklist5"
           label="5. Drain pipe and valve provided"
         />
-        <Field.Text disabled={isApproved}
-          name="fields.fireFightingSystemComments5"
+        <Field.Text disabled={!isEditable}
+          name="formFields.fireFightingSystemComments5"
           label="Comments/Remarks"
           multiline
           rows={1}
@@ -681,86 +675,86 @@ export default function Form11NewEditForm({ currentForm11, unitNo, onClose }: Pr
           HVAC
         </Typography>
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.hvacChecklist1"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.hvacChecklist1"
           label="1. FCU supply and installation as per approved technical submission drawing."
         />
-        <Field.Text disabled={isApproved} name="fields.hvacComments1" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.hvacComments1" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.hvacChecklist2"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.hvacChecklist2"
           label="2. Vibration Isolator springs, Lock nuts provided for FCU/FAHU/AHU & Ecology unit supports."
         />
-        <Field.Text disabled={isApproved} name="fields.hvacComments2" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.hvacComments2" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={isApproved} name="fields.hvacChecklist3" label="3. Flexi duct length < 1200 MM" />
-        <Field.Text disabled={isApproved} name="fields.hvacComments3" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox disabled={!isEditable} name="formFields.hvacChecklist3" label="3. Flexi duct length < 1200 MM" />
+        <Field.Text disabled={!isEditable} name="formFields.hvacComments3" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.hvacChecklist4"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.hvacChecklist4"
           label="4. VCDs are installed at duct branches"
         />
-        <Field.Text disabled={isApproved} name="fields.hvacComments4" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.hvacComments4" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.hvacChecklist5"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.hvacChecklist5"
           label="5. Fire  rated duct used for smoke extract duct and provided as per CD approved layout"
         />
-        <Field.Text disabled={isApproved} name="fields.hvacComments5" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.hvacComments5" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.hvacChecklist6"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.hvacChecklist6"
           label="6. Thermostat cable dropped / provided"
         />
-        <Field.Text disabled={isApproved} name="fields.hvacComments6" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.hvacComments6" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.hvacChecklist7"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.hvacChecklist7"
           label="7. Duct insulation thickness checked (Fibre glass : 40 mm and Elastomeric : 25 mm)*"
         />
-        <Field.Text disabled={isApproved} name="fields.hvacComments7" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.hvacComments7" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.hvacChecklist8"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.hvacChecklist8"
           label="8. Chilled  water piping work completion (valves and accessories pressure tested)"
         />
-        <Field.Text disabled={isApproved} name="fields.hvacComments8" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.hvacComments8" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.hvacChecklist9"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.hvacChecklist9"
           label="9. Chilled water piping pressure tested at 14 bar, flushing and chemical dosing completed"
         />
-        <Field.Text disabled={isApproved} name="fields.hvacComments9" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.hvacComments9" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.hvacChecklist10"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.hvacChecklist10"
           label="10. Condensate piping is provided for chilled water, tap with building CDP line/stubout"
         />
-        <Field.Text disabled={isApproved} name="fields.hvacComments10" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.hvacComments10" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.hvacChecklist11"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.hvacChecklist11"
           label="11. SS duct provided for Kitchen extract duct"
         />
-        <Field.Text disabled={isApproved} name="fields.hvacComments11" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.hvacComments11" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.hvacChecklist12"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.hvacChecklist12"
           label="12. Rigid duct connected to the hood spigots (No flexible duct acceptable)* with vibration pads/vibration isolation"
         />
-        <Field.Text disabled={isApproved} name="fields.hvacComments12" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.hvacComments12" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.hvacChecklist13"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.hvacChecklist13"
           label="13. Kitchen hood supported  with  C channel frame  ( not threaded rod)* with vibration pads/ vibration isolation"
         />
-        <Field.Text disabled={isApproved} name="fields.hvacComments13" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.hvacComments13" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.hvacChecklist14"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.hvacChecklist14"
           label="14. KMAU and Ecology unit model & location followed as per approved submittals"
         />
-        <Field.Text disabled={isApproved} name="fields.hvacComments14" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.hvacComments14" label="Comments/Remarks" multiline rows={1} />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
@@ -768,45 +762,45 @@ export default function Form11NewEditForm({ currentForm11, unitNo, onClose }: Pr
           Water Supply
         </Typography>
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.waterSupplyChecklist1"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.waterSupplyChecklist1"
           label="1. Water supply piping provided as per approved drawings. No PEX pipe drops allowed"
         />
-        <Field.Text disabled={isApproved}
-          name="fields.waterSupplyComments1"
+        <Field.Text disabled={!isEditable}
+          name="formFields.waterSupplyComments1"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.waterSupplyChecklist2"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.waterSupplyChecklist2"
           label="2. Water hammer arrestor provided "
         />
-        <Field.Text disabled={isApproved}
-          name="fields.waterSupplyComments2"
+        <Field.Text disabled={!isEditable}
+          name="formFields.waterSupplyComments2"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.waterSupplyChecklist3"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.waterSupplyChecklist3"
           label="3. Isolation valves provided at Water heaters, Filters, RO system, etc."
         />
-        <Field.Text disabled={isApproved}
-          name="fields.waterSupplyComments3"
+        <Field.Text disabled={!isEditable}
+          name="formFields.waterSupplyComments3"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.waterSupplyChecklist4"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.waterSupplyChecklist4"
           label="4. Water piping pressure tested at 12 bar, flushing and chlorination completed"
         />
-        <Field.Text disabled={isApproved}
-          name="fields.waterSupplyComments4"
+        <Field.Text disabled={!isEditable}
+          name="formFields.waterSupplyComments4"
           label="Comments/Remarks"
           multiline
           rows={1}
@@ -818,56 +812,56 @@ export default function Form11NewEditForm({ currentForm11, unitNo, onClose }: Pr
           Testing Certificates
         </Typography>
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.testingCertificatesChecklist1"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.testingCertificatesChecklist1"
           label="1. Test report for fire fighting pressure testing"
         />
-        <Field.Text disabled={isApproved}
-          name="fields.testingCertificatesComments1"
+        <Field.Text disabled={!isEditable}
+          name="formFields.testingCertificatesComments1"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.testingCertificatesChecklist2"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.testingCertificatesChecklist2"
           label="2. Test report for CHW pressure testing"
         />
-        <Field.Text disabled={isApproved}
-          name="fields.testingCertificatesComments2"
+        <Field.Text disabled={!isEditable}
+          name="formFields.testingCertificatesComments2"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.testingCertificatesChecklist3"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.testingCertificatesChecklist3"
           label="3. Test report for CHW pressure testing"
         />
-        <Field.Text disabled={isApproved}
-          name="fields.testingCertificatesComments3"
+        <Field.Text disabled={!isEditable}
+          name="formFields.testingCertificatesComments3"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.testingCertificatesChecklist4"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.testingCertificatesChecklist4"
           label="4. Certificates for anti-theft system from Authority"
         />
-        <Field.Text disabled={isApproved}
-          name="fields.testingCertificatesComments4"
+        <Field.Text disabled={!isEditable}
+          name="formFields.testingCertificatesComments4"
           label="Comments/Remarks"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={isApproved}
-          name="fields.testingCertificatesChecklist5"
+        <Field.Checkbox disabled={!isEditable}
+          name="formFields.testingCertificatesChecklist5"
           label="5. Certificate for 3rd water chlorination report"
         />
-        <Field.Text disabled={isApproved}
-          name="fields.testingCertificatesComments5"
+        <Field.Text disabled={!isEditable}
+          name="formFields.testingCertificatesComments5"
           label="Comments/Remarks"
           multiline
           rows={1}
@@ -886,7 +880,7 @@ export default function Form11NewEditForm({ currentForm11, unitNo, onClose }: Pr
           Comments
         </Typography>
 
-        <Field.Text disabled={isApproved} name="RDDComments" label="Comments/ Remarks" multiline rows={4} />
+        <Field.Text disabled={!isEditable} name="RDDComments" label="Comments/ Remarks" multiline rows={4} />
 
         <Box
           columnGap={2}
@@ -920,7 +914,7 @@ export default function Form11NewEditForm({ currentForm11, unitNo, onClose }: Pr
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text disabled={isApproved} name="RDDName" value={RDD_VALUE} label="RDD MEP Manager" />
+          <Field.Text disabled={!isEditable} name="RDDName" value={RDD_VALUE} label="RDD MEP Manager" />
           <Field.Autocomplete
             name="ConfirmationStatus"
             label="Confirmation Status"
@@ -930,7 +924,7 @@ export default function Form11NewEditForm({ currentForm11, unitNo, onClose }: Pr
             options={['Approved', 'Not Approved']}
           />
 
-          <Field.DatePicker name="fields.rddInspectionDate" label="Inspection Date" disabled />
+          <Field.DatePicker name="formFields.rddInspectionDate" label="Inspection Date" disabled />
         </Box>
 
         <Divider sx={{ borderStyle: 'dashed' }} />
@@ -948,7 +942,7 @@ export default function Form11NewEditForm({ currentForm11, unitNo, onClose }: Pr
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text disabled={isApproved} name="TARName" value={TAR_VALUE} label="TAR"  />
+          <Field.Text disabled={!isEditable} name="TARName" value={TAR_VALUE} label="TAR"  />
           <Field.Autocomplete
             name="ConfirmationStatus"
             label="Confirmation Status"
@@ -958,7 +952,7 @@ export default function Form11NewEditForm({ currentForm11, unitNo, onClose }: Pr
             options={['Approved', 'Not Approved']}
           />
 
-          <Field.DatePicker name="fields.tarAcknowledgementDate" label="Acknowledgement Date" disabled />
+          <Field.DatePicker name="formFields.tarAcknowledgementDate" label="Acknowledgement Date" disabled />
         </Box>
       </Stack>
     </Card>
@@ -966,34 +960,84 @@ export default function Form11NewEditForm({ currentForm11, unitNo, onClose }: Pr
 
   const renderActions = (
     <Box sx={{ width: '100%' }}>
-      <Stack spacing={3} direction="row" justifyContent="flex-end" flexWrap="wrap">
-        {/* <Button color="inherit" variant="outlined" onClick={onClose}>
-          Cancel
-        </Button>
-        <LoadingButton
+      <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
+        {isApprover && (currentForm11?.statusId === 1 || currentForm11?.statusId === 5) && (
+          <LoadingButton
+            color="inherit"
+            size="large"
+            variant="contained"
+            type="button"
+            onClick={() => {setReviewModalOpen(true)}}
+          >
+            Approve
+          </LoadingButton>
+        )}
+        {isSubmitted && isEditor && (
+          <LoadingButton
+            color="inherit"
+            size="large"
+            variant="outlined"
+            type="button"
+            loading={loading}
+            onClick={cancelSubmission} 
+          >
+            Cancel Submission
+          </LoadingButton>
+        )}
+        {!isSubmitted && isEditor && !isApproved &&  (
+          <>
+          <LoadingButton
           color="inherit"
           size="large"
           variant="outlined"
-          loading={loadingSave.value && isSubmitting}
-          onClick={handleSaveAsDraft}
+          type="button"
+          loading={isSubmitting || loading}
+          onClick={saveAsDraft}
+          disabled={!isEditable || isSubmitting}
         >
           Save as draft
-        </LoadingButton> */}
-        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting} disabled={isApproved}>
+        </LoadingButton>
+        <LoadingButton
+          type="submit"
+          variant="contained"
+          size="large"
+          loading={isSubmitting || loading}
+          disabled={!isEditable || isSubmitting}
+        >
           {!currentForm11 ? 'Submit' : 'Save changes'}
         </LoadingButton>
+        </>
+      )}
       </Stack>
     </Box>
   );
-
+  
   return (
+    <>
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        <FormInformation isApproved={isApproved} description="MEP 1ST FIX CEILING CLOSURE INSPECTION REPORT" />
+        <DisplayStatus
+          statusId={currentForm11?.statusId || 0}
+          message={currentForm11?.reviewerComments || ""}
+          upload={
+            currentForm11?.reviewerUploads && currentForm11?.reviewerUploads.length > 0 ? {
+              fileName: currentForm11?.reviewerUploads[0].fileName,
+              downloadUrl: currentForm11?.reviewerUploads[0].downloadUrl,
+            }: undefined
+          }
+        />
+        <FormInformation isApproved nonPtlf description="MEP 1ST FIX CEILING CLOSURE INSPECTION REPORT" categoryList={categories} />
         {renderChecklist}
-        {renderApprovalInspection}
+        {/* {renderApprovalInspection} */}
         {renderActions}
       </Stack>
     </Form>
+    <CommentStatusModal
+      open={reviewModalOpen}
+      onClose={() => setReviewModalOpen(false)}
+      formNumber={21}
+      unitId={unitNo || ""}
+    />
+    </>
   );
 }

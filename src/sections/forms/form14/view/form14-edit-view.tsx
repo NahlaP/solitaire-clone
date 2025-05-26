@@ -11,12 +11,14 @@ import FORM14DATA from "@units/GF-09/FORM014.json";
 import Form14NewEditForm from '../form14-new-edit-form';
 import Chip from 'src/components/custom-chip/Chips';
 import useIsMobile from 'src/hooks/use-mobile';
+import { IForm14 } from 'src/types/forms/form14';
 
 type Props = {
   unitId: string;
+  data: IForm14;
 }
 
-export function Form14EditView({ unitId }: Props) {
+export function Form14EditView({ unitId, data }: Props) {
 
   const isMobile = useIsMobile();
 
@@ -33,11 +35,11 @@ export function Form14EditView({ unitId }: Props) {
             { name: 'Form 14' },
           ]}
           sx={{ mb: { xs: 3, md: 3 } }}
-          action={FORM14DATA.recordStatus === "APPROVED" && <Chip />}
+          action={data.statusId === 2 && <Chip />}
         />
       </div>
       <div style={{ marginTop: '16px' }}>
-        <Form14NewEditForm unitNo={unitId} currentForm14={FORM14DATA} />
+        <Form14NewEditForm unitNo={unitId} currentForm14={data} />
       </div>
     </DashboardContent>
   );
