@@ -15,8 +15,6 @@ export default async function FormMaterialSampleEditPage({ params }: Props) {
 
   const data = await getFormInformation(id, 11);
 
-  console.log("data", data.formFields.materialList);
-
   if (!data) return <NotFoundView hideLayout />;
 
   return <MaterialSampleEditView unitId={id} data={data} />;

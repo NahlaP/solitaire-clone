@@ -1,3 +1,5 @@
+import { getFormInformation } from "src/lib/api";
+import { NotFoundView } from "src/sections/error/not-found-view";
 import { AuthorityCompletionCertificatesEditView } from "src/sections/forms/formAuthorityCompletionCertificates/view/formAuthorityCompletionCertificates-edit-view";
 
 
@@ -11,7 +13,14 @@ type Props = {
   params: { id: string };
 };
 
-export default function FormAuthorityCompletionCertificatesCreatePage({ params }: Props) {
+export default async function FormAuthorityCompletionCertificatesCreatePage({ params }: Props) {
   const { id } = params;
-  return <AuthorityCompletionCertificatesEditView unitId={id} />;
+
+  const data = await getFormInformation(id, 25);
+
+  console.log("Form Authority Completion Certificates Data:", data);
+
+  if (!data) return <NotFoundView hideLayout />
+
+  return <AuthorityCompletionCertificatesEditView unitId={id} data={data} />;
 }

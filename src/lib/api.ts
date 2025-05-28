@@ -131,13 +131,14 @@ export async function saveData(form: Record<string, any>, uploads?: IUploadForm[
     } else {
       if (Array.isArray(data.uploadUrls) && data.uploadUrls.length > 0 && uploads) {
         const uploadUrls: IUploadUrl[] = data.uploadUrls;
-        await Promise.all(
+        const uploadData = await Promise.all(
           uploadUrls.map((upload) => {
             const uploadUrl = upload.uploadUrl;
             const file = uploads.find((file) => file.field === upload.field)?.file;
             if (!file) {
               throw new Error(`File not found for field: ${upload.field}`);
             }
+            console.log(file.name, "uploadUrl", uploadUrl);
             return axios.put(uploadUrl, file, {
               headers: {
                 "Content-Type": file.type,
@@ -145,6 +146,8 @@ export async function saveData(form: Record<string, any>, uploads?: IUploadForm[
             });
           })
         )
+
+        console.log("AWS Response", uploadData);
       }
 
       return {
@@ -226,6 +229,8 @@ export async function editData(id: string, formId: number, form: Record<string, 
             if (!file) {
               throw new Error(`File not found for field: ${upload.field}`);
             }
+
+            console.log(file.name, "uploadUrl", uploadUrl);
             return axios.put(uploadUrl, file, {
               headers: {
                 "Content-Type": file.type,

@@ -217,26 +217,6 @@ export default function Form02ANewEditForm({ unitId, currentForm02 }: Props) {
         toast.error(response.message);
       }
 
-      // const { data:response } = await awsAxios.post(
-      //   POSTPTLFAPI,
-      //   {
-      //     ...data,
-      //     statusId: 1
-      //   }
-      // );
-
-      // if ("message" in response) {
-      //   toast.error(response.message);
-      // } else {
-      //   toast.success("Form saved now redirecting to edit page");
-      //   if (!currentForm02) {
-      //   router.replace(`/forms/form02/${unitId}/edit`)
-      //   } else {
-      //     router.refresh();
-      //   }
-      // }
-
-      // toast.success(currentForm02 ? 'Edit Success!' : 'Create Success!');
     } catch (error) {
       console.log(error);
       toast.error("Error while submitting the form");
@@ -478,6 +458,7 @@ export default function Form02ANewEditForm({ unitId, currentForm02 }: Props) {
           variant="outlined"
           type="button"
           loading={isSubmitting || loading}
+          disabled={!isEditable}
           onClick={saveAsDraft}
         >
           Save as draft

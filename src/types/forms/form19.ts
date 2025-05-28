@@ -1,6 +1,7 @@
 import { z as zod } from 'zod';
 
 import { type IBaseForm, FormBaseSchema } from 'src/types/forms/form';
+import { BaseFormSchema } from '../base';
 
 // might need attachments for proof of payment
 export type IForm19 = IBaseForm & {
@@ -25,25 +26,36 @@ export type IForm19 = IBaseForm & {
   };
 }
 
-export const Form19Schema = FormBaseSchema.merge(zod.object({
-  fields: zod.object({
+export const Form19Schema = BaseFormSchema.merge(zod.object({
+  formFields: zod.object({
     lateOpeningPenalty: zod.number(),
     otherAmount: zod.number(),
     total: zod.number(),
-    tradeDate: zod.string(),
-    tarApprovalDate: zod.string(),
-    rddApprovalDate: zod.string(),
-    facilitiesManagementName: zod.string(),
-    facilitiesManagementApprovalDate: zod.string(),
-    financeDepartmentName: zod.string(),
-    financeDepartmentApprovalDate: zod.string(),
-    leasingDepartmentName: zod.string(),
-    leasingDepartmentApprovalDate: zod.string(),
-    retailRelationshipName: zod.string(),
-    retailRelationshipApprovalDate: zod.string(),
-    generalManagerName: zod.string(),
-    generalManagerApprovalDate: zod.string(),
-    remarks: zod.string(),
+    // tradeDate: zod.string().min(1, "Field is required"),
+    tarApprovalDate: zod.string().min(1, "Field is required"),
+    rddApprovalDate: zod.string().min(1, "Field is required"),
+    facilitiesManagementName: zod.string().min(1, "Field is required"),
+    facilitiesManagementApprovalDate: zod.string().min(1, "Field is required"),
+    financeDepartmentName: zod.string().min(1, "Field is required"),
+    financeDepartmentApprovalDate: zod.string().min(1, "Field is required"),
+    leasingDepartmentName: zod.string().min(1, "Field is required"),
+    leasingDepartmentApprovalDate: zod.string().min(1, "Field is required"),
+    retailRelationshipName: zod.string().min(1, "Field is required"),
+    retailRelationshipApprovalDate: zod.string().min(1, "Field is required"),
+    // generalManagerName: zod.string().min(1, "Field is required"),
+    // generalManagerApprovalDate: zod.string().min(1, "Field is required"),
+    // remarks: zod.string().min(1, "Field is required"),
+    // LANDLOARD APPROVAL
+    retailStatus: zod.string().min(1, "Field is required"),
+    leasingDepartmentStatus: zod.string().min(1, "Field is required"),
+    financeDepartmentStatus: zod.string().min(1, "Field is required"),
+    facilitiesManagementStatus: zod.string().min(1, "Field is required"),
+
+    rddName: zod.string().min(1, "Field is required"),
+    rddStatus: zod.string().min(1, "Field is required"),
+
+    tarName: zod.string().min(1, "Field is required"),
+    tarStatus: zod.string().min(1, "Field is required"),
   })
 }));
 

@@ -9,12 +9,14 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import FormTenantMerchandiseNewEditForm from 'src/sections/forms/formTenantMerchandise/formTenantMerchandise-new-edit-form';
 import Chip from 'src/components/custom-chip/Chips';
 import useIsMobile from 'src/hooks/use-mobile';
+import { TenantMerchandiseSchemaType } from 'src/types/forms/formTenantMerchandise';
 
 type Props = {
   unitId: string;
+  data: TenantMerchandiseSchemaType
 };
 
-export function TenantMerchandiseEditView({ unitId }: Props) {
+export function TenantMerchandiseEditView({ unitId, data }: Props) {
 
   const isMobile = useIsMobile();
   
@@ -32,11 +34,11 @@ export function TenantMerchandiseEditView({ unitId }: Props) {
             { name: 'List' },
           ]}
           sx={{ mb: { xs: 3, md: 3 } }}
-          action={<Chip />}
+          action={data.statusId === 2 && <Chip />}
         />
       </div>
       <div style={{ marginTop: '16px' }}>
-        <FormTenantMerchandiseNewEditForm unitNo={unitId} />
+        <FormTenantMerchandiseNewEditForm unitNo={unitId} currentFormTenantMerchandise={data} />
       </div>
     </DashboardContent>
   );

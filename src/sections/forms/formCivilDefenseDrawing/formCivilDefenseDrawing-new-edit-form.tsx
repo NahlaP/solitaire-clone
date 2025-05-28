@@ -46,43 +46,6 @@ import { isFieldEditable } from 'src/utils/isFieldEditable';
 import { useCategoryStore } from 'src/store/useCategories';
 import { editData, saveData, setBaseData } from 'src/lib/api';
 
-const DOCUMENT_LIST_MOCK = [
-  {
-    id: 1,
-    fileReference: [],
-    documentName: 'Document 01',
-    uploadDate: Date(),
-    status: 'New',
-  },
-  {
-    id: 2,
-    fileReference: [],
-    documentName: 'Document 02',
-    uploadDate: Date(),
-    status: 'Approved',
-  },
-  {
-    id: 3,
-    fileReference: [],
-    documentName: 'Document 03',
-    uploadDate: Date(),
-    status: 'New',
-  },
-  {
-    id: 4,
-    fileReference: [],
-    documentName: 'Document 04',
-    uploadDate: Date(),
-    status: 'Approved',
-  },
-  {
-    id: 5,
-    fileReference: [],
-    documentName: 'Document 05',
-    uploadDate: Date(),
-    status: 'New',
-  },
-];
 
 const columns: GridColDef<civilDefenseDrawingListItemType>[] = [
   {
@@ -649,6 +612,7 @@ export default function FormCivilDefenseDrawingNewEditForm({
           variant="outlined"
           type="button"
           loading={isSubmitting}
+          disabled={!isEditable}
           onClick={saveAsDraft}
         >
           Save as draft

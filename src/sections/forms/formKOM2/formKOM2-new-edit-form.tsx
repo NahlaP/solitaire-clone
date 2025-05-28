@@ -78,24 +78,24 @@ const columns: GridColDef[] = [
     filterable: false,
     // renderCell: (params) => <RenderCellPhotoRef params={params} />,
   },
-  {
-    field: 'actions',
-    type: 'actions',
-    disableColumnMenu: true,
-    sortable: false,
-    filterable: false,
-    align: 'right',
-    headerAlign: 'right',
-    getActions: () => [
-      // <GridActionsCellItem label="View" showInMenu icon={<Iconify icon="solar:eye-bold" />} />,
-      // <GridActionsCellItem label="Edit" showInMenu icon={<Iconify icon="solar:pen-bold" />} />,
-      <GridActionsCellItem
-        label="Delete"
-        showInMenu
-        icon={<Iconify icon="solar:trash-bin-trash-bold" />}
-      />,
-    ],
-  },
+  // {
+  //   field: 'actions',
+  //   type: 'actions',
+  //   disableColumnMenu: true,
+  //   sortable: false,
+  //   filterable: false,
+  //   align: 'right',
+  //   headerAlign: 'right',
+  //   getActions: () => [
+  //     // <GridActionsCellItem label="View" showInMenu icon={<Iconify icon="solar:eye-bold" />} />,
+  //     // <GridActionsCellItem label="Edit" showInMenu icon={<Iconify icon="solar:pen-bold" />} />,
+  //     <GridActionsCellItem
+  //       label="Delete"
+  //       showInMenu
+  //       icon={<Iconify icon="solar:trash-bin-trash-bold" />}
+  //     />,
+  //   ],
+  // },
 ];
 
 type Props = {
@@ -421,6 +421,19 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
     setLoading(false);
   } 
 
+  const handleDeleteRows = () => {
+    if (!selectedRowIds.length) {
+      toast.error("Please select at least one row to delete");
+      return;
+    }
+
+    const updatedRows = dataRow?.filter((row) => !selectedRowIds.includes(row.id));
+
+    setValue("formFields.meetingList", updatedRows || []);
+    setSelectedRowIds([]);
+    confirmDeleteRows.onFalse();
+  }
+
   const tarApprove = handleSubmit(async (data) => {
 
     if (!data.formFields.tarAcknowledgementDate || !data.formFields.tarName) {
@@ -538,31 +551,6 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
     </Box>
   );
 
-  const renderLease = (
-    <Card>
-      <CardHeader title="Unit Details" subheader="Unit Information" sx={{ mb: 3 }} />
-      <Divider />
-
-      <Stack spacing={3} sx={{ p: 3 }}>
-        <Box
-          columnGap={2}
-          rowGap={3}
-          display="grid"
-          gridTemplateColumns={{
-            xs: 'repeat(1, 1fr)',
-            md: 'repeat(2, 1fr)',
-          }}
-        >
-          <Field.Text name="tenantDetails.shop" label="Shop Name" disabled />
-          <Field.Text name="unitDetails.unitNumber" label="Unit Number" disabled />
-
-          <Field.Text name="unitDetails.floor" label="Location" disabled />
-          <Field.DatePicker name="Date" label="Date" />
-        </Box>
-      </Stack>
-    </Card>
-  );
-
   const renderDataGrid = (
     <DataGrid
       columns={columns}     
@@ -601,6 +589,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
                       startIcon={<Iconify icon="solar:trash-bin-trash-bold" />}
                       color="error"
                       onClick={confirmDeleteRows.onTrue}
+                      disabled={!isEditable}
                     >
                       Delete ({selectedRowIds.length})
                     </Button>
@@ -654,8 +643,10 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
                     : (values.formFields.archLodFile as File).name}
                 </Typography>
                 {/* REMOVE BUTTON */}
-                <IconButton
+                {isEditable && (
+                  <IconButton
                   color="error"
+                  
                   onClick={() => {
                     if (typeof values.formFields.archLodFile === "string") {
 
@@ -673,6 +664,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
                 >
                   <Iconify icon="solar:trash-bin-trash-bold" />
                 </IconButton>
+                )}
               </Stack>
             )}
           </Stack>
@@ -697,7 +689,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
                     : (values.formFields.mepLodFile as File).name}
                 </Typography>
                 {/* REMOVE BUTTON */}
-                <IconButton
+                {isEditable && (<IconButton
                   color="error"
                   onClick={() => {
                     if (typeof values.formFields.mepLodFile === "string") {
@@ -715,7 +707,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
                   }}
                 >
                   <Iconify icon="solar:trash-bin-trash-bold" />
-                </IconButton>
+                </IconButton>)}
               </Stack>
             )}
           </Stack>
@@ -1004,7 +996,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
             Are you sure you want to delete <strong> {selectedRowIds.length} </strong> items?
           </>
         }
-        action={<Button color="error">Delete</Button>}
+        action={<Button color="error" onClick={handleDeleteRows}>Delete</Button>}
       />
       <NewMeeting
         open={addEditMeetingList.value}
