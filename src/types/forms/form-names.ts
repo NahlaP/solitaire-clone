@@ -151,8 +151,9 @@ export const FORMFLOW: Record<string, {
   },
   "22": {
     title: "Service Connection Request",
-    submitter: [ "DELIVERY", "LEAD"],
-    reviser: [ "DELIVERY", "LEAD"],
+    submitter: [ "TAR"],
+    reviser: [ "TAR" ],
+    reviewer: [ "DELIVERY", "LEAD" ],
     link: (unitId:string, edit:boolean) => `/forms/form12/${unitId}/${edit ? "edit" : "create"}`,
   },
   "23": {

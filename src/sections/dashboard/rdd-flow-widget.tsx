@@ -104,7 +104,7 @@ export default function RddFlowWidget({onFullScreen, formStatuses, id}: Props) {
       </CardContent>
     </Card>
     <Modal open={open} onClose={() => setOpen(false)} sx={{display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-      <SeperateFlow />
+      <SeperateFlow formStatuses={formStatuses} id={id} />
     </Modal>
     </>
   )

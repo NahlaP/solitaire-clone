@@ -375,7 +375,7 @@ export default function FormTenantMerchandiseNewEditForm({
               
             })
           },
-          statusId: 2,
+          statusId: 1,
           updatedByName: `${user?.firstName} ${user?.lastName}`,
         }, uploadList?.map((item) => ({
           field: item.id || "",
@@ -406,7 +406,7 @@ export default function FormTenantMerchandiseNewEditForm({
                 
               })
             },
-            statusId: 2,
+            statusId: 1,
             updatedByName: `${user?.firstName} ${user?.lastName}`,
           },
           user?.PK || "",

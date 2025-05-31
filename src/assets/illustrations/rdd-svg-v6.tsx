@@ -364,7 +364,8 @@ const SvgComponent:React.FC<Props> = ({
             rx={65}
             ry={60}
             style={{
-              fill: "rgb(229,228,220)",
+              // fill: "rgb(229,228,220)",
+              fill: formStatuses["31"]?.statusId === 2 ? colorCode(2) : "rgb(229,228,220)",
             }}
           />
         </g>

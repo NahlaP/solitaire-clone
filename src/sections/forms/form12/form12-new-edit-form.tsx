@@ -28,6 +28,8 @@ import { useAuthContext } from 'src/auth/hooks';
 import { isFieldEditable } from 'src/utils/isFieldEditable';
 import { editData, saveData, setBaseData } from 'src/lib/api';
 import { watch } from 'fs';
+import CommentStatusModal from '../confirmation-modal/coment-status-modal';
+import DisplayStatus from '../confirmation-modal/display-status';
 
 type Props = {
   currentForm12?: IForm12;
@@ -170,7 +172,7 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
           ...data,
           createdBy: user?.PK || "",
           createdByName: `${user?.firstName} ${user?.lastName}`,
-          statusId: 2
+          statusId: 1
         });
 
         response = serverResponse;
@@ -181,7 +183,7 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
           22,
           {
             ...data,
-            statusId: 2
+            statusId: 1
           },
           user?.PK || ""
         );
@@ -536,8 +538,19 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
   );
 
   return (
+    <>
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
+        <DisplayStatus
+          message={currentForm12?.reviewerComments|| ""}
+          statusId={currentForm12?.statusId || 0}
+          upload={
+            currentForm12?.reviewerUploads && currentForm12?.reviewerUploads.length > 0 ? {
+              fileName: currentForm12?.reviewerUploads[0].fileName,
+              downloadUrl: currentForm12?.reviewerUploads[0].downloadUrl,
+            } : undefined
+          }
+        />
         <FormInformation isApproved nonPtlf description="SERVICE CONNECTION/ENERGIZATION REQUEST" categoryList={categories} />
         {renderConnectionChecklist}
         {/* {renderRDDEndorsement}
@@ -545,5 +558,12 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
         {renderActions}
       </Stack>
     </Form>
+    <CommentStatusModal 
+      open={reviewModalOpen}
+      onClose={() => setReviewModalOpen(false)}
+      formNumber={22}
+      unitId={unitNo || ""}
+    />
+    </>
   );
 }
