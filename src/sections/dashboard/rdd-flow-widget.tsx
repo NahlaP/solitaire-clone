@@ -20,12 +20,15 @@ import SvgViewer, { SvgViewerHandle } from "./svg-viewer";
 import SvgComponent from "src/assets/illustrations/rdd-svg-v6";
 import { paths } from "src/routes/paths";
 import { useRouter } from "next/navigation";
+import { PtlfDashboard } from "src/types/ptlf-dashboard";
 
 type Props = {
-  onFullScreen: () => void,
+  onFullScreen: () => void;
+  formStatuses: PtlfDashboard["rddFlowWidget"];
+  id:string;
 };
 
-export default function RddFlowWidget({onFullScreen}: Props) {
+export default function RddFlowWidget({onFullScreen, formStatuses, id}: Props) {
   const router = useRouter();
   const { width, height, ref } = useResizeDetector();
   const [zoomState, setZoomState] = useState({ x: 150, y: 150, zoomLevel: 50 });
@@ -96,7 +99,7 @@ export default function RddFlowWidget({onFullScreen}: Props) {
       <CardContent  ref={divRef} style={{padding: 0, flexGrow: 1 }}>
         {/* <RddFlow parentWidth={width} parentHeight={height} panX={zoomState.x} panY={zoomState.y} zoomLevel={zoomState.zoomLevel} /> */}
         <SvgViewer ref={svgViewerRef} width={dimensions.width} height={dimensions.height}>
-          <SvgComponent onClick={handleClick} />
+          <SvgComponent forms={formStatuses} id={id} />
         </SvgViewer>
       </CardContent>
     </Card>

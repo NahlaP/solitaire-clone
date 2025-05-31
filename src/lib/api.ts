@@ -1,6 +1,7 @@
 import { s } from "@fullcalendar/core/internal-common";
 import axios from "axios";
 import { arrayLast } from "embla-carousel/components/utils";
+import { revalidatePath } from "next/cache";
 import { form } from "src/theme/core/components/form";
 import { IBaseForm, IResponseForm, IUpload, IUploadUrl } from "src/types/base";
 import { POSTPTLFAPI } from "src/types/ptlf";
@@ -129,12 +130,15 @@ export async function saveData(form: Record<string, any>, uploads?: IUploadForm[
         message: data.message as string,
       }
     } else {
+
+      // revalidatePath(`/unit/${encodeURIComponent(form.unitId)}`);
+
       if (Array.isArray(data.uploadUrls) && data.uploadUrls.length > 0 && uploads) {
         const uploadUrls: IUploadUrl[] = data.uploadUrls;
         const uploadData = await Promise.all(
           uploadUrls.map((upload) => {
             const uploadUrl = upload.uploadUrl;
-            const file = uploads.find((file) => file.field === upload.field)?.file;
+            const file = uploads.find((file) => file.file.name === upload.fileName)?.file;
             if (!file) {
               throw new Error(`File not found for field: ${upload.field}`);
             }
@@ -220,12 +224,14 @@ export async function editData(id: string, formId: number, form: Record<string, 
       }
     } else {
 
+      // revalidatePath(`/unit/${encodeURIComponent(id)}`);
+
       if (uploads && Array.isArray(data.uploadUrls) && data.uploadUrls.length > 0) {
         const uploadUrls: IUploadUrl[] = data.uploadUrls;
         const dataAWS = await Promise.all(
           uploadUrls.map((upload) => {
             const uploadUrl = upload.uploadUrl;
-            const file = uploads.find((file) => file.field === upload.field)?.file;
+            const file = uploads.find((file) => file.file.name === upload.fileName)?.file;
             if (!file) {
               throw new Error(`File not found for field: ${upload.field}`);
             }

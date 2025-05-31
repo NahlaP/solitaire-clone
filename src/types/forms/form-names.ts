@@ -98,9 +98,8 @@ export const FORMFLOW: Record<string, {
   },
   "14": {
     title: "CIVIL DEFENSE DRAWING",
-    submitter: [ "TAR"],
-    reviser: [ "TAR" ],
-    reviewer: [ "DELIVERY", "LEAD"],
+    submitter: [ "DELIVERY", "LEAD"],
+    reviser: [ "DELIVERY", "LEAD" ],
     link: (unitId:string, edit:boolean) => `/forms/formCivilDefenseDrawing/${unitId}/${edit ? "edit" : "create"}`,
   },
   "15": {

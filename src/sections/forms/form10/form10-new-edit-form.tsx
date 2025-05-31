@@ -32,6 +32,7 @@ import { useAuthContext } from 'src/auth/hooks';
 import { isFieldEditable } from 'src/utils/isFieldEditable';
 import { editData, saveData, setBaseData } from 'src/lib/api';
 import DisplayStatus from '../confirmation-modal/display-status';
+import CommentStatusModal from '../confirmation-modal/coment-status-modal';
 
 type Props = {
   currentForm10?: IForm10;
@@ -99,7 +100,7 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
     }
   }, [categories]);
 
-  const saveAsDraft = async () => {
+  const saveAsDraft = async (arg?: number) => {
     const data = values;
 
     setLoading(true);
@@ -115,7 +116,7 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
       if (!currentForm10) {
         const serverResponse = await saveData({
           ...data,
-          statusId: 0
+          statusId: arg || 0,
         });
 
         response = serverResponse;
@@ -128,7 +129,7 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
           formId,
           {
             ...data,
-            statusId: 0
+            statusId: arg || 0,
           },
           user?.PK || ""
         );
@@ -288,9 +289,10 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
         <Form10Status
           name="checklist1"
           isTar={isEditor}
-          isTarDisabled={!isEditable}
+          isTarDisabled={!isEditable && isEditor}
+          isApproverDisabled={isEditable && isApprover}
           isApprover={isApprover}
-          disabled={isApproved || !values.formFields?.checklist1}
+          disabled={currentForm10?.formFields.checklist1status === "approved" || isApproved || !values.formFields?.checklist1}
         />
 
         <Field.Checkbox disabled={!isEditable}
@@ -300,9 +302,10 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
         <Form10Status
           name="checklist2"
           isTar={isEditor}
-          isTarDisabled={!isEditable}
+          isTarDisabled={!isEditable && isEditor}
+          isApproverDisabled={isEditable && isApprover}
           isApprover={isApprover}
-          disabled={isApproved || !values.formFields?.checklist2}
+          disabled={currentForm10?.formFields.checklist2status === "approved" ||  isApproved || !values.formFields?.checklist2}
         />
 
         <Field.Checkbox disabled={!isEditable}
@@ -312,9 +315,10 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
         <Form10Status
           name="checklist3"
           isTar={isEditor}
-          isTarDisabled={!isEditable}
+          isTarDisabled={!isEditable && isEditor}
+          isApproverDisabled={isEditable && isApprover}
           isApprover={isApprover}
-          disabled={isApproved || !values.formFields?.checklist3}
+          disabled={currentForm10?.formFields.checklist3status === "approved" || isApproved || !values.formFields?.checklist3}
         />
 
         <Field.Checkbox disabled={!isEditable}
@@ -324,9 +328,10 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
         <Form10Status
           name="checklist4"
           isTar={isEditor}
-          isTarDisabled={!isEditable}
+          isTarDisabled={!isEditable && isEditor}
+          isApproverDisabled={isEditable && isApprover}
           isApprover={isApprover}
-          disabled={isApproved || !values.formFields?.checklist4}
+          disabled={currentForm10?.formFields.checklist4status === "approved" || isApproved || !values.formFields?.checklist4}
         />
 
         <Field.Checkbox disabled={!isEditable}
@@ -336,9 +341,10 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
         <Form10Status
           name="checklist5"
           isTar={isEditor}
-          isTarDisabled={!isEditable}
+          isTarDisabled={!isEditable && isEditor}
+          isApproverDisabled={isEditable && isApprover}
           isApprover={isApprover}
-          disabled={isApproved || !values.formFields?.checklist5}
+          disabled={currentForm10?.formFields.checklist5status === "approved" || isApproved || !values.formFields?.checklist5}
         />
 
         <Field.Checkbox disabled={!isEditable}
@@ -348,9 +354,10 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
         <Form10Status
           name="checklist6"
           isTar={isEditor}
-          isTarDisabled={!isEditable}
+          isTarDisabled={!isEditable && isEditor}
+          isApproverDisabled={isEditable && isApprover}
           isApprover={isApprover}
-          disabled={isApproved || !values.formFields?.checklist6}
+          disabled={currentForm10?.formFields.checklist6status === "approved" || isApproved || !values.formFields?.checklist6}
         />
 
         <Field.Checkbox disabled={!isEditable}
@@ -360,9 +367,10 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
         <Form10Status
           name="checklist7"
           isTar={isEditor}
-          isTarDisabled={!isEditable}
+          isTarDisabled={!isEditable && isEditor}
+          isApproverDisabled={isEditable && isApprover}
           isApprover={isApprover}
-          disabled={isApproved || !values.formFields?.checklist7}
+          disabled={currentForm10?.formFields.checklist7status === "approved" || isApproved || !values.formFields?.checklist7}
         />
 
         <Field.Checkbox disabled={!isEditable}
@@ -372,9 +380,10 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
         <Form10Status
           name="checklist8"
           isTar={isEditor}
-          isTarDisabled={!isEditable}
+          isTarDisabled={!isEditable && isEditor}
+          isApproverDisabled={isEditable && isApprover}
           isApprover={isApprover}
-          disabled={isApproved || !values.formFields?.checklist8}
+          disabled={currentForm10?.formFields.checklist8status === "approved" || isApproved || !values.formFields?.checklist8}
         />
 
         <Field.Checkbox disabled={!isEditable}
@@ -384,9 +393,10 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
         <Form10Status
           name="checklist9"
           isTar={isEditor}
-          isTarDisabled={!isEditable}
+          isTarDisabled={!isEditable && isEditor}
+          isApproverDisabled={isEditable && isApprover}
           isApprover={isApprover}
-          disabled={isApproved || !values.formFields?.checklist9}
+          disabled={currentForm10?.formFields.checklist9status === "approved" || isApproved || !values.formFields?.checklist9}
         />
 
         <Field.Checkbox disabled={!isEditable}
@@ -396,9 +406,10 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
         <Form10Status
           name="checklist10"
           isTar={isEditor}
-          isTarDisabled={!isEditable}
+          isTarDisabled={!isEditable && isEditor}
+          isApproverDisabled={isEditable && isApprover}
           isApprover={isApprover}
-          disabled={isApproved || !values.formFields?.checklist10}
+          disabled={currentForm10?.formFields.checklist10status === "approved" || isApproved || !values.formFields?.checklist10}
         />
 
         <Field.Checkbox disabled={!isEditable}
@@ -408,9 +419,10 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
         <Form10Status
           name="checklist11"
           isTar={isEditor}
-          isTarDisabled={!isEditable}
+          isTarDisabled={!isEditable && isEditor}
+          isApproverDisabled={isEditable && isApprover}
           isApprover={isApprover}
-          disabled={isApproved || !values.formFields?.checklist11}
+          disabled={currentForm10?.formFields.checklist11status === "approved" || isApproved || !values.formFields?.checklist11}
         />
 
         <Field.Checkbox disabled={!isEditable}
@@ -420,9 +432,10 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
         <Form10Status
           name="checklist12"
           isTar={isEditor}
-          isTarDisabled={!isEditable}
+          isTarDisabled={!isEditable && isEditor}
+          isApproverDisabled={isEditable && isApprover}
           isApprover={isApprover}
-          disabled={isApproved || !values.formFields?.checklist12}
+          disabled={currentForm10?.formFields.checklist12status === "approved" ||isApproved || !values.formFields?.checklist12}
         />
 
         <Field.Checkbox disabled={!isEditable}
@@ -432,9 +445,10 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
         <Form10Status
           name="checklist13"
           isTar={isEditor}
-          isTarDisabled={!isEditable}
+          isTarDisabled={!isEditable && isEditor}
+          isApproverDisabled={isEditable && isApprover}
           isApprover={isApprover}
-          disabled={isApproved || !values.formFields?.checklist13}
+          disabled={currentForm10?.formFields.checklist13status === "approved" ||isApproved || !values.formFields?.checklist13}
         />
 
         <Field.Checkbox disabled={!isEditable}
@@ -444,9 +458,10 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
         <Form10Status
           name="checklist14"
           isTar={isEditor}
-          isTarDisabled={!isEditable}
+          isTarDisabled={!isEditable && isEditor}
+          isApproverDisabled={isEditable && isApprover}
           isApprover={isApprover}
-          disabled={isApproved || !values.formFields?.checklist14}
+          disabled={currentForm10?.formFields.checklist14status === "approved" ||isApproved || !values.formFields?.checklist14}
         />
 
         <Field.Checkbox disabled={!isEditable}
@@ -456,9 +471,10 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
         <Form10Status
           name="checklist15"
           isTar={isEditor}
-          isTarDisabled={!isEditable}
+          isTarDisabled={!isEditable && isEditor}
+          isApproverDisabled={isEditable && isApprover}
           isApprover={isApprover}
-          disabled={isApproved || !values.formFields?.checklist15}
+          disabled={currentForm10?.formFields.checklist15status === "approved" ||isApproved || !values.formFields?.checklist15}
         />
 
         <Field.Checkbox disabled={!isEditable}
@@ -468,12 +484,13 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
         <Form10Status
           name="checklist16"
           isTar={isEditor}
-          isTarDisabled={!isEditable}
+          isTarDisabled={!isEditable && isEditor}
+          isApproverDisabled={isEditable && isApprover}
           isApprover={isApprover}
-          disabled={isApproved || !values.formFields?.checklist16}
+          disabled={currentForm10?.formFields.checklist16status === "approved" ||isApproved || !values.formFields?.checklist16}
         />
 
-        <Field.Text name="formFields.others" label="Others" multiline rows={2} />
+        <Field.Text name="formFields.others" label="Others" multiline rows={2} disabled={isApproved || !isEditable} />
       </Stack>
     </Card>
   );
@@ -609,7 +626,18 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
             type="button"
             loading={loading}
             disabled={isEditable || isSubmitting || loading}
-            onClick={() => reviewAction(false)}
+            onClick={() => setReviewModalOpen(true)}
+          >
+            Reject
+          </LoadingButton>
+          <LoadingButton
+            color="inherit"
+            size="large"
+            variant="outlined"
+            type="button"
+            loading={loading}
+            disabled={isEditable || isSubmitting || loading}
+            onClick={() => saveAsDraft(5)}
           >
             Save
           </LoadingButton>
@@ -646,7 +674,7 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
           variant="outlined"
           type="button"
           loading={isSubmitting || loading}
-          onClick={saveAsDraft}
+          onClick={()  => saveAsDraft()}
         >
           Save as draft
         </LoadingButton>
@@ -666,6 +694,7 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
   );
 
   return (
+    <>
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
         <DisplayStatus
@@ -681,5 +710,12 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
         {renderActions}
       </Stack>
     </Form>
+    <CommentStatusModal
+      open={reviewModalOpen}
+      onClose={() => setReviewModalOpen(false)}
+      unitId={ unitNo || ""}
+      formNumber={19}
+    />
+    </>
   );
 }

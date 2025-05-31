@@ -8,6 +8,7 @@ interface Props {
   isTar?: boolean;
   isTarDisabled?: boolean;
   isApprover?: boolean;
+  isApproverDisabled?: boolean;
 }
 
 const Form10Status: React.FC<Props> = ({
@@ -15,7 +16,8 @@ const Form10Status: React.FC<Props> = ({
   disabled,
   isTar,
   isApprover,
-  isTarDisabled
+  isTarDisabled,
+  isApproverDisabled
 }) => (
   <Grid container spacing={2} mb={2}>
     <Grid item md={12} lg={4}>
@@ -28,7 +30,7 @@ const Form10Status: React.FC<Props> = ({
     <Grid item md={12} lg={4}>
       <Field.DatePicker
         name={`formFields.${name}inspection`}
-        disabled={disabled || !isApprover}
+        disabled={disabled || !isApprover || isTarDisabled || isApproverDisabled}
         label="Inspection Date"
       />
     </Grid>
@@ -36,7 +38,7 @@ const Form10Status: React.FC<Props> = ({
       <StatusField
         name={`formFields.${name}status`}
         label="Status"
-        disabled={disabled || !isApprover}
+        disabled={disabled || !isApprover || isTarDisabled || isApproverDisabled}
       />
     </Grid>
   </Grid>
