@@ -46,6 +46,7 @@ const SvgComponent:React.FC<Props> = ({
     return "rgba(0,0,0,0.01)"
   }
 
+  // TODO - Move this outside of this component
   const formStatuses = useMemo(() => {
     return forms.reduce<Record<string, typeof forms[number]>>((acc, item) => {
       acc[item.formId.toString()] = item;
@@ -4892,7 +4893,7 @@ const SvgComponent:React.FC<Props> = ({
           </text>
         </g>
       </g>
-      <g id="P1.F2" transform="matrix(1.04748,0,0,0.99842,35.663,527.525)" style={{ cursor: "pointer" }} onClick={redirectToForm}>
+      <g id="P1.F2" transform="matrix(1.04748,0,0,0.99842,35.663,527.525)" style={{ cursor: "pointer" }} onClick={() => router.push(`/forms/form03/${id}/create`)}>
         <g
           id="P1.F2.box"
           transform="matrix(0.769656,0,0,1.43757,27.917,22.7354)"
