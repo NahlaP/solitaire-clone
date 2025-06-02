@@ -14,7 +14,7 @@ export const metadata = {
 
     const data = await getFormInformation(id, 15);
 
-
+    console.log("Form 09 data", data);
     if (!data) return <NotFoundView hideLayout />
 
     return <Form09EditView unitId={id} data={data} />;

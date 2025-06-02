@@ -106,6 +106,14 @@ export const BaseFormSchema = z.object({
     fileKey: z.string().min(1, "File Key is required"), // Must be a non-empty string
     downloadUrl: z.string().url("Invalid URL") // Must be a valid URL
   })).optional(), // Optional array of file objects
+  reviewerUploads: z.array(z.object({
+    field: z.string().min(1, "Field is required"), // Must be a non-empty string
+    fileName: z.string().min(1, "File Name is required"), // Must be a non-empty string
+    fileKey: z.string().min(1, "File Key is required"), // Must be a non-empty string
+    downloadUrl: z.string().url("Invalid URL") // Must be a valid URL
+  })).optional(), // Optional array of file objects
+  reviewerComments: z.string().optional(), // Optional string for reviewer comments
+  createdAt: z.string().optional(), // Optional ISO date string
 });
 
 export type BaseFormSchemaType = z.infer<typeof BaseFormSchema>;

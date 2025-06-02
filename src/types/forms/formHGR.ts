@@ -1,6 +1,7 @@
 import { z as zod } from 'zod';
 
 import { type IBaseForm, FormBaseSchema } from 'src/types/forms/form';
+import { BaseFormSchema } from '../base';
 
 export type IFormHGR = IBaseForm &  {
     fields: {
@@ -9,10 +10,11 @@ export type IFormHGR = IBaseForm &  {
     };
 }
 
-export const FormHGRSchema = FormBaseSchema.merge(  zod.object({
-  fields: zod.object({
-    photoReference: zod.string(),
-    rddComments: zod.string(),
+export const FormHGRSchema = BaseFormSchema.merge(  zod.object({
+  formFields: zod.object({
+    comment: zod.string().optional(),
+    // photoReference: zod.string(),
+    // rddComments: zod.string(),
   })
 }));
 

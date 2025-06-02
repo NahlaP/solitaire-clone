@@ -1,5 +1,5 @@
 import { toast } from 'sonner';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -27,6 +27,7 @@ import { isFieldEditable } from 'src/utils/isFieldEditable';
 import { IForm02C, Form02CSchema, Form02CSchemaType } from 'src/types/forms/form02C';
 import DisplayStatus from '../confirmation-modal/display-status';
 import { cu } from '@fullcalendar/core/internal-common';
+import FileViwer from 'src/components/file-viewer/file-viewer';
 
 type Props = {
   currentForm02?: IForm02C;
@@ -52,6 +53,8 @@ export default function Form02CNewEditForm({ unitId, currentForm02 }: Props) {
   });
   const [loading, setLoading] = useState(false);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [toDelete, setToDelete] = useState<string[]>([]);
+  const [files, setFiles] = useState<File[]>([]);
 
 
   const defaultValues = useMemo(
@@ -97,7 +100,28 @@ export default function Form02CNewEditForm({ unitId, currentForm02 }: Props) {
     }
   }, [categories]);
 
-  const saveAsDraft = handleSubmit(async (data) => {
+  const handleDrop = useCallback(
+    (acceptedFiles: File[]) => {
+      
+      setFiles((prevFiles) => [...prevFiles, ...acceptedFiles]);
+      // const currentFiles = getValues('photoReference') || [];
+      // setValue('photoReference', [...currentFiles, ...newFiles], { shouldValidate: true });
+    },
+    []
+  );
+
+  const handleRemoveFile = useCallback((file:File | string) => {
+
+    if (typeof file !== 'string') {
+      setFiles((prevFiles) => prevFiles.filter((f) => f.name !== file.name));
+    }
+
+  }, []);
+
+  const saveAsDraft = async () => {
+
+    const data = values;
+
     try {
 
       let response = {
@@ -109,7 +133,12 @@ export default function Form02CNewEditForm({ unitId, currentForm02 }: Props) {
         const serverResponse = await saveData({
           ...data,
           statusId: 0
-        });
+        },
+        files.map((file) => ({
+          field: "files",
+          file
+        }))
+      );
 
         response = serverResponse;
       }
@@ -123,7 +152,12 @@ export default function Form02CNewEditForm({ unitId, currentForm02 }: Props) {
             ...data,
             statusId: 0
           },
-          user?.PK || ""
+          user?.PK || "",
+          files.map((file) => ({
+            field: "files",
+            file
+          })),
+          toDelete
         );
 
         response = serverResponse;
@@ -132,6 +166,9 @@ export default function Form02CNewEditForm({ unitId, currentForm02 }: Props) {
 
       if (response.success) {
         toast.success("Draft saved successfully");
+
+        setToDelete([]);
+        setFiles([]);
 
         if (!currentForm02) {
           router.replace(permissions.link(
@@ -151,10 +188,7 @@ export default function Form02CNewEditForm({ unitId, currentForm02 }: Props) {
       console.error(error);
       toast.error("Error while saving the draft");
     }
-  }, (err) => {
-    console.log(err);
-    toast.error("Missing required fields");
-  })
+  }
 
   const onSubmit = handleSubmit(async (data) => {
 
@@ -169,7 +203,12 @@ export default function Form02CNewEditForm({ unitId, currentForm02 }: Props) {
         const serverResponse = await saveData({
           ...data,
           statusId: 1
-        });
+        },
+        files.map((file) => ({
+          field: "files",
+          file
+        }))
+      );
 
         response = serverResponse;
       }
@@ -183,7 +222,12 @@ export default function Form02CNewEditForm({ unitId, currentForm02 }: Props) {
             ...data,
             statusId: 1
           },
-          user?.PK || ""
+          user?.PK || "",
+          files.map((file) => ({
+            field: "files",
+            file
+          })),
+          toDelete
         );
 
         response = serverResponse;
@@ -192,6 +236,9 @@ export default function Form02CNewEditForm({ unitId, currentForm02 }: Props) {
 
       if (response.success) {
         toast.success("Form submitted successfully");
+
+        setToDelete([]);
+        setFiles([]);
 
         if (!currentForm02) {
           router.replace(permissions.link(
@@ -330,13 +377,29 @@ export default function Form02CNewEditForm({ unitId, currentForm02 }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="formFields.contractorName" label="Name" disabled={!isEditable} />
+          <Field.Text name="formFields.contractorFirstName" label="First Name" disabled={!isEditable} />
+          <Field.Text name="formFields.contractorLastName" label="Last Name" disabled={!isEditable} />
           <Field.Text name="formFields.contractorCompany" label="Company" disabled={!isEditable} />
           <Field.Text name="formFields.contractorContactNo" label="Contact Number" disabled={!isEditable} />
           <Field.Text name="formFields.contractorAddress" label="Address" disabled={!isEditable} />
           <Field.Text name="formFields.contractorEmail" label="Email" disabled={!isEditable} />
-          <Field.Text name="formFields.contractorWebsite" label="Website" disabled={!isEditable} />
+          <Field.Text name="formFields.contractorWebsite" label="Website" disabled={!isEditable} sx={{gridColumn: "span 2"}} />
         </Box>
+        <Typography variant="subtitle2">Required Documents</Typography>
+        {isEditable && <Field.Upload
+          name="fileItems"
+          multiple
+          // @ts-ignore
+          accept={["*"]}
+          value={files}
+          onDrop={handleDrop}
+          onRemove={handleRemoveFile}
+        />}
+        <FileViwer
+          files={currentForm02?.uploads || []}
+          edit={isEditable}
+          onChange={setToDelete}
+        />
       </Stack>
     </Card>
   );
@@ -402,6 +465,7 @@ export default function Form02CNewEditForm({ unitId, currentForm02 }: Props) {
           type="button"
           loading={isSubmitting}
           onClick={saveAsDraft}
+          disabled={!isEditable || isSubmitting}
         >
           Save as draft
         </LoadingButton>

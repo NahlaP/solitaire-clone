@@ -11,6 +11,7 @@ import {Iconify} from "src/components/iconify";
 import {Scrollbar} from "src/components/scrollbar";
 import { Typography } from '@mui/material';
 import useIsMobile from 'src/hooks/use-mobile';
+import { PtlfDashboard } from 'src/types/ptlf-dashboard';
 
 const TASKS = [
     // {unit: 'GF#01', form: 'FORM#02', task: 'Submit Tar, Designer and Contractor Appointment Approval', status: 'new'},
@@ -19,12 +20,14 @@ const TASKS = [
     // {unit: 'GF#01', form: 'FORM#06', task: 'Submit MEP Detail Design', status: 'overdue'},
 ]
 
-export default function TaskListWidget(){
+export default function TaskListWidget(props: {
+  tasks: PtlfDashboard["tasksWidget"]["submitterTasks"] | PtlfDashboard["tasksWidget"]["reviewerTasks"];
+}){
 
     const isMobile = useIsMobile();
 
     return (
-      <Card sx={{minHeight: !isMobile ? 300:undefined, overflow: "hidden", pb: isMobile ? 4 : 0}}>
+      <Card sx={{minHeight: !isMobile ? 300:undefined, overflow: "hidden", pb: isMobile ? 4 : 0, height: !isMobile ? 300: undefined, display: "flex", flexDirection: "column"}}>
             <CardHeader
               title="Tasks"
               sx={{ pb: 2, mb:1, backgroundColor: "rgba(0,0,0,0.05)"}}
@@ -33,10 +36,10 @@ export default function TaskListWidget(){
               }
             />
 
-            <Scrollbar>
+            <Scrollbar sx={{overflowY:"auto", flexGrow: 1}}>
               <Stack divider={ <Divider sx={{borderStyle: 'dashed'}} /> }>
 
-                  {/* {TASKS.map(
+                  {props.tasks.map(
                       (item) => (
                         <Box
                           sx={{
@@ -60,11 +63,11 @@ export default function TaskListWidget(){
                             {item.status}
                           </Label>
                         </Box>
-                  ))} */}
+                  ))}
 
-                  <Typography variant="subtitle2" align="center" justifySelf={"center"}>
+                  {!props.tasks.length && <Typography variant="subtitle2" align="center" justifySelf={"center"}>
                     No tasks available
-                  </Typography>
+                  </Typography>}
 
               </Stack>
             </Scrollbar>

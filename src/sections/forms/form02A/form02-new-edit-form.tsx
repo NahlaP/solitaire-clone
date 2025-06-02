@@ -45,16 +45,14 @@ type Props = {
 
 export default function Form02ANewEditForm({ unitId, currentForm02 }: Props) {
 
-  const permissions = FORMFLOW["4"];
-
-
   const router = useRouter();
 
+  const permissions = FORMFLOW["4"];
   const { categories } = useCategoryStore();
   const { user } = useAuthContext();
-
   const isEditor = permissions?.submitter.some((permission) => permission === user?.role);
   const isApprover = permissions?.reviewer?.some((permission) => permission === user?.role);
+  const isApproved = typeof currentForm02?.statusId === "number"  &&  currentForm02.statusId === 2;
   const isSubmitted = currentForm02?.statusId === 1;
   const isEditable = isFieldEditable({
     isEditor,
@@ -69,8 +67,6 @@ export default function Form02ANewEditForm({ unitId, currentForm02 }: Props) {
     () => currentForm02 ? currentForm02 : undefined,
     [currentForm02]
   );
-
-  const isApproved = typeof currentForm02?.statusId === "number"  &&  currentForm02.statusId === 2;
 
   const methods = useForm<Form02ASchemaType>({
     resolver: zodResolver(Form02ASchema),
@@ -221,26 +217,6 @@ export default function Form02ANewEditForm({ unitId, currentForm02 }: Props) {
         toast.error(response.message);
       }
 
-      // const { data:response } = await awsAxios.post(
-      //   POSTPTLFAPI,
-      //   {
-      //     ...data,
-      //     statusId: 1
-      //   }
-      // );
-
-      // if ("message" in response) {
-      //   toast.error(response.message);
-      // } else {
-      //   toast.success("Form saved now redirecting to edit page");
-      //   if (!currentForm02) {
-      //   router.replace(`/forms/form02/${unitId}/edit`)
-      //   } else {
-      //     router.refresh();
-      //   }
-      // }
-
-      // toast.success(currentForm02 ? 'Edit Success!' : 'Create Success!');
     } catch (error) {
       console.log(error);
       toast.error("Error while submitting the form");
@@ -482,6 +458,7 @@ export default function Form02ANewEditForm({ unitId, currentForm02 }: Props) {
           variant="outlined"
           type="button"
           loading={isSubmitting || loading}
+          disabled={!isEditable}
           onClick={saveAsDraft}
         >
           Save as draft

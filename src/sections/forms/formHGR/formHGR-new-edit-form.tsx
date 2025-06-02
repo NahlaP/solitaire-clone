@@ -1,7 +1,7 @@
 import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IFormHGR, FormHGRSchema, type FormHGRSchemaType } from 'src/types/forms/formHGR';
 
-import { useMemo, useCallback, useEffect } from 'react';
+import { useMemo, useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -23,23 +23,40 @@ import { toast } from 'src/components/snackbar';
 import { Form, Field } from 'src/components/hook-form';
 import FormInformation from '../shared/FormInformation';
 import { getFiles } from 'src/utils/get-files';
+import { useCategoryStore } from 'src/store/useCategories';
+import { useAuthContext } from 'src/auth/hooks';
+import { isFieldEditable } from 'src/utils/isFieldEditable';
+import { FORMFLOW } from 'src/types/forms/form-names';
+import { editData, saveData, setBaseData } from 'src/lib/api';
+import FileViwer from 'src/components/file-viewer/file-viewer';
 
 type Props = {
-  currentFormHGR?: IFormHGR;
+  currentFormHGR?: FormHGRSchemaType;
   unitNo?: string;
 };
 
 export default function FormHGRNewEditForm({ currentFormHGR, unitNo }: Props) {
+
+
+  const { categories } = useCategoryStore();
+  const { user } = useAuthContext();
+
+  const permissions = FORMFLOW["31"];
+  const isApproved = currentFormHGR?.statusId === 2;
+  const isEditor = permissions?.submitter.some((permission) => permission === user?.role);
+  const isApprover = permissions?.reviewer?.some((permission) => permission === user?.role);
+  const isSubmitted = currentFormHGR?.statusId === 1;
+  const isEditable = isFieldEditable({
+    isEditor,
+    statusId: currentFormHGR?.statusId,
+  });
+  const [loading, setLoading] = useState(false);
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [toDelete, setToDelete] = useState<string[]>([]);
+  const [files, setFiles] = useState<File[]>([]);
+  
   const defaultValues = useMemo(
-    () => ({
-      ...SetFormDefaultValues(currentFormHGR),
-      ...{
-        fields: currentFormHGR?.fields || {
-          photoReference: '',
-          rddComments: '',
-        },
-      },
-    }),
+    () => currentFormHGR,
     [currentFormHGR]
   );
 
@@ -59,55 +76,216 @@ export default function FormHGRNewEditForm({ currentFormHGR, unitNo }: Props) {
     getValues,
     formState: { isSubmitting },
   } = methods;
-  
-  const fetchFiles = async () => {
 
-    if (currentFormHGR) {
-      const files = await getFiles([
-        getValues().fields.photoReference
-      ]);
+  const values = watch();
 
-      if (Array.isArray(files)) {
-        // @ts-ignore
-        setValue('photoReference', files);
-      } 
-
-    }
-
-  }
-
+  // if edit then fetch the ptlf to insert base data
   useEffect(() => {
-    fetchFiles();
-  }, []);
+    if (categories.length > 0) {
+      const fetchData = async () => {
+        if (!currentFormHGR) {
+        const data = await setBaseData(unitNo|| "", 31);
 
-  const onSubmit = handleSubmit(async (data) => {
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      reset();
-      toast.success(currentFormHGR ? 'Update success!' : 'Create success!');
-      router.push(paths.dashboard.product.root);
-      console.info('DATA', data);
-    } catch (error) {
-      console.error(error);
+          const findCategory = categories.find((category) => category.id === data.categoryId);
+          const findSubCategory = categories.find((category) => category.id === data.subcategoryId);
+
+          reset({
+            ...data,
+            categoryName: findCategory?.name || "",
+            subcategoryName: findSubCategory?.name || "",
+          });
+        }
+      };
+  
+      fetchData();
     }
-  });
+  }, [categories]);
 
   const handleDrop = useCallback(
     (acceptedFiles: File[]) => {
-      const file = acceptedFiles[0];
+      
+      setFiles((prevFiles) => [...prevFiles, ...acceptedFiles]);
 
-      const newFile = Object.assign(file, { preview: URL.createObjectURL(file) });
-
-      if (file) {
-        setValue('fields.photoReference', newFile as any, { shouldValidate: true });
-      }
     },
-    [setValue]
+    []
   );
+  
+  const handleRemoveFile = useCallback((file:File | string) => {
 
-  const handleRemoveFile = useCallback(() => {
-    // setValue('photoReference', null)
+    if (typeof file !== 'string') {
+      setFiles((prevFiles) => prevFiles.filter((f) => f.name !== file.name));
+    }
+
   }, []);
+
+   const saveAsDraft = async () => {
+
+    const data = values;
+
+    try {
+
+      let response = {
+        success: false,
+        message: ""
+      }
+
+      if (!currentFormHGR) {
+        const serverResponse = await saveData({
+          ...data,
+          statusId: 0
+        },
+        files.map((file) => ({
+          field: "files",
+          file
+        }))
+      );
+
+        response = serverResponse;
+      }
+
+      if (currentFormHGR) {
+
+        const serverResponse = await editData(
+          unitNo || "",
+          31,
+          {
+            ...data,
+            statusId: 0
+          },
+          user?.PK || "",
+          files.map((file) => ({
+            field: "files",
+            file
+          })),
+          toDelete
+        );
+
+        response = serverResponse;
+
+      }
+
+      if (response.success) {
+        toast.success("Draft saved successfully");
+
+        setToDelete([]);
+        setFiles([]);
+
+        if (!currentFormHGR) {
+          router.replace(permissions.link(
+            unitNo || "",
+            true
+          ))
+        }
+
+        if (currentFormHGR) {
+          router.refresh();
+        }
+      } else {
+        toast.error(response.message);
+      }
+      
+    } catch (error) {
+      console.error(error);
+      toast.error("Error while saving the draft");
+    }
+  }
+
+  const onSubmit = handleSubmit(async (data) => {
+
+    try {
+
+      let response = {
+        success: false,
+        message: ""
+      }
+
+      if (!currentFormHGR) {
+        const serverResponse = await saveData({
+          ...data,
+          statusId: 1
+        },
+        files.map((file) => ({
+          field: "files",
+          file
+        }))
+      );
+
+        response = serverResponse;
+      }
+
+      if (currentFormHGR) {
+
+        const serverResponse = await editData(
+          unitNo || "",
+          31,
+          {
+            ...data,
+            statusId: 1
+          },
+          user?.PK || "",
+          files.map((file) => ({
+            field: "files",
+            file
+          })),
+          toDelete
+        );
+
+        response = serverResponse;
+
+      }
+
+      if (response.success) {
+        toast.success("Form submitted successfully");
+
+        setToDelete([]);
+        setFiles([]);
+
+        if (!currentFormHGR) {
+          router.replace(permissions.link(
+            unitNo || "",
+            true
+          ))
+        }
+
+        if (currentFormHGR) {
+          router.refresh();
+        }
+      } else {
+        toast.error(response.message);
+      }
+      // toast.success(currentFormHGR ? 'Edit Success!' : 'Create Success!');
+    } catch (error) {
+      console.log(error);
+      toast.error("Error while submitting the form");
+    }
+  }, (err) => {
+    console.log(err);
+    toast.error("Missing required fields");
+  });
+
+  const cancelSubmission = async () => {
+    setLoading(true);
+    const response = await editData(
+      unitNo || "",
+      31,
+      {
+        ...currentFormHGR,
+        statusId: 0,
+      },
+      user?.PK || ""
+    );
+
+    if (response.success) {
+      toast.success("Submission cancelled");
+      router.refresh();
+    } else {
+      toast.error(response.message);
+    }
+
+    setLoading(false);
+  } 
+
+  
 
   const renderLease = (
     <Card>
@@ -135,39 +313,41 @@ export default function FormHGRNewEditForm({ currentFormHGR, unitNo }: Props) {
   );
 
   const renderHoardingGraphics = (
-    <Card>
-      <CardHeader title="Hoarding Graphics Removal" sx={{ mb: 3 }} />
-      <Divider />
-
-      <Stack spacing={3} sx={{ p: 3 }}>
-        <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
-          Some text here...
-        </Typography>
-
+      <Card>
+        <CardHeader title="Hoarding Graphics Installation" sx={{ mb: 3 }} />
         <Divider />
-
-        <Stack spacing={1.5}>
-          <Typography variant="subtitle2">Photo Reference</Typography>
-          <Field.Upload
-            name="photoReference"
-            multiple
-            maxSize={3145728}
-            disabled
-            onDrop={handleDrop}
-            onDelete={handleRemoveFile}
-          />
-          {/* {currentFormHGR && (
-            <iframe
-              title="Photo Reference"
-              src={currentFormHGR?.fields.photoReference + "#toolbar=0"}
-              width="100%"
-              height="500"
+  
+        <Stack spacing={3} sx={{ p: 3 }}>
+  
+          <Stack spacing={1.5}>
+            <Typography variant="subtitle2">Photo Reference</Typography>
+            {isEditable && <Field.Upload
+              name="photoReference"
+              multiple
+              value={files}
+              onDrop={handleDrop}
+              onRemove={handleRemoveFile}
+            />}
+            <FileViwer
+              files={currentFormHGR?.uploads || []}
+              onChange={setToDelete}
+              edit={isEditable}
             />
-          )} */}
+           
+          </Stack>
+  
+          <Divider />
+  
+          <Field.Text 
+            name="formFields.comment"
+            label="Comments/Remarks"
+            disabled={!isEditable}
+          />
+  
+  
         </Stack>
-      </Stack>
-    </Card>
-  );
+      </Card>
+    );
 
   const renderRDDComments = (
     <Card>
@@ -180,12 +360,56 @@ export default function FormHGRNewEditForm({ currentFormHGR, unitNo }: Props) {
     </Card>
   );
 
-  const renderActions = (
+const renderActions = (
     <Box sx={{ width: '100%' }}>
-      <Stack spacing={3} direction="column" alignItems="flex-end" flexWrap="wrap">
-        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting}>
+      <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
+        {isApprover && (currentFormHGR?.statusId === 1 || currentFormHGR?.statusId === 5) && (
+          <LoadingButton
+            color="inherit"
+            size="large"
+            variant="contained"
+            type="button"
+            onClick={() => {setReviewModalOpen(true)}}
+          >
+            Approve
+          </LoadingButton>
+        )}
+        {isSubmitted && isEditor && (
+          <LoadingButton
+            color="inherit"
+            size="large"
+            variant="outlined"
+            type="button"
+            loading={loading}
+            onClick={cancelSubmission} 
+          >
+            Cancel Submission
+          </LoadingButton>
+        )}
+        {!isSubmitted && isEditor && !isApproved &&  (
+          <>
+          <LoadingButton
+          color="inherit"
+          size="large"
+          variant="outlined"
+          type="button"
+          loading={isSubmitting}
+          onClick={saveAsDraft}
+          disabled={!isEditable || isSubmitting}
+        >
+          Save as draft
+        </LoadingButton>
+        <LoadingButton
+          type="submit"
+          variant="contained"
+          size="large"
+          loading={isSubmitting}
+          disabled={!isEditable || isSubmitting}
+        >
           {!currentFormHGR ? 'Submit' : 'Save changes'}
         </LoadingButton>
+        </>
+      )}
       </Stack>
     </Box>
   );
@@ -193,9 +417,9 @@ export default function FormHGRNewEditForm({ currentFormHGR, unitNo }: Props) {
   return (
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        <FormInformation isApproved description="HOARDING GRAPHICS REMOVAL" />
+        <FormInformation isApproved description="HOARDING GRAPHICS REMOVAL" nonPtlf categoryList={categories} />
         {renderHoardingGraphics}
-        {renderRDDComments}
+        {/* {renderRDDComments} */}
         {renderActions}
       </Stack>
     </Form>

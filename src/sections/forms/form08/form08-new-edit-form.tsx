@@ -291,63 +291,63 @@ export default function Form08NewEditForm({ currentForm08, unitNo }: Props) {
           Civil
         </Typography>
 
-        <Field.Checkbox disabled={!isEditable} name="fields.civilChecklist1" label="1. Columns" />
-        <Field.Text disabled={!isEditable} name="fields.civilComments1" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox disabled={!isEditable} name="formFields.civilChecklist1" label="1. Columns" />
+        <Field.Text disabled={!isEditable} name="formFields.civilComments1" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={!isEditable} name="fields.civilChecklist2" label="2. Demise Pier" />
-        <Field.Text disabled={!isEditable} name="fields.civilComments2" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox disabled={!isEditable} name="formFields.civilChecklist2" label="2. Demise Pier" />
+        <Field.Text disabled={!isEditable} name="formFields.civilComments2" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={!isEditable} name="fields.civilChecklist3" label="3. Ceiling; Post-Tension markings" />
-        <Field.Text disabled={!isEditable} name="fields.civilComments3" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox disabled={!isEditable} name="formFields.civilChecklist3" label="3. Ceiling; Post-Tension markings" />
+        <Field.Text disabled={!isEditable} name="formFields.civilComments3" label="Comments/Remarks" multiline rows={1} />
 
         <Field.Checkbox disabled={!isEditable}
-          name="fields.civilChecklist4"
+          name="formFields.civilChecklist4"
           label="4. Flooring; SS Transition Strip At Demise Line"
         />
-        <Field.Text disabled={!isEditable} name="fields.civilComments4" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.civilComments4" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={!isEditable} name="fields.civilChecklist5" label="5. Expansion Joint Sealed" />
-        <Field.Text disabled={!isEditable} name="fields.civilComments5" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox disabled={!isEditable} name="formFields.civilChecklist5" label="5. Expansion Joint Sealed" />
+        <Field.Text disabled={!isEditable} name="formFields.civilComments5" label="Comments/Remarks" multiline rows={1} />
 
         <Field.Checkbox disabled={!isEditable}
-          name="fields.civilChecklist6"
+          name="formFields.civilChecklist6"
           label="6. Floor, Walls, Ceiling Penetrations Closed; Fire-Stop"
         />
-        <Field.Text disabled={!isEditable} name="fields.civilComments6" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.civilComments6" label="Comments/Remarks" multiline rows={1} />
 
         <Field.Checkbox disabled={!isEditable}
-          name="fields.civilChecklist7"
+          name="formFields.civilChecklist7"
           label="7. Walls sealed to demising pier shopfront"
         />
-        <Field.Text disabled={!isEditable} name="fields.civilComments7" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.civilComments7" label="Comments/Remarks" multiline rows={1} />
 
         <Field.Checkbox disabled={!isEditable}
-          name="fields.civilChecklist8"
+          name="formFields.civilChecklist8"
           label="8. Establish line of mall bulkhead ceiling frame with gypsum upstand along with
                 shopfront demise line"
         />
-        <Field.Text disabled={!isEditable} name="fields.civilComments8" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.civilComments8" label="Comments/Remarks" multiline rows={1} />
 
         <Field.Checkbox disabled={!isEditable}
-          name="fields.civilChecklist9"
+          name="formFields.civilChecklist9"
           label="9. Demise wall for cinema screens and branding"
         />
-        <Field.Text disabled={!isEditable} name="fields.civilComments9" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.civilComments9" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={!isEditable} name="fields.civilChecklist10" label="10. Service Lift" />
-        <Field.Text disabled={!isEditable} name="fields.civilComments10" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox disabled={!isEditable} name="formFields.civilChecklist10" label="10. Service Lift" />
+        <Field.Text disabled={!isEditable} name="formFields.civilComments10" label="Comments/Remarks" multiline rows={1} />
 
         <Field.Checkbox disabled={!isEditable}
-          name="fields.civilChecklist11"
+          name="formFields.civilChecklist11"
           label="11. BOH Service Door and Ironmongery Installed"
         />
-        <Field.Text disabled={!isEditable} name="fields.civilComments11" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.civilComments11" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={!isEditable} name="fields.civilChecklist12" label="12. Roof Plinth" />
-        <Field.Text disabled={!isEditable} name="fields.civilComments12" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox disabled={!isEditable} name="formFields.civilChecklist12" label="12. Roof Plinth" />
+        <Field.Text disabled={!isEditable} name="formFields.civilComments12" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={!isEditable} name="fields.civilChecklist13" label="13. Others:" />
-        <Field.Text disabled={!isEditable} name="fields.civilComments13" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox disabled={!isEditable} name="formFields.civilChecklist13" label="13. Others:" />
+        <Field.Text disabled={!isEditable} name="formFields.civilComments13" label="Comments/Remarks" multiline rows={1} />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
@@ -355,48 +355,48 @@ export default function Form08NewEditForm({ currentForm08, unitNo }: Props) {
           Fire Life Safety
         </Typography>
 
-        <Field.Checkbox disabled={!isEditable} name="fields.fireSafetyChecklist1" label="1. Fire Alarm IFU" />
-        <Field.Text disabled={!isEditable} name="fields.fireSafetyComments1" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox disabled={!isEditable} name="formFields.fireSafetyChecklist1" label="1. Fire Alarm IFU" />
+        <Field.Text disabled={!isEditable} name="formFields.fireSafetyComments1" label="Comments/Remarks" multiline rows={1} />
 
         <Field.Checkbox disabled={!isEditable}
-          name="fields.fireSafetyChecklist2"
+          name="formFields.fireSafetyChecklist2"
           label="2. Sprinkler Stub-out with Sealant"
         />
-        <Field.Text disabled={!isEditable} name="fields.fireSafetyComments2" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.fireSafetyComments2" label="Comments/Remarks" multiline rows={1} />
 
         <Field.Checkbox disabled={!isEditable}
-          name="fields.fireSafetyChecklist3"
+          name="formFields.fireSafetyChecklist3"
           label="3. Single Layer Upright Sprinkler"
         />
-        <Field.Text disabled={!isEditable} name="fields.fireSafetyComments3" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.fireSafetyComments3" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={!isEditable} name="fields.fireSafetyChecklist4" label="4. Exit Light" />
-        <Field.Text disabled={!isEditable} name="fields.fireSafetyComments4" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox disabled={!isEditable} name="formFields.fireSafetyChecklist4" label="4. Exit Light" />
+        <Field.Text disabled={!isEditable} name="formFields.fireSafetyComments4" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={!isEditable} name="fields.fireSafetyChecklist5" label="5. Smoke Detectors" />
-        <Field.Text disabled={!isEditable} name="fields.fireSafetyComments5" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox disabled={!isEditable} name="formFields.fireSafetyChecklist5" label="5. Smoke Detectors" />
+        <Field.Text disabled={!isEditable} name="formFields.fireSafetyComments5" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={!isEditable} name="fields.fireSafetyChecklist6" label="6. Manual Call Point" />
-        <Field.Text disabled={!isEditable} name="fields.fireSafetyComments6" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox disabled={!isEditable} name="formFields.fireSafetyChecklist6" label="6. Manual Call Point" />
+        <Field.Text disabled={!isEditable} name="formFields.fireSafetyComments6" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={!isEditable} name="fields.fireSafetyChecklist7" label="7. Fire Alarm Sounder" />
-        <Field.Text disabled={!isEditable} name="fields.fireSafetyComments7" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox disabled={!isEditable} name="formFields.fireSafetyChecklist7" label="7. Fire Alarm Sounder" />
+        <Field.Text disabled={!isEditable} name="formFields.fireSafetyComments7" label="Comments/Remarks" multiline rows={1} />
 
         <Field.Checkbox disabled={!isEditable}
-          name="fields.fireSafetyChecklist8"
+          name="formFields.fireSafetyChecklist8"
           label="8. FHR Stub-out(Anchor Unit Only)"
         />
-        <Field.Text disabled={!isEditable} name="fields.fireSafetyComments8" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.fireSafetyComments8" label="Comments/Remarks" multiline rows={1} />
 
         <Field.Checkbox disabled={!isEditable}
-          name="fields.fireSafetyChecklist9"
+          name="formFields.fireSafetyChecklist9"
           label="9. Smoke Extract and Make-Up Air Duct (Anchor unit)"
         />
-        <Field.Text disabled={!isEditable} name="fields.fireSafetyComments9" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.fireSafetyComments9" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={!isEditable} name="fields.fireSafetyChecklist10" label="10. Others:" />
+        <Field.Checkbox disabled={!isEditable} name="formFields.fireSafetyChecklist10" label="10. Others:" />
         <Field.Text disabled={!isEditable}
-          name="fields.fireSafetyComments10"
+          name="formFields.fireSafetyComments10"
           label="Comments/Remarks"
           multiline
           rows={1}
@@ -409,34 +409,34 @@ export default function Form08NewEditForm({ currentForm08, unitNo }: Props) {
         </Typography>
 
         <Field.Checkbox disabled={!isEditable}
-          name="fields.mechanicalCheklist1"
+          name="formFields.mechanicalCheklist1"
           label="1. CHW Stub-out (BTU Meter for Anchor Unit Only)"
         />
-        <Field.Text disabled={!isEditable} name="fields.mechanicalComments1" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.mechanicalComments1" label="Comments/Remarks" multiline rows={1} />
 
         <Field.Checkbox disabled={!isEditable}
-          name="fields.mechanicalChecklist2"
+          name="formFields.mechanicalChecklist2"
           label="2. Condensate Drain Stubout with isulation"
         />
-        <Field.Text disabled={!isEditable} name="fields.mechanicalComments2" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.mechanicalComments2" label="Comments/Remarks" multiline rows={1} />
 
         <Field.Checkbox disabled={!isEditable}
-          name="fields.mechanicalChecklist3"
+          name="formFields.mechanicalChecklist3"
           label="3. Fresh Air and General Exhaust Duct with VCD and Fire Damper"
         />
-        <Field.Text disabled={!isEditable} name="fields.mechanicalComments3" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.mechanicalComments3" label="Comments/Remarks" multiline rows={1} />
 
         <Field.Checkbox disabled={!isEditable}
-          name="fields.mechanicalChecklist4"
+          name="formFields.mechanicalChecklist4"
           label="4. Kitchen Exhaust and Make-Up Air Duct"
         />
-        <Field.Text disabled={!isEditable} name="fields.mechanicalComments4" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.mechanicalComments4" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={!isEditable} name="fields.mechanicalChecklist5" label="5. LPG Stub-out" />
-        <Field.Text disabled={!isEditable} name="fields.mechanicalComments5" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox disabled={!isEditable} name="formFields.mechanicalChecklist5" label="5. LPG Stub-out" />
+        <Field.Text disabled={!isEditable} name="formFields.mechanicalComments5" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={!isEditable} name="fields.mechanicalChecklist6" label="6. Others:" />
-        <Field.Text disabled={!isEditable} name="fields.mechanicalComments6" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox disabled={!isEditable} name="formFields.mechanicalChecklist6" label="6. Others:" />
+        <Field.Text disabled={!isEditable} name="formFields.mechanicalComments6" label="Comments/Remarks" multiline rows={1} />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
@@ -444,29 +444,29 @@ export default function Form08NewEditForm({ currentForm08, unitNo }: Props) {
           Electrical
         </Typography>
 
-        <Field.Checkbox disabled={!isEditable} name="fields.electricalChecklist1" label="1. TP Isolator" />
-        <Field.Text disabled={!isEditable} name="fields.electricalComments1" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox disabled={!isEditable} name="formFields.electricalChecklist1" label="1. TP Isolator" />
+        <Field.Text disabled={!isEditable} name="formFields.electricalComments1" label="Comments/Remarks" multiline rows={1} />
 
         <Field.Checkbox disabled={!isEditable}
-          name="fields.electricalChecklist2"
+          name="formFields.electricalChecklist2"
           label="2. ONTC Box & Cabling(Fibre Optic)"
         />
-        <Field.Text disabled={!isEditable} name="fields.electricalComments2" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.electricalComments2" label="Comments/Remarks" multiline rows={1} />
 
         <Field.Checkbox disabled={!isEditable}
-          name="fields.electricalChecklist3"
+          name="formFields.electricalChecklist3"
           label="3. Power & Control Cable Containment for ECU & FAHU(F&B Units)"
         />
-        <Field.Text disabled={!isEditable} name="fields.electricalComments3" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.electricalComments3" label="Comments/Remarks" multiline rows={1} />
 
         <Field.Checkbox disabled={!isEditable}
-          name="fields.electricalChecklist4"
+          name="formFields.electricalChecklist4"
           label="4. Essential Power(Anchor Unit)"
         />
-        <Field.Text disabled={!isEditable} name="fields.electricalComments4" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.electricalComments4" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={!isEditable} name="fields.electricalChecklist5" label="5. Others:" />
-        <Field.Text disabled={!isEditable} name="fields.electricalComments5" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox disabled={!isEditable} name="formFields.electricalChecklist5" label="5. Others:" />
+        <Field.Text disabled={!isEditable} name="formFields.electricalComments5" label="Comments/Remarks" multiline rows={1} />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
@@ -475,28 +475,28 @@ export default function Form08NewEditForm({ currentForm08, unitNo }: Props) {
         </Typography>
 
         <Field.Checkbox disabled={!isEditable}
-          name="fields.plumbingChecklislt1"
+          name="formFields.plumbingChecklislt1"
           label="1. Water Supply Stub-out/ Grey Water Supple for Anchor"
         />
-        <Field.Text disabled={!isEditable} name="fields.plumbingComments1" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text disabled={!isEditable} name="formFields.plumbingComments1" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={!isEditable} name="fields.plumbingChecklist2" label="2. Kitchen Waste Pipe Stub-out" />
-        <Field.Text disabled={!isEditable} name="fields.plumbingComments2" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox disabled={!isEditable} name="formFields.plumbingChecklist2" label="2. Kitchen Waste Pipe Stub-out" />
+        <Field.Text disabled={!isEditable} name="formFields.plumbingComments2" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={!isEditable} name="fields.plumbingChecklist3" label="3. Water Pipe Stub-out" />
-        <Field.Text disabled={!isEditable} name="fields.plumbingComments3" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox disabled={!isEditable} name="formFields.plumbingChecklist3" label="3. Water Pipe Stub-out" />
+        <Field.Text disabled={!isEditable} name="formFields.plumbingComments3" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={!isEditable} name="fields.plumbingChecklist4" label="4. Soil Pipe Stub-out" />
-        <Field.Text disabled={!isEditable} name="fields.plumbingComments4" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox disabled={!isEditable} name="formFields.plumbingChecklist4" label="4. Soil Pipe Stub-out" />
+        <Field.Text disabled={!isEditable} name="formFields.plumbingComments4" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={!isEditable} name="fields.plumbingChecklist5" label="5. Vent Pipe Stub-out" />
-        <Field.Text disabled={!isEditable} name="fields.plumbingComments5" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox disabled={!isEditable} name="formFields.plumbingChecklist5" label="5. Vent Pipe Stub-out" />
+        <Field.Text disabled={!isEditable} name="formFields.plumbingComments5" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={!isEditable} name="fields.plumbingChecklist6" label="6. CDP Stub-out" />
-        <Field.Text disabled={!isEditable} name="fields.plumbingComments6" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox disabled={!isEditable} name="formFields.plumbingChecklist6" label="6. CDP Stub-out" />
+        <Field.Text disabled={!isEditable} name="formFields.plumbingComments6" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={!isEditable} name="fields.plumbingChecklist7" label="6. Others:" />
-        <Field.Text disabled={!isEditable} name="fields.plumbingComments7" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox disabled={!isEditable} name="formFields.plumbingChecklist7" label="6. Others:" />
+        <Field.Text disabled={!isEditable} name="formFields.plumbingComments7" label="Comments/Remarks" multiline rows={1} />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
@@ -504,14 +504,14 @@ export default function Form08NewEditForm({ currentForm08, unitNo }: Props) {
           Miscellaneous/ Others
         </Typography>
 
-        <Field.Checkbox disabled={!isEditable} name="fields.othersChecklist1" label="1. Hoarding in good condition" />
-        <Field.Text disabled={!isEditable} name="fields.othersComments1" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox disabled={!isEditable} name="formFields.othersChecklist1" label="1. Hoarding in good condition" />
+        <Field.Text disabled={!isEditable} name="formFields.othersComments1" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={!isEditable} name="fields.othersChecklist2" label="2. Hoarding Unit key handed over" />
-        <Field.Text disabled={!isEditable} name="fields.othersComments2" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox disabled={!isEditable} name="formFields.othersChecklist2" label="2. Hoarding Unit key handed over" />
+        <Field.Text disabled={!isEditable} name="formFields.othersComments2" label="Comments/Remarks" multiline rows={1} />
 
-        <Field.Checkbox disabled={!isEditable} name="fields.othersChecklist3" label="3. Others:" />
-        <Field.Text disabled={!isEditable} name="fields.othersComments3" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox disabled={!isEditable} name="formFields.othersChecklist3" label="3. Others:" />
+        <Field.Text disabled={!isEditable} name="formFields.othersComments3" label="Comments/Remarks" multiline rows={1} />
       </Stack>
     </Card>
   );

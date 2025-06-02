@@ -35,11 +35,19 @@ import { cu } from '@fullcalendar/core/internal-common';
 import { FORMFLOW, IStatusNames, STATUSNAMES } from 'src/types/forms/form-names';
 import { idID } from '@mui/material/locale';
 import { title } from 'process';
+import { PtlfDashboard } from 'src/types/ptlf-dashboard';
+import { useAuthContext } from 'src/auth/hooks';
 
 export default function MainDashboardView({
-  data
+  data,
+  tasks,
+  formStatuses,
+  id
 }: {
-  data: IPostPtlf
+  data: IPostPtlf;
+  tasks: PtlfDashboard["tasksWidget"];
+  formStatuses: PtlfDashboard["rddFlowWidget"];
+  id: string;
 }) {
   const router = useRouter();
   const isMobile = useIsMobile();
@@ -53,6 +61,11 @@ export default function MainDashboardView({
  
   ]);
   const [formsLoading, setFormsLoading] = useState(false);
+  const { user } = useAuthContext();
+
+  useEffect(() => {
+    router.refresh();
+  }, []);
 
   // fetch current listing for form
   useEffect(() => {
@@ -99,16 +112,11 @@ export default function MainDashboardView({
             status: STATUSNAMES["2"]
           },
            ...currentProcess,
-           ...(true ? [{
+           ...(maxFormId + 1 <= 31 ? [{
             id: maxFormId + 1,
             title: FORMFLOW[(maxFormId + 1).toString()].title,
             status: STATUSNAMES["7"]
            },] : []),
-          //  ...(maxFormId + 1 === 8 && maxFormStatus ? [{
-          //   id: 9,
-          //   title: FORMFLOW[9].title,
-          //   status: STATUSNAMES["7"]
-          //  }] : [])
           ])
 
         // const { data:res } =  await awsAxios.get(
@@ -176,8 +184,8 @@ export default function MainDashboardView({
         </Container>
       </div>
       <DashboardContent>
-        <Grid container spacing={3} disableEqualOverflow>
-          <Grid xs={12} md={6}>
+        <Grid container spacing={3} sx={{height: "100%"}} disableEqualOverflow>
+          <Grid xs={12} md={6} sx={{height: "100%"}} >
             <UnitInfo
               unitDetails={{
                 development: data.shopName,
@@ -191,8 +199,8 @@ export default function MainDashboardView({
              />
           </Grid>
 
-          <Grid xs={12} md={6}>
-            <TaskListWidget />
+          <Grid xs={12} md={6} sx={{height: "100%"}}>
+            <TaskListWidget tasks={tasks.submitterTasks} />
           </Grid>
 
           {/* <Grid xs={12}>
@@ -204,7 +212,7 @@ export default function MainDashboardView({
           </Grid>
 
           <Grid xs={12} ref={processRef}>
-            <RddFlowWidget onFullScreen={flowDialog.onTrue} />
+            <RddFlowWidget onFullScreen={flowDialog.onTrue} formStatuses={formStatuses} id={id}  />
           </Grid>
 
           <Grid xs={12}>

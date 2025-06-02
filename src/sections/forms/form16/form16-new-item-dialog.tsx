@@ -1,6 +1,6 @@
 // Types
 import { useCallback } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 
 import Stack from '@mui/material/Stack';
 // mui
@@ -15,62 +15,81 @@ import DialogActions from '@mui/material/DialogActions';
 // components
 import { Form, Field } from 'src/components/hook-form';
 
-import { type archFinalSnagItem } from 'src/types/forms/form16';
+import { Form16ItemSchema, Form16ItemType, type archFinalSnagItem } from 'src/types/forms/form16';
+import { Input, MenuItem } from '@mui/material';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { uuidv4 } from 'src/utils/uuidv4';
+import { toast } from 'sonner';
 
 type Props = {
   open: boolean;
   onClose: VoidFunction;
-  onEditCreate: (item: archFinalSnagItem) => void;
+  onEditCreate: (item: Form16ItemType) => void;
   newId: number;
-  currentItem?: archFinalSnagItem;
+  currentItem?: Form16ItemType;
 };
 
 export default function NewItemDialog({ open, onClose, onEditCreate, newId, currentItem }: Props) {
-  const methods = useForm({
-    // resolver: yupResolver(snagItemSchema),
-    // defaultValues,
+  const methods = useForm<Form16ItemType>({
+    resolver: zodResolver(Form16ItemSchema),
   });
 
   const {
     handleSubmit,
     setValue,
+    reset,
     formState: { isSubmitting },
   } = methods;
 
-  const handleDrop = useCallback(
-    (acceptedFiles: File[]) => {
-      const file = acceptedFiles[0];
-
-      const newFile = Object.assign(file, { preview: URL.createObjectURL(file) });
-
-      if (file) {
-        setValue('photoReference', newFile, { shouldValidate: true });
-      }
-    },
-    [setValue]
-  );
-
-  const handleRemoveFile = useCallback(() => {
-    // setValue('photoReference', null)
-  }, []);
+  const onSumbit = handleSubmit((data) => {
+    onEditCreate({
+      ...data,
+      id: uuidv4(),
+    });
+    onClose();
+    reset();
+  }, (err) => {
+    console.log(err);
+    toast.error("Missing field or file.");
+  });
 
   return (
-    <Form methods={methods}>
       <Dialog fullWidth maxWidth="sm" open={open} onClose={onClose}>
+
+    <Form methods={methods} onSubmit={onSumbit}>
         <DialogTitle> {currentItem ? 'Edit Snag Item' : 'Add New Snag Item'}</DialogTitle>
         <DialogContent dividers>
           <Stack spacing={3}>
             <Field.Text name="itemDescription" label="Item Description" multiline rows={2} />
             <Stack spacing={1.5}>
               <Typography variant="subtitle2">Photo Reference</Typography>
-              <Field.Upload
-                name="photoReference"
-                multiple
-                maxSize={3145728}
-                onDrop={handleDrop}
-                onDelete={handleRemoveFile}
+           
+              <Controller
+                name="fileReference"
+                control={methods.control}
+                render={({ field }) => (
+                  <Input
+                    type="file"
+                    fullWidth
+                    sx={{ mb: 3 }}
+                    inputProps={{ accept: "*" }}
+                    onChange={e => {
+                      const input = e.target as HTMLInputElement;
+                      const file = input.files?.[0] || null;
+                      field.onChange(file);
+                    }}
+                  />
+                )}
               />
-              <Field.Autocomplete name="status" options={['NEW', 'APPROVED']} />
+              {/* <Field.Autocomplete name="status" options={['NEW', 'APPROVED']} /> */}
+              <Field.Select
+                name="status"
+                label="Status"
+              >
+                <MenuItem value="NEW">New</MenuItem>
+                <MenuItem value="APPROVED">Approved</MenuItem>
+                <MenuItem value="REJECTED">Rejected</MenuItem>
+              </Field.Select>
             </Stack>
           </Stack>
         </DialogContent>
@@ -82,7 +101,7 @@ export default function NewItemDialog({ open, onClose, onEditCreate, newId, curr
             {currentItem ? 'Save' : 'Add'}
           </LoadingButton>
         </DialogActions>
-      </Dialog>
     </Form>
+      </Dialog>
   );
 }

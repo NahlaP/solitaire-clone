@@ -1,5 +1,5 @@
 import { toast } from 'sonner';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -39,6 +39,7 @@ import ShowComment from '../confirmation-modal/show-comment';
 import { isFieldEditable } from 'src/utils/isFieldEditable';
 import { Form02BSchema, Form02BSchemaType, IForm02B } from 'src/types/forms/form02B';
 import DisplayStatus from '../confirmation-modal/display-status';
+import FileViwer from 'src/components/file-viewer/file-viewer';
 
 type Props = {
   currentForm02?: IForm02B;
@@ -65,7 +66,8 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
 
   const [loading, setLoading] = useState(false);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
-
+  const [toDelete, setToDelete] = useState<string[]>([]);
+  const [files, setFiles] = useState<File[]>([]);
 
   const defaultValues = useMemo(
     () => currentForm02 ? currentForm02 : undefined,
@@ -110,6 +112,24 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
     }
   }, [categories]);
 
+  const handleDrop = useCallback(
+    (acceptedFiles: File[]) => {
+      
+      setFiles((prevFiles) => [...prevFiles, ...acceptedFiles]);
+      // const currentFiles = getValues('photoReference') || [];
+      // setValue('photoReference', [...currentFiles, ...newFiles], { shouldValidate: true });
+    },
+    []
+  );
+
+  const handleRemoveFile = useCallback((file:File | string) => {
+
+    if (typeof file !== 'string') {
+      setFiles((prevFiles) => prevFiles.filter((f) => f.name !== file.name));
+    }
+
+  }, []);
+
   const saveAsDraft = async() => {
 
     const data = values;
@@ -126,7 +146,12 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
           ...data,
           statusId: 0,
           createdByName: `${user?.firstName} ${user?.lastName}`,
-        });
+        },
+        files.map((file) => ({
+          field: "fileItems",
+          file: file,
+        }))
+        );
 
         response = serverResponse;
       }
@@ -141,7 +166,12 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
             statusId: 0,
             createdByName: `${user?.firstName} ${user?.lastName}`,
           },
-          user?.PK || ""
+          user?.PK || "",
+          files.map((file) => ({
+            field: "fileItems",
+            file: file,
+          })),
+          toDelete
         );
 
         response = serverResponse;
@@ -150,6 +180,8 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
 
       if (response.success) {
         toast.success("Draft saved successfully");
+
+        setFiles([]);
 
         if (!currentForm02) {
           router.replace(permissions.link(
@@ -173,6 +205,11 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
 
   const onSubmit = handleSubmit(async (data) => {
 
+    if (files.length === 0 && (!currentForm02 || (currentForm02?.uploads && currentForm02?.uploads.length === 0))) {
+      toast.error("Please upload at least one file");
+      return;
+    }
+
     try {
 
       let response = {
@@ -182,10 +219,15 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
 
       if (!currentForm02) {
         const serverResponse = await saveData({
-          ...data,
-          statusId: 1,
-          updatedByName: `${user?.firstName} ${user?.lastName}`,
-        });
+            ...data,
+            statusId: 1,
+            updatedByName: `${user?.firstName} ${user?.lastName}`,
+          },
+          files.map((file) => ({
+            field: "fileItems",
+            file: file,
+          }))
+        );
 
         response = serverResponse;
       }
@@ -200,7 +242,12 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
             statusId: 1,
             updatedByName: `${user?.firstName} ${user?.lastName}`,
           },
-          user?.PK || ""
+          user?.PK || "",
+          files.map((file) => ({
+            field: "fileItems",
+            file: file,
+          })),
+          toDelete
         );
 
         response = serverResponse;
@@ -209,6 +256,8 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
 
       if (response.success) {
         toast.success("Form submitted successfully");
+
+        setFiles([]);
 
         if (!currentForm02) {
           router.replace(permissions.link(
@@ -319,14 +368,29 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="formFields.designerName" label="Name" disabled={!isEditable} />
+          <Field.Text name="formFields.designerFirstName" label="First Name" disabled={!isEditable} />
+          <Field.Text name="formFields.designerLastName" label="Last Name" disabled={!isEditable} />
           <Field.Text name="formFields.designerCompany" label="Company" disabled={!isEditable} />
           <Field.Text name="formFields.designerContactNo" label="Contact Number" disabled={!isEditable} />
           <Field.Text name="formFields.designerAddress" label="Address" disabled={!isEditable} />
           <Field.Text name="formFields.designerEmail" label="Email" disabled={!isEditable} />
-          <Field.Text name="formFields.designerWebsite" label="Website" disabled={!isEditable} />
+          <Field.Text name="formFields.designerWebsite" label="Website" disabled={!isEditable} sx={{gridColumn: "span 2"}} />
         </Box>
-
+        <Typography variant="subtitle2">Required Documents</Typography>
+        {isEditable && <Field.Upload
+          name="fileItems"
+          multiple
+          // @ts-ignore
+          accept={["*"]}
+          value={files}
+          onDrop={handleDrop}
+          onRemove={handleRemoveFile}
+        />}
+        <FileViwer
+          files={currentForm02?.uploads || []}
+          edit={isEditable}
+          onChange={setToDelete}
+        />
         
       </Stack>
     </Card>
@@ -442,6 +506,7 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
           type="button"
           loading={isSubmitting}
           onClick={saveAsDraft}
+          disabled={!isEditable || isSubmitting}
         >
           Save as draft
         </LoadingButton>

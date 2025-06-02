@@ -46,43 +46,6 @@ import { isFieldEditable } from 'src/utils/isFieldEditable';
 import { useCategoryStore } from 'src/store/useCategories';
 import { editData, saveData, setBaseData } from 'src/lib/api';
 
-const DOCUMENT_LIST_MOCK = [
-  {
-    id: 1,
-    fileReference: [],
-    documentName: 'Document 01',
-    uploadDate: Date(),
-    status: 'New',
-  },
-  {
-    id: 2,
-    fileReference: [],
-    documentName: 'Document 02',
-    uploadDate: Date(),
-    status: 'Approved',
-  },
-  {
-    id: 3,
-    fileReference: [],
-    documentName: 'Document 03',
-    uploadDate: Date(),
-    status: 'New',
-  },
-  {
-    id: 4,
-    fileReference: [],
-    documentName: 'Document 04',
-    uploadDate: Date(),
-    status: 'Approved',
-  },
-  {
-    id: 5,
-    fileReference: [],
-    documentName: 'Document 05',
-    uploadDate: Date(),
-    status: 'New',
-  },
-];
 
 const columns: GridColDef<civilDefenseDrawingListItemType>[] = [
   {
@@ -170,13 +133,13 @@ const columns: GridColDef<civilDefenseDrawingListItemType>[] = [
     align: 'right',
     headerAlign: 'right',
     getActions: () => [
-      <GridActionsCellItem label="View" showInMenu icon={<Iconify icon="solar:eye-bold" />} />,
-      <GridActionsCellItem label="Edit" showInMenu icon={<Iconify icon="solar:pen-bold" />} />,
-      <GridActionsCellItem
-        label="Delete"
-        showInMenu
-        icon={<Iconify icon="solar:trash-bin-trash-bold" />}
-      />,
+      // <GridActionsCellItem label="View" showInMenu icon={<Iconify icon="solar:eye-bold" />} />,
+      // <GridActionsCellItem label="Edit" showInMenu icon={<Iconify icon="solar:pen-bold" />} />,
+      // <GridActionsCellItem
+      //   label="Delete"
+      //   showInMenu
+      //   icon={<Iconify icon="solar:trash-bin-trash-bold" />}
+      // />,
     ],
   },
 ];
@@ -196,6 +159,7 @@ export default function FormCivilDefenseDrawingNewEditForm({
   const confirmDeleteRows = useBoolean();
   const addEditDocumentList = useBoolean();
   const [selectedRowIds, setSelectedRowIds] = useState<GridRowSelectionModel>([]);
+  const [toDelete, setToDelete] = useState<string[]>([]);
 
   const [loading, setLoading] = useState(false);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
@@ -316,7 +280,8 @@ export default function FormCivilDefenseDrawingNewEditForm({
           uploadList?.map((item) => ({
             field: item.id || "",
             file: item.photoReference as File,
-          }))
+          })),
+          toDelete
         );
 
         response = serverResponse;
@@ -325,6 +290,7 @@ export default function FormCivilDefenseDrawingNewEditForm({
 
       if (response.success) {
         toast.success("Draft saved successfully");
+        setToDelete([]);
 
         if (!currentFormCivilDefenseDrawing) {
           router.replace(permissions.link(
@@ -379,7 +345,9 @@ export default function FormCivilDefenseDrawingNewEditForm({
         }, uploadList?.map((item) => ({
           field: item.id || "",
           file: item.photoReference as File,
-        })));
+        })),
+        toDelete
+      );
 
         response = serverResponse;
       }
@@ -410,7 +378,8 @@ export default function FormCivilDefenseDrawingNewEditForm({
           uploadList?.map((item) => ({
             field: item.id || "",
             file: item.photoReference as File,
-          }))
+          })),
+          toDelete
         );
 
         response = serverResponse;
@@ -419,6 +388,7 @@ export default function FormCivilDefenseDrawingNewEditForm({
 
       if (response.success) {
         toast.success("Form submitted successfully");
+        setToDelete([]);
 
         if (!currentFormCivilDefenseDrawing) {
           router.replace(permissions.link(
@@ -465,6 +435,29 @@ export default function FormCivilDefenseDrawingNewEditForm({
     setLoading(false);
   } 
 
+  const handleDeleteRows = () => {
+
+    if (currentFormCivilDefenseDrawing) {
+      selectedRowIds.forEach((id) => {
+
+        let deleteKeys:string[] = [];
+
+        const findKey = currentFormCivilDefenseDrawing.uploads.find((upload) => upload.field === id);
+
+        if (findKey) {
+          deleteKeys.push(findKey.field);
+        }
+        setToDelete(deleteKeys);
+        
+      })
+    }
+
+    const newMaterialList = values.formFields?.documentList?.filter((item) => !selectedRowIds.includes(item.id || ""));
+    setValue('formFields.documentList', newMaterialList);
+
+    confirmDeleteRows.onFalse();
+  };
+
   const renderUnitDetails = (
     <Box
       display="grid"
@@ -476,7 +469,7 @@ export default function FormCivilDefenseDrawingNewEditForm({
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Unit No.:
           </Box>
-          {values.unitId}
+          {values.unitNumber}
         </Stack>
         <Stack direction="row">
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
@@ -562,7 +555,7 @@ export default function FormCivilDefenseDrawingNewEditForm({
                     Add
                   </Button>
 
-                  {!!selectedRowIds.length && (
+                  {(!!selectedRowIds.length && isEditable) && (
                     <Button
                       size="small"
                       startIcon={<Iconify icon="solar:trash-bin-trash-bold" />}
@@ -619,6 +612,7 @@ export default function FormCivilDefenseDrawingNewEditForm({
           variant="outlined"
           type="button"
           loading={isSubmitting}
+          disabled={!isEditable}
           onClick={saveAsDraft}
         >
           Save as draft
@@ -658,7 +652,7 @@ export default function FormCivilDefenseDrawingNewEditForm({
             Are you sure you want to delete <strong> {selectedRowIds.length} </strong> items?
           </>
         }
-        action={<Button color="error">Delete</Button>}
+        action={<Button color="error" onClick={handleDeleteRows}>Delete</Button>}
       />
       <NewDocumentDialog
         open={addEditDocumentList.value}

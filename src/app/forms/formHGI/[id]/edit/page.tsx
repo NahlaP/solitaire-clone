@@ -1,3 +1,5 @@
+import { getFormInformation } from 'src/lib/api';
+import { NotFoundView } from 'src/sections/error';
 import { FormHGICreateView } from 'src/sections/forms/formHGI/view';
 import { FormHGIEditView } from 'src/sections/forms/formHGI/view/formHGI-edit-view';
 
@@ -9,7 +11,12 @@ type Props = {
   params: { id: string };
 };
 
-export default function FormHGIEditPage({ params }: Props) {
+export default async function FormHGIEditPage({ params }: Props) {
   const { id } = params;
-  return <FormHGIEditView unitId={id} />;
+
+  const data = await getFormInformation(id, 18);
+
+  if (!data) return <NotFoundView hideLayout />
+
+  return <FormHGIEditView unitId={id} data={data} />;
 }

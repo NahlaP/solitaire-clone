@@ -1,18 +1,16 @@
 import { z as zod } from 'zod';
+import { BaseFormSchema, IBaseForm } from '../base';
 
-import { type IBaseForm, FormBaseSchema } from 'src/types/forms/form';
 
 export type IFormHGI = IBaseForm &  {
-    fields: {
-        photoReference: string;
-        rddComments: string;
-    };
+  formFields: {
+    comment: string;
+  };
 }
 
-export const FormHGISchema = FormBaseSchema.merge(  zod.object({
-  fields: zod.object({
-    photoReference: zod.string(),
-    rddComments: zod.string(),
+export const FormHGISchema = BaseFormSchema.merge(  zod.object({
+  formFields: zod.object({
+    comment: zod.string().optional(),
   })
 }));
 

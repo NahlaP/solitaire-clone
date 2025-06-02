@@ -566,9 +566,9 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
         <DisplayStatus
           statusId={currentForm06?.statusId || 0}
           message={currentForm06?.reviewerComments || ""}
-          upload={currentForm06?.uploads && currentForm06?.uploads.length > 0 ? {
-            fileName: currentForm06?.uploads[0].fileName,
-            downloadUrl: currentForm06?.uploads[0].downloadUrl
+          upload={currentForm06?.reviewerUploads && currentForm06?.reviewerUploads.length > 0 ? {
+            fileName: currentForm06?.reviewerUploads[0].fileName,
+            downloadUrl: currentForm06?.reviewerUploads[0].downloadUrl
           } : undefined}
         />
         <FormInformation isApproved nonPtlf description="MEP DETAIL DESIGN SUBMISSION LIST" categoryList={categories} />

@@ -1,6 +1,6 @@
 import { z as zod } from 'zod';
+import { BaseFormSchema, IBaseForm } from '../base';
 
-import { type IBaseForm, FormBaseSchema } from 'src/types/forms/form';
 
 export type IForm16 = IBaseForm & {
   fields: {
@@ -18,24 +18,29 @@ export type photoReferenceModel = {
 export type archFinalSnagItem = {
   id: number;
   itemDescription: string;
-  photoReference: photoReferenceModel[];
+  fileReference: photoReferenceModel[];
   status: string;
 }
 
-export const Form16Schema = FormBaseSchema.merge(zod.object({
-  fields: zod.object({
-    archFinalSnagList: zod.array(zod.object({
-      id: zod.number(),
-      itemDescription: zod.string(),
-      photoReference: zod.array(zod.object({
-        id: zod.number(),
-        photoItem: zod.string()
-      })),
-      status: zod.string(),
-    })
+export const Form16ItemSchema = zod.object({
+  id: zod.string().optional(),
+  itemDescription: zod.string().min(1, 'Item description is required'),
+  fileReference: zod.union([
+    zod.string(),
+    zod.instanceof(File)
+  ]),
+  status: zod.string().min(1, 'Status is required'),
+});
+
+export type Form16ItemType = zod.infer<typeof Form16ItemSchema>;
+
+export const Form16Schema = BaseFormSchema.merge(zod.object({
+  formFields: zod.object({
+    archFinalSnagList: zod.array(
+      Form16ItemSchema
     ),
-    rddDesignInspectionDate: zod.string(),
-    tarAcknowledgementDate: zod.string(),
+    // rddDesignInspectionDate: zod.string(),
+    // tarAcknowledgementDate: zod.string(),
   })
 }));
 

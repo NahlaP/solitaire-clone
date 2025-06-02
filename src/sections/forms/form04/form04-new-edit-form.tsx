@@ -590,6 +590,7 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
           type="button"
           loading={isSubmitting}
           onClick={saveAsDraft}
+          disabled={!isEditable || isSubmitting}
         >
           Save as draft
         </LoadingButton>

@@ -17,6 +17,8 @@ export const MOMResolver = zod.object({
 
 export type IFormKOM2 = IBaseForm & {
   formFields: {
+    archLodFile: string | File;
+    mepLodFile: string | File;
     checklist: {
       milestoneDocument: boolean;
       archTenantManual: boolean;
@@ -38,6 +40,8 @@ export type IFormKOM2 = IBaseForm & {
 
 export const FormKOM2Schema = BaseFormSchema.merge(zod.object({
   formFields: zod.object({
+    archLodFile: zod.union([zod.string(), zod.instanceof(File)]),
+    mepLodFile: zod.union([zod.string(), zod.instanceof(File)]),
     checklist: zod.object({
       archTenantManual: zod.boolean().optional(),
       mepMatrix: zod.boolean().optional(),

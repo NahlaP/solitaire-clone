@@ -173,13 +173,13 @@ const columns: GridColDef<materialListItem>[] = [
     align: 'right',
     headerAlign: 'right',
     getActions: () => [
-      <GridActionsCellItem label="View" showInMenu icon={<Iconify icon="solar:eye-bold" />} />,
-      <GridActionsCellItem label="Edit" showInMenu icon={<Iconify icon="solar:pen-bold" />} />,
-      <GridActionsCellItem
-        label="Delete"
-        showInMenu
-        icon={<Iconify icon="solar:trash-bin-trash-bold" />}
-      />,
+      // <GridActionsCellItem label="View" showInMenu icon={<Iconify icon="solar:eye-bold" />} />,
+      // <GridActionsCellItem label="Edit" showInMenu icon={<Iconify icon="solar:pen-bold" />} />,
+      // <GridActionsCellItem
+      //   label="Delete"
+      //   showInMenu
+      //   icon={<Iconify icon="solar:trash-bin-trash-bold" />}
+      // />,
     ],
   },
 ];
@@ -200,6 +200,7 @@ export default function FormMaterialSampleNewEditForm({
   const confirmDeleteRows = useBoolean();
   const addEditMaterialList = useBoolean();
   const [selectedRowIds, setSelectedRowIds] = useState<GridRowSelectionModel>([]);
+  const [toDelete, setToDelete] = useState<string[]>([]);
 
   const [loading, setLoading] = useState(false);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
@@ -320,7 +321,8 @@ export default function FormMaterialSampleNewEditForm({
           uploadList.map((item) => ({
             field: item.id || "",
             file: item.photoReference as File,
-          }))
+          })),
+          toDelete
         );
 
         response = serverResponse;
@@ -329,6 +331,8 @@ export default function FormMaterialSampleNewEditForm({
 
       if (response.success) {
         toast.success("Draft saved successfully");
+
+        setToDelete([]);
 
         if (!currentFormMaterialSample) {
           router.replace(permissions.link(
@@ -366,7 +370,7 @@ export default function FormMaterialSampleNewEditForm({
 
         const serverResponse = await saveData({
           ...data,
-          formFields: {
+        formFields: {
             materialList: data.formFields.materialList.map((item) => {
 
               if (typeof item.photoReference !== "string") return {
@@ -383,7 +387,9 @@ export default function FormMaterialSampleNewEditForm({
         }, uploadList.map((item) => ({
           field: item.id || "",
           file: item.photoReference as File,
-        })));
+        })),
+        toDelete
+        );
 
         response = serverResponse;
       }
@@ -414,7 +420,8 @@ export default function FormMaterialSampleNewEditForm({
           uploadList.map((item) => ({
             field: item.id || "",
             file: item.photoReference as File,
-          }))
+          })),
+          toDelete
         );
 
         response = serverResponse;
@@ -423,7 +430,7 @@ export default function FormMaterialSampleNewEditForm({
 
       if (response.success) {
         toast.success("Form submitted successfully");
-
+        setToDelete([]);
         if (!currentFormMaterialSample) {
           router.replace(permissions.link(
             unitNo || "",
@@ -467,17 +474,40 @@ export default function FormMaterialSampleNewEditForm({
     }
 
     setLoading(false);
-  } 
+  }
+
+  const handleDeleteRows = () => {
+
+    if (currentFormMaterialSample) {
+      selectedRowIds.forEach((id) => {
+
+        let deleteKeys:string[] = [];
+
+        const findKey = currentFormMaterialSample.uploads.find((upload) => upload.field === id);
+
+        if (findKey) {
+          deleteKeys.push(findKey.field);
+        }
+        setToDelete(deleteKeys);
+        
+      })
+    }
+
+
+    const newMaterialList = values.formFields?.materialList?.filter((item) => !selectedRowIds.includes(item.id || ""));
+    setValue('formFields.materialList', newMaterialList);
+
+    
+
+    confirmDeleteRows.onFalse();
+  };
 
   const renderRows = useMemo(() => {
     return values.formFields?.materialList?.map((item, index) => {
 
       if (typeof item.photoReference === "string") {
-        console.log("HIT")
 
         const uploadRefrence = currentFormMaterialSample?.uploads?.find((upload) => upload.field === item.photoReference);
-
-        console.log("uploadRefrence", uploadRefrence)
 
         return {
           id: item.id || index.toString(),
@@ -573,7 +603,7 @@ export default function FormMaterialSampleNewEditForm({
                     Add
                   </Button>
 
-                  {!!selectedRowIds.length && (
+                  {(!!selectedRowIds.length && isEditor) && (
                     <Button
                       size="small"
                       startIcon={<Iconify icon="solar:trash-bin-trash-bold" />}
@@ -631,6 +661,7 @@ export default function FormMaterialSampleNewEditForm({
           type="button"
           loading={isSubmitting}
           onClick={saveAsDraft}
+          disabled={!isEditable || isSubmitting}
         >
           Save as draft
         </LoadingButton>
@@ -685,7 +716,7 @@ export default function FormMaterialSampleNewEditForm({
             Are you sure you want to delete <strong> {selectedRowIds.length} </strong> items?
           </>
         }
-        action={<Button color="error">Delete</Button>}
+        action={<Button color="error" onClick={handleDeleteRows}>Delete</Button>}
       />
       <NewMaterialDialog
         open={addEditMaterialList.value}

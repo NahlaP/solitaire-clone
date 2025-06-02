@@ -87,7 +87,7 @@ export const FORMFLOW: Record<string, {
     title: "TENANT NOMINATION CONTRACTOR (FORM 02)",
     submitter: [ "TAR"],
     reviser: [ "TAR" ],
-    reviewer: [ "DESIGNER", "LEAD"],
+    reviewer: [ "DELIVERY", "LEAD"],
     link: (unitId:string, edit:boolean) => `/forms/form02C/${unitId}/${edit ? "edit" : "create"}/?nominate=contractor`,
   },
   "13": {
@@ -98,9 +98,8 @@ export const FORMFLOW: Record<string, {
   },
   "14": {
     title: "CIVIL DEFENSE DRAWING",
-    submitter: [ "TAR"],
-    reviser: [ "TAR" ],
-    reviewer: [ "DELIVERY", "LEAD"],
+    submitter: [ "DELIVERY", "LEAD"],
+    reviser: [ "DELIVERY", "LEAD" ],
     link: (unitId:string, edit:boolean) => `/forms/formCivilDefenseDrawing/${unitId}/${edit ? "edit" : "create"}`,
   },
   "15": {
@@ -152,8 +151,9 @@ export const FORMFLOW: Record<string, {
   },
   "22": {
     title: "Service Connection Request",
-    submitter: [ "DELIVERY", "LEAD"],
-    reviser: [ "DELIVERY", "LEAD"],
+    submitter: [ "TAR"],
+    reviser: [ "TAR" ],
+    reviewer: [ "DELIVERY", "LEAD" ],
     link: (unitId:string, edit:boolean) => `/forms/form12/${unitId}/${edit ? "edit" : "create"}`,
   },
   "23": {
@@ -177,7 +177,7 @@ export const FORMFLOW: Record<string, {
     link: (unitId:string, edit:boolean) => `/forms/formAuthorityCompletionCertificates/${unitId}/${edit ? "edit" : "create"}`,
   },
   "26": {
-    title: "Handover Completion Certificate",
+    title: "Arch Final Snag List (Form 16)",
     submitter: [ "DESIGNER"],
     reviser: [ "DESIGNER"],
     reviewer: [ "TAR" ],

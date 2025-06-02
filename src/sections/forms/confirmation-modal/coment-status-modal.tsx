@@ -55,11 +55,29 @@ export default function CommentStatusModal({ open, onClose, formNumber, unitId }
 
   const {
     handleSubmit,
+    watch,
     formState: { isSubmitting },
   } = methods;
 
+  const values = watch();
+
   const handleFormSubmit = async (data: CommentStatusFormType) => {
     try {
+
+      console.log(
+        "Reviewer Form Requst Data: ",
+        {
+          statusId: parseInt(data.status),
+          reviewerComments: data.comment ? data.comment: undefined,
+          userId: user?.PK,
+          reviewerUploads: file ? [
+            {
+              field: "reviewerUploads",
+              fileName: file.name,
+            }
+          ] : [],
+        }
+      )
    
       const { data:response }= await awsAxios.put(
         `/forms/unit/${unitId}/form/${formNumber}/status`,
@@ -81,16 +99,13 @@ export default function CommentStatusModal({ open, onClose, formNumber, unitId }
       if (file && Array.isArray(response.data.uploadUrls) && response.data.uploadUrls.length > 0) {
 
         const uploadUrls: IUploadUrl[] = response.data.uploadUrls;
-
         
-
-        const responseAws = await axios.put(uploadUrls[0].uploadUrl, file, {
+        await axios.put(uploadUrls[0].uploadUrl, file, {
           headers: {
             "Content-Type": file.type,
           },
         });
 
-        console.log("File upload response: ", responseAws);
 
         setFile(null); // Clear the file after upload
       }
@@ -128,7 +143,7 @@ export default function CommentStatusModal({ open, onClose, formNumber, unitId }
               <MenuItem value="4">Incomplete</MenuItem>
               <MenuItem value="5">Under Review</MenuItem>
             </Field.Select>
-            <Input
+            {(values.status === "3" || values.status === "4") &&<Input
               type="file"
               fullWidth
               onChange={(e) => {
@@ -137,7 +152,7 @@ export default function CommentStatusModal({ open, onClose, formNumber, unitId }
                   setFile(selectedFile);
                 }
               }}
-            />
+            />}
           </Stack>
           
         </DialogContent>

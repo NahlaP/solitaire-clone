@@ -53,7 +53,7 @@ export function AmplifySignInView() {
   const { checkUserSession } = useAuthContext();
 
   const defaultValues = {
-    email: 'mcmagsalay@gmail.com',
+    email: 'lead@pd-design.me',
     password: 'Password123!',
   };
 

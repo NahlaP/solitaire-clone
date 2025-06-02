@@ -9,7 +9,7 @@ import Stack from '@mui/material/Stack';
 import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
 import CardHeader from '@mui/material/CardHeader';
-import { Button, Input } from '@mui/material';
+import { Button, IconButton, Input, TextField } from '@mui/material';
 import type { GridColDef, GridRowSelectionModel } from '@mui/x-data-grid';
 import {
   DataGrid,
@@ -40,7 +40,7 @@ import { TAR_VALUE } from '@units/GF-09/default';
 import useIsMobile from 'src/hooks/use-mobile';
 import { FORMFLOW } from 'src/types/forms/form-names';
 import { useCategoryStore } from 'src/store/useCategories';
-import { editData, saveData, setBaseData } from 'src/lib/api';
+import { editData, getFormInformation, saveData, setBaseData } from 'src/lib/api';
 import { useAuthContext } from 'src/auth/hooks';
 import { isFieldEditable } from 'src/utils/isFieldEditable';
 import { LoadingButton } from '@mui/lab';
@@ -49,6 +49,9 @@ import UnderConstruction from 'src/sections/error/under-contruction';
 import NoAccess from 'src/sections/error/no-access';
 import { useFileStore } from 'src/store/useFileStore';
 import DisplayStatus from '../confirmation-modal/display-status';
+import { m } from 'framer-motion';
+import { form } from 'src/theme/core/components/form';
+import { arch } from 'os';
 
 const MEETING_LIST_MOCK = [
   { id: 1, subject: 'Subject 01', meetingDate: Date() },
@@ -75,24 +78,24 @@ const columns: GridColDef[] = [
     filterable: false,
     // renderCell: (params) => <RenderCellPhotoRef params={params} />,
   },
-  {
-    field: 'actions',
-    type: 'actions',
-    disableColumnMenu: true,
-    sortable: false,
-    filterable: false,
-    align: 'right',
-    headerAlign: 'right',
-    getActions: () => [
-      // <GridActionsCellItem label="View" showInMenu icon={<Iconify icon="solar:eye-bold" />} />,
-      // <GridActionsCellItem label="Edit" showInMenu icon={<Iconify icon="solar:pen-bold" />} />,
-      <GridActionsCellItem
-        label="Delete"
-        showInMenu
-        icon={<Iconify icon="solar:trash-bin-trash-bold" />}
-      />,
-    ],
-  },
+  // {
+  //   field: 'actions',
+  //   type: 'actions',
+  //   disableColumnMenu: true,
+  //   sortable: false,
+  //   filterable: false,
+  //   align: 'right',
+  //   headerAlign: 'right',
+  //   getActions: () => [
+  //     // <GridActionsCellItem label="View" showInMenu icon={<Iconify icon="solar:eye-bold" />} />,
+  //     // <GridActionsCellItem label="Edit" showInMenu icon={<Iconify icon="solar:pen-bold" />} />,
+  //     <GridActionsCellItem
+  //       label="Delete"
+  //       showInMenu
+  //       icon={<Iconify icon="solar:trash-bin-trash-bold" />}
+  //     />,
+  //   ],
+  // },
 ];
 
 type Props = {
@@ -105,6 +108,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
   const confirmDeleteRows = useBoolean();
   const addEditMeetingList = useBoolean();
   const [selectedRowIds, setSelectedRowIds] = useState<GridRowSelectionModel>([]);
+  const [komDate, setKomDate] = useState<string | null>(null);
   const meetingForm = useBoolean();
   const handleNewMeeting = useCallback(() => {
     // createUser(newUser);
@@ -116,6 +120,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const { fetchFiles, files } = useFileStore();
+  const [toRemove, setToRemove] = useState<string[]>([]);
 
   // access control section
   const permissions = FORMFLOW["5"]
@@ -128,11 +133,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
   })
 
   const defaultValues = useMemo(
-    () => currentFormKOM2 ? currentFormKOM2 : {
-      formFields: {
-        meetingList: []
-      }
-    },
+    () => currentFormKOM2,
     [currentFormKOM2]
   );
   
@@ -147,6 +148,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
     reset,
     watch,
     setValue,
+    setError,
     control,
     handleSubmit,
     formState: { isSubmitting },
@@ -158,8 +160,19 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
   const dataRow = watch("formFields.meetingList");
 
   const addRow = (meeting:IMOM) => {
-    setValue("formFields.meetingList", [...dataRow, meeting])
+    setValue("formFields.meetingList", [...(dataRow || []), meeting])
   }
+
+  // fetch previous set KOM on the last  form
+  useEffect(() => {
+
+    getFormInformation(unitNo || "", 3)
+    .then((response) => {
+      if (response.formFields.meetingTime) {
+        setKomDate(response.formFields.meetingTime);
+      }
+    })
+  }, []);
 
   // REFETCH FILES TO MAKE SURE IT HAS A FRESH DOWNLOAD LINK
   useEffect(() => {
@@ -171,10 +184,6 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
     }
 
   }, [isReviser])
-
-  useEffect(() => {
-    console.log("Files: ", files);
-  }, [files])
 
   // if edit then fetch the ptlf to insert base data
   useEffect(() => {
@@ -216,9 +225,24 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
       if (!currentFormKOM2) {
         const serverResponse = await saveData({
           ...data,
+          formFields: {
+              ...data.formFields,
+              archLodFile: data?.formFields?.archLodFile instanceof File ? "archLOD" :  typeof data?.formFields?.archLodFile === "string" ? data.formFields.archLodFile : "", 
+              mepLodFile: data?.formFields?.mepLodFile instanceof File ? "mepLOD": typeof data?.formFields?.mepLodFile === "string" ? data.formFields.mepLodFile : "",
+          },
           statusId: 0,
           createdByName: `${user?.firstName} ${user?.lastName}`,
-        });
+        },
+        [
+            ...(data.formFields.archLodFile instanceof File ?  [{
+              field: "archLOD",
+              file: data.formFields.archLodFile,
+            }] : []),
+            ...(data.formFields.mepLodFile instanceof File ? [{
+              field: "mepLOD",
+              file: data.formFields.mepLodFile,
+            }] : []),
+        ]);
 
         response = serverResponse;
       }
@@ -230,10 +254,26 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
           5,
           {
             ...data,
+            formFields: {
+              ...data.formFields,
+              archLodFile: data?.formFields?.archLodFile instanceof File ? "archLOD" :  typeof data?.formFields?.archLodFile === "string" ? data.formFields.archLodFile : "", 
+              mepLodFile: data?.formFields?.mepLodFile instanceof File ? "mepLOD" : typeof data?.formFields?.mepLodFile === "string" ? data.formFields.mepLodFile : "",
+          },
             statusId: 0,
             updatedByName: `${user?.firstName} ${user?.lastName}`,
           },
-          user?.PK || ""
+          user?.PK || "",
+          [
+            ...(data.formFields.archLodFile instanceof File ?  [{
+              field: "archLOD",
+              file: data.formFields.archLodFile,
+            }] : []),
+            ...(data.formFields.mepLodFile instanceof File ? [{
+              field: "mepLOD",
+              file: data.formFields.mepLodFile,
+            }] : []),
+          ],
+          toRemove
         );
 
         response = serverResponse;
@@ -266,6 +306,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
   }
 
   const onSubmit = handleSubmit(async (data) => {
+
     try {
 
       let response = {
@@ -276,9 +317,25 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
       if (!currentFormKOM2) {
         const serverResponse = await saveData({
           ...data,
+          formFields: {
+              ...data.formFields,
+              archLodFile: data?.formFields?.archLodFile instanceof File ? "archLOD" :  typeof data?.formFields?.archLodFile === "string" ? data.formFields.archLodFile : "", 
+              mepLodFile: data?.formFields?.mepLodFile instanceof File ? "mepLOD" : typeof data?.formFields?.mepLodFile === "string" ? data.formFields.mepLodFile : "",
+          },
           statusId: 1,
           createdByName: `${user?.firstName} ${user?.lastName}`,
-        });
+        },
+        [
+            ...(data.formFields.archLodFile instanceof File ?  [{
+              field: "archLOD",
+              file: data.formFields.archLodFile,
+            }] : []),
+            ...(data.formFields.mepLodFile instanceof File ? [{
+              field: "mepLOD",
+              file: data.formFields.mepLodFile,
+            }] : []),
+          ]
+      );
 
         response = serverResponse;
       }
@@ -290,10 +347,26 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
           5,
           {
             ...data,
+            formFields: {
+              ...data.formFields,
+              archLodFile: data?.formFields?.archLodFile instanceof File ? "archLOD" :  typeof data?.formFields?.archLodFile === "string" ? data.formFields.archLodFile : "", 
+              mepLodFile: data?.formFields?.mepLodFile instanceof File ? "mepLOD" : typeof data?.formFields?.mepLodFile === "string" ? data.formFields.mepLodFile : "",
+            },
             statusId: 1,
             updatedByName: `${user?.firstName} ${user?.lastName}`,
           },
-          user?.PK || ""
+          user?.PK || "",
+          [
+            ...(data.formFields.archLodFile instanceof File ?  [{
+              field: "archLOD",
+              file: data.formFields.archLodFile,
+            }] : []),
+            ...(data.formFields.mepLodFile instanceof File ? [{
+              field: "mepLOD",
+              file: data.formFields.mepLodFile,
+            }] : []),
+          ],
+          toRemove
         );
 
         response = serverResponse;
@@ -348,10 +421,68 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
     setLoading(false);
   } 
 
+  const handleDeleteRows = () => {
+    if (!selectedRowIds.length) {
+      toast.error("Please select at least one row to delete");
+      return;
+    }
+
+    const updatedRows = dataRow?.filter((row) => !selectedRowIds.includes(row.id));
+
+    setValue("formFields.meetingList", updatedRows || []);
+    setSelectedRowIds([]);
+    confirmDeleteRows.onFalse();
+  }
+
   const tarApprove = handleSubmit(async (data) => {
 
     if (!data.formFields.tarAcknowledgementDate || !data.formFields.tarName) {
+
+      setError("formFields.tarAcknowledgementDate", {
+        type: "manual",
+        message: "Please fill the TAR name",
+      });
+      setError("formFields.tarName", {
+        type: "manual",
+        message: "Please fill the TAR name",
+      });
+
       toast.error("Please fill the TAR name and date");
+      return;
+    }
+
+    // now check all the check boxes if they are checked if nots then set error then retunr out
+    type ChecklistKey =
+      | "archTenantManual"
+      | "mepMatrix"
+      | "archLOD"
+      | "mepTenanManual"
+      | "mepLOD"
+      | "archMepRequirements"
+      | "logisticsManual";
+
+    const checkList: ChecklistKey[] = [
+      "archTenantManual",
+      "mepMatrix",
+      "archLOD",
+      "mepTenanManual",
+      "mepLOD",
+      "archMepRequirements",
+      "logisticsManual"
+    ];
+    const isChecked = checkList.every((item) => {
+      if (!data.formFields.checklist[item]) {
+        // setError(`formFields.checklist.${item}`, {
+        //   type: "manual",
+        //   message: "Please check this item",
+        // });
+        return false;
+      }
+      return true;
+    });
+
+    if (!isChecked) {
+      toast.error("Please download all the items.");
       return;
     }
 
@@ -413,35 +544,11 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
             Date:
           </Box>
           {/* {currentFormKOM2?.} */}
+          {new Date(komDate || "").toLocaleDateString()}
 
         </Stack>
       </Stack>
     </Box>
-  );
-
-  const renderLease = (
-    <Card>
-      <CardHeader title="Unit Details" subheader="Unit Information" sx={{ mb: 3 }} />
-      <Divider />
-
-      <Stack spacing={3} sx={{ p: 3 }}>
-        <Box
-          columnGap={2}
-          rowGap={3}
-          display="grid"
-          gridTemplateColumns={{
-            xs: 'repeat(1, 1fr)',
-            md: 'repeat(2, 1fr)',
-          }}
-        >
-          <Field.Text name="tenantDetails.shop" label="Shop Name" disabled />
-          <Field.Text name="unitDetails.unitNumber" label="Unit Number" disabled />
-
-          <Field.Text name="unitDetails.floor" label="Location" disabled />
-          <Field.DatePicker name="Date" label="Date" />
-        </Box>
-      </Stack>
-    </Card>
   );
 
   const renderDataGrid = (
@@ -471,6 +578,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
                     size="small"
                     startIcon={<Iconify icon="mingcute:add-line" />}
                     onClick={addEditMeetingList.onTrue}
+                    disabled={!isEditable}
                   >
                     Add
                   </Button>
@@ -481,6 +589,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
                       startIcon={<Iconify icon="solar:trash-bin-trash-bold" />}
                       color="error"
                       onClick={confirmDeleteRows.onTrue}
+                      disabled={!isEditable}
                     >
                       Delete ({selectedRowIds.length})
                     </Button>
@@ -496,6 +605,116 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
       }}
     />
   );
+
+  const renderUploadLod = (
+    <Card>
+      <CardHeader title="Upload LOD" sx={{ mb: 3 }} />
+      <Divider />
+
+      <Stack spacing={3} sx={{ p: 3 }}>
+        <Box
+          columnGap={4}
+          rowGap={3}
+          display="grid"
+          gridTemplateColumns={{
+            xs: 'repeat(1, 1fr)',
+            md: 'repeat(2, 1fr)',
+          }}
+        >
+          <Stack spacing={1.5}>
+            <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
+              Upload ARCH LOD
+            </Typography>
+            
+            {!values?.formFields?.archLodFile && <Input
+              type="file"
+              fullWidth
+              disabled={!isEditable}
+              // name='formFields.archLodFile'
+              onChange={(e) => {
+                setValue('formFields.archLodFile', (e.target as HTMLInputElement).files?.[0] || "");
+              }}
+            />}
+            {values?.formFields?.archLodFile && (
+              <Stack direction="row" spacing={1} alignItems="center">
+                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                  {typeof values.formFields.archLodFile === 'string'
+                    ? currentFormKOM2?.uploads.find(item => item.field === "archLOD")?.fileName
+                    : (values.formFields.archLodFile as File).name}
+                </Typography>
+                {/* REMOVE BUTTON */}
+                {isEditable && (
+                  <IconButton
+                  color="error"
+                  
+                  onClick={() => {
+                    if (typeof values.formFields.archLodFile === "string") {
+
+                      const findItem = currentFormKOM2?.uploads.find(item => item.field === "archLOD")?.fileKey;
+
+                      if (findItem) {
+                        setToRemove([...toRemove, findItem]);
+                      }
+                      
+                    }
+
+                    setValue('formFields.archLodFile', "");
+
+                  }}
+                >
+                  <Iconify icon="solar:trash-bin-trash-bold" />
+                </IconButton>
+                )}
+              </Stack>
+            )}
+          </Stack>
+          <Stack spacing={1.5}>
+            <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
+              Upload MEP LOD
+            </Typography>
+            {!values?.formFields?.mepLodFile && <Input
+              type="file"
+              fullWidth
+              disabled={!isEditable}
+              // name='formFields.mepLodFile'
+              onChange={(e) => {
+                setValue('formFields.mepLodFile', (e.target as HTMLInputElement).files?.[0] || "");
+              }}
+            />}
+            {values?.formFields?.mepLodFile && (
+              <Stack direction="row" spacing={1} alignItems="center">
+                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                  {typeof values.formFields.mepLodFile === 'string'
+                    ? currentFormKOM2?.uploads.find(item => item.field === "mepLOD")?.fileName
+                    : (values.formFields.mepLodFile as File).name}
+                </Typography>
+                {/* REMOVE BUTTON */}
+                {isEditable && (<IconButton
+                  color="error"
+                  onClick={() => {
+                    if (typeof values.formFields.mepLodFile === "string") {
+
+                      const findItem = currentFormKOM2?.uploads.find(item => item.field === "mepLOD")?.fileKey;
+
+                      if (findItem) {
+                        setToRemove([...toRemove, findItem]);
+                      }
+                      
+                    }
+
+                    setValue('formFields.mepLodFile', "");
+
+                  }}
+                >
+                  <Iconify icon="solar:trash-bin-trash-bold" />
+                </IconButton>)}
+              </Stack>
+            )}
+          </Stack>
+      </Box>
+      </Stack>
+    </Card>
+  )
 
   const renderAcknowledgementReceipt = (
     <Card>
@@ -572,11 +791,6 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
                 setValue("formFields.checklist.archLOD", true);
               }}
             />}
-            {isEditable && (
-              <>
-                
-              </>
-            )}
             
           </Box>
 
@@ -593,7 +807,6 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
               }} 
               file={files.find(item => item.documentType === "mepCritManual")?.downloadUrl || ""}
             />}
-
           </Box>
 
           <Box>
@@ -768,6 +981,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
             <Divider sx={{ borderStyle: 'dashed' }} />
             {renderDataGrid}
           </Card>
+          {isEditor && renderUploadLod}
           {renderAcknowledgementReceipt}
           {isReviser && renderConfirmation}
           {renderActions}
@@ -782,7 +996,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
             Are you sure you want to delete <strong> {selectedRowIds.length} </strong> items?
           </>
         }
-        action={<Button color="error">Delete</Button>}
+        action={<Button color="error" onClick={handleDeleteRows}>Delete</Button>}
       />
       <NewMeeting
         open={addEditMeetingList.value}

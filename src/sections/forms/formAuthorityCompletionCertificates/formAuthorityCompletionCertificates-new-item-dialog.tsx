@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 
 // mui
 import Stack from '@mui/material/Stack';
@@ -14,12 +14,16 @@ import DialogActions from '@mui/material/DialogActions';
 // components
 import { Form, Field } from 'src/components/hook-form';
 
-import { type documentListItem } from 'src/types/forms/formAuthorityCompletionCertificates';
+import { documentListItemSchema, documentListItemType, type documentListItem } from 'src/types/forms/formAuthorityCompletionCertificates';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Input } from '@mui/material';
+import { uuidv4 } from 'src/utils/uuidv4';
+import { toast } from 'sonner';
 
 type Props = {
   open: boolean;
   onClose: VoidFunction;
-  onEditCreate: (item: documentListItem) => void;
+  onEditCreate: (item: documentListItemType) => void;
   newId: number;
   currentItem?: documentListItem;
 };
@@ -31,69 +35,72 @@ export default function NewDocumentDialog({
   newId,
   currentItem,
 }: Props) {
-  const methods = useForm({
-    // resolver: yupResolver(snagItemSchema),
-    // defaultValues,
+
+  const methods = useForm<documentListItemType>({
+    resolver: zodResolver(documentListItemSchema),
   });
 
   const {
     handleSubmit,
-    setValue,
+    reset,
     formState: { isSubmitting },
   } = methods;
 
-  const handleDrop = useCallback(
-    (acceptedFiles: File[]) => {
-      const file = acceptedFiles[0];
-
-      const newFile = Object.assign(file, { preview: URL.createObjectURL(file) });
-
-      if (file) {
-        setValue('fields.fileReference', newFile, { shouldValidate: true });
-      }
-    },
-    [setValue]
-  );
-
-  const handleRemoveFile = useCallback(() => {
-    // setValue('photoReference', null)
-  }, []);
+  const onSumbit = handleSubmit((data) => {
+    onEditCreate({
+      ...data,
+      id: uuidv4(),
+    });
+    onClose();
+    // reset();
+  }, (err) => {
+    console.log(err);
+    toast.error("Missing field or file.");
+  });
 
   return (
-    <Form methods={methods}>
-      <Dialog fullWidth maxWidth="sm" open={open} onClose={onClose}>
-        <DialogTitle> {currentItem ? 'Edit Document Item' : 'Add New Document Item'}</DialogTitle>
-        <DialogContent dividers>
-          <Stack spacing={3}>
-            <Field.Text
-              name="documentDescription"
-              label="Document Description"
-              multiline
-              rows={1}
-            />
-            <Field.Text name="documentDetails" label="Document Details" multiline rows={4} />
-            <Stack spacing={1.5}>
-              <Typography variant="subtitle2">File Reference</Typography>
-              <Field.Upload
-                name="fileReference"
-                multiple
-                maxSize={3145728}
-                onDrop={handleDrop}
-                onDelete={handleRemoveFile}
+    <Dialog fullWidth maxWidth="sm" open={open} onClose={onClose}>
+      <Form methods={methods} onSubmit={onSumbit}>
+          <DialogTitle> {currentItem ? 'Edit Document Item' : 'Add New Document Item'}</DialogTitle>
+          <DialogContent dividers>
+            <Stack spacing={3} pt={1}>
+              <Field.Text
+                name="documentName"
+                label="Document Name"
+                multiline
+                rows={1}
               />
-              {/* <Field.Autocomplete name="status" options={['OPEN', 'CLOSED']} /> */}
+              <Stack spacing={1.5}>
+                <Typography variant="subtitle2">File Reference</Typography>
+                <Controller
+                  name="fileReference"
+                  control={methods.control}
+                  render={({ field }) => (
+                    <Input
+                      type="file"
+                      fullWidth
+                      sx={{ mb: 3 }}
+                      inputProps={{ accept: "*" }}
+                      onChange={e => {
+                        const input = e.target as HTMLInputElement;
+                        const file = input.files?.[0] || null;
+                        field.onChange(file);
+                      }}
+                    />
+                  )}
+                />
+              </Stack>
             </Stack>
-          </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button color="inherit" variant="outlined" onClick={onClose}>
-            Cancel
-          </Button>
-          <LoadingButton type="submit" variant="contained" loading={isSubmitting}>
-            {currentItem ? 'Save' : 'Add'}
-          </LoadingButton>
-        </DialogActions>
+          </DialogContent>
+          <DialogActions>
+            <Button color="inherit" variant="outlined" onClick={onClose}>
+              Cancel
+            </Button>
+            <LoadingButton type="submit" variant="contained" loading={isSubmitting}>
+              {currentItem ? 'Save' : 'Add'}
+            </LoadingButton>
+          </DialogActions>
+        </Form>
       </Dialog>
-    </Form>
   );
 }

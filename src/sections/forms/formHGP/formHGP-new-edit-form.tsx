@@ -352,6 +352,7 @@ export default function FormHGPNewEditForm({ currentFormHGP, unitNo }: Props) {
               rows={4}
               name="formFields.conditions"
               label="Conditions"
+              disabled={!isEditable}
             />
 
           {/* {currentFormHGP && (
