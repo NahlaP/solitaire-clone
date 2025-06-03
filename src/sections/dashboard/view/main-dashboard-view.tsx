@@ -158,7 +158,8 @@ export default function MainDashboardView({
     }
 
     if (!formsLoading) {
-      fetchForms();
+      // DEPRECATED FETCH FORMS
+      // fetchForms();
     }
     // fetchForms();
 
@@ -215,7 +216,7 @@ export default function MainDashboardView({
             <RddFlowWidget onFullScreen={flowDialog.onTrue} formStatuses={formStatuses} id={id}  />
           </Grid>
 
-          <Grid xs={12}>
+          {/* <Grid xs={12}>
             <Card style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
               <CardHeader
                 title="Substitute Flow"
@@ -279,7 +280,7 @@ export default function MainDashboardView({
                 </Grid>
               </CardContent>
             </Card>
-          </Grid>
+          </Grid> */}
 
           {/* <Grid xs={12}>
             <TicketListWidget />
