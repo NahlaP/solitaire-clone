@@ -1,0 +1,30 @@
+[
+    {
+    "id": 1,
+    "fileName": "File 1",
+    "fileType": "PDF",
+    "fileSize": 100,
+    "fileURL": "https://www.google.com",
+    "createdBy": "John Doe",
+    "createdAt": "2021-01-01"
+  },
+  {
+    "id": 2,
+    "fileName": "File 2",
+    "fileType": "PDF",
+    "fileSize": 100,
+    "fileURL": "https://www.google.com",    
+    "createdBy": "John Doe",
+    "createdAt": "2021-01-01"
+  },
+  {
+    "id": 3,
+    "fileName": "File 3",
+    "fileType": "PDF",
+    "fileSize": 100,
+    "fileURL": "https://www.google.com",    
+    "createdBy": "John Doe",
+    "createdAt": "2021-01-01"
+  }
+
+]

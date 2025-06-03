@@ -1,7 +1,17 @@
-"use client";
+'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Box, Button, Card, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Typography } from '@mui/material';
+import {
+  Box,
+  Button,
+  Card,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Stack,
+  Typography,
+} from '@mui/material';
 import {
   DataGrid,
   GridColDef,
@@ -64,16 +74,18 @@ export default function UnitList() {
 
   const handleDelete = async () => {
     try {
-      const { data } = await awsAxios.delete(`${UNITAPI}/${selectedRowIds[0] ? encodeURIComponent(selectedRowIds[0]) : ''}`);
+      const { data } = await awsAxios.delete(
+        `${UNITAPI}/${selectedRowIds[0] ? encodeURIComponent(selectedRowIds[0]) : ''}`
+      );
 
-      if ("error" in data) {
+      if ('error' in data) {
         toast.error(data.error);
       } else {
         setUnits(units.filter((unit) => !selectedRowIds.includes(unit.id)));
         toast.success('Unit deleted successfully');
       }
     } catch (err) {
-      console.log("ERROR",err);
+      console.log('ERROR', err);
       toast.error('Error deleting units');
     } finally {
       setSelectedRowIds([]);
@@ -160,11 +172,7 @@ export default function UnitList() {
       >
         <Typography variant="h6">Unit List</Typography>
         <Stack direction="row" spacing={1}>
-          <Button
-            size="small"
-            startIcon={<Iconify icon="mingcute:add-line" />}
-            onClick={handleAdd}
-          >
+          <Button size="small" startIcon={<Iconify icon="mingcute:add-line" />} onClick={handleAdd}>
             Add
           </Button>
           <GridToolbarColumnsButton />
@@ -188,6 +196,11 @@ export default function UnitList() {
           slots={{
             toolbar: renderToolbar,
           }}
+          slotProps={{
+            basePopper: {
+              placement: 'bottom-end',
+            },
+          }}
         />
       </Card>
       <ConfirmDialog
@@ -199,7 +212,11 @@ export default function UnitList() {
             Are you sure you want to delete <strong>{selectedRowIds.length}</strong> items?
           </>
         }
-        action={<Button color="error" onClick={handleDelete}>Delete</Button>}
+        action={
+          <Button color="error" onClick={handleDelete}>
+            Delete
+          </Button>
+        }
       />
       <UnitDialog
         open={dialogOpen}
