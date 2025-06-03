@@ -45,7 +45,7 @@ export default function MainDashboardView({
   id
 }: {
   data: IPostPtlf;
-  tasks: PtlfDashboard["tasksWidget"];
+  tasks: PtlfDashboard["tasksWidget"]["tasks"];
   formStatuses: PtlfDashboard["rddFlowWidget"];
   id: string;
 }) {
@@ -201,7 +201,7 @@ export default function MainDashboardView({
           </Grid>
 
           <Grid xs={12} md={6} sx={{height: "100%"}}>
-            <TaskListWidget tasks={tasks.submitterTasks} />
+            <TaskListWidget tasks={tasks.filter(item => item.assignedTo.includes(user?.role || ""))} unitId={id} />
           </Grid>
 
           {/* <Grid xs={12}>

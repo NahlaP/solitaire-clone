@@ -12,6 +12,9 @@ import {Scrollbar} from "src/components/scrollbar";
 import { Typography } from '@mui/material';
 import useIsMobile from 'src/hooks/use-mobile';
 import { PtlfDashboard } from 'src/types/ptlf-dashboard';
+import { FORMFLOW } from 'src/types/forms/form-names';
+import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 
 const TASKS = [
     // {unit: 'GF#01', form: 'FORM#02', task: 'Submit Tar, Designer and Contractor Appointment Approval', status: 'new'},
@@ -21,10 +24,27 @@ const TASKS = [
 ]
 
 export default function TaskListWidget(props: {
-  tasks: PtlfDashboard["tasksWidget"]["submitterTasks"] | PtlfDashboard["tasksWidget"]["reviewerTasks"];
+  tasks: PtlfDashboard["tasksWidget"]["tasks"];
+  unitId: string;
 }){
 
     const isMobile = useIsMobile();
+
+    const router = useRouter();
+
+    const handleClick = (task: PtlfDashboard["tasksWidget"]["tasks"][number]) => {
+      // find number and link
+      const form = FORMFLOW[task.formId.toString()];
+
+      // HANDLE error if form is not found
+      if (!form) {
+        toast.error("Form not found");
+        return;
+      }
+
+      router.push(form.link(props.unitId, task.status !== "TO SUBMIT"));
+
+    }
 
     return (
       <Card sx={{minHeight: !isMobile ? 300:undefined, overflow: "hidden", pb: isMobile ? 4 : 0, height: !isMobile ? 300: undefined, display: "flex", flexDirection: "column"}}>
@@ -42,6 +62,7 @@ export default function TaskListWidget(props: {
                   {props.tasks.map(
                       (item) => (
                         <Box
+                          key={item.formId}
                           sx={{
                             pl: 2,
                             pr: 1,
@@ -49,7 +70,7 @@ export default function TaskListWidget(props: {
                             display: 'flex',
                           }}
                         >
-                          <Link color='inherit' sx={{ cursor: 'pointer', pr:1}} > {item.task} </Link>
+                          <Link color='inherit' sx={{ cursor: 'pointer', pr:1}} onClick={() => handleClick(item)}> {item.task} </Link>
                           <Label
                             variant="soft"
                             color={
