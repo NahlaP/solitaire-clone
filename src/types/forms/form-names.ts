@@ -160,14 +160,14 @@ export const FORMFLOW: Record<string, {
     title: "MEP Inspection Report",
     submitter: [ "MEP"],
     reviser: [ "MEP"],
-    reviewer: [ "TAR" ],
+    reviewer: [ "DELIVERY", "LEAD" ],
     link: (unitId:string, edit:boolean) => `/forms/form14/${unitId}/${edit ? "edit" : "create"}`,
   },
   "24": {
     title: "ARCH Inspection Report",
     submitter: [ "DESIGNER"],
     reviser: [ "DESIGNER"],
-    reviewer: [ "TAR" ],
+    reviewer: [ "DELIVERY", "LEAD" ],
     link: (unitId:string, edit:boolean) => `/forms/form15/${unitId}/${edit ? "edit" : "create"}`,
   },
   "25": {
@@ -180,14 +180,14 @@ export const FORMFLOW: Record<string, {
     title: "Arch Final Snag List (Form 16)",
     submitter: [ "DESIGNER"],
     reviser: [ "DESIGNER"],
-    reviewer: [ "TAR" ],
+    reviewer: [ "DELIVERY", "LEAD" ],
     link: (unitId:string, edit:boolean) => `/forms/form16/${unitId}/${edit ? "edit" : "create"}`,
   },
   "27": {
     title: "MEP Final Snag List",
     submitter: [ "MEP"],
     reviser: [ "MEP"],
-    reviewer: [ "TAR" ],
+    reviewer: [ "DELIVERY", "LEAD" ],
     link: (unitId:string, edit:boolean) => `/forms/form17/${unitId}/${edit ? "edit" : "create"}`,
   },
   "28": {

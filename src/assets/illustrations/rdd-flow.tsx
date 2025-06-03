@@ -84,7 +84,7 @@ function RddFlow({parentHeight, parentWidth, panX, panY, zoomLevel, fullscreen}:
     xmlSpace="preserve"
     xmlns="http://www.w3.org/2000/svg"
    >
-    <SvgComponent onClick={handleClick} />
+    {/* <SvgComponent onClick={handleClick} /> */}
    </Box>
    </UncontrolledReactSVGPanZoom>) : null }</>
  )
