@@ -1,3 +1,4 @@
+import { getFormInformation } from "src/lib/api";
 import { FormKOMInviteEditView } from "src/sections/forms/formKOM-invite/view/formKOM-invite-edit-view";
 
 
@@ -9,7 +10,12 @@ type Props = {
   params: { id: string };
 };
 
-export default function FormKOMInviteEditPage({ params }: Props) {
+export default async function FormKOMInviteEditPage({ params }: Props) {
   const { id } = params;
-  return <FormKOMInviteEditView unitId={id} />;
+
+  const data = await getFormInformation(id, 3);
+
+  console.log("Form KOM Invite Edit Page Data: ", data);
+
+  return <FormKOMInviteEditView unitId={id} data={data}  />;
 }

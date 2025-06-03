@@ -32,6 +32,7 @@ export const Editor = forwardRef<HTMLDivElement, EditorProps>(
       helperText,
       resetValue,
       editable = true,
+      readOnly,
       fullItem = false,
       value: content = '',
       placeholder = 'Write something awesome...',
@@ -41,6 +42,8 @@ export const Editor = forwardRef<HTMLDivElement, EditorProps>(
   ) => {
     const [fullScreen, setFullScreen] = useState(false);
 
+    const isEditable = readOnly !== undefined ? !readOnly : editable;
+
     const handleToggleFullScreen = useCallback(() => {
       setFullScreen((prev) => !prev);
     }, []);
@@ -49,7 +52,7 @@ export const Editor = forwardRef<HTMLDivElement, EditorProps>(
 
     const editor = useEditor({
       content,
-      editable,
+      editable: isEditable,
       extensions: [
         StarterKitExtension.configure({
           codeBlock: false,
@@ -65,13 +68,13 @@ export const Editor = forwardRef<HTMLDivElement, EditorProps>(
           placeholder,
           emptyEditorClass: editorClasses.content.placeholder,
         }),
-        ImageExtension.configure({ HTMLAttributes: { class: editorClasses.content.image } }),
+        // ImageExtension.configure({ HTMLAttributes: { class: editorClasses.content.image } }),
         TextAlignExtension.configure({ types: ['heading', 'paragraph'] }),
-        LinkExtension.configure({
-          autolink: true,
-          openOnClick: false,
-          HTMLAttributes: { class: editorClasses.content.link },
-        }),
+        // LinkExtension.configure({
+        //  autolink: true,
+        //  openOnClick: false,
+        //  HTMLAttributes: { class: editorClasses.content.link },
+        // }),
         CodeBlockLowlightExtension.extend({
           addNodeView() {
             return ReactNodeViewRenderer(CodeHighlightBlock);
@@ -113,7 +116,7 @@ export const Editor = forwardRef<HTMLDivElement, EditorProps>(
       <Portal disablePortal={!fullScreen}>
         {fullScreen && <Backdrop open sx={{ zIndex: (theme) => theme.zIndex.modal - 1 }} />}
 
-        <Stack sx={{ ...(!editable && { cursor: 'not-allowed' }), ...slotProps?.wrap }}>
+        <Stack sx={{ ...(!isEditable && { cursor: 'not-allowed' }), ...slotProps?.wrap }}>
           <StyledRoot
             error={!!error}
             disabled={!editable}

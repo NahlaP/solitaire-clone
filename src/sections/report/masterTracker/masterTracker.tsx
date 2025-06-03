@@ -10,6 +10,7 @@ import {
   TableRow,
   TablePagination,
   styled,
+  IconButton,
 } from '@mui/material';
 import { useState, type ReactElement, useRef } from 'react';
 import React from 'react';
@@ -50,6 +51,7 @@ const Level2Header = styled(TableCell)({
   fontWeight: 600,
   position: 'sticky',
   zIndex: 2,
+  
   '&.MuiTableCell-stickyHeader': {
     backgroundColor: '#06C',
   },
@@ -61,11 +63,12 @@ const Level3Header = styled(TableCell)({
   padding: '8px',
   border: '1px solid #e0e0e0',
   textAlign: 'center',
-  whiteSpace: 'pre-line',
+  whiteSpace: 'nowrap',
   fontSize: '0.9rem',
   fontWeight: 500,
   position: 'sticky',
   zIndex: 2,
+  
   '&.MuiTableCell-stickyHeader': {
     backgroundColor: '#FFCB99',
   },
@@ -73,9 +76,13 @@ const Level3Header = styled(TableCell)({
 
 // Remove unused header styles and keep only what we need
 const StyledTableCell = styled(TableCell)({
-  padding: '8px',
+  paddingTop: '8px',
+  paddingBottom: '8px',
+  paddingLeft: "12px",
+  paddingRight: "12px",
   border: '1px solid #e0e0e0',
-  whiteSpace: 'pre-line',
+  whiteSpace: 'nowrap',
+  
   textAlign: 'center',
   '&': {
     backgroundColor: 'inherit',
@@ -85,6 +92,10 @@ const StyledTableCell = styled(TableCell)({
     backgroundColor: '#FFFDE7',
   },
 });
+
+const StyledLevel3 = styled(TableCell)(({theme}) => ({
+  whiteSpace: "nowrap"
+}))
 
 // Define the column structure
 interface Column {
@@ -853,9 +864,9 @@ export default function MasterTrackerReport() {
         sx={{ mb: { xs: 3, md: 5 } }}
       >
         <Typography variant="h4">Master Tracker</Typography>
-        <Button variant="contained" startIcon={<Iconify icon="mingcute:fullscreen-line" />}>
-          Full Screen
-        </Button>
+        <IconButton onClick={() => {}}>
+          <Iconify icon="eva:expand-outline" width={20} />
+        </IconButton>
       </Stack>
       <Paper sx={{ width: '100%', overflow: 'hidden' }}>
         <TableContainer sx={{ maxHeight: 600 }}>
@@ -923,7 +934,7 @@ export default function MasterTrackerReport() {
                         colSpan={colSpan}
                         rowSpan={shouldSpanTwoRows ? 2 : 1}
                         className="Level1Header"
-                        sx={{ backgroundColor: `${col.backgroundColor} !important` }}
+                        sx={{ backgroundColor: `${col.backgroundColor} !important`, whiteSpace: "nowrap !important" }}
                       >
                         {col.label}
                       </TableCell>
@@ -939,7 +950,7 @@ export default function MasterTrackerReport() {
                         if ('columns' in subCol) {
                           const colSpan = getLeafColumns(subCol.columns).length;
                           return (
-                            <TableCell key={subCol.id} colSpan={colSpan} className="Level2Header">
+                            <TableCell key={subCol.id} colSpan={colSpan} sx={{whiteSpace: "nowrap"}} className="Level2Header">
                               {subCol.label}
                             </TableCell>
                           );
@@ -965,6 +976,7 @@ export default function MasterTrackerReport() {
                             className="Level3Header"
                             sx={{
                               minWidth: (subCol as Column).minWidth,
+                              whiteSpace: "nowrap"
                             }}
                           >
                             {subCol.label}

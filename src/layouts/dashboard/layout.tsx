@@ -4,7 +4,7 @@ import type { SettingsState } from 'src/components/settings';
 import type { NavSectionProps } from 'src/components/nav-section';
 import type { Theme, SxProps, CSSObject, Breakpoint } from '@mui/material/styles';
 
-import { useMemo } from 'react';
+import { useContext, useEffect, useMemo } from 'react';
 
 import Alert from '@mui/material/Alert';
 import { useTheme } from '@mui/material/styles';
@@ -28,7 +28,8 @@ import { _account } from '../config-nav-account';
 import { HeaderBase } from '../core/header-base';
 import { _workspaces } from '../config-nav-workspace';
 import { LayoutSection } from '../core/layout-section';
-import { navData as dashboardNavData } from '../config-nav-dashboard';
+import { navData as dashboardNavData, getFilteredNavData } from '../config-nav-dashboard';
+import { useAuthContext } from 'src/auth/hooks';
 
 // ----------------------------------------------------------------------
 
@@ -37,10 +38,14 @@ export type DashboardLayoutProps = {
   children: React.ReactNode;
   data?: {
     nav?: NavSectionProps['data'];
+    currentUnit?: string
   };
 };
 
 export function DashboardLayout({ sx, children, data }: DashboardLayoutProps) {
+
+  const { user } = useAuthContext();
+
   const theme = useTheme();
 
   const mobileNavOpen = useBoolean();
@@ -78,7 +83,7 @@ export function DashboardLayout({ sx, children, data }: DashboardLayoutProps) {
             disableElevation={isNavVertical}
             onOpenNav={mobileNavOpen.onTrue}
             data={{
-              nav: navData,
+              nav: getFilteredNavData(user?.role !== "SMT"),
               langs: allLangs,
               account: _account,
               contacts: _contacts,
@@ -146,6 +151,7 @@ export function DashboardLayout({ sx, children, data }: DashboardLayoutProps) {
                 },
               },
             }}
+            curretUnit={data?.currentUnit}
           />
         }
         /** **************************************
@@ -154,7 +160,7 @@ export function DashboardLayout({ sx, children, data }: DashboardLayoutProps) {
         sidebarSection={
           isNavHorizontal ? null : (
             <NavVertical
-              data={navData}
+              data={getFilteredNavData(user?.role !== "SMT")}
               isNavMini={isNavMini}
               layoutQuery={layoutQuery}
               cssVars={navColorVars.section}

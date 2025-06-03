@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 // mui
@@ -36,9 +36,15 @@ import { Form, Field } from 'src/components/hook-form';
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
 
-import { type ITenantMerchandise } from 'src/types/forms/formTenantMerchandise';
+import { TenantMerchandiseItem, TenantMerchandiseSchema, TenantMerchandiseSchemaType, type ITenantMerchandise } from 'src/types/forms/formTenantMerchandise';
 import NewMerchandiseDialog from './formTenantMerchandise-new-item-dialog';
 import useIsMobile from 'src/hooks/use-mobile';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useCategoryStore } from 'src/store/useCategories';
+import { useAuthContext } from 'src/auth/hooks';
+import { FORMFLOW } from 'src/types/forms/form-names';
+import { isFieldEditable } from 'src/utils/isFieldEditable';
+import { editData, saveData, setBaseData } from 'src/lib/api';
 
 const MERCHANDISE_LIST_MOCK = [
   {
@@ -80,24 +86,69 @@ const MERCHANDISE_LIST_MOCK = [
 
 const columns: GridColDef[] = [
   {
-    field: 'photoReference',
+    field: 'fileReference',
     headerName: 'Photo Reference',
-    flex: 1,
-    minWidth: 160,
+    // flex: 1,
+    minWidth: 200,
     filterable: false,
     // renderCell: (params) => <RenderCellPhotoRef params={params} />,
+    renderCell: ({ row }) => {
+      const value = row.fileReference;
+      if (value instanceof File) {
+        // Don't revoke here, just create a new URL each render
+        const url = URL.createObjectURL(value);
+        return (
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ textDecoration: "underline", color: "#1976d2" }}
+            // onClick={() => setTimeout(() => URL.revokeObjectURL(url), 1000)}
+          >
+            {value.name}
+          </a>
+        );
+      }
+      // If it's a string and looks like an image URL
+      if (typeof value === "string" && value.match(/\.(jpeg|jpg|png|gif|webp)$/i)) {
+        return (
+          <a
+            href={value}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ textDecoration: "underline", color: "#1976d2" }}
+          >
+            {value}
+          </a>
+        );
+      }
+      // Otherwise, show file name or string as plain text
+      
+      if (typeof value === "string") {
+        return (
+          <a
+            href={value}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ textDecoration: "underline", color: "#1976d2" }}
+          >
+            {value}
+          </a>
+        );
+      }
+      return null;
+    },
   },
   {
-    field: 'merchandise',
-    headerName: 'Merchandise',
-    flex: 1,
-    minWidth: 260,
+    field: 'merchandiseName',
+    headerName: 'Merchandise Name',
+    minWidth: 200,
     filterable: false,
     hideable: false,
   },
   {
-    field: 'uploadDate',
-    headerName: 'Date Uploaded',
+    field: 'merchandiseDescription',
+    headerName: 'Merchandise Description',
     flex: 1,
     minWidth: 160,
     filterable: true,
@@ -109,28 +160,28 @@ const columns: GridColDef[] = [
     filterable: true,
     // renderCell: (params) => <RenderCellStatus params={params} />,
   },
-  {
-    field: 'actions',
-    type: 'actions',
-    disableColumnMenu: true,
-    sortable: false,
-    filterable: false,
-    align: 'right',
-    headerAlign: 'right',
-    getActions: () => [
-      <GridActionsCellItem label="View" showInMenu icon={<Iconify icon="solar:eye-bold" />} />,
-      <GridActionsCellItem label="Edit" showInMenu icon={<Iconify icon="solar:pen-bold" />} />,
-      <GridActionsCellItem
-        label="Delete"
-        showInMenu
-        icon={<Iconify icon="solar:trash-bin-trash-bold" />}
-      />,
-    ],
-  },
+  // {
+  //   field: 'actions',
+  //   type: 'actions',
+  //   disableColumnMenu: true,
+  //   sortable: false,
+  //   filterable: false,
+  //   align: 'right',
+  //   headerAlign: 'right',
+  //   getActions: () => [
+  //     <GridActionsCellItem label="View" showInMenu icon={<Iconify icon="solar:eye-bold" />} />,
+  //     <GridActionsCellItem label="Edit" showInMenu icon={<Iconify icon="solar:pen-bold" />} />,
+  //     <GridActionsCellItem
+  //       label="Delete"
+  //       showInMenu
+  //       icon={<Iconify icon="solar:trash-bin-trash-bold" />}
+  //     />,
+  //   ],
+  // },
 ];
 
 type Props = {
-  currentFormTenantMerchandise?: ITenantMerchandise;
+  currentFormTenantMerchandise?: TenantMerchandiseSchemaType;
   unitNo?: string;
 };
 
@@ -143,9 +194,24 @@ export default function FormTenantMerchandiseNewEditForm({
   const addEditMerchandiseList = useBoolean();
   const [selectedRowIds, setSelectedRowIds] = useState<GridRowSelectionModel>([]);
 
+  const { categories } = useCategoryStore();
+  const [loading, setLoading] = useState(false);
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [toDelete, setToDelete] = useState<string[]>([]);
+  const { user } = useAuthContext();
+  const isSubmitted = currentFormTenantMerchandise?.statusId === 1;
+  const isApproved = currentFormTenantMerchandise?.statusId === 2;
+  const permissions = FORMFLOW["29"];
+  const isEditor = permissions?.submitter.some((permission) => permission === user?.role);
+  const isApprover = permissions?.reviewer?.some((permission) => permission === user?.role);
+  const isEditable = isFieldEditable({
+    isEditor,
+    statusId: currentFormTenantMerchandise?.statusId,
+  });
+
   const methods = useForm({
-    // resolver: zodResolver(Form14Schema),
-    // defaultValues
+    resolver: zodResolver(TenantMerchandiseSchema),
+    defaultValues: currentFormTenantMerchandise
   });
 
   const {
@@ -157,19 +223,275 @@ export default function FormTenantMerchandiseNewEditForm({
     formState: { isSubmitting },
   } = methods;
 
+  const values = watch();
+
+  // if edit then fetch the ptlf to insert base data
+  useEffect(() => {
+    if (categories.length > 0) {
+      const fetchData = async () => {
+        if (!currentFormTenantMerchandise) {
+          const data = await setBaseData(unitNo || "", 29);
+
+          const findCategory = categories.find((category) => category.id === data.categoryId);
+          const findSubCategory = categories.find((category) => category.id === data.subcategoryId);
+
+          reset({
+            ...data,
+            categoryName: findCategory?.name || "",
+            subcategoryName: findSubCategory?.name || "",
+          });
+        }
+      };
+  
+      fetchData();
+    }
+  }, [categories]);
+
   const router = useRouter();
 
-  const onSubmit = handleSubmit(async (data) => {
+  const saveAsDraft = async() => {
+
+    const data = values;
+
     try {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      reset();
-      toast.success(currentFormTenantMerchandise ? 'Update success!' : 'Create success!');
-      router.push(paths.dashboard.product.root);
-      console.info('DATA', data);
+
+      let response = {
+        success: false,
+        message: ""
+      }
+
+      const uploadList = data.formFields.merchandiseList?.filter((item) => typeof item.fileReference !== "string");
+
+      if (!currentFormTenantMerchandise) {
+        const serverResponse = await saveData({
+          ...data,
+          formFields: {
+            merchandiseList: data.formFields.merchandiseList?.filter(item => item.fileReference).map((item) => {
+
+              if (typeof item.fileReference !== "string") return {
+                ...item,
+                fileReference: item.id || ""
+              }
+
+              return item
+              
+            })
+          },
+          statusId: 0,
+          createdByName: `${user?.firstName} ${user?.lastName}`,
+        }, uploadList?.map((item) => ({
+          field: item.id || "",
+          file: item.fileReference as File,
+        })));
+
+        response = serverResponse;
+      }
+
+      if (currentFormTenantMerchandise) {
+
+        const serverResponse = await editData(
+          unitNo || "",
+          29,
+          {
+            ...data,
+            formFields: {
+              merchandiseList: data.formFields.merchandiseList?.filter(item => item.fileReference).map((item) => {
+
+                if (typeof item.fileReference !== "string") return {
+                  ...item,
+                  fileReference: item.id || ""
+                }
+
+                return item
+                
+              })
+            },
+            // subcategoryId : "CATEGORY#1747567555729-6c06rta6",
+            // categoryId: "CATEGORY#1747567405409-86la3901",
+            statusId: 0,
+            createdByName: `${user?.firstName} ${user?.lastName}`,
+          },
+          user?.PK || "",
+          uploadList?.map((item) => ({
+            field: item.id || "",
+            file: item.fileReference as File,
+          })),
+          toDelete
+        );
+
+        response = serverResponse;
+
+      }
+
+      if (response.success) {
+        toast.success("Draft saved successfully");
+        setToDelete([]);
+
+        if (!currentFormTenantMerchandise) {
+          router.replace(permissions.link(
+            unitNo || "",
+            true
+          ))
+        }
+
+        if (currentFormTenantMerchandise) {
+          router.refresh();
+        }
+      } else {
+        toast.error(response.message);
+      }
+      
     } catch (error) {
       console.error(error);
+      toast.error("Error while saving the draft");
     }
+  }
+
+  const onSubmit = handleSubmit(async (data) => {
+
+    try {
+
+      let response = {
+        success: false,
+        message: ""
+      }
+
+      const uploadList = data.formFields.merchandiseList?.filter((item) => typeof item.fileReference !== "string");
+      if (!currentFormTenantMerchandise) {
+
+        // create upload list
+
+        const serverResponse = await saveData({
+          ...data,
+          formFields: {
+            merchandiseList: data.formFields.merchandiseList?.map((item) => {
+
+              if (typeof item.fileReference !== "string") return {
+                ...item,
+                fileReference: item.id || ""
+              }
+
+              return item
+              
+            })
+          },
+          statusId: 1,
+          updatedByName: `${user?.firstName} ${user?.lastName}`,
+        }, uploadList?.map((item) => ({
+          field: item.id || "",
+          file: item.fileReference as File,
+        })),
+        toDelete
+      );
+
+        response = serverResponse;
+      }
+
+      if (currentFormTenantMerchandise) {
+
+        const serverResponse = await editData(
+          unitNo || "",
+          29,
+          {
+            ...data,
+            formFields: {
+              merchandiseList: data.formFields.merchandiseList?.map((item) => {
+
+                if (typeof item.fileReference !== "string") return {
+                  ...item,
+                  fileReference: item.id || ""
+                }
+
+                return item
+                
+              })
+            },
+            statusId: 1,
+            updatedByName: `${user?.firstName} ${user?.lastName}`,
+          },
+          user?.PK || "",
+          uploadList?.map((item) => ({
+            field: item.id || "",
+            file: item.fileReference as File,
+          })),
+          toDelete
+        );
+
+        response = serverResponse;
+
+      }
+
+      if (response.success) {
+        toast.success("Form submitted successfully");
+        setToDelete([]);
+
+        if (!currentFormTenantMerchandise) {
+          router.replace(permissions.link(
+            unitNo || "",
+            true
+          ))
+        }
+
+        if (currentFormTenantMerchandise) {
+          router.refresh();
+        }
+      } else {
+        toast.error(response.message);
+      }
+      // toast.success(currentForm02 ? 'Edit Success!' : 'Create Success!');
+    } catch (error) {
+      console.log(error);
+      toast.error("Error while submitting the form");
+    }
+  }, (err) => {
+    console.log(err);
+    toast.error("Missing required formFields");
   });
+
+  const cancelSubmission = async () => {
+    setLoading(true);
+    const response = await editData(
+      unitNo || "",
+      29,
+      {
+        ...currentFormTenantMerchandise,
+        statusId: 0,
+      },
+      user?.PK || ""
+    );
+
+    if (response.success) {
+      toast.success("Submission cancelled");
+      router.refresh();
+    } else {
+      toast.error(response.message);
+    }
+
+    setLoading(false);
+  } 
+
+  const handleDeleteRows = () => {
+
+    if (currentFormTenantMerchandise) {
+      selectedRowIds.forEach((id) => {
+
+        let deleteKeys:string[] = [];
+
+        const findKey = currentFormTenantMerchandise.uploads?.find((upload) => upload.field === id);
+
+        if (findKey) {
+          deleteKeys.push(findKey.field);
+        }
+        setToDelete(deleteKeys);
+        
+      })
+    }
+
+    const newMaterialList = values.formFields?.merchandiseList?.filter((item) => !selectedRowIds.includes(item.id || ""));
+    setValue('formFields.merchandiseList', newMaterialList);
+
+    confirmDeleteRows.onFalse();
+  };
 
   const renderUnitDetails = (
     <Box
@@ -182,19 +504,20 @@ export default function FormTenantMerchandiseNewEditForm({
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Unit No.:
           </Box>
-          {DATA.unitId}
+          {values?.unitNumber}
+
         </Stack>
         <Stack direction="row">
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Unit Name:
           </Box>
-          {DATA.tenantDetails.shop}
+          {values?.shopName}
         </Stack>
         <Stack direction="row">
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Location:
           </Box>
-          {DATA.unitDetails.floor}
+          {values?.floor}
         </Stack>
       </Stack>
       <Stack sx={{ typography: 'body2' }}>
@@ -202,16 +525,44 @@ export default function FormTenantMerchandiseNewEditForm({
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Date:
           </Box>
-          {DATA.metaData.dateCreated}
+          {values?.createdAt ? new Date(values?.createdAt).toLocaleDateString() : new Date().toLocaleDateString()}
         </Stack>
       </Stack>
     </Box>
   );
 
+  const renderRows = useMemo<TenantMerchandiseItem[]>(() => {
+      return values.formFields?.merchandiseList?.map((item, index) => {
+  
+        if (typeof item.fileReference === "string") {
+          const uploadRefrence = currentFormTenantMerchandise?.uploads?.find((upload) => upload.field === item.fileReference);
+  
+          return {
+            id: item.id || index.toString(),
+            merchandiseName: item.merchandiseName,
+            merchandiseDescription: item.merchandiseDescription,
+            fileReference: uploadRefrence?.downloadUrl || "",
+            status: item.status || "OPEN",
+          }
+  
+        }
+    
+        return {
+          id: item.id || index.toString(),
+          merchandiseDescription: item.merchandiseDescription,
+          merchandiseName: item.merchandiseName,
+          fileReference: item.fileReference || "",
+          status: item.status
+        }
+  
+      }) || [];
+      
+    }, [values.formFields?.merchandiseList, values?.uploads]);
+
   const renderDataGrid = (
     <DataGrid
       columns={columns}
-      rows={MERCHANDISE_LIST_MOCK}
+      rows={renderRows}
       checkboxSelection
       disableRowSelectionOnClick
       pageSizeOptions={[5, 10, 25]}
@@ -235,6 +586,7 @@ export default function FormTenantMerchandiseNewEditForm({
                     size="small"
                     startIcon={<Iconify icon="mingcute:add-line" />}
                     onClick={addEditMerchandiseList.onTrue}
+                    disabled={!isEditable}
                   >
                     Add
                   </Button>
@@ -242,6 +594,7 @@ export default function FormTenantMerchandiseNewEditForm({
                   {!!selectedRowIds.length && (
                     <Button
                       size="small"
+                      disabled={!isEditable}
                       startIcon={<Iconify icon="solar:trash-bin-trash-bold" />}
                       color="error"
                       onClick={confirmDeleteRows.onTrue}
@@ -261,6 +614,61 @@ export default function FormTenantMerchandiseNewEditForm({
     />
   );
 
+   const renderActions = (
+    <Box sx={{ width: '100%', mt: 4 }}>
+      <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
+        {isApprover && (currentFormTenantMerchandise?.statusId === 1 || currentFormTenantMerchandise?.statusId === 5) && (
+          <LoadingButton
+            color="inherit"
+            size="large"
+            variant="contained"
+            type="button"
+            onClick={() => {setReviewModalOpen(true)}}
+          >
+            Approve
+          </LoadingButton>
+        )}
+        {/* TODO - Uncomment after */}
+        {isSubmitted && isEditor && (
+          <LoadingButton
+            color="inherit"
+            size="large"
+            variant="outlined"
+            type="button"
+            loading={loading}
+            onClick={cancelSubmission} 
+          >
+            Cancel Submission
+          </LoadingButton>
+        )}
+        {!isSubmitted && isEditor && !isApproved &&  (
+          <>
+          <LoadingButton
+          color="inherit"
+          size="large"
+          variant="outlined"
+          type="button"
+          loading={isSubmitting}
+          onClick={saveAsDraft}
+          disabled={!isEditable || isSubmitting}
+        >
+          Save as draft
+        </LoadingButton>
+        <LoadingButton
+          type="submit"
+          variant="contained"
+          size="large"
+          loading={isSubmitting}
+          disabled={!isEditable || isSubmitting}
+        >
+          {!currentFormTenantMerchandise ? 'Submit' : 'Save changes'}
+        </LoadingButton>
+        </>
+      )}
+      </Stack>
+    </Box>
+  );
+
   return (
     <>
       <Form methods={methods} onSubmit={onSubmit}>
@@ -270,6 +678,7 @@ export default function FormTenantMerchandiseNewEditForm({
           <Divider sx={{ borderStyle: 'dashed' }} />
           {renderDataGrid}
         </Card>
+        {renderActions}
       </Form>
       <ConfirmDialog
         title="Delete"
@@ -280,12 +689,18 @@ export default function FormTenantMerchandiseNewEditForm({
             Are you sure you want to delete <strong> {selectedRowIds.length} </strong> items?
           </>
         }
-        action={<Button color="error">Delete</Button>}
+        action={<Button color="error" onClick={handleDeleteRows}>Delete</Button>}
       />
       <NewMerchandiseDialog
         open={addEditMerchandiseList.value}
         onClose={addEditMerchandiseList.onFalse}
-        onEditCreate={() => null}
+        onEditCreate={(data) => {
+          const updatedList = [...(values.formFields?.merchandiseList || []), {
+            ...data,
+          }]
+
+          setValue('formFields.merchandiseList', updatedList);
+        }}
         newId={0}
       />
     </>

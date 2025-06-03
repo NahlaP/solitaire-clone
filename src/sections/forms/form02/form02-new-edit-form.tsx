@@ -1,5 +1,5 @@
 import { toast } from 'sonner';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -23,69 +23,30 @@ import { type IForm02, Form02Schema, type Form02SchemaType } from 'src/types/for
 import { Badge } from '@mui/material';
 import Chip from 'src/components/custom-chip/Chips';
 import FormInformation from '../shared/FormInformation';
+import Signature from 'src/components/signature/signature';
+import { useCategoryStore } from 'src/store/useCategories';
+import { setBaseData } from 'src/lib/api';
+import awsAxios from 'src/utils/aws-axios';
+import { POSTPTLFAPI } from 'src/types/ptlf';
+import { useRouter } from 'next/navigation';
 
 type Props = {
   currentForm02?: IForm02;
   unitId: string;
 };
 
-const defaultAttachment = [
-  { id: 1, document: 'Company Profile', fileName: '', fileId: '', file: null },
-  { id: 2, document: 'Trade License', fileName: '', fileId: '', file: null },
-  { id: 3, document: 'List of Manpower', fileName: '', fileId: '', file: null },
-  { id: 4, document: 'List of On-going Retail Projects', fileName: '', fileId: '', file: null },
-  { id: 5, document: 'List of Completed Projects', fileName: '', fileId: '', file: null },
-];
-
 export default function Form02NewEditForm({ unitId, currentForm02 }: Props) {
+
+  const router = useRouter();
+
+  const { categories } = useCategoryStore();
+
   const defaultValues = useMemo(
-    () => ({
-      ...SetFormDefaultValues(currentForm02),
-      ...{
-        fields: currentForm02?.fields || {
-          tarName: '',
-          tarDesignation: '',
-          tarContactNo: '',
-          tarEmail: '',
-          designerName: '',
-          designerContactNo: '',
-          designerEmail: '',
-          designerCompany: '',
-          designerAddress: '',
-          designerWebsite: '',
-          designerAtt1Name: '',
-          designerAtt1Id: '',
-          designerAtt2Name: '',
-          designerAtt2Id: '',
-          designerAtt3Name: '',
-          designerAtt3Id: '',
-          designerAtt4Name: '',
-          designerAtt4Id: '',
-          designerAtt5Name: '',
-          designerAtt5Id: '',
-          contractorName: '',
-          contractorContactNo: '',
-          contractorEmail: '',
-          contractorCompany: '',
-          contractorAddress: '',
-          contractorWebsite: '',
-          contractorAtt1Name: '',
-          contractorAtt1Id: '',
-          contractorAtt2Name: '',
-          contractorAtt2Id: '',
-          contractorAtt3Name: '',
-          contractorAtt3Id: '',
-          contractorAtt4Name: '',
-          contractorAtt4Id: '',
-          contractorAtt5Name: '',
-          contractorAtt5Id: '',
-        },
-      },
-    }),
+    () => currentForm02 ? currentForm02 : undefined,
     [currentForm02]
   );
 
-  const isApproved = currentForm02?.recordStatus === 'APPROVED';
+  const isApproved = typeof currentForm02?.statusId === "number"  && (currentForm02?.statusId === 1 || currentForm02?.statusId === 2);
 
   const methods = useForm<Form02SchemaType>({
     resolver: zodResolver(Form02Schema),
@@ -101,12 +62,55 @@ export default function Form02NewEditForm({ unitId, currentForm02 }: Props) {
 
   const values = watch();
 
+   // if edit then fetch the ptlf to insert base data
+  useEffect(() => {
+    if (categories.length > 0) {
+      const fetchData = async () => {
+        if (!currentForm02) {
+          const data = await setBaseData(unitId || "", 3);
+
+          const findCategory = categories.find((category) => category.id === data.categoryId);
+          const findSubCategory = categories.find((category) => category.id === data.subcategoryId);
+
+          reset({
+            ...data,
+            categoryName: findCategory?.name || "",
+            subcategoryName: findSubCategory?.name || "",
+          });
+        }
+      };
+  
+      fetchData();
+    }
+  }, [categories]);
+
   const onSubmit = handleSubmit(async (data) => {
+
     try {
-      toast.success(currentForm02 ? 'Edit Success!' : 'Create Success!');
+
+      const { data:response } = await awsAxios.post(
+        POSTPTLFAPI,
+        {
+          ...data,
+          statusId: 0
+        }
+      );
+
+      if ("message" in response) {
+        toast.error(response.message);
+      } else {
+        toast.success("Form saved now redirecting to edit page");
+        router.replace(`/forms/form02/${unitId}/edit`)
+      }
+
+      // toast.success(currentForm02 ? 'Edit Success!' : 'Create Success!');
     } catch (error) {
       console.log(error);
+      toast.error("Error while submitting the form");
     }
+  }, (err) => {
+    console.log(err);
+    toast.error("Missing required fields");
   });
 
   const renderLease = (
@@ -137,7 +141,7 @@ export default function Form02NewEditForm({ unitId, currentForm02 }: Props) {
 
   const renderTAR = (
     <Card>
-      <CardHeader title="TAR" subheader="Contact Details" sx={{ mb: 3 }} action={<Chip />} />
+      <CardHeader title="TAR" subheader="Contact Details" sx={{ mb: 3 }} action={isApproved && <Chip />} />
       <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
@@ -150,10 +154,10 @@ export default function Form02NewEditForm({ unitId, currentForm02 }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="fields.tarName"  label="Name" disabled={isApproved} />
-          <Field.Text name="fields.tarDesignation" label="Designation" disabled={isApproved} />
-          <Field.Text name="fields.tarContactNo" label="Contact Number" disabled={isApproved} />
-          <Field.Text name="fields.Email" label="Email" disabled={isApproved} />
+          <Field.Text name="formFields.tarName"  label="Name" disabled={isApproved} />
+          <Field.Text name="formFields.tarDesignation" label="Designation" disabled={isApproved} />
+          <Field.Text name="formFields.tarContactNo" label="Contact Number" disabled={isApproved} />
+          <Field.Text name="formFields.tarEmail" label="Email" disabled={isApproved} />
         </Box>
       </Stack>
     </Card>
@@ -174,12 +178,12 @@ export default function Form02NewEditForm({ unitId, currentForm02 }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="fields.designerName" label="Name" disabled={isApproved} />
-          <Field.Text name="fields.designerCompany" label="Company" disabled={isApproved} />
-          <Field.Text name="fields.designerContactNo" label="Contact Number" disabled={isApproved} />
-          <Field.Text name="fields.designerAddress" label="Address" disabled={isApproved} />
-          <Field.Text name="fields.designerEmail" label="Email" disabled={isApproved} />
-          <Field.Text name="fields.designerWebsite" label="Website" disabled={isApproved} />
+          <Field.Text name="formFields.designerName" label="Name" disabled={isApproved} />
+          <Field.Text name="formFields.designerCompany" label="Company" disabled={isApproved} />
+          <Field.Text name="formFields.designerContactNo" label="Contact Number" disabled={isApproved} />
+          <Field.Text name="formFields.designerAddress" label="Address" disabled={isApproved} />
+          <Field.Text name="formFields.designerEmail" label="Email" disabled={isApproved} />
+          <Field.Text name="formFields.designerWebsite" label="Website" disabled={isApproved} />
         </Box>
 
         <Typography variant="subtitle2">Required Documents</Typography>
@@ -223,12 +227,12 @@ export default function Form02NewEditForm({ unitId, currentForm02 }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="fields.contractorName" label="Name" disabled />
-          <Field.Text name="fields.contractorCompany" label="Company" disabled />
-          <Field.Text name="fields.contractorContactNo" label="Contact Number" disabled />
-          <Field.Text name="fields.contractorAddress" label="Address" disabled />
-          <Field.Text name="fields.contractorEmail" label="Email" disabled />
-          <Field.Text name="fields.contractorWebsite" label="Website" disabled />
+          <Field.Text name="formFields.contractorName" label="Name" disabled />
+          <Field.Text name="formFields.contractorCompany" label="Company" disabled />
+          <Field.Text name="formFields.contractorContactNo" label="Contact Number" disabled />
+          <Field.Text name="formFields.contractorAddress" label="Address" disabled />
+          <Field.Text name="formFields.contractorEmail" label="Email" disabled />
+          <Field.Text name="formFields.contractorWebsite" label="Website" disabled />
         </Box>
 
         <Typography variant="subtitle2">Required Documents</Typography>
@@ -284,8 +288,9 @@ export default function Form02NewEditForm({ unitId, currentForm02 }: Props) {
   );
 
   const renderActions = (
-    <Box sx={{ width: '100%' }}>
-      <Stack spacing={3} direction="column" alignItems="flex-end" flexWrap="wrap">
+    <Box sx={{ width: '100%', }}>
+      <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
+        {/* <Signature /> */}
         <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting} disabled={isSubmitting || isApproved}>
           {!currentForm02 ? 'Submit' : 'Save changes'}
         </LoadingButton>
@@ -297,10 +302,10 @@ export default function Form02NewEditForm({ unitId, currentForm02 }: Props) {
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
         {/* {renderLease} */}
-        <FormInformation isApproved={isApproved} description='TAR, DESIGNER & CONTRACTOR APPOINTMENT APPROVAL'/>
+        <FormInformation nonPtlf isApproved={isApproved} description='TAR, DESIGNER & CONTRACTOR APPOINTMENT APPROVAL' categoryList={categories}/>
         {renderTAR}
-        {renderDesigner}
-        {renderContractor}
+        {/* {renderDesigner}
+        {renderContractor} */}
         {renderStatement}
         {renderActions}
       </Stack>

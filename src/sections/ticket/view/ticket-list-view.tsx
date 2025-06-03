@@ -1,27 +1,75 @@
 'use client';
 
+import { useState } from 'react';
+
+import { Box, Card, Tab, Tabs } from '@mui/material';
+import { Theme } from '@emotion/react';
+
+import { useTabs } from 'src/hooks/use-tabs';
+import { varAlpha } from 'src/theme/styles';
+
 import { paths } from 'src/routes/paths';
-
 import { DashboardContent } from 'src/layouts/dashboard';
-
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
-import FormTicketNewEditForm from '../ticket-new-edit-form';
+import { IRoles } from 'src/types/official/user';
+
+import TicketList from '../ticket-list';
+import { useAuthContext } from 'src/auth/hooks';
 
 export function TicketListView() {
+
+  const { user } = useAuthContext();
+
+  const tabs = useTabs('myTicket'); 
+
+  const TAB_OPTIONS = [
+    { value: 'myTicket', label: 'My Tickets' },
+    { value: 'assignedTicket', label: 'Assigned to Me' },
+  ];
+
   return (
     <DashboardContent>
       <CustomBreadcrumbs
-        heading="Ticket List"
-        links={[
-          { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'Tickets', href: paths.dashboard.tickets.root },
-          { name: 'List' },
-        ]}
+        heading="Tickets"
+        links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'List' }]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />
 
-      <FormTicketNewEditForm />
+      {user?.role === 'SMT' ? (
+        <Card>
+          <Tabs
+            value={tabs.value}
+            onChange={tabs.onChange}
+            sx={{
+              px: 3,
+              boxShadow: (theme) =>
+                `inset 0 -2px 0 0 ${varAlpha(theme.vars.palette.grey['500Channel'], 0.08)}`,
+            }}
+          >
+            {TAB_OPTIONS.map((tab) => (
+              <Tab key={tab.value} value={tab.value} label={tab.label} />
+            ))}
+          </Tabs>
+
+          {tabs.value === 'myTicket' && (
+            <Box sx={{ p: 3 }}>
+              <TicketList currentUserRole={user.role} tab="myTicket" canCreateOverride/>
+            </Box>
+          )}
+
+          {tabs.value === 'assignedTicket' && (
+            <Box sx={{ p: 3 }}>
+              <TicketList currentUserRole={user.role} tab="assignedTicket" canCreateOverride={false} />
+            </Box>
+          )}
+        </Card>
+      ) : (
+        <Card sx={{ p: 3 }}>
+          <TicketList currentUserRole={user?.role || "CAR"} canCreateOverride/>
+        </Card>
+      )}
     </DashboardContent>
   );
 }
+

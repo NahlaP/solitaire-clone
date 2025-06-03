@@ -10,18 +10,21 @@ import DATA from "@units/GF-09/FORMHGR.json";
 
 import FormHGRNewEditForm from '../formHGR-new-edit-form';
 import useIsMobile from 'src/hooks/use-mobile';
+import { FormHGRSchemaType } from 'src/types/forms/formHGR';
+import Chip from 'src/components/custom-chip/Chips';
 
 type Props = {
   unitId: string;
+  data: FormHGRSchemaType
 };
 
-export function FormHGREditView({ unitId }: Props) {
+export function FormHGREditView({ unitId, data }: Props) {
 
   const isMobile = useIsMobile();
 
   return (
     <DashboardContent>
-      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
+      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255)', backdropFilter: 'blur(2px)' }}>
         <CustomBreadcrumbs
           heading={
             isMobile ?
@@ -32,10 +35,11 @@ export function FormHGREditView({ unitId }: Props) {
             { name: 'Form Hoarding Graphics Removal' },
           ]}
           sx={{ mb: { xs: 3, md: 3 } }}
+          action={data.statusId === 2 && <Chip />}
         />
       </div>
       <div style={{ marginTop: '16px' }}>
-        <FormHGRNewEditForm unitNo={unitId} currentFormHGR={DATA} />
+      <FormHGRNewEditForm unitNo={unitId} currentFormHGR={data} />
       </div>
     </DashboardContent>
   );

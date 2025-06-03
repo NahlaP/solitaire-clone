@@ -13,6 +13,8 @@ import { CONFIG } from 'src/config-global';
 import { AuthContext } from '../auth-context';
 
 import type { AuthState } from '../../types';
+import awsAxios from 'src/utils/aws-axios';
+import { USERAPI } from 'src/types/official/user';
 
 // ----------------------------------------------------------------------
 
@@ -36,6 +38,8 @@ Amplify.configure({
   },
 });
 
+
+
 // ----------------------------------------------------------------------
 
 type Props = {
@@ -50,14 +54,20 @@ export function AuthProvider({ children }: Props) {
 
   const checkUserSession = useCallback(async () => {
     try {
-      const authSession = (await fetchAuthSession()).tokens;
+      const session = await fetchAuthSession();
+      const authSession = session.tokens;
+      const authUser = session.userSub;
 
       if (authSession) {
-        const userAttributes = await fetchUserAttributes();
-
         const accessToken = authSession.accessToken.toString();
 
-        setState({ user: { ...authSession, ...userAttributes }, loading: false });
+        // Fetch user data
+        const { data } = await awsAxios.get(`${USERAPI}/${encodeURIComponent("USER#" + authUser)}`);
+
+        // No user found
+        if ("error" in data) throw null;
+
+        setState({ user: data, loading: false });
         axios.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
       } else {
         setState({ user: null, loading: false });
@@ -69,6 +79,17 @@ export function AuthProvider({ children }: Props) {
     }
   }, [setState]);
 
+  // Function to delete `isSetup` from the user object
+  const deleteIsSetup = useCallback(() => {
+    setState({
+      user: state.user ? {
+        ...state.user,
+        isSetup: false, // Delete the `isSetup` property
+      } : null,
+      loading: false
+    });
+  }, [setState]);
+
   useEffect(() => {
     checkUserSession();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -76,27 +97,20 @@ export function AuthProvider({ children }: Props) {
 
   // ----------------------------------------------------------------------
 
-  const checkAuthenticated = state.user ? 'authenticated' : 'unauthenticated';
+  const checkAuthenticated = state.user ? "authenticated" : "unauthenticated";
 
-  const status = state.loading ? 'loading' : checkAuthenticated;
+  const status = state.loading ? "loading" : checkAuthenticated;
 
   const memoizedValue = useMemo(
     () => ({
-      user: state.user
-        ? {
-            ...state.user,
-            id: state.user?.sub,
-            accessToken: state.user?.accessToken?.toString(),
-            displayName: `${state.user?.given_name} ${state.user?.family_name}`,
-            role: state.user?.role ?? 'admin',
-          }
-        : null,
+      user: state.user || null,
       checkUserSession,
-      loading: status === 'loading',
-      authenticated: status === 'authenticated',
-      unauthenticated: status === 'unauthenticated',
+      deleteIsSetup, // Expose the deleteIsSetup function
+      loading: status === "loading",
+      authenticated: status === "authenticated",
+      unauthenticated: status === "unauthenticated",
     }),
-    [checkUserSession, state.user, status]
+    [checkUserSession, deleteIsSetup, state.user, status]
   );
 
   return <AuthContext.Provider value={memoizedValue}>{children}</AuthContext.Provider>;

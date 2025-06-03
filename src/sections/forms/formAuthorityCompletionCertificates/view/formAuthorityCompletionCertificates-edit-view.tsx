@@ -12,18 +12,21 @@ import FORMAUTHDATA from "@units/GF-09/FORMAUTH.json"
 import Chip from 'src/components/custom-chip/Chips';
 import FormAuthorityCompletionCertificatesNewEditForm from '../formAuthorityCompletionCertificates-new-edit-form';
 import useIsMobile from 'src/hooks/use-mobile';
+import { FormAuthorityCompletionCertificatesSchemaType } from 'src/types/forms/formAuthorityCompletionCertificates';
+import { record } from 'zod';
 
 type Props = {
   unitId: string;
+  data: FormAuthorityCompletionCertificatesSchemaType;
 }
 
-export function AuthorityCompletionCertificatesEditView({ unitId }: Props) {
+export function AuthorityCompletionCertificatesEditView({ unitId, data }: Props) {
 
   const isMobile = useIsMobile();
 
   return (
     <DashboardContent>
-      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
+      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255)', backdropFilter: 'blur(2px)' }}>
         <CustomBreadcrumbs
           heading={
             isMobile ?
@@ -35,11 +38,11 @@ export function AuthorityCompletionCertificatesEditView({ unitId }: Props) {
             { name: 'List' },
           ]}
           sx={{ mb: { xs: 3, md: 3 } }}
-          action={FORMAUTHDATA.recordStatus === "APPROVED" && <Chip />}
+          action={data.statusId === 2 && <Chip />}
         />
       </div>
       <div style={{ marginTop: '16px' }}>
-        <FormAuthorityCompletionCertificatesNewEditForm unitNo={unitId} currentFormAuthorityCompletionCertificates={FORMAUTHDATA} />
+        <FormAuthorityCompletionCertificatesNewEditForm unitNo={unitId} currentFormAuthorityCompletionCertificates={data} />
       </div>
     </DashboardContent>
   );

@@ -1,3 +1,5 @@
+import { getFormInformation } from 'src/lib/api';
+import { NotFoundView } from 'src/sections/error';
 import { FormHGREditView } from 'src/sections/forms/formHGR/view/formHGR-edit-view';
 
 export const metadata = {
@@ -8,7 +10,12 @@ type Props = {
   params: { id: string };
 };
 
-export default function FormHGREditPage({ params }: Props) {
+export default async function FormHGREditPage({ params }: Props) {
   const { id } = params;
-  return <FormHGREditView unitId={id} />;
+
+  const data = await getFormInformation(id, 31);
+
+  if (!data) return <NotFoundView hideLayout />
+
+  return <FormHGREditView unitId={id} data={data} />;
 }

@@ -1,0 +1,23 @@
+[
+  {
+    "ticketId": "TICKET#1684234567890-a1b2c3d4",
+    "subject": "Issue with Unit Number Format",
+    "description": "The unit number format is not being validated correctly",
+    "status": "In Progress",
+    "category": "RDD Process",
+    "subCategory": "RDD Process - Unit Number",
+    "unitId": "UNIT#1684234567890-x1y2z3",
+    "submitterId": "USER#1684234567890-u1v2w3",
+    "submitterName": "John Doe",
+    "assignedToId": "USER#1684234567890-a1b2c3",
+    "assignedToName": "Jane Smith",
+    "resolution": null,
+    "createdAt": "2024-05-16T08:30:00.000Z",
+    "updatedAt": "2024-05-16T09:15:00.000Z",
+    "createdBy": "USER#1684234567890-u1v2w3",
+    "updatedBy": "USER#1684234567890-a1b2c3",
+    "isDeleted": false,
+    "dateSubmitted": "2024-05-16T08:30:00.000Z",
+    "dateClosed": null
+  }
+]

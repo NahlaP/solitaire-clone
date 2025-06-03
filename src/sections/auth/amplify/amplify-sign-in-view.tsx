@@ -1,7 +1,7 @@
 'use client';
 
 import { z as zod } from 'zod';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -24,6 +24,7 @@ import { Form, Field } from 'src/components/hook-form';
 
 import { useAuthContext } from 'src/auth/hooks';
 import { signInWithPassword } from 'src/auth/context/amplify';
+import { signOut } from 'aws-amplify/auth';
 
 // ----------------------------------------------------------------------
 
@@ -52,7 +53,7 @@ export function AmplifySignInView() {
   const { checkUserSession } = useAuthContext();
 
   const defaultValues = {
-    email: 'mcmagsalay@gmail.com',
+    email: 'lead@pd-design.me',
     password: 'Password123!',
   };
 
@@ -65,6 +66,10 @@ export function AmplifySignInView() {
     handleSubmit,
     formState: { isSubmitting },
   } = methods;
+
+  // useEffect(() => {
+  //   signOut().then(() => {})
+  // }, []);
 
   const onSubmit = handleSubmit(async (data) => {
     try {

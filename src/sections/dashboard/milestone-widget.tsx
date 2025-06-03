@@ -18,13 +18,17 @@ const milestoneHeaders = [
   {id: 'date', label: 'Date & Action Needed by Tenant'},
 ]
 
-export default function MilestoneWidget(){
+export default function MilestoneWidget({
+  dates
+}: {
+  dates?:any
+}){
 
   const tabs = useTabs('design');
 
   return (
     <Card>
-      <CardHeader title="Milestone Dates As Per The Lease" />
+      <CardHeader title="Milestone Dates As Per The Lease" sx={{pb: 2, backgroundColor: "rgba(0,0,0,0.05)"}}/>
       <Tabs
         value={tabs.value}
         onChange={tabs.onChange}

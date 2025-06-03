@@ -21,7 +21,7 @@ import FormHelperText from '@mui/material/FormHelperText';
 
 // ----------------------------------------------------------------------
 
-type RHFSelectProps = TextFieldProps & {
+export type RHFSelectProps = TextFieldProps & {
   name: string;
   native?: boolean;
   children: React.ReactNode;

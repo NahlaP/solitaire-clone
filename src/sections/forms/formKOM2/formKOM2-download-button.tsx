@@ -1,13 +1,38 @@
 import React, { useState } from 'react';
 import { Button, Modal, Box, Typography, Stack } from '@mui/material';
 
-const FormKOM2DownloadButton = () => {
+const FormKOM2DownloadButton:React.FC<{
+  file:string;
+  onDownload: () => void;
+}> = ({
+  file,
+  onDownload,
+}) => {
   const [open, setOpen] = useState(false);
 
   const handleOpen = () => setOpen(true);
   const handleClose = () => setOpen(false);
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
+
+    // download the file
+    const response = await fetch(file);
+    if (!response.ok) {
+      console.error('Failed to download file');
+      return;
+    }
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = file.split('/').pop() || 'downloaded-file';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+
+    onDownload();
+
     // Logic to download the file
     console.log('File downloaded');
     handleClose();

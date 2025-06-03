@@ -15,7 +15,12 @@ const ROOTS = {
   AUTH_DEMO: '/auth-demo',
   DASHBOARD: '/dashboard',
   FORMS: '/forms',
-  TICKET: '/ticket'
+  TICKETS: '/tickets',
+  NOTES: '/notes',
+  UNITS: '/unit',
+  FILES: '/smt-file-management',
+  TENANTS: '/tenant',
+  SETUP: '/setup'
 };
 
 // ----------------------------------------------------------------------
@@ -99,6 +104,7 @@ export const paths = {
     form01: {
       new: (id: string) => `${ROOTS.FORMS}/form01/${id}/create`,
       edit: (id: string) => `${ROOTS.FORMS}/form01/${id}/edit`,
+      root: `${ROOTS.TICKETS}`,
     },
     form02: {
       new: (id: string) => `${ROOTS.FORMS}/form02/${id}/create`,
@@ -233,12 +239,12 @@ export const paths = {
       edit: (id: string) => `${ROOTS.FORMS}/formAuthorityCompletionCertificates/${id}/edit`,
     },
     formCivilDefense: {
-      new: (id:string) => `${ROOTS.FORMS}/formCivilDefense/${id}/create`,
-      edit: (id:string) => `${ROOTS.FORMS}/formCivilDefense/${id}/edit`,
+      new: (id: string) => `${ROOTS.FORMS}/formCivilDefense/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/formCivilDefense/${id}/edit`,
     },
     formKOMInvite: {
-      new: (id:string) => `${ROOTS.FORMS}/formKOMInvite/${id}/create`,
-      edit: (id:string) => `${ROOTS.FORMS}/formKOMInvite/${id}/edit`,
+      new: (id: string) => `${ROOTS.FORMS}/formKOMInvite/${id}/create`,
+      edit: (id: string) => `${ROOTS.FORMS}/formKOMInvite/${id}/edit`,
     }
   },
   // DASHBOARD
@@ -264,10 +270,36 @@ export const paths = {
       root: `${ROOTS.DASHBOARD}/forms`,
     },
     tickets: {
-      root: `${ROOTS.TICKET}/ticket`,
+      root: `${ROOTS.TICKETS}`,
     },
+    ticketsSMT: {
+      root: `${ROOTS.TICKETS}/ticketSMT`,
+    },
+    notes: {
+      root: `${ROOTS.NOTES}/notes`
+    },
+    units: {
+      root: `${ROOTS.UNITS}`,
+      new: `${ROOTS.UNITS}`,
+    },
+    tenants: {
+      root: `${ROOTS.TENANTS}/tenant`,
+    },
+    company: {
+      root: `/company`
+    },
+    category: {
+      root: "/category",
+    },
+    files: {
+      root: `${ROOTS.FILES}/files`,
+    },
+    clientSetup: {
+      root: `${ROOTS.SETUP}/client`,
+    },
+
     user: {
-      root: `${ROOTS.DASHBOARD}/user`,
+      root: `/user`,
       new: `${ROOTS.DASHBOARD}/user/new`,
       list: `${ROOTS.DASHBOARD}/user/list`,
       cards: `${ROOTS.DASHBOARD}/user/cards`,

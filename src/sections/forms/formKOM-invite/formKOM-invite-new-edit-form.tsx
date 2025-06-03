@@ -21,6 +21,7 @@ import {
   GridToolbarColumnsButton,
 } from '@mui/x-data-grid';
 import InputAdornment from '@mui/material/InputAdornment';
+import { FORMFLOW } from 'src/types/forms/form-names';
 
 // routes
 import { paths } from 'src/routes/paths';
@@ -40,84 +41,12 @@ import NewMaterialDialog from './formKOM-invite-new-item-dialog';
 import EmailInput from './email-input';
 import { FormKOMInviteSchema, IFormKOMInvite } from 'src/types/forms/formKOM-invite';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { editData, getFormInformation, saveData, setBaseData } from 'src/lib/api';
+import { useCategoryStore } from 'src/store/useCategories';
+import awsAxios from 'src/utils/aws-axios';
+import { POSTPTLFAPI } from 'src/types/ptlf';
+import { useAuthContext } from 'src/auth/hooks';
 
-const INVITE_MOCK:IInviteModel[] = [
-  {
-    id: 1,
-    email: "tester@tester.com",
-    title: 'KOM Design',
-    meetingDetails: "",
-    date: new Date(),
-    status: 'Pending',
-  },
-  {
-    id: 2,
-    email: "john_doe@tester.com",
-    title: 'Material Fault',
-    meetingDetails: "",
-    date: new Date(),
-    status: 'Confirmed',
-  }
-];
-
-const columns: GridColDef[] = [
-  // {
-  //   field: 'photoReference',
-  //   headerName: 'Photo Reference',
-  //   flex: 1,
-  //   minWidth: 160,
-  //   filterable: false,
-  //   // renderCell: (params) => <RenderCellPhotoRef params={params} />,
-  // },
-  {
-    field: 'email',
-    headerName: 'Email',
-    flex: 1,
-    minWidth: 260,
-    filterable: false,
-    hideable: false,
-  },
-  {
-    field: 'title',
-    headerName: 'Title',
-    flex: 1,
-    minWidth: 260,
-    filterable: false,
-    hideable: false,
-  },
-  {
-    field: 'date',
-    headerName: 'Date',
-    flex: 1,
-    minWidth: 160,
-    filterable: true,
-    // renderCell: (params) => <RenderCellPhotoRef params={params} />,
-  },
-  {
-    field: 'status',
-    headerName: 'Status',
-    filterable: true,
-    // renderCell: (params) => <RenderCellStatus params={params} />,
-  },
-  {
-    field: 'actions',
-    type: 'actions',
-    disableColumnMenu: true,
-    sortable: false,
-    filterable: false,
-    align: 'right',
-    headerAlign: 'right',
-    getActions: () => [
-      <GridActionsCellItem label="View" showInMenu icon={<Iconify icon="solar:eye-bold" />} />,
-      <GridActionsCellItem label="Edit" showInMenu icon={<Iconify icon="solar:pen-bold" />} />,
-      <GridActionsCellItem
-        label="Delete"
-        showInMenu
-        icon={<Iconify icon="solar:trash-bin-trash-bold" />}
-      />,
-    ],
-  },
-];
 
 type Props = {
   currentFormMaterialSample?: IFormKOMInvite;
@@ -128,25 +57,33 @@ export default function FormKOMInviteNewEditForm({
   currentFormMaterialSample,
   unitNo,
 }: Props) {
-  const confirmDeleteRows = useBoolean();
-  const addEditMaterialList = useBoolean();
-  const [selectedRowIds, setSelectedRowIds] = useState<GridRowSelectionModel>([]);
-  const [inviteList, setInviteList] = useState<IInviteModel[]>(INVITE_MOCK);
+
+  const persmission = FORMFLOW["3"];
+  
+
+  const { user } = useAuthContext();
+  const { categories } = useCategoryStore();
   const [emails,setEmails] = useState<string[]>([]);
   const [cc, setCC] = useState<string[]>([]);
   const [bcc, setBCC] = useState<string[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  const isEditor = persmission.reviser.some((role) => user?.role.includes(role));
 
   const methods = useForm({
     resolver: zodResolver(FormKOMInviteSchema),
     defaultValues: currentFormMaterialSample,
   });
 
+  const isSubmitted = currentFormMaterialSample?.statusId === 1;
+  const isApproved = currentFormMaterialSample?.statusId === 2;
+
   useEffect(() => {
-    if (currentFormMaterialSample?.fields.to) {
-      setEmails(currentFormMaterialSample.fields.to);
+    if (currentFormMaterialSample?.formFields.to) {
+      setEmails(currentFormMaterialSample.formFields.to);
     }
-    if (currentFormMaterialSample?.fields.cc) {
-      setCC(currentFormMaterialSample.fields.cc);
+    if (currentFormMaterialSample?.formFields.cc) {
+      setCC(currentFormMaterialSample.formFields.cc);
     }
   }, [currentFormMaterialSample]);
 
@@ -159,19 +96,188 @@ export default function FormKOMInviteNewEditForm({
     formState: { isSubmitting },
   } = methods;
 
+  const values = watch();
+
+  useEffect(() => {
+      setValue("formFields.to", emails.length > 0 ? emails : []);
+  }, [emails]);
+
+  useEffect(() => {
+      setValue("formFields.cc", cc.length > 0 ? cc : []);
+  }, [cc]);
+  
+  useEffect(() => {
+      setValue("formFields.bcc", bcc.length > 0 ? bcc : []);
+  }, [bcc]);
+
+  // if edit then fetch the ptlf to insert base data
+  useEffect(() => {
+    if (categories.length > 0) {
+      const fetchData = async () => {
+        if (!currentFormMaterialSample) {
+          const data = await setBaseData(unitNo || "", 3);
+
+          const findCategory = categories.find((category) => category.id === data.categoryId);
+          const findSubCategory = categories.find((category) => category.id === data.subcategoryId);
+
+          reset({
+            ...data,
+            categoryName: findCategory?.name || "",
+            subcategoryName: findSubCategory?.name || "",
+          });
+        }
+      };
+  
+      fetchData();
+    }
+  }, [categories]);
+
   const router = useRouter();
 
-  const onSubmit = handleSubmit(async (data) => {
+  const savedDraft = async () => {
+    setLoading(true);
+    const data = values;
+
     try {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      reset();
-      toast.success(currentFormMaterialSample ? 'Update success!' : 'Create success!');
-      router.push(paths.dashboard.product.root);
-      console.info('DATA', data);
+
+      let response = {
+        success: false,
+        message: "",
+      }
+
+      if (!currentFormMaterialSample) {
+
+        const responseData = await saveData({
+          ...data,
+          statusId: 0,
+          createdByName: `${user?.firstName} ${user?.lastName}`,
+        })
+
+        response = responseData;
+
+      } else {
+
+        const responseData = await editData(
+          unitNo || "",
+          3,
+          {
+            ...data,
+            statusId: 0,
+            updatedByName: `${user?.firstName} ${user?.lastName}`,
+          },
+          user?.PK || ""
+        );
+
+        response = responseData;
+
+      }
+
+      if (response.success) {
+        toast.success("Saved as draft");
+        router.replace(`${POSTPTLFAPI}/formKOMInvite/${unitNo}/edit`);
+      } else {
+        toast.error(response.message);
+      }
+
     } catch (error) {
       console.error(error);
     }
+    setLoading(false);
+  }
+
+  const onSubmit = handleSubmit(async (data) => {
+     try {
+
+      let response = {
+        success: false,
+        message: "",
+      }
+
+      if (!currentFormMaterialSample) {
+        // console.log(user?.email)
+        // console.log({
+        //   ...data,
+        //   formFields: {
+        //     ...data.formFields,
+        //     from: user?.email,
+        //   },
+        //   statusId: 2,
+        //   createdByName: `${user?.firstName} ${user?.lastName}`,
+        // });
+        const responseData = await saveData({
+          ...data,
+          formFields: {
+            ...data.formFields,
+            from: user?.email,
+          },
+          statusId: 1,
+          createdByName: `${user?.firstName} ${user?.lastName}`,
+          
+        })
+
+        response = responseData;
+
+      } else {
+
+        const responseData = await editData(
+          unitNo || "",
+          3,
+          {
+            ...data,
+            formFields: {
+              ...data.formFields,
+              from: user?.email,
+            },
+            statusId: 1,
+            updatedByName: `${user?.firstName} ${user?.lastName}`
+          },
+          user?.PK || ""
+        );
+
+        response = responseData;
+
+      }
+
+      if (response.success) {
+        toast.success("Form Submitted");
+        if (!currentFormMaterialSample) {
+        router.replace(`${POSTPTLFAPI}/formKOMInvite/${unitNo}/edit`);
+        } else {
+          router.refresh();
+        }
+      } else {
+        toast.error(response.message);
+      }
+
+    } catch (error) {
+      console.error(error);
+    }
+  }, (err) => {
+    toast.error("Please fill in all required fields");
+    console.log("error", err);
   });
+
+  const cancelSubmission = async () => {
+    setLoading(true);
+    const response = await editData(
+      unitNo || "",
+      3,
+      {
+        ...currentFormMaterialSample,
+        statusId: 0,
+      },
+      user?.PK || ""
+    );
+
+    if (response.success) {
+      toast.success("Submission cancelled");
+      router.refresh();
+    } else {
+      toast.error(response.message);
+    }
+
+    setLoading(false);
+  } 
 
   const renderUnitDetails = (
     <Box
@@ -215,57 +321,104 @@ export default function FormKOMInviteNewEditForm({
       <CardHeader title="RECIPIENT DETAILS" sx={{ mb: 3 }} />
       <Divider />
       <Stack spacing={3} sx={{ p: 3 }}>
-        <EmailInput label='to:' value={emails} onChange={setEmails} />
-        <EmailInput label='cc:' value={cc} onChange={setCC} />
-        <EmailInput label='bcc:' value={emails} onChange={setEmails} />
+        <EmailInput label="to:" value={emails} onChange={setEmails} disabled={!isEditor || isApproved || isSubmitted} />
+        <EmailInput label="cc:" value={cc} onChange={setCC} disabled={!isEditor || isApproved || isSubmitted} />
+        <EmailInput label="bcc:" value={bcc} onChange={setBCC} disabled={!isEditor || isApproved || isSubmitted} />
       </Stack>
     </Card>
-  )
+  );
 
   const renderMeetingDetails = (
     <Card>
-      <CardHeader title="RECIPIENT DETAILS" sx={{ mb: 3 }} />
+      <CardHeader title="MEETING DETAILS" sx={{ mb: 3 }} />
       <Divider />
       <Stack spacing={3} sx={{ p: 3 }}>
         <Stack direction="row" spacing={3}>
-          {/* <Field.DatePicker
-            name='Date'
-          /> */}
-          <Field.Text 
-            name='fields.meetingLink'
-            label='Meeting Link'
+          <Field.Text
+            name="formFields.meetingLink"
+            label="Meeting Link"
+            disabled={!isEditor || isApproved || isSubmitted}
           />
           <Field.MobileDateTimePicker
-            name='fields.meetingTime'
-            label='Time'
+            name="formFields.meetingTime"
+            label="Time"
+            disabled={!isEditor || isApproved || isSubmitted}
           />
         </Stack>
-        <Field.Text name="fields.message" label="Message" multiline rows={4} />
+        <Field.Text
+          name="formFields.message"
+          label="Message"
+          multiline
+          rows={4}
+          disabled={!isEditor || isApproved || isSubmitted}
+        />
       </Stack>
     </Card>
-  )
+  );
 
   const renderComment = (
     <Card>
-      <CardHeader title="RECIPIENT DETAILS" sx={{ mb: 3 }} />
+      <CardHeader title="COMMENTS" sx={{ mb: 3 }} />
       <Divider />
       <Stack spacing={3} sx={{ p: 3 }}>
-        <Field.Text name="fields.remarks" label="Comment" multiline rows={4} />
+        <Field.Text
+          name="formFields.comment"
+          label="Comment"
+          multiline
+          rows={4}
+          disabled={!isEditor || isApproved || isSubmitted}
+        />
       </Stack>
     </Card>
-  )
+  );
+
+  const renderActions = (
+    <Box sx={{ width: "100%" }}>
+      <Stack spacing={3} direction="row" justifyContent="flex-end" flexWrap="wrap">
+        {/* {isSubmitted && (
+          <LoadingButton
+            type="button"
+            variant="contained"
+            size="large"
+            loading={loading}
+            onClick={cancelSubmission}
+          >
+            Cancel Submission
+          </LoadingButton>
+        )} */}
+        {/* {!isApproved && isEditor && !isSubmitted && (
+          <LoadingButton
+            color="inherit"
+            size="large"
+            variant="outlined"
+            type="button"
+            loading={isSubmitting}
+            onClick={savedDraft}
+          >
+            Save as draft
+          </LoadingButton>
+        )} */}
+        {!isApproved && isEditor && !isSubmitted && (
+          <LoadingButton
+            type="submit"
+            variant="contained"
+            size="large"
+            loading={isSubmitting}
+          >
+            {!currentFormMaterialSample ? "Submit" : "Save changes"}
+          </LoadingButton>
+        )}
+      </Stack>
+    </Box>
+  );
 
   return (
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack direction="column" spacing={4}>
-        {/* <Card>
-          <CardHeader title="INVITE COMMENT" />
-          {renderUnitDetails}
-        </Card>
-        <Divider sx={{ borderStyle: 'dashed' }} /> */}
         {renderEmailHeader}
         {renderMeetingDetails}
         {renderComment}
+        {renderActions}
       </Stack>
     </Form>
   );

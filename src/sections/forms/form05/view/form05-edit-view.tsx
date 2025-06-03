@@ -16,6 +16,8 @@ import VersionList, { IVersionList } from 'src/components/version-list/version-l
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import useIsMobile from 'src/hooks/use-mobile';
+import { IForm05 } from 'src/types/forms/form05-combined';
+import { Alert, Card } from '@mui/material';
 
 const versions:IVersionList[] = [
   { version: 'RR1', submitted: '01/15/2022', reviewed:"01/16/2021", status: 'REJECTED', link: "/forms/form05/GF09/edit?version=1" },
@@ -24,9 +26,10 @@ const versions:IVersionList[] = [
 
 type Props = {
   unitId: string;
+  data: IForm05;
 }
 
-export function Form05EditView ({unitId}: Props){
+export function Form05EditView ({unitId, data}: Props){
 
   const isMobile = useIsMobile();
 
@@ -39,7 +42,7 @@ export function Form05EditView ({unitId}: Props){
 
   return (
     <DashboardContent>
-      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
+      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255)', backdropFilter: 'blur(2px)' }}>
 
         <CustomBreadcrumbs  
           heading={
@@ -52,16 +55,16 @@ export function Form05EditView ({unitId}: Props){
             { name: 'New Form 05' },
           ]}
           sx={{ mb: { xs: 3, md: 5 } }}
-          action={<Chip type={currentForm05.recordStatus === "APPROVED" ? "success":"error"} message={currentForm05.recordStatus} />}
+          action={data.statusId === 2 && <Chip type={currentForm05.recordStatus === "APPROVED" ? "success":"error"} message={currentForm05.recordStatus || "GABG"} />}
         />
-        <VersionList
+        {/* <VersionList
           isOpen={versionSheet}
           setIsOpen={setVersionSheet}
           data={versions}
-        />
+        /> */}
       </div>
       <div style={{ marginTop: '16px' }}>
-        <Form05NewEditForm unitNo={unitId} currentForm05={currentForm05}/>
+        <Form05NewEditForm unitNo={unitId} currentForm05={data}/>
       </div>
     </DashboardContent>
   );

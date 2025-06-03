@@ -1,3 +1,5 @@
+import { getFormInformation } from "src/lib/api";
+import { NotFoundView } from "src/sections/error";
 import { Form07EditView } from "src/sections/forms/form07/view";
 
 export const metadata = {
@@ -8,6 +10,11 @@ export const metadata = {
     params: {id: string};
   };
   
-  export default function Page( { params:{id} }: Props ){
-    return <Form07EditView unitId={id} />;
+  export default async function Page( { params:{id} }: Props ){
+
+    const data = await getFormInformation(id, 8);
+
+    if (!data) return <NotFoundView hideLayout />
+
+    return <Form07EditView unitId={id} data={data} />;
   }

@@ -81,9 +81,10 @@ export function HeaderSection({
       [theme.breakpoints.up(layoutQuery)]: {
         height: 'var(--layout-header-desktop-height)',
       },
+      backgroundColor: "#fff"
     },
     offset: {
-      ...bgBlur({ color: varAlpha(theme.vars.palette.background.defaultChannel, 0.8) }),
+      // ...bgBlur({ color: varAlpha(theme.vars.palette.background.defaultChannel, 0.8) }),
     },
   };
 

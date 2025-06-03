@@ -1,6 +1,6 @@
 import type { GridColDef, GridRowSelectionModel } from '@mui/x-data-grid';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import Box from '@mui/material/Box';
@@ -33,27 +33,19 @@ import { Form, Field } from 'src/components/hook-form';
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
 
-import { photoReferenceModel, type IForm16 } from 'src/types/forms/form16';
+import { Form16ItemType, Form16Schema, Form16SchemaType, photoReferenceModel, type IForm16 } from 'src/types/forms/form16';
 
 import { RDD_VALUE, TAR_VALUE } from '@units/GF-09/default';
 import NewItemDialog from './form16-new-item-dialog';
 import useIsMobile from 'src/hooks/use-mobile';
-
-const SNAG_LIST_MOCK = [
-  {
-    id: 1,
-    itemDescription: 'test description 01',
-    photoReference: [
-      'https://media.istockphoto.com/id/1764547973/photo/man-earphones-or-laptop-typing-in-cafe-or-restaurant-for-university-college-or-school.jpg?s=1024x1024&w=is&k=20&c=GMp4GcAkqNGq-5OatB0gHeODucf7WTeE2rexdSeVND4=',
-      'https://www.istockphoto.com/photo/young-man-working-in-coffee-shop-gm1359489739-432819878',
-    ],
-    status: 'OPEN',
-  },
-  { id: 2, itemDescription: 'test description 02', photoReference: [], status: 'CLOSED' },
-  { id: 3, itemDescription: 'test description 03', photoReference: [], status: 'OPEN' },
-  { id: 4, itemDescription: 'test description 04', photoReference: [], status: 'CLOSED' },
-  { id: 5, itemDescription: 'test description 05', photoReference: [], status: 'OPEN' },
-];
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useCategoryStore } from 'src/store/useCategories';
+import { useAuthContext } from 'src/auth/hooks';
+import { FORMFLOW } from 'src/types/forms/form-names';
+import { isFieldEditable } from 'src/utils/isFieldEditable';
+import { editData, saveData, setBaseData } from 'src/lib/api';
+import CommentStatusModal from '../confirmation-modal/coment-status-modal';
+import DisplayStatus from '../confirmation-modal/display-status';
 
 const columns: GridColDef[] = [
   {
@@ -65,18 +57,57 @@ const columns: GridColDef[] = [
     hideable: false,
   },
   {
-    field: 'photoReference',
+    field: 'fileReference',
     headerName: 'Photo Reference',
     flex: 1,
     minWidth: 160,
     filterable: false,
-    renderCell: (params) => (
-      <Stack direction="column" justifyItems="center">
-        {(Array.isArray(params.value) && params.value.length > 0) && params.value.map((item:photoReferenceModel) => (
-          <Typography>{item.photoItem}</Typography>
-        ))}
-      </Stack>
-    )
+    renderCell: ({ row }) => {
+      const value = row.fileReference;
+      if (value instanceof File) {
+        // Don't revoke here, just create a new URL each render
+        const url = URL.createObjectURL(value);
+        return (
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ textDecoration: "underline", color: "#1976d2" }}
+            // onClick={() => setTimeout(() => URL.revokeObjectURL(url), 1000)}
+          >
+            {value.name}
+          </a>
+        );
+      }
+      // If it's a string and looks like an image URL
+      if (typeof value === "string" && value.match(/\.(jpeg|jpg|png|gif|webp)$/i)) {
+        return (
+          <a
+            href={value}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ textDecoration: "underline", color: "#1976d2" }}
+          >
+            {value}
+          </a>
+        );
+      }
+      // Otherwise, show file name or string as plain text
+      
+      if (typeof value === "string") {
+        return (
+          <a
+            href={value}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ textDecoration: "underline", color: "#1976d2" }}
+          >
+            {value}
+          </a>
+        );
+      }
+      return null;
+    },
     // renderCell: (params) => <RenderCellPhotoRef params={params} />,
   },
   {
@@ -85,28 +116,28 @@ const columns: GridColDef[] = [
     filterable: true,
     // renderCell: (params) => <RenderCellStatus params={params} />,
   },
-  {
-    field: 'actions',
-    type: 'actions',
-    disableColumnMenu: true,
-    sortable: false,
-    filterable: false,
-    align: 'right',
-    headerAlign: 'right',
-    getActions: () => [
-      <GridActionsCellItem label="View" showInMenu icon={<Iconify icon="solar:eye-bold" />} />,
-      <GridActionsCellItem label="Edit" showInMenu icon={<Iconify icon="solar:pen-bold" />} />,
-      <GridActionsCellItem
-        label="Delete"
-        showInMenu
-        icon={<Iconify icon="solar:trash-bin-trash-bold" />}
-      />,
-    ],
-  },
+  // {
+  //   field: 'actions',
+  //   type: 'actions',
+  //   disableColumnMenu: true,
+  //   sortable: false,
+  //   filterable: false,
+  //   align: 'right',
+  //   headerAlign: 'right',
+  //   getActions: () => [
+  //     <GridActionsCellItem label="View" showInMenu icon={<Iconify icon="solar:eye-bold" />} />,
+  //     <GridActionsCellItem label="Edit" showInMenu icon={<Iconify icon="solar:pen-bold" />} />,
+  //     <GridActionsCellItem
+  //       label="Delete"
+  //       showInMenu
+  //       icon={<Iconify icon="solar:trash-bin-trash-bold" />}
+  //     />,
+  //   ],
+  // },
 ];
 
 type Props = {
-  currentForm16?: IForm16;
+  currentForm16?: Form16SchemaType;
   unitNo?: string;
 };
 
@@ -116,12 +147,25 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
   const addEditSnagList = useBoolean();
   const [selectedRowIds, setSelectedRowIds] = useState<GridRowSelectionModel>([]);
 
-  const methods = useForm({
-    // resolver: zodResolver(Form14Schema),
-    // defaultValues
+  const { categories } = useCategoryStore();
+  const [loading, setLoading] = useState(false);
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [toDelete, setToDelete] = useState<string[]>([]);
+  const { user } = useAuthContext();
+  const isSubmitted = currentForm16?.statusId === 1;
+  const isApproved = currentForm16?.statusId === 2;
+  const permissions = FORMFLOW["26"];
+  const isEditor = permissions?.submitter.some((permission) => permission === user?.role);
+  const isApprover = permissions?.reviewer?.some((permission) => permission === user?.role);
+  const isEditable = isFieldEditable({
+    isEditor,
+    statusId: currentForm16?.statusId,
   });
 
-  const isApproved = currentForm16?.recordStatus === "APPROVED";
+  const methods = useForm({
+    resolver: zodResolver(Form16Schema),
+    defaultValues: currentForm16
+  });
 
   const {
     reset,
@@ -132,21 +176,275 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
     formState: { isSubmitting },
   } = methods;
 
+  const values = watch();
 
+  // if edit then fetch the ptlf to insert base data
+  useEffect(() => {
+    if (categories.length > 0) {
+      const fetchData = async () => {
+        if (!currentForm16) {
+          const data = await setBaseData(unitNo || "", 26);
+
+          const findCategory = categories.find((category) => category.id === data.categoryId);
+          const findSubCategory = categories.find((category) => category.id === data.subcategoryId);
+
+          reset({
+            ...data,
+            categoryName: findCategory?.name || "",
+            subcategoryName: findSubCategory?.name || "",
+          });
+        }
+      };
+  
+      fetchData();
+    }
+  }, [categories]);
 
   const router = useRouter();
 
-  const onSubmit = handleSubmit(async (data) => {
+  const saveAsDraft = async() => {
+
+    const data = values;
+
     try {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      reset();
-      toast.success(currentForm16 ? 'Update success!' : 'Create success!');
-      router.push(paths.dashboard.product.root);
-      console.info('DATA', data);
+
+      let response = {
+        success: false,
+        message: ""
+      }
+
+      const uploadList = data.formFields.archFinalSnagList?.filter((item) => typeof item.fileReference !== "string");
+
+      if (!currentForm16) {
+        const serverResponse = await saveData({
+          ...data,
+          formFields: {
+            archFinalSnagList: data.formFields.archFinalSnagList?.filter(item => item.fileReference).map((item) => {
+
+              if (typeof item.fileReference !== "string") return {
+                ...item,
+                fileReference: item.id || ""
+              }
+
+              return item
+              
+            })
+          },
+          statusId: 0,
+          createdByName: `${user?.firstName} ${user?.lastName}`,
+        }, uploadList?.map((item) => ({
+          field: item.id || "",
+          file: item.fileReference as File,
+        })));
+
+        response = serverResponse;
+      }
+
+      if (currentForm16) {
+
+        const serverResponse = await editData(
+          unitNo || "",
+          26,
+          {
+            ...data,
+            formFields: {
+              archFinalSnagList: data.formFields.archFinalSnagList?.filter(item => item.fileReference).map((item) => {
+
+                if (typeof item.fileReference !== "string") return {
+                  ...item,
+                  fileReference: item.id || ""
+                }
+
+                return item
+                
+              })
+            },
+            // subcategoryId : "CATEGORY#1747567555729-6c06rta6",
+            // categoryId: "CATEGORY#1747567405409-86la3901",
+            statusId: 0,
+            createdByName: `${user?.firstName} ${user?.lastName}`,
+          },
+          user?.PK || "",
+          uploadList?.map((item) => ({
+            field: item.id || "",
+            file: item.fileReference as File,
+          })),
+          toDelete
+        );
+
+        response = serverResponse;
+
+      }
+
+      if (response.success) {
+        toast.success("Draft saved successfully");
+        setToDelete([]);
+
+        if (!currentForm16) {
+          router.replace(permissions.link(
+            unitNo || "",
+            true
+          ))
+        }
+
+        if (currentForm16) {
+          router.refresh();
+        }
+      } else {
+        toast.error(response.message);
+      }
+      
     } catch (error) {
       console.error(error);
+      toast.error("Error while saving the draft");
     }
+  }
+
+  const onSubmit = handleSubmit(async (data) => {
+
+    try {
+
+      let response = {
+        success: false,
+        message: ""
+      }
+
+      const uploadList = data.formFields.archFinalSnagList?.filter((item) => typeof item.fileReference !== "string");
+      if (!currentForm16) {
+
+        // create upload list
+
+        const serverResponse = await saveData({
+          ...data,
+          formFields: {
+            archFinalSnagList: data.formFields.archFinalSnagList?.map((item) => {
+
+              if (typeof item.fileReference !== "string") return {
+                ...item,
+                fileReference: item.id || ""
+              }
+
+              return item
+              
+            })
+          },
+          statusId: 1,
+          updatedByName: `${user?.firstName} ${user?.lastName}`,
+        }, uploadList?.map((item) => ({
+          field: item.id || "",
+          file: item.fileReference as File,
+        })),
+        toDelete
+      );
+
+        response = serverResponse;
+      }
+
+      if (currentForm16) {
+
+        const serverResponse = await editData(
+          unitNo || "",
+          26,
+          {
+            ...data,
+            formFields: {
+              archFinalSnagList: data.formFields.archFinalSnagList?.map((item) => {
+
+                if (typeof item.fileReference !== "string") return {
+                  ...item,
+                  fileReference: item.id || ""
+                }
+
+                return item
+                
+              })
+            },
+            statusId: 1,
+            updatedByName: `${user?.firstName} ${user?.lastName}`,
+          },
+          user?.PK || "",
+          uploadList?.map((item) => ({
+            field: item.id || "",
+            file: item.fileReference as File,
+          })),
+          toDelete
+        );
+
+        response = serverResponse;
+
+      }
+
+      if (response.success) {
+        toast.success("Form submitted successfully");
+        setToDelete([]);
+
+        if (!currentForm16) {
+          router.replace(permissions.link(
+            unitNo || "",
+            true
+          ))
+        }
+
+        if (currentForm16) {
+          router.refresh();
+        }
+      } else {
+        toast.error(response.message);
+      }
+      // toast.success(currentForm02 ? 'Edit Success!' : 'Create Success!');
+    } catch (error) {
+      console.log(error);
+      toast.error("Error while submitting the form");
+    }
+  }, (err) => {
+    console.log(err);
+    toast.error("Missing required formFields");
   });
+
+  const cancelSubmission = async () => {
+    setLoading(true);
+    const response = await editData(
+      unitNo || "",
+      26,
+      {
+        ...currentForm16,
+        statusId: 0,
+      },
+      user?.PK || ""
+    );
+
+    if (response.success) {
+      toast.success("Submission cancelled");
+      router.refresh();
+    } else {
+      toast.error(response.message);
+    }
+
+    setLoading(false);
+  } 
+
+  const handleDeleteRows = () => {
+
+    if (currentForm16) {
+      selectedRowIds.forEach((id) => {
+
+        let deleteKeys:string[] = [];
+
+        const findKey = currentForm16.uploads?.find((upload) => upload.field === id);
+
+        if (findKey) {
+          deleteKeys.push(findKey.field);
+        }
+        setToDelete(deleteKeys);
+        
+      })
+    }
+
+    const newMaterialList = values.formFields?.archFinalSnagList?.filter((item) => !selectedRowIds.includes(item.id || ""));
+    setValue('formFields.archFinalSnagList', newMaterialList);
+
+    confirmDeleteRows.onFalse();
+  };
 
   const renderUnitDetails = (
     <Box
@@ -160,19 +458,19 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Unit No.:
           </Box>
-          {currentForm16?.unitId}
+          {values?.unitNumber}
         </Stack>
         <Stack direction="row">
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Unit Name:
           </Box>
-          {currentForm16?.tenantDetails.shop}
+          {values?.shopName}
         </Stack>
         <Stack direction="row">
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Location:
           </Box>
-          {currentForm16?.unitDetails.floor}
+          {values?.floor}
         </Stack>
       </Stack>
       <Stack sx={{ typography: 'body2' }}>
@@ -180,16 +478,43 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Date:
           </Box>
-          {currentForm16?.metaData.dateCreated}
+          {new Date().toLocaleDateString()}
         </Stack>
       </Stack>
     </Box>
   );
 
+  const renderRows = useMemo<Form16ItemType[]>(() => {
+    return values.formFields?.archFinalSnagList?.map((item, index) => {
+
+      if (typeof item.fileReference === "string") {
+        const uploadRefrence = currentForm16?.uploads?.find((upload) => upload.field === item.fileReference);
+
+        return {
+          id: item.id || index.toString(),
+          itemDescription: item.itemDescription,
+          fileReference: uploadRefrence?.downloadUrl || "",
+          status: item.status || "OPEN",
+        }
+
+      }
+
+  
+      return {
+        id: item.id || index.toString(),
+        itemDescription: item.itemDescription,
+        fileReference: item.fileReference || "",
+        status: item.status
+      }
+
+    }) || [];
+    
+  }, [values.formFields?.archFinalSnagList, values?.uploads]);
+
   const renderDataGrid = (
     <DataGrid
       columns={columns}
-      rows={currentForm16?.fields.archFinalSnagList || SNAG_LIST_MOCK}
+      rows={renderRows}
       checkboxSelection
       disableRowSelectionOnClick
       pageSizeOptions={[5, 10, 25]}
@@ -213,6 +538,7 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
                     size="small"
                     startIcon={<Iconify icon="mingcute:add-line" />}
                     onClick={addEditSnagList.onTrue}
+                    disabled={!isEditable}
                   >
                     Add
                   </Button>
@@ -223,6 +549,7 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
                       startIcon={<Iconify icon="solar:trash-bin-trash-bold" />}
                       color="error"
                       onClick={confirmDeleteRows.onTrue}
+                      disabled={!isEditable}
                     >
                       Delete ({selectedRowIds.length})
                     </Button>
@@ -334,11 +661,56 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
   );
 
   const renderActions = (
-    <Box sx={{ width: '100%' }}>
-      <Stack spacing={3} direction="column" alignItems="flex-end" flexWrap="wrap">
-        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting} disabled={isApproved}>
+    <Box sx={{ width: '100%', mt: 4 }}>
+      <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
+        {isApprover && (currentForm16?.statusId === 1 || currentForm16?.statusId === 5) && (
+          <LoadingButton
+            color="inherit"
+            size="large"
+            variant="contained"
+            type="button"
+            onClick={() => {setReviewModalOpen(true)}}
+          >
+            Approve
+          </LoadingButton>
+        )}
+        {/* TODO - Uncomment after */}
+        {isSubmitted && isEditor && (
+          <LoadingButton
+            color="inherit"
+            size="large"
+            variant="outlined"
+            type="button"
+            loading={loading}
+            onClick={cancelSubmission} 
+          >
+            Cancel Submission
+          </LoadingButton>
+        )}
+        {!isSubmitted && isEditor && !isApproved &&  (
+          <>
+          <LoadingButton
+          color="inherit"
+          size="large"
+          variant="outlined"
+          type="button"
+          loading={isSubmitting}
+          onClick={saveAsDraft}
+          disabled={!isEditable || isSubmitting}
+        >
+          Save as draft
+        </LoadingButton>
+        <LoadingButton
+          type="submit"
+          variant="contained"
+          size="large"
+          loading={isSubmitting}
+          disabled={!isEditable || isSubmitting}
+        >
           {!currentForm16 ? 'Submit' : 'Save changes'}
         </LoadingButton>
+        </>
+      )}
       </Stack>
     </Box>
   );
@@ -347,6 +719,16 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
     <>
       <Form methods={methods} onSubmit={onSubmit}>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+          <DisplayStatus
+            statusId={currentForm16?.statusId || 0}
+            message={currentForm16?.reviewerComments || ""}
+            upload={
+              currentForm16?.reviewerUploads && currentForm16?.reviewerUploads.length > 0 ? {
+                fileName: currentForm16?.reviewerUploads[0].fileName || "",
+                downloadUrl: currentForm16?.reviewerUploads[0].downloadUrl || "",
+              }:undefined
+            }
+          />
           <Card>
             <CardHeader title="Unit Details" subheader={isMobile && "ARCHITECTURAL FINAL SNAG LISTT"} sx={{ mb: 3 }} />
             <Divider />
@@ -354,7 +736,7 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
             <Divider sx={{ borderStyle: 'dashed' }} />
             {renderDataGrid}
           </Card>
-          {renderApproval}
+          {/* {renderApproval} */}
           {renderActions}
         </Box>
       </Form>
@@ -367,12 +749,24 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
             Are you sure you want to delete <strong> {selectedRowIds.length} </strong> items?
           </>
         }
-        action={<Button color="error">Delete</Button>}
+        action={<Button color="error" onClick={handleDeleteRows}>Delete</Button>}
+      />
+      <CommentStatusModal 
+        open={reviewModalOpen}
+        onClose={() => setReviewModalOpen(false)}
+        formNumber={26}
+        unitId={unitNo || ""}
       />
       <NewItemDialog
         open={addEditSnagList.value}
         onClose={addEditSnagList.onFalse}
-        onEditCreate={() => null}
+        onEditCreate={(data) => {
+          const updatedList = [...(values.formFields?.archFinalSnagList || []), {
+            ...data,
+          }]
+
+          setValue('formFields.archFinalSnagList', updatedList);
+        }}
         newId={0}
       />
     </>

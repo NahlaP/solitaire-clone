@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 
 // mui
 import Stack from '@mui/material/Stack';
@@ -14,7 +14,11 @@ import DialogActions from '@mui/material/DialogActions';
 // components
 import { Form, Field } from 'src/components/hook-form';
 
-import { type materialListItem } from 'src/types/forms/formMaterialSample';
+import { materialListItemSchema, MaterialSampleFormSchemaType, type materialListItem } from 'src/types/forms/formMaterialSample';
+import { Input, MenuItem } from '@mui/material';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { toast } from 'sonner';
+import { uuidv4 } from 'src/utils/uuidv4';
 
 type Props = {
   open: boolean;
@@ -31,57 +35,70 @@ export default function NewMaterialDialog({
   newId,
   currentItem,
 }: Props) {
-  const methods = useForm({
-    // resolver: yupResolver(snagItemSchema),
-    // defaultValues,
+  const methods = useForm<materialListItem>({
+    resolver: zodResolver(materialListItemSchema),
+    defaultValues: undefined
   });
 
   const {
     handleSubmit,
     setValue,
+    reset,
     formState: { isSubmitting },
+    
   } = methods;
 
-  const handleDrop = useCallback(
-    (acceptedFiles: File[]) => {
-      const file = acceptedFiles[0];
-
-      const newFile = Object.assign(file, { preview: URL.createObjectURL(file) });
-
-      if (file) {
-        setValue('photoReference', newFile, { shouldValidate: true });
-      }
-    },
-    [setValue]
-  );
-
-  const handleRemoveFile = useCallback(() => {
-    // setValue('photoReference', null)
-  }, []);
+  const onSumbit = handleSubmit((data) => {
+    onEditCreate({
+      ...data,
+      id: uuidv4(),
+      uploadDate: new Date().toISOString(),
+    });
+    reset();
+  }, (err) => {
+    console.log(err);
+    toast.error("Missing field or file.");
+  })
 
   return (
-    <Form methods={methods}>
       <Dialog fullWidth maxWidth="sm" open={open} onClose={onClose}>
+        <Form methods={methods} onSubmit={onSumbit}>
         <DialogTitle> {currentItem ? 'Edit Material Item' : 'Add New Material Item'}</DialogTitle>
         <DialogContent dividers>
-          <Stack spacing={3}>
+          <Stack spacing={3} pt={1}>
             <Field.Text
-              name="materialDescription"
-              label="Material Description"
+              name="materialName"
+              label="Material Name"
               multiline
               rows={1}
             />
-            <Field.Text name="materialDetails" label="Material Details" multiline rows={4} />
+            <Field.Text name="itemDescription" label="Description" multiline rows={4} />
             <Stack spacing={1.5}>
               <Typography variant="subtitle2">Photo Reference</Typography>
-              <Field.Upload
+              <Controller
                 name="photoReference"
-                multiple
-                maxSize={3145728}
-                onDrop={handleDrop}
-                onDelete={handleRemoveFile}
+                control={methods.control}
+                render={({ field }) => (
+                  <Input
+                    type="file"
+                    fullWidth
+                    sx={{ mb: 3 }}
+                    inputProps={{ accept: "*" }}
+                    onChange={e => {
+                      const input = e.target as HTMLInputElement;
+                      const file = input.files?.[0] || null;
+                      field.onChange(file);
+                    }}
+                  />
+                )}
               />
-              <Field.Autocomplete name="status" options={['OPEN', 'CLOSED']} />
+              <Field.Select
+                name="status"
+                label="Status"
+              >
+                <MenuItem value="OPEN">OPEN</MenuItem>
+                <MenuItem value="CLOSED">CLOSED</MenuItem>
+              </Field.Select>
             </Stack>
           </Stack>
         </DialogContent>
@@ -93,7 +110,7 @@ export default function NewMaterialDialog({
             {currentItem ? 'Save' : 'Add'}
           </LoadingButton>
         </DialogActions>
+        </Form>
       </Dialog>
-    </Form>
   );
 }

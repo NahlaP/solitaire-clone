@@ -14,18 +14,29 @@ import { Typography } from '@mui/material';
 
 // components
 import { Form, Field } from 'src/components/hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { IMOM, MOMResolver } from 'src/types/forms/formKOM2';
+import { toast } from 'sonner';
+import { z } from "zod";
+import { uuidv4 } from 'src/utils/uuidv4';
 
 type Props = {
   open: boolean;
   onClose: VoidFunction;
-  onEditCreate: () => void;
+  onEditCreate: (meeting: IMOM) => void;
 };
 
 export default function NewMeeting({ open, onClose, onEditCreate }: Props) {
-  const defaultValues = useMemo(() => ({}), []);
+  const defaultValues = useMemo(() => ({
+    id: uuidv4(),
+    subject: '',
+    meetingDate: new Date().toISOString(),
+    description: '',
+  }), [open, onClose]);
 
   const methods = useForm({
     // resolver: yupResolver(NewTicketSchema),
+    resolver: zodResolver(MOMResolver),
     defaultValues,
   });
 
@@ -39,9 +50,18 @@ export default function NewMeeting({ open, onClose, onEditCreate }: Props) {
 
   const values = watch();
 
+  const submit = handleSubmit((data) => {
+    onEditCreate(data);
+    reset();
+    onClose();
+  }, (err) => {
+    toast.error("Missing fields.");
+    console.log(err);
+  })
+
   return (
     <Dialog fullWidth maxWidth="md" open={open} onClose={onClose}>
-      <Form methods={methods}>
+      <Form methods={methods} onSubmit={submit}>
         <DialogTitle>New Meeting</DialogTitle>
 
         <DialogContent dividers sx={{ pt: 1 }}>
@@ -61,7 +81,7 @@ export default function NewMeeting({ open, onClose, onEditCreate }: Props) {
             <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
               Minutes of Meeting
             </Typography>
-            <Field.Editor name="Notes" sx={{ color: 'text.secondary', textAlign: 'justify' }} />
+            <Field.Editor name="description" sx={{ color: 'text.secondary', textAlign: 'justify' }} />
           </Stack>
         </DialogContent>
         <DialogActions>

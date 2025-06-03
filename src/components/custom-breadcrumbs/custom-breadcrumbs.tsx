@@ -64,7 +64,7 @@ export function CustomBreadcrumbs({
   return (
     <Stack spacing={2} sx={sx} position={"sticky"} top={0}>
       <Stack direction="row" alignItems="center">
-        <IconButton onClick={() => router.push("/dashboard")} sx={{marginRight: 3, border: "1px solid #e9e9e9"}}>
+        <IconButton onClick={() => {router.back(); router.refresh()}} sx={{marginRight: 3, border: "1px solid #e9e9e9"}}>
           <ArrowLeftIcon />
         </IconButton>
         <Box sx={{ flexGrow: 1 }}>

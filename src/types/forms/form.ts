@@ -24,7 +24,8 @@ export const FormBaseSchema = zod.object({
   })
 });
 
-interface UnitDetails {
+export interface UnitDetails {
+  id?: number;
   unitNumber: string;
   area: number;
   floor: string;
@@ -33,7 +34,7 @@ interface UnitDetails {
   subCategory: string;
 }
 
-interface TenantDetails {
+export interface TenantDetails {
   retailerGroup: string;
   parentCompany: string;
   shop: string;
@@ -64,7 +65,7 @@ interface UserDetails {
   role: string;
 }
 
-interface MetaData {
+export interface MetaData {
   dateCreated: string;
   dateUpdated: string;
   createdBy: string;

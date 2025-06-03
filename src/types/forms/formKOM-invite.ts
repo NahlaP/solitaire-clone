@@ -1,12 +1,12 @@
 import { z as zod } from 'zod';
+import { BaseFormSchema, IBaseForm } from '../base';
 
-import { type IBaseForm, FormBaseSchema } from 'src/types/forms/form';
 
 export type IFormKOMInvite = IBaseForm & {
-  fields: {
+  formFields: {
     to: string[];
-    cc: string[];
-    bcc: string[];
+    cc?: string[];
+    bcc?: string[];
     meetingLink: string;
     meetingTime: string;
     message: string;
@@ -14,15 +14,15 @@ export type IFormKOMInvite = IBaseForm & {
   };
 }
 
-export const FormKOMInviteSchema = FormBaseSchema.merge(zod.object({
-  fields: zod.object({
-    to: zod.array(zod.string()),
-    cc: zod.array(zod.string()),
-    bcc: zod.array(zod.string()),
-    meetingLink: zod.string(),
-    meetingTime: zod.string(),
-    message: zod.string(),
-    comment: zod.string(),
+export const FormKOMInviteSchema = BaseFormSchema.merge(zod.object({
+  formFields: zod.object({
+    to: zod.array(zod.string().email()).min(1, "At least one email is required"),
+    cc: zod.array(zod.string().email()).optional(),
+    bcc: zod.array(zod.string().email()).optional(),
+    meetingLink: zod.string().min(1, "Meeting link is required"),
+    meetingTime: zod.string().min(1, "Meeting time is required"),
+    message: zod.string().min(1, "Message is required"),
+    comment: zod.string().optional()
   })
 }));
 

@@ -1,4 +1,6 @@
-import { MaterialSampleCreateView } from 'src/sections/forms/formMaterialSample/view';
+import { getFormInformation } from 'src/lib/api';
+import { NotFoundView } from 'src/sections/error';
+import { MaterialSampleEditView } from 'src/sections/forms/formMaterialSample/view/formMaterialSample-edit-view';
 
 export const metadata = {
   title: 'Material Sample | Tory Burch',
@@ -8,7 +10,12 @@ type Props = {
   params: { id: string };
 };
 
-export default function FormMaterialSampleEditPage({ params }: Props) {
+export default async function FormMaterialSampleEditPage({ params }: Props) {
   const { id } = params;
-  return <MaterialSampleCreateView unitId={id} />;
+
+  const data = await getFormInformation(id, 11);
+
+  if (!data) return <NotFoundView hideLayout />;
+
+  return <MaterialSampleEditView unitId={id} data={data} />;
 }

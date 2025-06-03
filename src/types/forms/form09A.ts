@@ -1,18 +1,22 @@
 import { z as zod } from 'zod';
+import { BaseFormSchema, IBaseForm } from '../base';
 
-import { type IBaseForm, FormBaseSchema } from 'src/types/forms/form';
 
 export type IForm09A = IBaseForm & {
-  fields: {
+  formFields: {
+    rddManagerName: string;
     landlordName: string;
     landlordApprovalDate: string;
+    landlordApprovalStatus: string;
   };
 }
 
-export const Form09ASchema = FormBaseSchema.merge(zod.object({
-  fields: zod.object({
-    landlordName: zod.string(),
-    landlordApprovalDate: zod.string(),
+export const Form09ASchema = BaseFormSchema.merge(zod.object({
+  formFields: zod.object({
+    rddManagerName: zod.string().min(1, { message: "RDD Manager Name is required" }),
+    landlordName: zod.string().min(1, { message: "Landlord Name is required" }),
+    landlordApprovalDate: zod.string().min(1, { message: "Landlord Approval Date is required" }),
+    landlordApprovalStatus: zod.string().min(1, { message: "Landlord Approval Status is required" }),
   })
 }));
 

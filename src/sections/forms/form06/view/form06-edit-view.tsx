@@ -16,6 +16,7 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import VersionList, { IVersionList } from 'src/components/version-list/version-list';
 import useIsMobile from 'src/hooks/use-mobile';
+import { IForm06 } from 'src/types/forms/form06';
 
 const versions:IVersionList[] = [
   { version: 'RR1', submitted: '01/15/2022', reviewed:"01/16/2021", status: 'REJECTED', link: "/forms/form06/GF09/edit?version=1" },
@@ -25,9 +26,10 @@ const versions:IVersionList[] = [
 
 type Props = {
   unitId: string;
+  data: IForm06
 };
 
-export function Form06EditView({ unitId }: Props) {
+export function Form06EditView({ unitId, data }: Props) {
 
   const isMobile = useIsMobile();
 
@@ -39,7 +41,7 @@ export function Form06EditView({ unitId }: Props) {
 
   return (
     <DashboardContent>
-      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
+      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255)', backdropFilter: 'blur(2px)' }}>
         <CustomBreadcrumbs
           heading={
             isMobile ?
@@ -48,16 +50,16 @@ export function Form06EditView({ unitId }: Props) {
           }
           links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'New Form 06' }]}
           sx={{ mb: { xs: 3, md: 5 } }}
-          action={<Chip type={currentForm06.recordStatus === "APPROVED" ? "success":"error"} message={currentForm06.recordStatus} />}
+          action={data.statusId === 2 && <Chip type={"success"} message={currentForm06.recordStatus} />}
         />
-        <VersionList
+        {/* <VersionList
           isOpen={versionSheet}
           setIsOpen={setVersionSheet}
           data={versions}
-        />
+        /> */}
       </div>
       <div style={{ marginTop: '16px' }}>
-        <Form06NewEditForm unitNo={unitId} currentForm06={currentForm06} />
+        <Form06NewEditForm unitNo={unitId} currentForm06={data} />
       </div>
     </DashboardContent>
   );

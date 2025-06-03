@@ -1,20 +1,32 @@
 import { z as zod } from 'zod';
+import { BaseFormSchema, IBaseForm } from '../base';
 
-import { type IBaseForm, FormBaseSchema } from 'src/types/forms/form';
+export const materialListItemSchema = zod.object({
+  id: zod.string().optional(),
+  materialName: zod.string(),
+  itemDescription: zod.string(),
+  photoReference: zod.union([
+    zod.string(),
+    zod.instanceof(File),
+  ]),
+  uploadDate: zod.string().optional(),
+  status: zod.string(),
+});
 
-// need clarification on the fields
-export type IMaterialSample = {
-    fields: {
-        materialList: materialListItem[] | null;
-        rddDesignInspectionDate: string;
-        tarAcknowledgementDate: string;
-      };
+export type materialListItem = zod.infer<typeof materialListItemSchema>;
+
+export type IMaterialSample = IBaseForm & {
+  formFields: {
+    materialList?: materialListItem[]
+  }
 }
 
-export type materialListItem = {
-    id: number;
-    materialName: string;
-    itemDescription: string;
-    photoReference: string;
-    status: string;
-  }
+export const MaterialSampleFormSchema = BaseFormSchema.merge(
+  zod.object({
+    formFields: zod.object({
+      materialList: zod.array(materialListItemSchema)
+    })
+  })
+)
+
+export type MaterialSampleFormSchemaType = zod.infer<typeof MaterialSampleFormSchema>;

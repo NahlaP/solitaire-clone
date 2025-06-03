@@ -10,18 +10,21 @@ import DATA from "@units/GF-09/FORMCIVNOC.json";
 
 import FormCivilDefenseNewEditForm from '../formCivilDefence-new-edit-form';
 import useIsMobile from 'src/hooks/use-mobile';
+import { IFormHGI } from 'src/types/forms/formHGI';
+import Chip from 'src/components/custom-chip/Chips';
 
 type Props = {
   unitId: string;
+  data: IFormHGI;
 };
 
-export function FormCivilDefenseEditView({ unitId }: Props) {
+export function FormCivilDefenseEditView({ unitId, data }: Props) {
 
   const isMobile = useIsMobile();
 
   return (
     <DashboardContent>
-      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
+      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255)', backdropFilter: 'blur(2px)' }}>
         <CustomBreadcrumbs
           heading={
             isMobile ?
@@ -32,10 +35,11 @@ export function FormCivilDefenseEditView({ unitId }: Props) {
             { name: 'Civil Defense Form NOC' },
           ]}
           sx={{ mb: { xs: 3, md: 3 } }}
+          action={data.statusId === 2 && <Chip />}
         />
       </div>
       <div style={{ marginTop: '16px' }}>
-        <FormCivilDefenseNewEditForm unitNo={unitId} currentFormHGI={DATA} />
+        <FormCivilDefenseNewEditForm unitNo={unitId} currentFormHGI={data} />
       </div>
     </DashboardContent>
   );

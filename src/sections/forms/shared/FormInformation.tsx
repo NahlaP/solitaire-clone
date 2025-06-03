@@ -1,13 +1,24 @@
-import { Card, CardHeader, Box, Divider, Stack } from "@mui/material";
+import { Card, CardHeader, Box, Divider, Stack, MenuItem } from "@mui/material";
 import { Field } from "src/components/hook-form";
 import useIsMobile from "src/hooks/use-mobile";
+import { Category } from "src/sections/category/view/category-list";
+import { Unit } from "src/sections/unit-main/view/unit-list";
+import { useCategoryStore } from "src/store/useCategories";
 
 const FormInformation:React.FC<{
   isApproved: boolean;
   description?: string;
+  edit?: boolean
+  unitList?: Unit[]
+  categoryList?: Category[]
+  nonPtlf?: boolean
 }> = ({
   isApproved,
-  description
+  description,
+  edit,
+  unitList,
+  categoryList,
+  nonPtlf
 }) => {
 
   const isMobile = useIsMobile();
@@ -31,7 +42,23 @@ const FormInformation:React.FC<{
       <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
-        <Field.Text name="tenantDetails.shop" label="Development" disabled={isApproved} />
+
+        {(edit && unitList) && (
+          <Field.Select
+            name="unitId"
+            label="Unit List"
+            disabled={isApproved || nonPtlf}
+            placeholder='Select Unit'
+          >
+            {unitList.map((unit) => (
+              <MenuItem key={unit.id} value={unit.id}>
+                {unit.unitNumber}
+              </MenuItem>
+            ))}
+          </Field.Select>
+        )}
+
+        <Field.Text name="shopName" label="Proposed Shop Name" disabled={nonPtlf} key={nonPtlf ? `${Math.random()}`: undefined} />
 
         <Box
           columnGap={2}
@@ -42,27 +69,42 @@ const FormInformation:React.FC<{
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text disabled={isApproved} name="unitDetails.unitNumber" label="Unit Number" />
-          <Field.Text disabled={isApproved} name="unitDetails.area" label="Unit Area(sqm)" />
-          <Field.Text disabled={isApproved} name="unitDetails.floor" label="Unit Floor" />
-          <Field.Text disabled={isApproved} name="unitDetails.zone" label="Unit Zone" />
+          <Field.Text key={`${Math.random()}`} disabled={true} name={nonPtlf ? "unitNumber":"unitDetails.unitNumber"} label="Unit Number" />
+          <Field.Text key={`${Math.random()}`} disabled={true} name={nonPtlf ? "area":"unitDetails.area"} label="Unit Area(sqm)" />
+          <Field.Text key={`${Math.random()}`} disabled={true} name={nonPtlf ? "floor":"unitDetails.floor"} label="Unit Floor" />
+          <Field.Text key={`${Math.random()}`} disabled={true} name={nonPtlf ? "zone":"unitDetails.zone"} label="Unit Zone" />
           <Field.Select
             placeholder='Select Category'
-            name="unitDetails.category"
+            name="categoryId"
             label="Unit Category"
-            disabled={isApproved}
-            
+            disabled={isApproved || nonPtlf}
+            sx={{
+              textTransform: "capitalize",
+            }}
+            key={ nonPtlf ?`${Math.random()}`: undefined}
           >
-            {["F&B", "Line Shop", "Anchor"].map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
+            {categoryList?.filter(item => item.isParent).map((unit) => (
+              <MenuItem key={unit.id} value={unit.id} sx={{textTransform: "capitalize"}}>
+                {unit.name.replace(/_/g, ' ')}
+              </MenuItem>
             ))}
           </Field.Select>
-          <Field.Text disabled={isApproved} name="unitDetails.subCategory" label="Sub-Category" />
+          <Field.Select
+            placeholder='Select Subcategory'
+            name="subcategoryId"
+            label="Unit Subcategory"
+            disabled={isApproved || nonPtlf}
+            key={ nonPtlf ?`${Math.random()}`: undefined}
+          >
+            {categoryList?.filter(item => !item.isParent).map((unit) => (
+              <MenuItem key={unit.id} value={unit.id} sx={{textTransform: "capitalize"}}>
+                {unit.name.replace(/_/g, ' ')}
+              </MenuItem>
+            ))}
+          </Field.Select>
         </Box>
 
-        <Field.Text disabled={isApproved} name="fields.areaComment" label="Area / Comment" multiline rows={4} />
+        {/* <Field.Text disabled={isApproved} name="fields.areaComment" label="Area / Comment" multiline rows={4} /> */}
       </Stack>
     </Card>
   )

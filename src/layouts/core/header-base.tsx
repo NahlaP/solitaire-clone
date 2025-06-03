@@ -89,6 +89,7 @@ export type HeaderBaseProps = HeaderSectionProps & {
     notifications?: boolean;
     development?: boolean;
   };
+  curretUnit?: string
 };
 
 export function HeaderBase({
@@ -112,6 +113,7 @@ export function HeaderBase({
     notifications = true,
     development = false,
   } = {},
+  curretUnit,
   ...other
 }: HeaderBaseProps) {
   const theme = useTheme();
@@ -127,6 +129,7 @@ export function HeaderBase({
         leftArea: (
           <>
             {slots?.leftAreaStart}
+            
 
             {/* -- Menu button -- */}
             {menuButton && (
@@ -141,6 +144,12 @@ export function HeaderBase({
             {/* <Logo data-slot="logo" /> */}
             { development && mdUp && <Logo /> }
             { !mdUp && <Logo width={150} /> }
+
+            {curretUnit && (
+              <Typography variant="caption" sx={{ display: { xs: 'none', sm: 'block' } }} color="text.secondary" mr={2} fontWeight={500}>
+              Current: {curretUnit}
+              </Typography>
+          )}
 
             {/* -- Divider -- */}
             <StyledDivider data-slot="divider" />

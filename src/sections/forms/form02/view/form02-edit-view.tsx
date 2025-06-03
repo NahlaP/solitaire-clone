@@ -11,18 +11,20 @@ import Form02NewEditForm from '../form02-new-edit-form';
 import FORM02DATA from "@units/GF-09/FORM02.json";
 import Chip from 'src/components/custom-chip/Chips';
 import useIsMobile from 'src/hooks/use-mobile';
+import { IForm02 } from 'src/types/forms/form02';
 
 type Props = {
   unitId: string;
+  data: IForm02
 }
 
-export function Form02EditView({ unitId }: Props) {
+export function Form02EditView({ unitId, data }: Props) {
   
   const isMobile = useIsMobile();
 
   return (
     <DashboardContent>
-      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(2px)' }}>
+      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255)', backdropFilter: 'blur(2px)' }}>
         <CustomBreadcrumbs
           heading={
             isMobile ?
@@ -37,7 +39,7 @@ export function Form02EditView({ unitId }: Props) {
         />
       </div>
       <div style={{ marginTop: '16px' }}>
-        <Form02NewEditForm unitId={unitId} currentForm02={FORM02DATA} />
+        <Form02NewEditForm unitId={unitId} currentForm02={data}  />
       </div>
     </DashboardContent>
   );

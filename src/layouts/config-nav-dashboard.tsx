@@ -5,6 +5,8 @@ import { CONFIG } from 'src/config-global';
 import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
 import { SvgColor } from 'src/components/svg-color';
+import { title } from 'process';
+import { Subheader } from 'src/components/nav-section';
 
 // ----------------------------------------------------------------------
 
@@ -13,6 +15,7 @@ const icon = (name: string) => (
 );
 
 const ICONS = {
+  home: icon('ic-home'),
   job: icon('ic-job'),
   blog: icon('ic-blog'),
   chat: icon('ic-chat'),
@@ -52,8 +55,18 @@ export const navData = [
   {
     subheader: 'Overview',
     items: [
-      { title: 'Dashboard', path: paths.dashboard.root, icon: ICONS.dashboard },
-      { title: 'Master Tracker', path: '/report/masterTracker', icon: ICONS.analytics },
+      { title: 'Dashboard', path: paths.dashboard.root, icon: ICONS.home },
+      { title: 'Master Tracker', path: '/report/masterTracker', icon: ICONS.masterTracker },
+      {
+        title: 'Notes',
+        path: paths.dashboard.notes.root,
+        icon: ICONS.blog,
+      },
+      {
+        title: 'Tickets',
+        path: paths.dashboard.tickets.root,
+        icon: ICONS.file,
+      },
     ],
   },
 
@@ -110,21 +123,59 @@ export const navData = [
   //     },
   //   ],
   // },
-  // /**
-  //  * Ticket
-  //  */
-  // {
-  //   subheader: 'Tickets',
-  //   items: [
-  //     {
-  //       title: 'Tickets',
-  //       path: paths.dashboard.tickets.root,
-  //       icon: ICONS.file,
-  //       children: [{ title: 'Ticket', path: paths.dashboard.tickets.root }],
-  //     },
-  //   ],
-  // },
-  // /**
+  /**
+   * Admin
+   */
+  {
+    subheader: 'Admin',
+    items: [
+      {
+        title: 'Units',
+        path: paths.dashboard.units.root,
+        icon: ICONS.banking,
+      },
+      // {
+      //   title: 'Tenants',
+      //   path: paths.dashboard.tenants.root,
+      //   icon: ICONS.file,
+      // },
+      {
+        title: 'Users',
+        path: paths.dashboard.user.root,
+        icon: ICONS.user,
+      },
+      {
+        title: 'Companies',
+        path: paths.dashboard.company.root,
+        icon: ICONS.job,
+      },
+      {
+        title: 'Categories',
+        path: paths.dashboard.category.root,
+        icon: ICONS.file,
+      },
+      {
+        title: 'File Management',
+        path: paths.dashboard.files.root,
+        icon: ICONS.file,
+      },
+    ],
+  },
+  /**
+   * Setup
+   */
+  {
+    subheader: 'Setup',
+    items: [
+      {
+        title: 'Client Setup',
+        path: paths.dashboard.clientSetup.root,
+        icon: ICONS.job,
+      },
+    ],
+  },
+
+  ///**
   // /**
   //  * Management
   //  */
@@ -152,3 +203,13 @@ export const navData = [
    * Item State
    */
 ];
+
+export const getFilteredNavData = (isAdmin: boolean) => {
+  return navData.filter((group) => {
+    // Remove the "Admin" group if the user is an admin
+    if (isAdmin && group.subheader === 'Admin') {
+      return false;
+    }
+    return true;
+  });
+};
