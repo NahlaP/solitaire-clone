@@ -23,7 +23,7 @@ const MuiCardHeader: Components<Theme>['MuiCardHeader'] = {
    * DEFAULT PROPS
    *************************************** */
   defaultProps: {
-    titleTypographyProps: { variant: 'h6' },
+    titleTypographyProps: { variant: 'h6', },
     subheaderTypographyProps: { variant: 'body2', marginTop: '4px' },
   },
 
@@ -33,6 +33,13 @@ const MuiCardHeader: Components<Theme>['MuiCardHeader'] = {
   styleOverrides: {
     root: ({ theme }) => ({
       padding: theme.spacing(3, 3, 0),
+      backgroundColor: '#F3C050',
+    }),
+    title: ({ theme }) => ({
+      color: "#36454F",
+    }),
+    subheader: ({ theme }) => ({
+      color: "#36454F",
     }),
   },
 };

@@ -42,24 +42,24 @@ export default function MainDashboardView({
   data,
   tasks,
   formStatuses,
-  id
+  id,
 }: {
   data: IPostPtlf;
-  tasks: PtlfDashboard["tasksWidget"];
-  formStatuses: PtlfDashboard["rddFlowWidget"];
+  tasks: PtlfDashboard['tasksWidget'];
+  formStatuses: PtlfDashboard['rddFlowWidget'];
   id: string;
 }) {
   const router = useRouter();
   const isMobile = useIsMobile();
   const flowDialog = useBoolean();
   const processRef = useRef<HTMLDivElement | null>(null);
-  const [currentForm, setCurrentForm] = useState<{
-    id: number;
-    title: string;
-    status: string;
-  }[]>([
- 
-  ]);
+  const [currentForm, setCurrentForm] = useState<
+    {
+      id: number;
+      title: string;
+      status: string;
+    }[]
+  >([]);
   const [formsLoading, setFormsLoading] = useState(false);
   const { user } = useAuthContext();
 
@@ -69,7 +69,6 @@ export default function MainDashboardView({
 
   // fetch current listing for form
   useEffect(() => {
-
     // fetch all forms to display
     const fetchForms = async () => {
       setFormsLoading(true);
@@ -79,10 +78,12 @@ export default function MainDashboardView({
         let currentProcess: typeof currentForm = [];
 
         while (controlFlow) {
-          
           formNumber++;
 
-          const formData = await getFormInformation(encodeURIComponent(data.unitId), formNumber) as IResponseForm | null;
+          const formData = (await getFormInformation(
+            encodeURIComponent(data.unitId),
+            formNumber
+          )) as IResponseForm | null;
 
           console.log(formData);
 
@@ -96,28 +97,32 @@ export default function MainDashboardView({
             {
               id: formNumber,
               title: FORMFLOW[formNumber.toString()].title,
-              status: STATUSNAMES[formData.statusId.toString() as IStatusNames || "0"] 
-            }
-          ]
-
+              status: STATUSNAMES[(formData.statusId.toString() as IStatusNames) || '0'],
+            },
+          ];
         }
 
         // find max form id in currentProcess
-        const maxFormId = currentProcess.length === 0 ? 1 : Math.max(...currentProcess.map((form) => form.id));
-        
+        const maxFormId =
+          currentProcess.length === 0 ? 1 : Math.max(...currentProcess.map((form) => form.id));
+
         setCurrentForm(() => [
           {
             id: 1,
-            title: "PTLF",
-            status: STATUSNAMES["2"]
+            title: 'PTLF',
+            status: STATUSNAMES['2'],
           },
-           ...currentProcess,
-           ...(maxFormId + 1 <= 31 ? [{
-            id: maxFormId + 1,
-            title: FORMFLOW[(maxFormId + 1).toString()].title,
-            status: STATUSNAMES["7"]
-           },] : []),
-          ])
+          ...currentProcess,
+          ...(maxFormId + 1 <= 31
+            ? [
+                {
+                  id: maxFormId + 1,
+                  title: FORMFLOW[(maxFormId + 1).toString()].title,
+                  status: STATUSNAMES['7'],
+                },
+              ]
+            : []),
+        ]);
 
         // const { data:res } =  await awsAxios.get(
         //   `/forms/unit/${encodeURIComponent(data.unitId)}`,
@@ -138,7 +143,7 @@ export default function MainDashboardView({
         //     // TODO - Create enum to display form names
         //     id: form.formId,
         //     title: form.formId === 1 ? "PTLF" : form.formId === 2 ? "KOM Invite" : "Tenant Project Team Nomination",
-        //     status: form.statusId === 0 ? "in-progress" : typeof form.statusId === "number" && form.statusId >= 1 ? "done" : "not-started" as "done" | "in-progress" | "not-started" 
+        //     status: form.statusId === 0 ? "in-progress" : typeof form.statusId === "number" && form.statusId >= 1 ? "done" : "not-started" as "done" | "in-progress" | "not-started"
         //   };
         // });
 
@@ -149,44 +154,45 @@ export default function MainDashboardView({
         //   title: maxFormId + 1 === 1 ? "PTLF" : maxFormId + 1 === 2 ? "KOM Invite" : "Tenant Project Team Nomination",
         //   status: "not-started"
         // }]);
-
       } catch (error) {
         console.error('Error fetching forms:', error);
         toast.error('Error fetching forms');
       }
       setFormsLoading(false);
-    }
+    };
 
     if (!formsLoading) {
       // DEPRECATED FETCH FORMS
       // fetchForms();
     }
     // fetchForms();
-
-
   }, [data.unitId]);
-
 
   return (
     <>
-      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255,1)', backdropFilter: 'blur(2px)' }}>
+      <div
+        style={{
+          position: 'sticky',
+          top: '64px',
+          zIndex: 1,
+          backgroundColor: 'rgba(255,255,255,1)',
+          backdropFilter: 'blur(2px)',
+        }}
+      >
         <Container>
           <CustomBreadcrumbs
-            heading={
-              `${data.shopName} - (#${data.unitNumber})`
-            }
+            heading={`${data.shopName} - (#${data.unitNumber})`}
             links={[
-              { name: 'Dashboard', href: "/dashboard" },
-              { name: `${data.shopName} - (#${data.unitNumber})`},
-              
+              { name: 'Dashboard', href: '/dashboard' },
+              { name: `${data.shopName} - (#${data.unitNumber})` },
             ]}
             sx={{ mb: { xs: 3, md: 3 } }}
           />
         </Container>
       </div>
       <DashboardContent>
-        <Grid container spacing={3} sx={{height: "100%"}} disableEqualOverflow>
-          <Grid xs={12} md={6} sx={{height: "100%"}} >
+        <Grid container spacing={3} sx={{ height: '100%' }} disableEqualOverflow>
+          <Grid xs={12} md={6} sx={{ height: '100%' }}>
             <UnitInfo
               unitDetails={{
                 development: data.shopName,
@@ -195,14 +201,14 @@ export default function MainDashboardView({
                 unitArea: data.unitNumber,
                 unitFloor: data.floor,
                 unitZone: data.zone,
-                subCategory: data.subcategoryName
+                subCategory: data.subcategoryName,
               }}
-             />
+            />
           </Grid>
 
-          <Grid xs={12} md={6} sx={{height: "100%"}}>
+          {/* <Grid xs={12} md={6} sx={{height: "100%"}}>
             <TaskListWidget tasks={tasks.submitterTasks} />
-          </Grid>
+          </Grid>*/}
 
           {/* <Grid xs={12}>
             <NotesListWidget />
@@ -213,7 +219,7 @@ export default function MainDashboardView({
           </Grid>
 
           <Grid xs={12} ref={processRef}>
-            <RddFlowWidget onFullScreen={flowDialog.onTrue} formStatuses={formStatuses} id={id}  />
+            <RddFlowWidget onFullScreen={flowDialog.onTrue} formStatuses={formStatuses} id={id} />
           </Grid>
 
           {/* <Grid xs={12}>

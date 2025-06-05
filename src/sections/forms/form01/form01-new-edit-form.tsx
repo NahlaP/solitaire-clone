@@ -259,7 +259,7 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
         subheader="Leasing and Tenant Contact Details"
         sx={{ mb: 3 }}
       />
-      <Divider />
+      {/* <Divider /> */}
 
       <Stack spacing={3} sx={{ p: 3 }}>
         {/* <Field.Text name="tenantDetails.retailerGroup" label="Parent Company/ Group" />

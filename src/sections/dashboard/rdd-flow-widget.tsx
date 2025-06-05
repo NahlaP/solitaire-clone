@@ -82,7 +82,7 @@ export default function RddFlowWidget({onFullScreen, formStatuses, id}: Props) {
     <Card style={{ height: '75vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }} ref={cardRef}>
       <CardHeader
         title="Process"
-        sx={{pb: 2, mb:1, backgroundColor: "rgba(0,0,0,0.05)"}}
+        sx={{pb: 2, mb:1}}
         action={
           // <Button onClick={() => setOpen(true)}
           //         endIcon={<Iconify icon="eva:arrow-ios-forward-fill" width={18} sx={{ml: -0.5}}/>}>View All</Button>

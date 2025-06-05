@@ -1,4 +1,4 @@
-import { Box, Card, CardHeader, Grid, Typography } from "@mui/material";
+import { Box, Card, CardHeader, Grid, Typography } from '@mui/material';
 
 function UnitCard(props: { title: string; description: string }) {
   return (
@@ -8,9 +8,9 @@ function UnitCard(props: { title: string; description: string }) {
       </Typography>
       <Typography
         sx={{
-          whiteSpace: "nowrap",
-          overflow: "hidden",
-          textOverflow: "ellipsis",
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
         }}
         variant="body2"
       >
@@ -34,12 +34,9 @@ interface UnitInfoProps {
 
 export default function UnitInfo({ unitDetails }: UnitInfoProps) {
   return (
-    <Card sx={{ minHeight: 300, overflow: "hidden" }}>
-      <CardHeader
-        title="Unit Info"
-        sx={{ pb: 2, mb: 1, backgroundColor: "rgba(0,0,0,0.05)" }}
-      />
-      <Grid sx={{ mx: 1, mb: 3, overflow: "hidden" }} container spacing={2}>
+    <Card sx={{ minHeight: 300, overflow: 'hidden' }}>
+      <CardHeader title="Unit Info" sx={{ pb: 2, mb: 1 }} />
+      <Grid sx={{ mx: 1, mb: 3, overflow: 'hidden' }} container spacing={2}>
         <Grid item xs={4}>
           <UnitCard title="Development" description={unitDetails.development} />
         </Grid>
