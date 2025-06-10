@@ -45,7 +45,7 @@ export const UpdateUserSchema = zod.object({
 });
 
 export function AccountGeneral() {
-  const { user } = useAuthContext();
+  const { user, setState } = useAuthContext();
 
   const defaultValues:UserType = {
     address: user?.address || '',
@@ -70,22 +70,27 @@ export function AccountGeneral() {
 
   const onSubmit = handleSubmit(async (data) => {
     try {
-      // const { data:response } = await awsAxios.put(`${USERAPI}/${encodeURIComponent(user?.PK || "")}`, {
-      //   firstName: data.firstName,
-      //   lastName: data.lastName,
-      //   email: data.email,
-      //   contact: data.contact,
-      //   address: data.address,
-      //   initials: data.initials,
-      //   role: data.role,
-      //   units: user?.units,
-      //   updatedBy: user?.PK
-      // });
+      const { data:response, status } = await awsAxios.put(`${USERAPI}/${encodeURIComponent(user?.PK || "")}`, {
+        firstName: data.firstName,
+        lastName: data.lastName,
+        email: data.email,
+        contact: data.contact,
+        address: data.address,
+        initials: data.initials,
+        role: data.role,
+        units: user?.units,
+        updatedBy: user?.PK
+      });
 
-
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      toast.success('Update success!');
-      console.info('DATA', data);
+      if (status === 200) {
+        toast.success('Update success!');
+        setState?.({
+          user: response,
+          loading: false,
+        });
+      } else {
+        toast.error('Update failed!');
+      }
     } catch (error) {
       console.error(error);
     }
