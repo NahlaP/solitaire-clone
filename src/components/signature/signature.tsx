@@ -1,14 +1,29 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle, SxProps } from "@mui/material";
 import SignatureCanvas from "react-signature-canvas";
+import { useAuthContext } from "src/auth/hooks";
+import awsAxios from "src/utils/aws-axios";
+import { USERAPI } from "src/types/official/user";
+import { toast } from "sonner";
+import axios from "axios";
+import { LoadingButton } from "@mui/lab";
 
-const Signature: React.FC = () => {
+interface Props {
+  sx?: SxProps;
+}
+
+const Signature: React.FC<Props> = ({
+  sx
+}) => {
+  const { user, setState } = useAuthContext();
   const [open, setOpen] = useState(false);
+  const [editMode, setEditMode] = useState(!Boolean(user?.signatureImageDownloadUrl)); // State to toggle edit mode
   const sigCanvasRef = useRef<SignatureCanvas>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const [canvasWidth, setCanvasWidth] = useState(500); // Default width
+  const [loading, setLoading] = useState(false);
 
   const handleOpen = () => setOpen(true);
   const handleClose = () => setOpen(false);
@@ -17,14 +32,86 @@ const Signature: React.FC = () => {
     sigCanvasRef.current?.clear();
   };
 
-  const handleSave = () => {
-    const signatureData = sigCanvasRef.current?.toDataURL(); // Save the signature as a data URL
-    console.log("Signature Data:", signatureData);
+  const handleSave = async () => {
+    const signatureData = sigCanvasRef.current?.toDataURL() // Save the signature as a data URL
+
+    if (signatureData && user) {
+      setLoading(true);
+      const res = await fetch(signatureData);
+      const blob = await res.blob();
+
+      // send singature to the server
+      try {
+        const generateFileName = `signature-${user?.userId}-${Date.now()}.png`;
+
+        console.log("URL", `${USERAPI}/${encodeURIComponent(user?.PK || "")}`);
+
+        console.log("PAYLOAD",
+          {
+          firstName: user.firstName,
+          lastName: user.lastName,
+          email: user.email,
+          contact: user.contact,
+          address: user.address,
+          initials: user.initials,
+          role: user.role,
+          units: user.units,
+          updatedBy: user?.PK,
+          signatureImage: {   
+            fileName: generateFileName
+          } 
+          }
+        )
+      
+        const { data } = await awsAxios.put(`${USERAPI}/${encodeURIComponent(user?.PK || "")}`, {
+          firstName: user.firstName,
+          lastName: user.lastName,
+          email: user.email,
+          contact: user.contact,
+          address: user.address,
+          initials: user.initials,
+          role: user.role,
+          units: user.units,
+          updatedBy: user?.PK,
+          signatureImage: {   
+            fileName: generateFileName
+          } 
+        });
+
+        if (data.signatureImage && data.signatureImage.uploadUrl) {
+          
+          await axios.put(data.signatureImage.uploadUrl, blob, {
+            headers: {
+              "Content-Type": "image/png",
+            }
+          })
+
+          setEditMode(false); // Exit edit mode after saving
+          setOpen(false); // Close the dialog
+
+          setState?.({
+            user: user ? {
+              ...user,
+              signatureImageDownloadUrl: data.signatureImageDownloadUrl
+            } : null,
+            loading: false,
+          })
+
+          toast.success("Signature saved successfully!");
+        }
+
+      } catch (error) {
+        toast.error("Failed to save signature. Please try again.");
+        console.error("Error saving signature:", error);
+      }
+
+    }
+    setLoading(false);
+
     handleClose();
   };
 
   useEffect(() => {
-    console.log("Dialog Ref:", dialogRef.current);
     if (open) {
 
       const updateCanvasWidth = () => {
@@ -44,14 +131,16 @@ const Signature: React.FC = () => {
   }, [open, dialogRef]);
 
   return (
-    <div>
-      <Button variant="contained" size="large" onClick={handleOpen}>
-        Sign Form
+    <>
+      <Button variant="contained" size="small" onClick={handleOpen} sx={sx}>
+        Signature
       </Button>
 
       <Dialog open={open} onClose={handleClose} ref={dialogRef}>
-        <DialogTitle>Sign Here</DialogTitle>
-        <DialogContent id="signature-dialog" >
+        <DialogTitle>{editMode ? "Sign here": "Current Signature"}</DialogTitle>
+        {editMode ? (
+          <>
+          <DialogContent id="signature-dialog" >
           <SignatureCanvas
             ref={sigCanvasRef}
             penColor="black"
@@ -64,15 +153,38 @@ const Signature: React.FC = () => {
           />
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleClear} color="secondary">
+          <Button onClick={handleClear} color="secondary" disabled={loading}>
             Clear
           </Button>
-          <Button onClick={handleSave} variant="contained" color="primary">
+          <LoadingButton onClick={handleSave} variant="contained" color="primary" loading={loading}>
             Save
-          </Button>
+          </LoadingButton>
         </DialogActions>
+        </>
+        ): (
+          <>
+          <DialogContent>
+            {user?.signatureImageDownloadUrl ? (
+              <div style={{width: canvasWidth, height: "200px"}}>
+              <img
+                src={user.signatureImageDownloadUrl}
+                alt="Signature"
+                // style={{ width: "400px", height: "auto", borderRadius: "4px" }}
+              />
+              </div>
+            ) : (
+              <p>No signature available.</p>
+            )}
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setEditMode(true)} color="primary" variant="contained">
+              Edit Signature
+            </Button>
+          </DialogActions>
+          </>
+        )}
       </Dialog>
-    </div>
+    </>
   );
 };
 

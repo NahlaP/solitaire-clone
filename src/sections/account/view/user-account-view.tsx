@@ -18,19 +18,21 @@ import { AccountBilling } from '../account-billing';
 import { AccountSocialLinks } from '../account-social-links';
 import { AccountNotifications } from '../account-notifications';
 import { AccountChangePassword } from '../account-change-password';
+import AccountSignature from '../account-signature';
 
 // ----------------------------------------------------------------------
 
 const TABS = [
   { value: 'general', label: 'General', icon: <Iconify icon="solar:user-id-bold" width={24} /> },
-  { value: 'billing', label: 'Billing', icon: <Iconify icon="solar:bill-list-bold" width={24} /> },
-  {
-    value: 'notifications',
-    label: 'Notifications',
-    icon: <Iconify icon="solar:bell-bing-bold" width={24} />,
-  },
-  { value: 'social', label: 'Social links', icon: <Iconify icon="solar:share-bold" width={24} /> },
-  { value: 'security', label: 'Security', icon: <Iconify icon="ic:round-vpn-key" width={24} /> },
+  // { value: 'signature', label: 'Signature', icon: <Iconify icon="fa-solid:file-signature" width={16} /> },
+  // { value: 'billing', label: 'Billing', icon: <Iconify icon="solar:bill-list-bold" width={24} /> },
+  // {
+  //   value: 'notifications',
+  //   label: 'Notifications',
+  //   icon: <Iconify icon="solar:bell-bing-bold" width={24} />,
+  // },
+  // { value: 'social', label: 'Social links', icon: <Iconify icon="solar:share-bold" width={24} /> },
+  // { value: 'security', label: 'Security', icon: <Iconify icon="ic:round-vpn-key" width={24} /> },
 ];
 
 // ----------------------------------------------------------------------
@@ -41,11 +43,10 @@ export function AccountView() {
   return (
     <DashboardContent>
       <CustomBreadcrumbs
-        heading="Account"
+        heading="Account Settings"
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'User', href: paths.dashboard.user.root },
-          { name: 'Account' },
+          { name: 'Settings' },
         ]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />
@@ -65,6 +66,10 @@ export function AccountView() {
           invoices={_userInvoices}
           addressBook={_userAddressBook}
         />
+      )}
+
+      {tabs.value === "signature" && (
+        <AccountSignature />
       )}
 
       {tabs.value === 'notifications' && <AccountNotifications />}

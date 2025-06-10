@@ -64,6 +64,8 @@ export function AuthProvider({ children }: Props) {
         // Fetch user data
         const { data } = await awsAxios.get(`${USERAPI}/${encodeURIComponent("USER#" + authUser)}`);
 
+        console.log("User Data:", data);
+
         // No user found
         if ("error" in data) throw null;
 
@@ -106,6 +108,7 @@ export function AuthProvider({ children }: Props) {
       user: state.user || null,
       checkUserSession,
       deleteIsSetup, // Expose the deleteIsSetup function
+      setState,
       loading: status === "loading",
       authenticated: status === "authenticated",
       unauthenticated: status === "unauthenticated",

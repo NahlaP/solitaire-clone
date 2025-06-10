@@ -14,4 +14,5 @@ export type AuthContextValue = {
   authenticated: boolean;
   unauthenticated: boolean;
   checkUserSession?: () => Promise<void>;
+  setState?: (state: Partial<AuthState>) => void;
 };

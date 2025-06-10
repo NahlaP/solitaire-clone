@@ -9,9 +9,10 @@ import {
   TableHead,
   TableRow,
   TablePagination,
-  styled,
+  // styled,
   IconButton,
 } from '@mui/material';
+import { styled } from "@mui/material/styles"
 import { useState, type ReactElement, useRef } from 'react';
 import React from 'react';
 import { DashboardContent } from 'src/layouts/dashboard';
