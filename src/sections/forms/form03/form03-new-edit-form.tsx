@@ -14,7 +14,7 @@ import InputAdornment from '@mui/material/InputAdornment';
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter } from 'src/routes/hooks';
+import { usePathname, useRouter } from 'src/routes/hooks';
 
 // components
 import { toast } from 'src/components/snackbar';
@@ -31,6 +31,7 @@ import { POSTPTLFAPI } from 'src/types/ptlf';
 import { useUserStore } from 'src/store/useUserStore';
 import { useAuthContext } from 'src/auth/hooks';
 import { FORMFLOW } from 'src/types/forms/form-names';
+import useExtract from 'src/auth/hooks/use-extract';
 
 type Props = {
   currentForm03?: IForm03;
@@ -41,7 +42,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
 
 
   const { categories } = useCategoryStore();
-
+  const pathName = usePathname();
   const { user } = useAuthContext();
   const defaultValues = useMemo(
     () => currentForm03 ? currentForm03 : undefined,
@@ -882,16 +883,30 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
   const renderActions = (
     <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
-        <LoadingButton
-          variant="outlined"
-          size="large"
-          onClick={saveAsDraft}
-          loading={isSubmitting}
-          disabled={isApproved}
-        >Save as Draft</LoadingButton>
-        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting} disabled={isApproved}>
-          {!currentForm03 ? 'Submit' : 'Save changes'}
-        </LoadingButton>
+        {!isApproved &&( 
+          <>
+            <LoadingButton
+              variant="outlined"
+              size="large"
+              onClick={saveAsDraft}
+              loading={isSubmitting}
+              disabled={isApproved}
+            >Save as Draft</LoadingButton>
+            <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting} disabled={isApproved}>
+              {!currentForm03 ? 'Submit' : 'Save changes'}
+            </LoadingButton>
+          </>
+        )}
+        {isApproved && (
+          <LoadingButton
+            size="large"
+            variant="contained"
+            color='primary'
+            onClick={() => router.push(`${pathName}/extract`)}
+          >
+            Extract
+          </LoadingButton>
+        )}
       </Stack>
     </Box>
   );

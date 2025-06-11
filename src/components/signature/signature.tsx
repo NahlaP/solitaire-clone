@@ -9,13 +9,20 @@ import { USERAPI } from "src/types/official/user";
 import { toast } from "sonner";
 import axios from "axios";
 import { LoadingButton } from "@mui/lab";
+import { set } from "nprogress";
 
 interface Props {
   sx?: SxProps;
+  onChange?: (signature: string) => void; // Optional callback for signature change
+  formMode?: boolean; // Optional prop to indicate form mode
+  isSigned?: boolean; // Optional prop to indicate if the signature is already signed
 }
 
 const Signature: React.FC<Props> = ({
-  sx
+  sx,
+  onChange,
+  formMode = false, // Default to false if not provided
+  isSigned = false, // Default to false if not provided
 }) => {
   const { user, setState } = useAuthContext();
   const [open, setOpen] = useState(false);
@@ -27,6 +34,13 @@ const Signature: React.FC<Props> = ({
 
   const handleOpen = () => setOpen(true);
   const handleClose = () => setOpen(false);
+
+  useEffect(() => {
+    console.log("User signature URL:", user?.signatureImageDownloadUrl);
+    if (!user?.signatureImageDownloadUrl) {
+      setEditMode(true); // If no signature exists, set to edit mode
+    }
+  },[user?.signatureImageDownloadUrl])
 
   const handleClear = () => {
     sigCanvasRef.current?.clear();
@@ -44,25 +58,6 @@ const Signature: React.FC<Props> = ({
       try {
         const generateFileName = `signature-${user?.userId}-${Date.now()}.png`;
 
-        console.log("URL", `${USERAPI}/${encodeURIComponent(user?.PK || "")}`);
-
-        console.log("PAYLOAD",
-          {
-          firstName: user.firstName,
-          lastName: user.lastName,
-          email: user.email,
-          contact: user.contact,
-          address: user.address,
-          initials: user.initials,
-          role: user.role,
-          units: user.units,
-          updatedBy: user?.PK,
-          signatureImage: {   
-            fileName: generateFileName
-          } 
-          }
-        )
-      
         const { data } = await awsAxios.put(`${USERAPI}/${encodeURIComponent(user?.PK || "")}`, {
           firstName: user.firstName,
           lastName: user.lastName,
@@ -111,6 +106,19 @@ const Signature: React.FC<Props> = ({
     handleClose();
   };
 
+  // handle on change sign form
+  const signForm = () => {
+
+    if (user?.signatureImageDownloadUrl && onChange) {
+      onChange(user.signatureImageDownloadUrl);
+      toast.success("Signature applied to form successfully!");
+    } else {
+      toast.error("No signature available to apply to the form.");
+    }
+
+    setOpen(false);
+  }
+
   useEffect(() => {
     if (open) {
 
@@ -133,7 +141,7 @@ const Signature: React.FC<Props> = ({
   return (
     <>
       <Button variant="contained" size="small" onClick={handleOpen} sx={sx}>
-        Signature
+        {formMode && isSigned ? "Signed" : formMode ? "Sign Here" : "Signature"}
       </Button>
 
       <Dialog open={open} onClose={handleClose} ref={dialogRef}>
@@ -180,6 +188,11 @@ const Signature: React.FC<Props> = ({
             <Button onClick={() => setEditMode(true)} color="primary" variant="contained">
               Edit Signature
             </Button>
+            {
+              formMode && (
+                <Button onClick={signForm} color="primary" variant="contained">Sign</Button>
+              )
+            }
           </DialogActions>
           </>
         )}

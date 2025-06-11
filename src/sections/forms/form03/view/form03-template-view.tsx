@@ -10,50 +10,20 @@ import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 
 import form03 from 'src/_mock/_units/GF-09/FORM03.json';
+import { IForm03 } from 'src/types/forms/form03';
 
-export function Form03TemplateView() {
-  const formData = {
-    development: form03.tenantDetails.shop,
-    area: form03.unitDetails.area,
-    unitNumber: form03.unitDetails.unitNumber,
-    floor: form03.unitDetails.floor,
-    zone: form03.unitDetails.zone,
-    category: form03.unitDetails.category,
-    subCategory: form03.unitDetails.subCategory,
-    komDate: form03.fields.komDate,
-    tarAppointmentDate: form03.fields.tarAppointmentDate,
-    designerAppointmentDate: form03.fields.designerAppointmentDate,
-    conceptDesignSubmissionDate: form03.fields.conceptDesignSubmissionDate,
-    archDetailCompliantSubmissionDate: form03.fields.archDetailCompliantSubmissionDate,
-    mepDrawingCompliantSubmissionDate: form03.fields.mepDrawingCompliantSubmissionDate,
-    contractorAppointmentDate: form03.fields.contractorAppointmentDate,
-    fitOutAsPerLeaseDate: form03.fields.fitOutAsPerLeaseDate,
-    municipalityBuildingPermitDate: form03.fields.municipalityBuildingPermitDate,
-    civilDefenseFireLifeSafetyApprovalDate: form03.fields.civilDefenseFireLifeSafetyApprovalDate,
-    civilDefenseShopDrawingApprovalLPGDate: form03.fields.civilDefenseShopDrawingApprovalLPGDate,
-    weDrawingApprovalDate: form03.fields.weDrawingApprovalDate,
-    othersDate: form03.fields.othersDate,
-    earlyUnitHandoverDate: form03.fields.earlyUnitHandoverDate,
-    siteMobilizationNOCDate: form03.fields.siteMobilizationNOCDate,
-    leaseFitOutCommencementDate: form03.fields.leaseFitOutCommencementDate,
-    ceilingClosureDate: form03.fields.ceilingClosureDate,
-    shopFrontStartDate: form03.fields.shopFrontStartDate,
-    shopFrontCompletionAndSignageDate: form03.fields.shopFrontCompletionAndSignageDate,
-    secondFixStartDate: form03.fields.secondFixStartDate,
-    mepServicesEnergisationStartDate: form03.fields.mepServicesEnergisationStartDate,
-    merchandisingStartDate: form03.fields.merchandisingStartDate,
-    estimatedOpeningTradeDate: form03.fields.estimatedOpeningTradeDate,
-    penalty: form03.fields.penalty,
-    time: form03.fields.time,
-    tarConfirmationDate: form03.fields.tarConfirmationDate,
-    landlordConfirmationDate: form03.fields.landlordConfirmationDate,
-  };
+export function Form03TemplateView({
+  data
+}: {
+  data: IForm03
+}) {
+
 
   const downloadPDF = async () => {
     const page1 = document.getElementById('page1');
-    const page2 = document.getElementById('page2');
+    // const page2 = document.getElementById('page2');
 
-    if (!page1 || !page2) {
+    if (!page1) {
       toast.error('Unable to find one or more sections to generate the PDF.');
       return;
     }
@@ -79,7 +49,7 @@ export function Form03TemplateView() {
       };
 
       await renderPageToPDF(page1, true);
-      await renderPageToPDF(page2, false);
+      // await renderPageToPDF(page2, false);
 
       pdf.save('download.pdf');
       toast.success('PDF downloaded successfully!');
@@ -102,38 +72,38 @@ export function Form03TemplateView() {
       <Stack spacing={3} sx={{ p: 3 }}>
         <Grid item xs={12} sm={6}>
           <Typography fontWeight="bold">Development</Typography>
-          <Typography>{formData.development}</Typography>
+          <Typography>{data.shopName}</Typography>
         </Grid>
 
         <Grid container spacing={2}>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Unit Area (sqm)</Typography>
-            <Typography>{formData.area}</Typography>
+            <Typography>{0}</Typography>
           </Grid>
 
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Unit Number</Typography>
-            <Typography>{formData.unitNumber}</Typography>
+            <Typography>{data.unitNumber}</Typography>
           </Grid>
 
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Unit Floor</Typography>
-            <Typography>{formData.floor}</Typography>
+            <Typography>{data.floor}</Typography>
           </Grid>
 
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Unit Zone</Typography>
-            <Typography>{formData.zone}</Typography>
+            <Typography>{data.zone}</Typography>
           </Grid>
 
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Unit Category</Typography>
-            <Typography>{formData.category}</Typography>
+            <Typography>{data.categoryName}</Typography>
           </Grid>
 
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Sub-Category</Typography>
-            <Typography>{formData.subCategory}</Typography>
+            <Typography>{data.subcategoryName}</Typography>
           </Grid>
         </Grid>
       </Stack>
@@ -159,7 +129,7 @@ export function Form03TemplateView() {
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Date</Typography>
-            <Typography>{formData.komDate}</Typography>
+            <Typography>{data.formFields.komDate}</Typography>
           </Grid>
         </Grid>
 
@@ -173,7 +143,7 @@ export function Form03TemplateView() {
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Date</Typography>
-            <Typography>{formData.tarAppointmentDate}</Typography>
+            <Typography>{data.formFields.tarAppointmentDate}</Typography>
           </Grid>
         </Grid>
 
@@ -187,7 +157,7 @@ export function Form03TemplateView() {
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Date</Typography>
-            <Typography>{formData.designerAppointmentDate}</Typography>
+            <Typography>{data.formFields.designerAppointmentDate}</Typography>
           </Grid>
         </Grid>
 
@@ -201,7 +171,7 @@ export function Form03TemplateView() {
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Date</Typography>
-            <Typography>{formData.conceptDesignSubmissionDate}</Typography>
+            <Typography>{data.formFields.conceptDesignSubmissionDate}</Typography>
           </Grid>
         </Grid>
 
@@ -215,7 +185,7 @@ export function Form03TemplateView() {
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Date</Typography>
-            <Typography>{formData.archDetailCompliantSubmissionDate}</Typography>
+            <Typography>{data.formFields.archDetailCompliantSubmissionDate}</Typography>
           </Grid>
         </Grid>
 
@@ -229,7 +199,7 @@ export function Form03TemplateView() {
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Date</Typography>
-            <Typography>{formData.mepDrawingCompliantSubmissionDate}</Typography>
+            <Typography>{data.formFields.mepDrawingCompliantSubmissionDate}</Typography>
           </Grid>
         </Grid>
 
@@ -243,7 +213,7 @@ export function Form03TemplateView() {
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Date</Typography>
-            <Typography>{formData.contractorAppointmentDate}</Typography>
+            <Typography>{data.formFields.contractorAppointmentDate}</Typography>
           </Grid>
         </Grid>
 
@@ -257,7 +227,7 @@ export function Form03TemplateView() {
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Date</Typography>
-            <Typography>{formData.fitOutAsPerLeaseDate}</Typography>
+            <Typography>{data.formFields.fitOutAsPerLeaseDate}</Typography>
           </Grid>
         </Grid>
 
@@ -277,7 +247,7 @@ export function Form03TemplateView() {
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Date</Typography>
-            <Typography>{formData.municipalityBuildingPermitDate}</Typography>
+            <Typography>{data.formFields.municipalityBuildingPermitDate}</Typography>
           </Grid>
         </Grid>
 
@@ -291,7 +261,7 @@ export function Form03TemplateView() {
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Date</Typography>
-            <Typography>{formData.civilDefenseFireLifeSafetyApprovalDate}</Typography>
+            <Typography>{data.formFields.civilDefenseFireLifeSafetyApprovalDate}</Typography>
           </Grid>
         </Grid>
 
@@ -305,7 +275,7 @@ export function Form03TemplateView() {
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Date</Typography>
-            <Typography>{formData.civilDefenseShopDrawingApprovalLPGDate}</Typography>
+            <Typography>{data.formFields.civilDefenseShopDrawingApprovalLPGDate}</Typography>
           </Grid>
         </Grid>
 
@@ -319,7 +289,7 @@ export function Form03TemplateView() {
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Date</Typography>
-            <Typography>{formData.weDrawingApprovalDate}</Typography>
+            <Typography>{data.formFields.weDrawingApprovalDate}</Typography>
           </Grid>
         </Grid>
 
@@ -333,7 +303,7 @@ export function Form03TemplateView() {
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Date</Typography>
-            <Typography>{formData.othersDate}</Typography>
+            <Typography>{data.formFields.othersDate}</Typography>
           </Grid>
         </Grid>
       </Stack>
@@ -357,7 +327,7 @@ export function Form03TemplateView() {
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Date</Typography>
-            <Typography>{formData.earlyUnitHandoverDate}</Typography>
+            <Typography>{data.formFields.earlyUnitHandoverDate}</Typography>
           </Grid>
         </Grid>
 
@@ -371,7 +341,7 @@ export function Form03TemplateView() {
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Date</Typography>
-            <Typography>{formData.siteMobilizationNOCDate}</Typography>
+            <Typography>{data.formFields.siteMobilizationNOCDate}</Typography>
           </Grid>
         </Grid>
 
@@ -385,7 +355,7 @@ export function Form03TemplateView() {
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Date</Typography>
-            <Typography>{formData.ceilingClosureDate}</Typography>
+            <Typography>{data.formFields.ceilingClosureDate}</Typography>
           </Grid>
         </Grid>
 
@@ -399,7 +369,7 @@ export function Form03TemplateView() {
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Date</Typography>
-            <Typography>{formData.shopFrontStartDate}</Typography>
+            <Typography>{data.formFields.shopFrontStartDate}</Typography>
           </Grid>
         </Grid>
 
@@ -413,7 +383,7 @@ export function Form03TemplateView() {
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Date</Typography>
-            <Typography>{formData.secondFixStartDate}</Typography>
+            <Typography>{data.formFields.secondFixStartDate}</Typography>
           </Grid>
         </Grid>
 
@@ -427,7 +397,7 @@ export function Form03TemplateView() {
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Date</Typography>
-            <Typography>{formData.shopFrontCompletionAndSignageDate}</Typography>
+            <Typography>{data.formFields.shopFrontCompletionAndSignageDate}</Typography>
           </Grid>
         </Grid>
 
@@ -441,7 +411,7 @@ export function Form03TemplateView() {
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Date</Typography>
-            <Typography>{formData.mepServicesEnergisationStartDate}</Typography>
+            <Typography>{data.formFields.mepServicesEnergisationStartDate}</Typography>
           </Grid>
         </Grid>
 
@@ -455,7 +425,7 @@ export function Form03TemplateView() {
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Date</Typography>
-            <Typography>{formData.merchandisingStartDate}</Typography>
+            <Typography>{data.formFields.merchandisingStartDate}</Typography>
           </Grid>
         </Grid>
 
@@ -469,70 +439,70 @@ export function Form03TemplateView() {
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Date</Typography>
-            <Typography>{formData.estimatedOpeningTradeDate}</Typography>
+            <Typography>{data.formFields.estimatedOpeningTradeDate}</Typography>
           </Grid>
         </Grid>
       </Stack>
     </Paper>
   );
 
-  const renderPenalty = (
-    <Paper variant="outlined">
-      <CardHeader title="PENALTY STRUCTURE" subheader="(applicable as per Lease)" />
-      <Divider sx={{ mt: 2 }} />
-      <Stack spacing={3} sx={{ p: 3 }}>
-        <Typography fontWeight="bold" sx={{ mb: 0.5 }}>
-          Penalty
-        </Typography>
-        <Grid container spacing={2}>
-          <Grid item xs={12} sm={6}>
-            <Typography fontWeight="bold">Amount</Typography>
-            <Typography>{formData.penalty}</Typography>
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <Typography fontWeight="bold">Time</Typography>
-            <Typography>{formData.time}</Typography>
-          </Grid>
-        </Grid>
-      </Stack>
-    </Paper>
-  );
+  // const renderPenalty = (
+  //   <Paper variant="outlined">
+  //     <CardHeader title="PENALTY STRUCTURE" subheader="(applicable as per Lease)" />
+  //     <Divider sx={{ mt: 2 }} />
+  //     <Stack spacing={3} sx={{ p: 3 }}>
+  //       <Typography fontWeight="bold" sx={{ mb: 0.5 }}>
+  //         Penalty
+  //       </Typography>
+  //       <Grid container spacing={2}>
+  //         <Grid item xs={12} sm={6}>
+  //           <Typography fontWeight="bold">Amount</Typography>
+  //           <Typography>{data.formFields.penalty}</Typography>
+  //         </Grid>
+  //         <Grid item xs={12} sm={6}>
+  //           <Typography fontWeight="bold">Time</Typography>
+  //           <Typography>{data.formFields.time}</Typography>
+  //         </Grid>
+  //       </Grid>
+  //     </Stack>
+  //   </Paper>
+  // );
 
-  const renderConfirmation = (
-    <Paper variant="outlined">
-      <CardHeader title="MILESTONE PROGRAM CONFIRMATION" subheader="Signatories" />
-      <Divider sx={{ mt: 2 }} />
-      <Stack spacing={3} sx={{ p: 3 }}>
-        <Grid container spacing={2}>
-          <Grid item xs={12} sm={4}>
-            <Typography fontWeight="bold" sx={{ mb: 10 }}>
-              Tenant Authorized Representative(TAR)
-            </Typography>
-            <Typography>Nashwa Hijazi</Typography>
-          </Grid>
-          <Grid item xs={12} sm={4}>
-            <Typography fontWeight="bold">Confirmation Date</Typography>
-            <Typography>{formData.tarConfirmationDate}</Typography>
-          </Grid>
-        </Grid>
+  // const renderConfirmation = (
+  //   <Paper variant="outlined">
+  //     <CardHeader title="MILESTONE PROGRAM CONFIRMATION" subheader="Signatories" />
+  //     <Divider sx={{ mt: 2 }} />
+  //     <Stack spacing={3} sx={{ p: 3 }}>
+  //       <Grid container spacing={2}>
+  //         <Grid item xs={12} sm={4}>
+  //           <Typography fontWeight="bold" sx={{ mb: 10 }}>
+  //             Tenant Authorized Representative(TAR)
+  //           </Typography>
+  //           <Typography>Nashwa Hijazi</Typography>
+  //         </Grid>
+  //         <Grid item xs={12} sm={4}>
+  //           <Typography fontWeight="bold">Confirmation Date</Typography>
+  //           <Typography>{data.formFields.tarConfirmationDate}</Typography>
+  //         </Grid>
+  //       </Grid>
 
-        <Divider sx={{ borderStyle: 'dashed' }} />
+  //       <Divider sx={{ borderStyle: 'dashed' }} />
 
-        <Grid container spacing={2}>
-          <Grid item xs={12} sm={4}>
-            <Typography fontWeight="bold" sx={{ mb: 10 }}>
-              Landlord Representative (RDD)
-            </Typography>
-            <Typography>Vilma Gandia</Typography>
-          </Grid>
-          <Grid item xs={12} sm={4}>
-            <Typography fontWeight="bold">Confirmation Date</Typography>
-            <Typography>{formData.landlordConfirmationDate}</Typography>
-          </Grid>
-        </Grid>
-      </Stack>
-    </Paper>
-  );
+  //       <Grid container spacing={2}>
+  //         <Grid item xs={12} sm={4}>
+  //           <Typography fontWeight="bold" sx={{ mb: 10 }}>
+  //             Landlord Representative (RDD)
+  //           </Typography>
+  //           <Typography>Vilma Gandia</Typography>
+  //         </Grid>
+  //         <Grid item xs={12} sm={4}>
+  //           <Typography fontWeight="bold">Confirmation Date</Typography>
+  //           <Typography>{data.formFields.landlordConfirmationDate}</Typography>
+  //         </Grid>
+  //       </Grid>
+  //     </Stack>
+  //   </Paper>
+  // );
 
   return (
     <>
@@ -549,16 +519,7 @@ export function Form03TemplateView() {
       </Box>
 
       {/* Page 2 */}
-      <Box p={4} id="page2">
-        <Paper variant="outlined" sx={{ mt: 3, p: 3 }}>
-          <Stack spacing={{ xs: 3, md: 5 }}>
-            <Logo sx={{ width: 350, height: 60, mb: 5 }} disableLink />
-            {renderMilestone2}
-            {renderPenalty}
-            {renderConfirmation}
-          </Stack>
-        </Paper>
-      </Box>
+
 
       <Button
         variant="contained"

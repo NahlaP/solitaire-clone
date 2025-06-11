@@ -52,6 +52,7 @@ import DisplayStatus from '../confirmation-modal/display-status';
 import { m } from 'framer-motion';
 import { form } from 'src/theme/core/components/form';
 import { arch } from 'os';
+import Signature from 'src/components/signature/signature';
 
 const MEETING_LIST_MOCK = [
   { id: 1, subject: 'Subject 01', meetingDate: Date() },
@@ -894,7 +895,17 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="formFields.tarName" label="TAR" disabled={isEditor || currentFormKOM2?.statusId === 2} />
+          {/* <Field.Text name="formFields.tarName" label="TAR" disabled={isEditor || currentFormKOM2?.statusId === 2} /> */}
+          <Signature
+            onChange={(signature) => {
+
+            }}
+            sx={{height: "100%"}}
+            formMode
+            isSigned={false}
+          />
+
+
 
           <Field.DatePicker name="formFields.tarAcknowledgementDate" label="Acknowledgement Date" disabled={isEditor || currentFormKOM2?.statusId === 2} />
         </Box>

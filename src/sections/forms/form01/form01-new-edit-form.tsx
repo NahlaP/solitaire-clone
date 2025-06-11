@@ -489,11 +489,10 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
           size="large"
           variant="contained"
           color='primary'
-          onClick={() => router.push("/forms/form01/GF09/edit/extract")}  
+          onClick={() => router.push(`/forms/form01/${unitId}/edit/extract`)}  
         >
           Extract
         </LoadingButton>
-
       )}
       </Stack>
     </Box>

@@ -1,7 +1,18 @@
+import { getFormInformation } from "src/lib/api";
+import { NotFoundView } from "src/sections/error";
 import { Form01TemplateView } from "src/sections/forms/form01/view";
 
-export default function Form01Extract( ) {
+export default async function Form01Extract({
+  params: { id }
+}: {
+  params: { id: string };
+}) {
+
+  const data = await getFormInformation(id, 1);
+
+  if (!data) return <NotFoundView  hideLayout/>
+
   return (
-    <Form01TemplateView />
+    <Form01TemplateView data={data} />
   )
 }

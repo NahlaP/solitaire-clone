@@ -81,6 +81,8 @@ export function AccountGeneral() {
         units: user?.units,
         updatedBy: user?.PK
       });
+      
+      console.log('response', response, status);
 
       if (status === 200) {
         toast.success('Update success!');
