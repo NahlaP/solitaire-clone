@@ -3,7 +3,7 @@ import { Box, Card, CardHeader, Grid, Typography } from '@mui/material';
 function UnitCard(props: { title: string; description: string }) {
   return (
     <Box>
-      <Typography variant="caption" color="textSecondary">
+      <Typography variant="caption" sx={{ color: '#A86E49' }}>
         {props.title}
       </Typography>
       <Typography

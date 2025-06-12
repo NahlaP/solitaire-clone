@@ -1,6 +1,6 @@
 'use client';
 
-import { Box, Card, Tabs, Tab } from '@mui/material';
+import { Box, Card, CardHeader, Tabs, Tab } from '@mui/material';
 
 import { useTabs } from 'src/hooks/use-tabs';
 import { varAlpha } from 'src/theme/styles';
@@ -20,23 +20,26 @@ export default function FloorPlan() {
 
   return (
     <Box display="flex" flexDirection="column" gap={3} sx={{ height: 500 }}>
-      <Card sx={{ p: 1, flex: 1, display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
-        <Tabs
-          value={tabs.value}
-          onChange={tabs.onChange}
-          sx={{
-            px: 3,
-            boxShadow: (theme) =>
-              `inset 0 -2px 0 0 ${varAlpha(theme.vars.palette.grey['500Channel'], 0.08)}`,
-          }}
-        >
-          {TAB_OPTIONS.map((tab) => (
-            <Tab key={tab.value} value={tab.value} label={tab.label} />
-          ))}
-        </Tabs>
-        {tabs.value === 'gf' && <GroundFloor />}
-        {tabs.value === '1f' && <FirstFloor />}
-        {tabs.value === '2f' && <SecondFloor />}
+      <Card>
+        <CardHeader title="Floor Map" />
+        <Card sx={{ p: 1, flex: 1, display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
+          <Tabs
+            value={tabs.value}
+            onChange={tabs.onChange}
+            sx={{
+              px: 3,
+              boxShadow: (theme) =>
+                `inset 0 -2px 0 0 ${varAlpha(theme.vars.palette.grey['500Channel'], 0.08)}`,
+            }}
+          >
+            {TAB_OPTIONS.map((tab) => (
+              <Tab key={tab.value} value={tab.value} label={tab.label} />
+            ))}
+          </Tabs>
+          {tabs.value === 'gf' && <GroundFloor />}
+          {tabs.value === '1f' && <FirstFloor />}
+          {tabs.value === '2f' && <SecondFloor />}
+        </Card>
       </Card>
     </Box>
   );

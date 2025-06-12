@@ -36,17 +36,15 @@ type Props = {
 };
 
 export default function Form02NewEditForm({ unitId, currentForm02 }: Props) {
-
   const router = useRouter();
 
   const { categories } = useCategoryStore();
 
-  const defaultValues = useMemo(
-    () => currentForm02 ? currentForm02 : undefined,
-    [currentForm02]
-  );
+  const defaultValues = useMemo(() => (currentForm02 ? currentForm02 : undefined), [currentForm02]);
 
-  const isApproved = typeof currentForm02?.statusId === "number"  && (currentForm02?.statusId === 1 || currentForm02?.statusId === 2);
+  const isApproved =
+    typeof currentForm02?.statusId === 'number' &&
+    (currentForm02?.statusId === 1 || currentForm02?.statusId === 2);
 
   const methods = useForm<Form02SchemaType>({
     resolver: zodResolver(Form02Schema),
@@ -62,56 +60,54 @@ export default function Form02NewEditForm({ unitId, currentForm02 }: Props) {
 
   const values = watch();
 
-   // if edit then fetch the ptlf to insert base data
+  // if edit then fetch the ptlf to insert base data
   useEffect(() => {
     if (categories.length > 0) {
       const fetchData = async () => {
         if (!currentForm02) {
-          const data = await setBaseData(unitId || "", 3);
+          const data = await setBaseData(unitId || '', 3);
 
           const findCategory = categories.find((category) => category.id === data.categoryId);
           const findSubCategory = categories.find((category) => category.id === data.subcategoryId);
 
           reset({
             ...data,
-            categoryName: findCategory?.name || "",
-            subcategoryName: findSubCategory?.name || "",
+            categoryName: findCategory?.name || '',
+            subcategoryName: findSubCategory?.name || '',
           });
         }
       };
-  
+
       fetchData();
     }
   }, [categories]);
 
-  const onSubmit = handleSubmit(async (data) => {
-
-    try {
-
-      const { data:response } = await awsAxios.post(
-        POSTPTLFAPI,
-        {
+  const onSubmit = handleSubmit(
+    async (data) => {
+      try {
+        const { data: response } = await awsAxios.post(POSTPTLFAPI, {
           ...data,
-          statusId: 0
+          statusId: 0,
+        });
+
+        if ('message' in response) {
+          toast.error(response.message);
+        } else {
+          toast.success('Form saved now redirecting to edit page');
+          router.replace(`/forms/form02/${unitId}/edit`);
         }
-      );
 
-      if ("message" in response) {
-        toast.error(response.message);
-      } else {
-        toast.success("Form saved now redirecting to edit page");
-        router.replace(`/forms/form02/${unitId}/edit`)
+        // toast.success(currentForm02 ? 'Edit Success!' : 'Create Success!');
+      } catch (error) {
+        console.log(error);
+        toast.error('Error while submitting the form');
       }
-
-      // toast.success(currentForm02 ? 'Edit Success!' : 'Create Success!');
-    } catch (error) {
-      console.log(error);
-      toast.error("Error while submitting the form");
+    },
+    (err) => {
+      console.log(err);
+      toast.error('Missing required fields');
     }
-  }, (err) => {
-    console.log(err);
-    toast.error("Missing required fields");
-  });
+  );
 
   const renderLease = (
     <Card>
@@ -141,7 +137,12 @@ export default function Form02NewEditForm({ unitId, currentForm02 }: Props) {
 
   const renderTAR = (
     <Card>
-      <CardHeader title="TAR" subheader="Contact Details" sx={{ mb: 3 }} action={isApproved && <Chip />} />
+      <CardHeader
+        title="TAR"
+        subheader="Contact Details"
+        sx={{ mb: 3 }}
+        action={isApproved && <Chip />}
+      />
       <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
@@ -154,7 +155,7 @@ export default function Form02NewEditForm({ unitId, currentForm02 }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="formFields.tarName"  label="Name" disabled={isApproved} />
+          <Field.Text name="formFields.tarName" label="Name" disabled={isApproved} />
           <Field.Text name="formFields.tarDesignation" label="Designation" disabled={isApproved} />
           <Field.Text name="formFields.tarContactNo" label="Contact Number" disabled={isApproved} />
           <Field.Text name="formFields.tarEmail" label="Email" disabled={isApproved} />
@@ -180,7 +181,11 @@ export default function Form02NewEditForm({ unitId, currentForm02 }: Props) {
         >
           <Field.Text name="formFields.designerName" label="Name" disabled={isApproved} />
           <Field.Text name="formFields.designerCompany" label="Company" disabled={isApproved} />
-          <Field.Text name="formFields.designerContactNo" label="Contact Number" disabled={isApproved} />
+          <Field.Text
+            name="formFields.designerContactNo"
+            label="Contact Number"
+            disabled={isApproved}
+          />
           <Field.Text name="formFields.designerAddress" label="Address" disabled={isApproved} />
           <Field.Text name="formFields.designerEmail" label="Email" disabled={isApproved} />
           <Field.Text name="formFields.designerWebsite" label="Website" disabled={isApproved} />
@@ -288,10 +293,16 @@ export default function Form02NewEditForm({ unitId, currentForm02 }: Props) {
   );
 
   const renderActions = (
-    <Box sx={{ width: '100%', }}>
+    <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
         {/* <Signature /> */}
-        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting} disabled={isSubmitting || isApproved}>
+        <LoadingButton
+          type="submit"
+          variant="contained"
+          size="large"
+          loading={isSubmitting}
+          disabled={isSubmitting || isApproved}
+        >
           {!currentForm02 ? 'Submit' : 'Save changes'}
         </LoadingButton>
       </Stack>
@@ -302,7 +313,12 @@ export default function Form02NewEditForm({ unitId, currentForm02 }: Props) {
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
         {/* {renderLease} */}
-        <FormInformation nonPtlf isApproved={isApproved} description='TAR, DESIGNER & CONTRACTOR APPOINTMENT APPROVAL' categoryList={categories}/>
+        <FormInformation
+          nonPtlf
+          isApproved={isApproved}
+          description="TAR, DESIGNER & CONTRACTOR APPOINTMENT APPROVAL"
+          categoryList={categories}
+        />
         {renderTAR}
         {/* {renderDesigner}
         {renderContractor} */}

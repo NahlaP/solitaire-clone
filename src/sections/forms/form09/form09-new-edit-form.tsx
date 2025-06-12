@@ -40,16 +40,13 @@ type Props = {
 };
 
 export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
-
-
-
   const [loading, setLoading] = useState(false);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const { user } = useAuthContext();
   const { categories } = useCategoryStore();
   const isSubmitted = currentForm09?.statusId === 1;
   const isApproved = currentForm09?.statusId === 2;
-  const permissions = FORMFLOW["15"];
+  const permissions = FORMFLOW['15'];
   const isEditor = permissions?.submitter.some((permission) => permission === user?.role);
   const isApprover = permissions?.reviewer?.some((permission) => permission === user?.role);
   const isEditable = isFieldEditable({
@@ -59,7 +56,7 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
 
   const methods = useForm<Form09SchemaType>({
     resolver: zodResolver(Form09Schema),
-    defaultValues: currentForm09
+    defaultValues: currentForm09,
   });
 
   const {
@@ -80,67 +77,60 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
     if (categories.length > 0) {
       const fetchData = async () => {
         if (!currentForm09) {
-          const data = await setBaseData(unitNo || "", 15);
+          const data = await setBaseData(unitNo || '', 15);
 
           const findCategory = categories.find((category) => category.id === data.categoryId);
           const findSubCategory = categories.find((category) => category.id === data.subcategoryId);
 
           reset({
             ...data,
-            categoryName: findCategory?.name || "",
-            subcategoryName: findSubCategory?.name || "",
+            categoryName: findCategory?.name || '',
+            subcategoryName: findSubCategory?.name || '',
           });
         }
       };
-  
+
       fetchData();
     }
   }, [categories]);
 
   const saveAsDraft = async () => {
-
     const data = values;
 
     try {
-
       let response = {
         success: false,
-        message: ""
-      }
+        message: '',
+      };
 
       if (!currentForm09) {
         const serverResponse = await saveData({
           ...data,
-          statusId: 0
+          statusId: 0,
         });
 
         response = serverResponse;
       }
 
       if (currentForm09) {
-
         const serverResponse = await editData(
-          unitNo || "",
+          unitNo || '',
           15,
           {
             ...data,
-            statusId: 0
+            statusId: 0,
           },
-          user?.PK || ""
+          user?.PK || ''
         );
 
         response = serverResponse;
-
       }
 
       if (response.success) {
-        toast.success("Draft saved successfully");
+        toast.success('Draft saved successfully');
 
         if (!currentForm09) {
-          router.replace(permissions.link(
-            unitNo || "",
-            true
-          ))
+          router.replace(permissions.link(unitNo || '', true));
         }
 
         if (currentForm09) {
@@ -149,94 +139,89 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
       } else {
         toast.error(response.message);
       }
-      
     } catch (error) {
       console.error(error);
-      toast.error("Error while saving the draft");
+      toast.error('Error while saving the draft');
     }
-  }
+  };
 
-  const onSubmit = handleSubmit(async (data) => {
-
-    try {
-
-      let response = {
-        success: false,
-        message: ""
-      }
-
-      if (!currentForm09) {
-        const serverResponse = await saveData({
-          ...data,
-          statusId: 1
-        });
-
-        response = serverResponse;
-      }
-
-      if (currentForm09) {
-
-        const serverResponse = await editData(
-          unitNo || "",
-          15,
-          {
-            ...data,
-            statusId: 1
-          },
-          user?.PK || ""
-        );
-
-        response = serverResponse;
-
-      }
-
-      if (response.success) {
-        toast.success("Form submitted successfully");
+  const onSubmit = handleSubmit(
+    async (data) => {
+      try {
+        let response = {
+          success: false,
+          message: '',
+        };
 
         if (!currentForm09) {
-          router.replace(permissions.link(
-            unitNo || "",
-            true
-          ))
+          const serverResponse = await saveData({
+            ...data,
+            statusId: 1,
+          });
+
+          response = serverResponse;
         }
 
         if (currentForm09) {
-          router.refresh();
+          const serverResponse = await editData(
+            unitNo || '',
+            15,
+            {
+              ...data,
+              statusId: 1,
+            },
+            user?.PK || ''
+          );
+
+          response = serverResponse;
         }
-      } else {
-        toast.error(response.message);
+
+        if (response.success) {
+          toast.success('Form submitted successfully');
+
+          if (!currentForm09) {
+            router.replace(permissions.link(unitNo || '', true));
+          }
+
+          if (currentForm09) {
+            router.refresh();
+          }
+        } else {
+          toast.error(response.message);
+        }
+        // toast.success(currentForm09 ? 'Edit Success!' : 'Create Success!');
+      } catch (error) {
+        console.log(error);
+        toast.error('Error while submitting the form');
       }
-      // toast.success(currentForm09 ? 'Edit Success!' : 'Create Success!');
-    } catch (error) {
-      console.log(error);
-      toast.error("Error while submitting the form");
+    },
+    (err) => {
+      console.log(err);
+      toast.error('Missing required fields');
     }
-  }, (err) => {
-    console.log(err);
-    toast.error("Missing required fields");
-  });
+  );
 
   const cancelSubmission = async () => {
     setLoading(true);
     const response = await editData(
-      unitNo || "",
+      unitNo || '',
       15,
       {
         ...currentForm09,
         statusId: 0,
       },
-      user?.PK || ""
+      user?.PK || ''
     );
 
     if (response.success) {
-      toast.success("Submission cancelled");
+      toast.success('Submission cancelled');
       router.refresh();
     } else {
       toast.error(response.message);
     }
 
     setLoading(false);
-  } 
+  };
 
   const renderPMRChecklist = (
     <Card>
@@ -245,55 +230,83 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
         subheader="Site Mobilization NOC will be issued only upon completion of the above list of requirements"
         sx={{ mb: 3 }}
       />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist1" label="Design Approval" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist1"
+          label="Design Approval"
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist2"
           label="Undated Fit-out Security cheque SAR 25K (Line units) / SAR 35K (FB & Units with WD)
                 SAR 50K (Anchor) issued by Main Contractor in the name of AL MARQAB INVESTMENT COMPANY"
         />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist3"
           label="Contractor`s All Risks Insurance with 5M TPL and Workmen`s compensation Certificate Copy"
         />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist4"
           label="Temporary Power and Water connection Fees (if applicable)"
         />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist5"
           label="Fit-out Work Method Statement and Risks Assessment - MSRA (full scope)"
         />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist6" label="HSE Safety Induction Certificate" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist6"
+          label="HSE Safety Induction Certificate"
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist7" label="Contractor`s HSE Plan" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist7"
+          label="Contractor`s HSE Plan"
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist8"
           label="HSE Certified Personel`s Valid ID or Certificate"
         />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist9" label="Program of Works" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist9"
+          label="Program of Works"
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist10"
           label="Landlord`s Work Permit Application (Fit-out Work Permit and Hot-work Permit)"
         />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist11"
           label="Municipality/Civil Defense Approved Drawings (Submission Reference No./Proof of
                 Application)"
         />
 
-        <Field.Text name="formFields.rddRemarks" disabled={!isEditable} label="RDD Comments/Remarks" multiline rows={4} />
+        <Field.Text
+          name="formFields.rddRemarks"
+          disabled={!isEditable}
+          label="RDD Comments/Remarks"
+          multiline
+          rows={4}
+        />
       </Stack>
     </Card>
   );
@@ -301,7 +314,6 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
   const renderTAR = (
     <Card>
       <CardHeader title="Submitted by" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Box
@@ -313,7 +325,12 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="TARName" value={TAR_VALUE} label="Tenant Authorized Representative(TAR)" disabled={!isEditable} />
+          <Field.Text
+            name="TARName"
+            value={TAR_VALUE}
+            label="Tenant Authorized Representative(TAR)"
+            disabled={!isEditable}
+          />
 
           <Field.Autocomplete
             name="ConfirmationStatus"
@@ -323,7 +340,11 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
             value="Approved"
             options={['Approved', 'Not Approved']}
           />
-          <Field.DatePicker name="formFields.tarConfirmationDate" label="Confirmation Date" disabled={!isEditable} />
+          <Field.DatePicker
+            name="formFields.tarConfirmationDate"
+            label="Confirmation Date"
+            disabled={!isEditable}
+          />
         </Box>
       </Stack>
     </Card>
@@ -332,7 +353,6 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
   const renderRDD = (
     <Card>
       <CardHeader title="Received by" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Box
@@ -354,7 +374,11 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
             value="Approved"
             options={['Approved', 'Not Approved']}
           />
-          <Field.DatePicker name="formFields.rddConfirmationDate" label="Confirmation Date" disabled />
+          <Field.DatePicker
+            name="formFields.rddConfirmationDate"
+            label="Confirmation Date"
+            disabled
+          />
         </Box>
       </Stack>
     </Card>
@@ -369,7 +393,9 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
             size="large"
             variant="contained"
             type="button"
-            onClick={() => {setReviewModalOpen(true)}}
+            onClick={() => {
+              setReviewModalOpen(true);
+            }}
           >
             Approve
           </LoadingButton>
@@ -378,66 +404,73 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
           <LoadingButton
             color="inherit"
             size="large"
-            variant="outlined"
+            variant="contained"
             type="button"
             loading={loading}
-            onClick={cancelSubmission} 
+            onClick={cancelSubmission}
           >
             Cancel Submission
           </LoadingButton>
         )}
-        {!isSubmitted && isEditor && !isApproved &&  (
+        {!isSubmitted && isEditor && !isApproved && (
           <>
-          <LoadingButton
-          color="inherit"
-          size="large"
-          variant="outlined"
-          type="button"
-          loading={isSubmitting}
-          onClick={saveAsDraft}
-        >
-          Save as draft
-        </LoadingButton>
-        <LoadingButton
-          type="submit"
-          variant="contained"
-          size="large"
-          loading={isSubmitting}
-          disabled={!isEditable || isSubmitting}
-        >
-          {!currentForm09 ? 'Submit' : 'Save changes'}
-        </LoadingButton>
-        </>
-      )}
+            <LoadingButton
+              color="inherit"
+              size="large"
+              variant="contained"
+              type="button"
+              loading={isSubmitting}
+              onClick={saveAsDraft}
+            >
+              Save as draft
+            </LoadingButton>
+            <LoadingButton
+              type="submit"
+              variant="contained"
+              size="large"
+              loading={isSubmitting}
+              disabled={!isEditable || isSubmitting}
+            >
+              {!currentForm09 ? 'Submit' : 'Save changes'}
+            </LoadingButton>
+          </>
+        )}
       </Stack>
     </Box>
   );
 
   return (
     <>
-    <Form methods={methods} onSubmit={onSubmit}>
-      <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        <DisplayStatus  
-          statusId={currentForm09?.statusId || 0}
-          message={currentForm09?.reviewerComments || ""}
-          upload={
-            currentForm09?.reviewerUploads && currentForm09?.reviewerUploads.length > 0 ? {
-              fileName: currentForm09?.reviewerUploads[0].fileName,
-              downloadUrl: currentForm09?.reviewerUploads[0].downloadUrl,
-            }:undefined
-          }
-        />
-        <FormInformation isApproved nonPtlf description="UNIT HANDOVER CHECKLIST RECORD" categoryList={categories} />
-        {renderPMRChecklist}
-        {renderActions}
-      </Stack>
-    </Form>
-    <CommentStatusModal 
-      unitId={unitNo || ""}
-      open={reviewModalOpen}
-      onClose={() => setReviewModalOpen(false)}
-      formNumber={15}
-    />
+      <Form methods={methods} onSubmit={onSubmit}>
+        <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
+          <DisplayStatus
+            statusId={currentForm09?.statusId || 0}
+            message={currentForm09?.reviewerComments || ''}
+            upload={
+              currentForm09?.reviewerUploads && currentForm09?.reviewerUploads.length > 0
+                ? {
+                    fileName: currentForm09?.reviewerUploads[0].fileName,
+                    downloadUrl: currentForm09?.reviewerUploads[0].downloadUrl,
+                  }
+                : undefined
+            }
+          />
+          <FormInformation
+            isApproved
+            nonPtlf
+            description="UNIT HANDOVER CHECKLIST RECORD"
+            categoryList={categories}
+          />
+          {renderPMRChecklist}
+          {renderActions}
+        </Stack>
+      </Form>
+      <CommentStatusModal
+        unitId={unitNo || ''}
+        open={reviewModalOpen}
+        onClose={() => setReviewModalOpen(false)}
+        formNumber={15}
+      />
     </>
   );
 }

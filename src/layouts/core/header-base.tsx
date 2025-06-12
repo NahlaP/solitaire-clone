@@ -14,7 +14,7 @@ import { Logo } from 'src/components/logo';
 import { HeaderSection } from './header-section';
 import { Searchbar } from '../components/searchbar';
 import { MenuButton } from '../components/menu-button';
-import {useResponsive} from "../../hooks/use-responsive";
+import { useResponsive } from '../../hooks/use-responsive';
 import { SignInButton } from '../components/sign-in-button';
 import { AccountDrawer } from '../components/account-drawer';
 import { SettingsButton } from '../components/settings-button';
@@ -89,7 +89,7 @@ export type HeaderBaseProps = HeaderSectionProps & {
     notifications?: boolean;
     development?: boolean;
   };
-  curretUnit?: string
+  curretUnit?: string;
 };
 
 export function HeaderBase({
@@ -129,7 +129,6 @@ export function HeaderBase({
         leftArea: (
           <>
             {slots?.leftAreaStart}
-            
 
             {/* -- Menu button -- */}
             {menuButton && (
@@ -142,14 +141,20 @@ export function HeaderBase({
 
             {/* -- Logo -- */}
             {/* <Logo data-slot="logo" /> */}
-            { development && mdUp && <Logo /> }
-            { !mdUp && <Logo width={150} /> }
+            {development && mdUp && <Logo />}
+            {!mdUp && <Logo width={150} />}
 
             {curretUnit && (
-              <Typography variant="caption" sx={{ display: { xs: 'none', sm: 'block' } }} color="text.secondary" mr={2} fontWeight={500}>
-              Current: {curretUnit}
+              <Typography
+                variant="caption"
+                sx={{ display: { xs: 'none', sm: 'block' } }}
+                color="text.secondary"
+                mr={2}
+                fontWeight={500}
+              >
+                Current: {curretUnit}
               </Typography>
-          )}
+            )}
 
             {/* -- Divider -- */}
             <StyledDivider data-slot="divider" />
@@ -158,11 +163,10 @@ export function HeaderBase({
             {workspaces && <WorkspacesPopover data-slot="workspaces" data={data?.workspaces} />}
 
             {/* { (development) && <Typography variant="overline" sx={{ color: 'primary.main', fontSize: 16 }} > Solitaire </Typography>  } */}
-{/*
+            {/*
 
             <Typography variant="overline" display={{md: 'none'}} sx={{ color: 'primary.main', fontSize: 16 }} > Solitaire </Typography>
 */}
-
 
             {/* -- <Logo display={{lg: development? 'block' : 'none'}} /> -- */}
 
@@ -181,7 +185,7 @@ export function HeaderBase({
                 gap: { xs: 1, sm: 1.5 },
               }}
             >
-              {/* -- Help link -- */}
+              {/* -- Help link -- 
               {helpLink && (
                 <Link
                   data-slot="help-link"
@@ -191,10 +195,16 @@ export function HeaderBase({
                   sx={{ typography: 'subtitle2' }}
                 >
                   Need help?
-                </Link>
-              )}
+                </Link> 
+              )} */}
 
-              <Typography variant="caption" sx={{ display: { xs: 'none', sm: 'block' } }} color="text.secondary" mr={2} fontWeight={500}>
+              <Typography
+                variant="caption"
+                sx={{ display: { xs: 'none', sm: 'block' } }}
+                color="text.secondary"
+                mr={2}
+                fontWeight={500}
+              >
                 {new Date().toDateString()}
               </Typography>
 

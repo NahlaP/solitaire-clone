@@ -47,23 +47,17 @@ import awsAxios from 'src/utils/aws-axios';
 import { POSTPTLFAPI } from 'src/types/ptlf';
 import { useAuthContext } from 'src/auth/hooks';
 
-
 type Props = {
   currentFormMaterialSample?: IFormKOMInvite;
   unitNo?: string;
 };
 
-export default function FormKOMInviteNewEditForm({
-  currentFormMaterialSample,
-  unitNo,
-}: Props) {
-
-  const persmission = FORMFLOW["3"];
-  
+export default function FormKOMInviteNewEditForm({ currentFormMaterialSample, unitNo }: Props) {
+  const persmission = FORMFLOW['3'];
 
   const { user } = useAuthContext();
   const { categories } = useCategoryStore();
-  const [emails,setEmails] = useState<string[]>([]);
+  const [emails, setEmails] = useState<string[]>([]);
   const [cc, setCC] = useState<string[]>([]);
   const [bcc, setBCC] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
@@ -99,15 +93,15 @@ export default function FormKOMInviteNewEditForm({
   const values = watch();
 
   useEffect(() => {
-      setValue("formFields.to", emails.length > 0 ? emails : []);
+    setValue('formFields.to', emails.length > 0 ? emails : []);
   }, [emails]);
 
   useEffect(() => {
-      setValue("formFields.cc", cc.length > 0 ? cc : []);
+    setValue('formFields.cc', cc.length > 0 ? cc : []);
   }, [cc]);
-  
+
   useEffect(() => {
-      setValue("formFields.bcc", bcc.length > 0 ? bcc : []);
+    setValue('formFields.bcc', bcc.length > 0 ? bcc : []);
   }, [bcc]);
 
   // if edit then fetch the ptlf to insert base data
@@ -115,19 +109,19 @@ export default function FormKOMInviteNewEditForm({
     if (categories.length > 0) {
       const fetchData = async () => {
         if (!currentFormMaterialSample) {
-          const data = await setBaseData(unitNo || "", 3);
+          const data = await setBaseData(unitNo || '', 3);
 
           const findCategory = categories.find((category) => category.id === data.categoryId);
           const findSubCategory = categories.find((category) => category.id === data.subcategoryId);
 
           reset({
             ...data,
-            categoryName: findCategory?.name || "",
-            subcategoryName: findSubCategory?.name || "",
+            categoryName: findCategory?.name || '',
+            subcategoryName: findSubCategory?.name || '',
           });
         }
       };
-  
+
       fetchData();
     }
   }, [categories]);
@@ -139,145 +133,136 @@ export default function FormKOMInviteNewEditForm({
     const data = values;
 
     try {
-
       let response = {
         success: false,
-        message: "",
-      }
+        message: '',
+      };
 
       if (!currentFormMaterialSample) {
-
         const responseData = await saveData({
           ...data,
           statusId: 0,
           createdByName: `${user?.firstName} ${user?.lastName}`,
-        })
+        });
 
         response = responseData;
-
       } else {
-
         const responseData = await editData(
-          unitNo || "",
+          unitNo || '',
           3,
           {
             ...data,
             statusId: 0,
             updatedByName: `${user?.firstName} ${user?.lastName}`,
           },
-          user?.PK || ""
+          user?.PK || ''
         );
 
         response = responseData;
-
       }
 
       if (response.success) {
-        toast.success("Saved as draft");
+        toast.success('Saved as draft');
         router.replace(`${POSTPTLFAPI}/formKOMInvite/${unitNo}/edit`);
       } else {
         toast.error(response.message);
       }
-
     } catch (error) {
       console.error(error);
     }
     setLoading(false);
-  }
+  };
 
-  const onSubmit = handleSubmit(async (data) => {
-     try {
+  const onSubmit = handleSubmit(
+    async (data) => {
+      try {
+        let response = {
+          success: false,
+          message: '',
+        };
 
-      let response = {
-        success: false,
-        message: "",
-      }
-
-      if (!currentFormMaterialSample) {
-        // console.log(user?.email)
-        // console.log({
-        //   ...data,
-        //   formFields: {
-        //     ...data.formFields,
-        //     from: user?.email,
-        //   },
-        //   statusId: 2,
-        //   createdByName: `${user?.firstName} ${user?.lastName}`,
-        // });
-        const responseData = await saveData({
-          ...data,
-          formFields: {
-            ...data.formFields,
-            from: user?.email,
-          },
-          statusId: 1,
-          createdByName: `${user?.firstName} ${user?.lastName}`,
-          
-        })
-
-        response = responseData;
-
-      } else {
-
-        const responseData = await editData(
-          unitNo || "",
-          3,
-          {
+        if (!currentFormMaterialSample) {
+          // console.log(user?.email)
+          // console.log({
+          //   ...data,
+          //   formFields: {
+          //     ...data.formFields,
+          //     from: user?.email,
+          //   },
+          //   statusId: 2,
+          //   createdByName: `${user?.firstName} ${user?.lastName}`,
+          // });
+          const responseData = await saveData({
             ...data,
             formFields: {
               ...data.formFields,
               from: user?.email,
             },
             statusId: 1,
-            updatedByName: `${user?.firstName} ${user?.lastName}`
-          },
-          user?.PK || ""
-        );
+            createdByName: `${user?.firstName} ${user?.lastName}`,
+          });
 
-        response = responseData;
-
-      }
-
-      if (response.success) {
-        toast.success("Form Submitted");
-        if (!currentFormMaterialSample) {
-        router.replace(`${POSTPTLFAPI}/formKOMInvite/${unitNo}/edit`);
+          response = responseData;
         } else {
-          router.refresh();
-        }
-      } else {
-        toast.error(response.message);
-      }
+          const responseData = await editData(
+            unitNo || '',
+            3,
+            {
+              ...data,
+              formFields: {
+                ...data.formFields,
+                from: user?.email,
+              },
+              statusId: 1,
+              updatedByName: `${user?.firstName} ${user?.lastName}`,
+            },
+            user?.PK || ''
+          );
 
-    } catch (error) {
-      console.error(error);
+          response = responseData;
+        }
+
+        if (response.success) {
+          toast.success('Form Submitted');
+          if (!currentFormMaterialSample) {
+            router.replace(`${POSTPTLFAPI}/formKOMInvite/${unitNo}/edit`);
+          } else {
+            router.refresh();
+          }
+        } else {
+          toast.error(response.message);
+        }
+      } catch (error) {
+        console.error(error);
+      }
+    },
+    (err) => {
+      toast.error('Please fill in all required fields');
+      console.log('error', err);
     }
-  }, (err) => {
-    toast.error("Please fill in all required fields");
-    console.log("error", err);
-  });
+  );
 
   const cancelSubmission = async () => {
     setLoading(true);
     const response = await editData(
-      unitNo || "",
+      unitNo || '',
       3,
       {
         ...currentFormMaterialSample,
         statusId: 0,
       },
-      user?.PK || ""
+      user?.PK || ''
     );
 
     if (response.success) {
-      toast.success("Submission cancelled");
+      toast.success('Submission cancelled');
       router.refresh();
     } else {
       toast.error(response.message);
     }
 
     setLoading(false);
-  } 
+  };
 
   const renderUnitDetails = (
     <Box
@@ -319,11 +304,26 @@ export default function FormKOMInviteNewEditForm({
   const renderEmailHeader = (
     <Card>
       <CardHeader title="RECIPIENT DETAILS" sx={{ mb: 3 }} />
-      <Divider />
+
       <Stack spacing={3} sx={{ p: 3 }}>
-        <EmailInput label="to:" value={emails} onChange={setEmails} disabled={!isEditor || isApproved || isSubmitted} />
-        <EmailInput label="cc:" value={cc} onChange={setCC} disabled={!isEditor || isApproved || isSubmitted} />
-        <EmailInput label="bcc:" value={bcc} onChange={setBCC} disabled={!isEditor || isApproved || isSubmitted} />
+        <EmailInput
+          label="to:"
+          value={emails}
+          onChange={setEmails}
+          disabled={!isEditor || isApproved || isSubmitted}
+        />
+        <EmailInput
+          label="cc:"
+          value={cc}
+          onChange={setCC}
+          disabled={!isEditor || isApproved || isSubmitted}
+        />
+        <EmailInput
+          label="bcc:"
+          value={bcc}
+          onChange={setBCC}
+          disabled={!isEditor || isApproved || isSubmitted}
+        />
       </Stack>
     </Card>
   );
@@ -331,7 +331,7 @@ export default function FormKOMInviteNewEditForm({
   const renderMeetingDetails = (
     <Card>
       <CardHeader title="MEETING DETAILS" sx={{ mb: 3 }} />
-      <Divider />
+
       <Stack spacing={3} sx={{ p: 3 }}>
         <Stack direction="row" spacing={3}>
           <Field.Text
@@ -359,7 +359,7 @@ export default function FormKOMInviteNewEditForm({
   const renderComment = (
     <Card>
       <CardHeader title="COMMENTS" sx={{ mb: 3 }} />
-      <Divider />
+
       <Stack spacing={3} sx={{ p: 3 }}>
         <Field.Text
           name="formFields.comment"
@@ -373,7 +373,7 @@ export default function FormKOMInviteNewEditForm({
   );
 
   const renderActions = (
-    <Box sx={{ width: "100%" }}>
+    <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="row" justifyContent="flex-end" flexWrap="wrap">
         {/* {isSubmitted && (
           <LoadingButton
@@ -399,13 +399,8 @@ export default function FormKOMInviteNewEditForm({
           </LoadingButton>
         )} */}
         {!isApproved && isEditor && !isSubmitted && (
-          <LoadingButton
-            type="submit"
-            variant="contained"
-            size="large"
-            loading={isSubmitting}
-          >
-            {!currentFormMaterialSample ? "Submit" : "Save changes"}
+          <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting}>
+            {!currentFormMaterialSample ? 'Submit' : 'Save changes'}
           </LoadingButton>
         )}
       </Stack>

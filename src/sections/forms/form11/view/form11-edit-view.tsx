@@ -1,10 +1,10 @@
-'use client'
+'use client';
 
 import { paths } from 'src/routes/paths';
 
 import { DashboardContent } from 'src/layouts/dashboard';
 
-import { CustomBreadcrumbs } from "src/components/custom-breadcrumbs";
+import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
 import Form11NewEditForm from '../form11-new-edit-form';
 import Chip from 'src/components/custom-chip/Chips';
@@ -14,26 +14,27 @@ import useIsMobile from 'src/hooks/use-mobile';
 type Props = {
   unitId: string;
   data: IForm11;
-}
+};
 
 export function Form11EditView({ unitId, data }: Props) {
-
   const isMobile = useIsMobile();
 
   return (
     <DashboardContent>
-      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255)', backdropFilter: 'blur(2px)' }}>
+      <div
+        style={{
+          position: 'sticky',
+          top: '64px',
+          zIndex: 1,
+          backgroundColor: '#F5F3E9',
+          backdropFilter: 'blur(2px)',
+        }}
+      >
         <CustomBreadcrumbs
-          heading={
-            isMobile ?
-            "FORM 11":
-            "FORM 11 - MEP 1ST FIX CEILING CLOSURE INSPECTION REPORT"}
-          links={[
-            { name: 'Dashboard', href: paths.dashboard.root },
-            { name: 'Form 11' },
-          ]}
+          heading={isMobile ? 'FORM 11' : 'FORM 11 - MEP 1ST FIX CEILING CLOSURE INSPECTION REPORT'}
+          links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'Form 11' }]}
           sx={{ mb: { xs: 3, md: 5 } }}
-          action={data.statusId === 2  && <Chip />}
+          action={data.statusId === 2 && <Chip />}
         />
       </div>
       <div style={{ marginTop: '16px' }}>
@@ -42,4 +43,3 @@ export function Form11EditView({ unitId, data }: Props) {
     </DashboardContent>
   );
 }
-

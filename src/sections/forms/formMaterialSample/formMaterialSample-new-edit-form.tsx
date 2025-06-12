@@ -34,7 +34,12 @@ import { Form, Field } from 'src/components/hook-form';
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
 
-import { materialListItem, MaterialSampleFormSchema, MaterialSampleFormSchemaType, type IMaterialSample } from 'src/types/forms/formMaterialSample';
+import {
+  materialListItem,
+  MaterialSampleFormSchema,
+  MaterialSampleFormSchemaType,
+  type IMaterialSample,
+} from 'src/types/forms/formMaterialSample';
 import NewMaterialDialog from './formMaterialSample-new-item-dialog';
 import useIsMobile from 'src/hooks/use-mobile';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -95,7 +100,7 @@ const columns: GridColDef<materialListItem>[] = [
     filterable: false,
     renderCell: ({ row }) => {
       const value = row.photoReference;
-      if (value instanceof File && value.type.startsWith("image/")) {
+      if (value instanceof File && value.type.startsWith('image/')) {
         // Don't revoke here, just create a new URL each render
         const url = URL.createObjectURL(value);
         return (
@@ -103,7 +108,7 @@ const columns: GridColDef<materialListItem>[] = [
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            style={{ textDecoration: "underline", color: "#1976d2" }}
+            style={{ textDecoration: 'underline', color: '#1976d2' }}
             // onClick={() => setTimeout(() => URL.revokeObjectURL(url), 1000)}
           >
             {value.name}
@@ -111,13 +116,13 @@ const columns: GridColDef<materialListItem>[] = [
         );
       }
       // If it's a string and looks like an image URL
-      if (typeof value === "string" && value.match(/\.(jpeg|jpg|png|gif|webp)$/i)) {
+      if (typeof value === 'string' && value.match(/\.(jpeg|jpg|png|gif|webp)$/i)) {
         return (
           <a
             href={value}
             target="_blank"
             rel="noopener noreferrer"
-            style={{ textDecoration: "underline", color: "#1976d2" }}
+            style={{ textDecoration: 'underline', color: '#1976d2' }}
           >
             {value}
           </a>
@@ -127,13 +132,13 @@ const columns: GridColDef<materialListItem>[] = [
       if (value instanceof File) {
         return <span>{value.name}</span>;
       }
-      if (typeof value === "string") {
+      if (typeof value === 'string') {
         return (
           <a
             href={value}
             target="_blank"
             rel="noopener noreferrer"
-            style={{ textDecoration: "underline", color: "#1976d2" }}
+            style={{ textDecoration: 'underline', color: '#1976d2' }}
           >
             {value}
           </a>
@@ -193,7 +198,6 @@ export default function FormMaterialSampleNewEditForm({
   currentFormMaterialSample,
   unitNo,
 }: Props) {
-
   const { categories } = useCategoryStore();
 
   const isMobile = useIsMobile();
@@ -207,7 +211,7 @@ export default function FormMaterialSampleNewEditForm({
   const { user } = useAuthContext();
   const isSubmitted = currentFormMaterialSample?.statusId === 1;
   const isApproved = currentFormMaterialSample?.statusId === 2;
-  const permissions = FORMFLOW["11"];
+  const permissions = FORMFLOW['11'];
   const isEditor = permissions?.submitter.some((permission) => permission === user?.role);
   const isApprover = permissions?.reviewer?.some((permission) => permission === user?.role);
   const isEditable = isFieldEditable({
@@ -217,7 +221,7 @@ export default function FormMaterialSampleNewEditForm({
 
   const methods = useForm<MaterialSampleFormSchemaType>({
     resolver: zodResolver(MaterialSampleFormSchema),
-    defaultValues: currentFormMaterialSample
+    defaultValues: currentFormMaterialSample,
     // resolver: zodResolver(Form14Schema),
     // defaultValues
   });
@@ -238,204 +242,107 @@ export default function FormMaterialSampleNewEditForm({
     if (categories.length > 0) {
       const fetchData = async () => {
         if (!currentFormMaterialSample) {
-          const data = await setBaseData(unitNo || "", 11);
+          const data = await setBaseData(unitNo || '', 11);
 
           const findCategory = categories.find((category) => category.id === data.categoryId);
           const findSubCategory = categories.find((category) => category.id === data.subcategoryId);
 
           reset({
             ...data,
-            categoryName: findCategory?.name || "",
-            subcategoryName: findSubCategory?.name || "",
+            categoryName: findCategory?.name || '',
+            subcategoryName: findSubCategory?.name || '',
           });
         }
       };
-  
+
       fetchData();
     }
   }, [categories]);
 
   const router = useRouter();
 
-  const saveAsDraft = async() => {
-
+  const saveAsDraft = async () => {
     const data = values;
 
     try {
-
       let response = {
         success: false,
-        message: ""
-      }
+        message: '',
+      };
 
-      const uploadList = data.formFields.materialList.filter((item) => typeof item.photoReference !== "string");
+      const uploadList = data.formFields.materialList.filter(
+        (item) => typeof item.photoReference !== 'string'
+      );
 
       if (!currentFormMaterialSample) {
-        const serverResponse = await saveData({
-          ...data,
-          formFields: {
-            materialList: data.formFields.materialList.filter(item => item.photoReference).map((item) => {
-
-              if (typeof item.photoReference !== "string") return {
-                ...item,
-                photoReference: item.id || ""
-              }
-
-              return item
-              
-            })
-          },
-          statusId: 0,
-          createdByName: `${user?.firstName} ${user?.lastName}`,
-        }, uploadList.map((item) => ({
-          field: item.id || "",
-          file: item.photoReference as File,
-        })));
-
-        response = serverResponse;
-      }
-
-      if (currentFormMaterialSample) {
-
-        const serverResponse = await editData(
-          unitNo || "",
-          11,
+        const serverResponse = await saveData(
           {
             ...data,
             formFields: {
-              materialList: data.formFields.materialList.filter(item => item.photoReference).map((item) => {
+              materialList: data.formFields.materialList
+                .filter((item) => item.photoReference)
+                .map((item) => {
+                  if (typeof item.photoReference !== 'string')
+                    return {
+                      ...item,
+                      photoReference: item.id || '',
+                    };
 
-                if (typeof item.photoReference !== "string") return {
-                  ...item,
-                  photoReference: item.id || ""
-                }
-
-                return item
-                
-              })
+                  return item;
+                }),
             },
             statusId: 0,
             createdByName: `${user?.firstName} ${user?.lastName}`,
           },
-          user?.PK || "",
           uploadList.map((item) => ({
-            field: item.id || "",
+            field: item.id || '',
             file: item.photoReference as File,
-          })),
-          toDelete
-        );
-
-        response = serverResponse;
-
-      }
-
-      if (response.success) {
-        toast.success("Draft saved successfully");
-
-        setToDelete([]);
-
-        if (!currentFormMaterialSample) {
-          router.replace(permissions.link(
-            unitNo || "",
-            true
-          ))
-        }
-
-        if (currentFormMaterialSample) {
-          router.refresh();
-        }
-      } else {
-        toast.error(response.message);
-      }
-      
-    } catch (error) {
-      console.error(error);
-      toast.error("Error while saving the draft");
-    }
-  }
-
-  const onSubmit = handleSubmit(async (data) => {
-
-    try {
-
-      let response = {
-        success: false,
-        message: ""
-      }
-
-      const uploadList = data.formFields.materialList.filter((item) => typeof item.photoReference !== "string");
-      if (!currentFormMaterialSample) {
-
-        // create upload list
-
-        const serverResponse = await saveData({
-          ...data,
-        formFields: {
-            materialList: data.formFields.materialList.map((item) => {
-
-              if (typeof item.photoReference !== "string") return {
-                ...item,
-                photoReference: item.id || ""
-              }
-
-              return item
-              
-            })
-          },
-          statusId: 1,
-          updatedByName: `${user?.firstName} ${user?.lastName}`,
-        }, uploadList.map((item) => ({
-          field: item.id || "",
-          file: item.photoReference as File,
-        })),
-        toDelete
+          }))
         );
 
         response = serverResponse;
       }
 
       if (currentFormMaterialSample) {
-
         const serverResponse = await editData(
-          unitNo || "",
+          unitNo || '',
           11,
           {
             ...data,
             formFields: {
-              materialList: data.formFields.materialList.map((item) => {
+              materialList: data.formFields.materialList
+                .filter((item) => item.photoReference)
+                .map((item) => {
+                  if (typeof item.photoReference !== 'string')
+                    return {
+                      ...item,
+                      photoReference: item.id || '',
+                    };
 
-                if (typeof item.photoReference !== "string") return {
-                  ...item,
-                  photoReference: item.id || ""
-                }
-
-                return item
-                
-              })
+                  return item;
+                }),
             },
-            statusId: 1,
-            updatedByName: `${user?.firstName} ${user?.lastName}`,
+            statusId: 0,
+            createdByName: `${user?.firstName} ${user?.lastName}`,
           },
-          user?.PK || "",
+          user?.PK || '',
           uploadList.map((item) => ({
-            field: item.id || "",
+            field: item.id || '',
             file: item.photoReference as File,
           })),
           toDelete
         );
 
         response = serverResponse;
-
       }
 
       if (response.success) {
-        toast.success("Form submitted successfully");
+        toast.success('Draft saved successfully');
+
         setToDelete([]);
+
         if (!currentFormMaterialSample) {
-          router.replace(permissions.link(
-            unitNo || "",
-            true
-          ))
+          router.replace(permissions.link(unitNo || '', true));
         }
 
         if (currentFormMaterialSample) {
@@ -444,44 +351,135 @@ export default function FormMaterialSampleNewEditForm({
       } else {
         toast.error(response.message);
       }
-      // toast.success(currentForm02 ? 'Edit Success!' : 'Create Success!');
     } catch (error) {
-      console.log(error);
-      toast.error("Error while submitting the form");
+      console.error(error);
+      toast.error('Error while saving the draft');
     }
-  }, (err) => {
-    console.log(err);
-    toast.error("Missing required formFields");
-  });
+  };
+
+  const onSubmit = handleSubmit(
+    async (data) => {
+      try {
+        let response = {
+          success: false,
+          message: '',
+        };
+
+        const uploadList = data.formFields.materialList.filter(
+          (item) => typeof item.photoReference !== 'string'
+        );
+        if (!currentFormMaterialSample) {
+          // create upload list
+
+          const serverResponse = await saveData(
+            {
+              ...data,
+              formFields: {
+                materialList: data.formFields.materialList.map((item) => {
+                  if (typeof item.photoReference !== 'string')
+                    return {
+                      ...item,
+                      photoReference: item.id || '',
+                    };
+
+                  return item;
+                }),
+              },
+              statusId: 1,
+              updatedByName: `${user?.firstName} ${user?.lastName}`,
+            },
+            uploadList.map((item) => ({
+              field: item.id || '',
+              file: item.photoReference as File,
+            })),
+            toDelete
+          );
+
+          response = serverResponse;
+        }
+
+        if (currentFormMaterialSample) {
+          const serverResponse = await editData(
+            unitNo || '',
+            11,
+            {
+              ...data,
+              formFields: {
+                materialList: data.formFields.materialList.map((item) => {
+                  if (typeof item.photoReference !== 'string')
+                    return {
+                      ...item,
+                      photoReference: item.id || '',
+                    };
+
+                  return item;
+                }),
+              },
+              statusId: 1,
+              updatedByName: `${user?.firstName} ${user?.lastName}`,
+            },
+            user?.PK || '',
+            uploadList.map((item) => ({
+              field: item.id || '',
+              file: item.photoReference as File,
+            })),
+            toDelete
+          );
+
+          response = serverResponse;
+        }
+
+        if (response.success) {
+          toast.success('Form submitted successfully');
+          setToDelete([]);
+          if (!currentFormMaterialSample) {
+            router.replace(permissions.link(unitNo || '', true));
+          }
+
+          if (currentFormMaterialSample) {
+            router.refresh();
+          }
+        } else {
+          toast.error(response.message);
+        }
+        // toast.success(currentForm02 ? 'Edit Success!' : 'Create Success!');
+      } catch (error) {
+        console.log(error);
+        toast.error('Error while submitting the form');
+      }
+    },
+    (err) => {
+      console.log(err);
+      toast.error('Missing required formFields');
+    }
+  );
 
   const cancelSubmission = async () => {
     setLoading(true);
     const response = await editData(
-      unitNo || "",
+      unitNo || '',
       11,
       {
         ...currentFormMaterialSample,
         statusId: 0,
       },
-      user?.PK || ""
+      user?.PK || ''
     );
 
     if (response.success) {
-      toast.success("Submission cancelled");
+      toast.success('Submission cancelled');
       router.refresh();
     } else {
       toast.error(response.message);
     }
 
     setLoading(false);
-  }
+  };
 
   const handleDeleteRows = () => {
-
     if (currentFormMaterialSample) {
       selectedRowIds.forEach((id) => {
-
-        let deleteKeys:string[] = [];
+        let deleteKeys: string[] = [];
 
         const findKey = currentFormMaterialSample.uploads.find((upload) => upload.field === id);
 
@@ -489,49 +487,45 @@ export default function FormMaterialSampleNewEditForm({
           deleteKeys.push(findKey.field);
         }
         setToDelete(deleteKeys);
-        
-      })
+      });
     }
 
-
-    const newMaterialList = values.formFields?.materialList?.filter((item) => !selectedRowIds.includes(item.id || ""));
+    const newMaterialList = values.formFields?.materialList?.filter(
+      (item) => !selectedRowIds.includes(item.id || '')
+    );
     setValue('formFields.materialList', newMaterialList);
-
-    
 
     confirmDeleteRows.onFalse();
   };
 
   const renderRows = useMemo(() => {
-    return values.formFields?.materialList?.map((item, index) => {
+    return (
+      values.formFields?.materialList?.map((item, index) => {
+        if (typeof item.photoReference === 'string') {
+          const uploadRefrence = currentFormMaterialSample?.uploads?.find(
+            (upload) => upload.field === item.photoReference
+          );
 
-      if (typeof item.photoReference === "string") {
-
-        const uploadRefrence = currentFormMaterialSample?.uploads?.find((upload) => upload.field === item.photoReference);
+          return {
+            id: item.id || index.toString(),
+            materialName: item.materialName,
+            itemDescription: item.itemDescription,
+            photoReference: uploadRefrence?.downloadUrl || '',
+            uploadDate: item.uploadDate,
+            status: item.status,
+          };
+        }
 
         return {
           id: item.id || index.toString(),
           materialName: item.materialName,
           itemDescription: item.itemDescription,
-          photoReference: uploadRefrence?.downloadUrl || "",
+          photoReference: item.photoReference,
           uploadDate: item.uploadDate,
           status: item.status,
-        }
-
-      }
-
-  
-      return {
-        id: item.id || index.toString(),
-        materialName: item.materialName,
-        itemDescription: item.itemDescription,
-        photoReference: item.photoReference,
-        uploadDate: item.uploadDate,
-        status: item.status,
-      }
-
-    }) || [];
-    
+        };
+      }) || []
+    );
   }, [values.formFields?.materialList, values?.uploads]);
 
   const renderUnitDetails = (
@@ -545,7 +539,7 @@ export default function FormMaterialSampleNewEditForm({
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
             Unit No:
           </Box>
-           {values.unitNumber}
+          {values.unitNumber}
         </Stack>
         <Stack direction="row">
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
@@ -603,7 +597,7 @@ export default function FormMaterialSampleNewEditForm({
                     Add
                   </Button>
 
-                  {(!!selectedRowIds.length && isEditor) && (
+                  {!!selectedRowIds.length && isEditor && (
                     <Button
                       size="small"
                       startIcon={<Iconify icon="solar:trash-bin-trash-bold" />}
@@ -628,54 +622,58 @@ export default function FormMaterialSampleNewEditForm({
   const renderActions = (
     <Box sx={{ width: '100%', mt: 4 }}>
       <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
-        {isApprover && (currentFormMaterialSample?.statusId === 1 || currentFormMaterialSample?.statusId === 5) && (
-          <LoadingButton
-            color="inherit"
-            size="large"
-            variant="contained"
-            type="button"
-            onClick={() => {setReviewModalOpen(true)}}
-          >
-            Approve
-          </LoadingButton>
-        )}
+        {isApprover &&
+          (currentFormMaterialSample?.statusId === 1 ||
+            currentFormMaterialSample?.statusId === 5) && (
+            <LoadingButton
+              color="inherit"
+              size="large"
+              variant="contained"
+              type="button"
+              onClick={() => {
+                setReviewModalOpen(true);
+              }}
+            >
+              Approve
+            </LoadingButton>
+          )}
         {/* TODO - Uncomment after */}
         {isSubmitted && isEditor && (
           <LoadingButton
             color="inherit"
             size="large"
-            variant="outlined"
+            variant="contained"
             type="button"
             loading={loading}
-            onClick={cancelSubmission} 
+            onClick={cancelSubmission}
           >
             Cancel Submission
           </LoadingButton>
         )}
-        {!isSubmitted && isEditor && !isApproved &&  (
+        {!isSubmitted && isEditor && !isApproved && (
           <>
-          <LoadingButton
-          color="inherit"
-          size="large"
-          variant="outlined"
-          type="button"
-          loading={isSubmitting}
-          onClick={saveAsDraft}
-          disabled={!isEditable || isSubmitting}
-        >
-          Save as draft
-        </LoadingButton>
-        <LoadingButton
-          type="submit"
-          variant="contained"
-          size="large"
-          loading={isSubmitting}
-          disabled={!isEditable || isSubmitting}
-        >
-          {!currentFormMaterialSample ? 'Submit' : 'Save changes'}
-        </LoadingButton>
-        </>
-      )}
+            <LoadingButton
+              color="inherit"
+              size="large"
+              variant="contained"
+              type="button"
+              loading={isSubmitting}
+              onClick={saveAsDraft}
+              disabled={!isEditable || isSubmitting}
+            >
+              Save as draft
+            </LoadingButton>
+            <LoadingButton
+              type="submit"
+              variant="contained"
+              size="large"
+              loading={isSubmitting}
+              disabled={!isEditable || isSubmitting}
+            >
+              {!currentFormMaterialSample ? 'Submit' : 'Save changes'}
+            </LoadingButton>
+          </>
+        )}
       </Stack>
     </Box>
   );
@@ -684,27 +682,30 @@ export default function FormMaterialSampleNewEditForm({
     <>
       <DisplayStatus
         statusId={currentFormMaterialSample?.statusId || 0}
-        message={currentFormMaterialSample?.reviewerComments || ""}
+        message={currentFormMaterialSample?.reviewerComments || ''}
         upload={
-          currentFormMaterialSample?.reviewerUploads && currentFormMaterialSample.reviewerUploads.length > 0 ? {
-            fileName: currentFormMaterialSample?.reviewerUploads[0].fileName,
-            downloadUrl: currentFormMaterialSample?.reviewerUploads[0].downloadUrl,
-          } : undefined
+          currentFormMaterialSample?.reviewerUploads &&
+          currentFormMaterialSample.reviewerUploads.length > 0
+            ? {
+                fileName: currentFormMaterialSample?.reviewerUploads[0].fileName,
+                downloadUrl: currentFormMaterialSample?.reviewerUploads[0].downloadUrl,
+              }
+            : undefined
         }
       />
       <Form methods={methods} onSubmit={onSubmit}>
         <Card sx={{ mt: 3 }}>
-          <CardHeader title="Unit Details" subheader={isMobile && "Material Samples List"} />
+          <CardHeader title="Unit Details" subheader={isMobile && 'Material Samples List'} />
           {renderUnitDetails}
           <Divider sx={{ borderStyle: 'dashed' }} />
           {renderDataGrid}
         </Card>
         {renderActions}
       </Form>
-      <CommentStatusModal 
+      <CommentStatusModal
         open={reviewModalOpen}
         onClose={() => setReviewModalOpen(false)}
-        unitId={unitNo || ""}
+        unitId={unitNo || ''}
         formNumber={11}
       />
       <ConfirmDialog
@@ -716,7 +717,11 @@ export default function FormMaterialSampleNewEditForm({
             Are you sure you want to delete <strong> {selectedRowIds.length} </strong> items?
           </>
         }
-        action={<Button color="error" onClick={handleDeleteRows}>Delete</Button>}
+        action={
+          <Button color="error" onClick={handleDeleteRows}>
+            Delete
+          </Button>
+        }
       />
       <NewMaterialDialog
         open={addEditMaterialList.value}

@@ -1,14 +1,29 @@
-"use client";
+'use client';
 
-import { Box, Button, Card, Divider, Input, Link, Popover, Stack, TextField, Select, MenuItem, FormControl, InputLabel } from "@mui/material";
-import { GridFilterAltIcon } from "@mui/x-data-grid";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
-import { useAuthContext } from "src/auth/hooks";
-import { Scrollbar } from "src/components/scrollbar";
-import { IUnitForm } from "src/types/official/unit";
-import awsAxios from "src/utils/aws-axios";
+import {
+  Box,
+  Button,
+  Card,
+  Divider,
+  Input,
+  Link,
+  Popover,
+  Stack,
+  TextField,
+  Select,
+  MenuItem,
+  FormControl,
+  InputLabel,
+  CardHeader,
+} from '@mui/material';
+import { GridFilterAltIcon } from '@mui/x-data-grid';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
+import { useAuthContext } from 'src/auth/hooks';
+import { Scrollbar } from 'src/components/scrollbar';
+import { IUnitForm } from 'src/types/official/unit';
+import awsAxios from 'src/utils/aws-axios';
 
 const UNITS = [
   { unit: 'GF#09', shop: 'Tory Burch' },
@@ -25,12 +40,11 @@ const UNITS = [
   { unit: 'GF#36', shop: 'Fila' },
   { unit: 'GF#39', shop: 'Brooks' },
   { unit: 'GF#42', shop: 'Saucony' },
-  { unit: 'GF#45', shop: 'Mizuno' }
-
+  { unit: 'GF#45', shop: 'Mizuno' },
 ];
 
 export interface UnitType {
-  id: string,
+  id: string;
   unit: string;
   shop: string;
 }
@@ -49,25 +63,26 @@ export default function UnitList() {
     try {
       // TODO - test rest of the roles (DESIGNER, TAR, DELIVERY)
       // if (user?.role === "SMT" || user?.role === "CAR") {
-        const { data } = await awsAxios.get("/forms/units");
+      const { data } = await awsAxios.get('/forms/units');
 
-        const response = data as IUnitForm[];
+      const response = data as IUnitForm[];
 
-        setList(response.map((item) => ({
+      setList(
+        response.map((item) => ({
           id: item.PK,
           unit: item.unitNumber,
-          shop: item.shopName
-        })));
+          shop: item.shopName,
+        }))
+      );
       // }
     } catch (error) {
-      toast.error("Error fetching unit list");
+      toast.error('Error fetching unit list');
     }
-  }
-  
+  };
+
   useEffect(() => {
     fetchUnitList();
   }, []);
-  
 
   const inpuListener = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -75,7 +90,11 @@ export default function UnitList() {
       setList(initialList);
       return;
     }
-    const filtered = initialList.filter(item => item.unit.toLowerCase().includes(value.toLowerCase()) || item.shop.toLowerCase().includes(value.toLowerCase()));
+    const filtered = initialList.filter(
+      (item) =>
+        item.unit.toLowerCase().includes(value.toLowerCase()) ||
+        item.shop.toLowerCase().includes(value.toLowerCase())
+    );
     setList(filtered);
   };
 
@@ -88,9 +107,10 @@ export default function UnitList() {
   };
 
   const applyFilter = () => {
-    let filtered = initialList.filter(item =>
-      item.unit.toLowerCase().includes(filter.unit.toLowerCase()) &&
-      item.shop.toLowerCase().includes(filter.shop.toLowerCase())
+    let filtered = initialList.filter(
+      (item) =>
+        item.unit.toLowerCase().includes(filter.unit.toLowerCase()) &&
+        item.shop.toLowerCase().includes(filter.shop.toLowerCase())
     );
 
     if (sortOrder === 'alphabetical') {
@@ -108,6 +128,7 @@ export default function UnitList() {
 
   return (
     <Card sx={{ height: 500, display: 'flex', flexDirection: 'column' }}>
+      <CardHeader title="Unit List" />
       <Box position="relative">
         <Input onChange={inpuListener} placeholder="Search Units" fullWidth sx={{ py: 1, px: 2 }} />
         <Box
@@ -126,7 +147,7 @@ export default function UnitList() {
             cursor: 'pointer',
             bgcolor: 'transparent',
             border: 'none',
-            zIndex: 2
+            zIndex: 2,
           }}
         >
           <GridFilterAltIcon color="action" />
@@ -148,7 +169,7 @@ export default function UnitList() {
           <Card sx={{ p: 2, width: 300 }}>
             <Stack spacing={2}>
               <FormControl fullWidth>
-                <InputLabel sx={{bgcolor:"white"}}>Sort Order</InputLabel>
+                <InputLabel sx={{ bgcolor: 'white' }}>Sort Order</InputLabel>
                 <Select
                   value={sortOrder}
                   onChange={(e) => setSortOrder(e.target.value as 'alphabetical' | 'reverse')}
@@ -165,7 +186,10 @@ export default function UnitList() {
         </Popover>
       </Box>
       <Scrollbar sx={{ flex: 1 }}>
-        <Stack divider={<Divider sx={{ borderStyle: 'dashed' }} />} sx={{ overflowY: 'auto', height: '100%' }}>
+        <Stack
+          divider={<Divider sx={{ borderStyle: 'dashed' }} />}
+          sx={{ overflowY: 'auto', height: '100%' }}
+        >
           {list.map((item, index) => (
             <Box
               key={item.unit}
@@ -174,11 +198,14 @@ export default function UnitList() {
                 pr: 1,
                 py: 1.5,
                 display: 'flex',
-                cursor: 'pointer'
+                cursor: 'pointer',
               }}
               onClick={() => router.push(`/unit/${encodeURIComponent(item.id)}`)}
             >
-              <Link color='inherit' sx={{ cursor: 'pointer', pr: 1, fontSize: "14px", textTransform: "uppercase" }}>
+              <Link
+                color="inherit"
+                sx={{ cursor: 'pointer', pr: 1, fontSize: '14px', textTransform: 'uppercase' }}
+              >
                 {item.shop} ({item.unit})
               </Link>
             </Box>

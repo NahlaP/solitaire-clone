@@ -38,17 +38,14 @@ type Props = {
 };
 
 export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
-  const defaultValues = useMemo(
-    () => currentForm19,
-    [currentForm19]
-  );
+  const defaultValues = useMemo(() => currentForm19, [currentForm19]);
 
-  const permissions = FORMFLOW["30"];
+  const permissions = FORMFLOW['30'];
   const { categories } = useCategoryStore();
   const { user } = useAuthContext();
   const isEditor = permissions?.submitter.some((permission) => permission === user?.role);
   const isApprover = permissions?.reviewer?.some((permission) => permission === user?.role);
-  const isApproved = typeof currentForm19?.statusId === "number"  &&  currentForm19.statusId === 2;
+  const isApproved = typeof currentForm19?.statusId === 'number' && currentForm19.statusId === 2;
   const isSubmitted = currentForm19?.statusId === 1;
   const isEditable = isFieldEditable({
     isEditor,
@@ -57,7 +54,6 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
 
   const [loading, setLoading] = useState(false);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
-
 
   const methods = useForm<Form19SchemaType>({
     resolver: zodResolver(Form19Schema),
@@ -75,76 +71,69 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
 
   const values = watch();
 
-   // if edit then fetch the ptlf to insert base data
+  // if edit then fetch the ptlf to insert base data
   useEffect(() => {
     if (categories.length > 0) {
       const fetchData = async () => {
         if (!currentForm19) {
-          const data = await setBaseData(unitNo || "", 30);
+          const data = await setBaseData(unitNo || '', 30);
 
           const findCategory = categories.find((category) => category.id === data.categoryId);
           const findSubCategory = categories.find((category) => category.id === data.subcategoryId);
 
           reset({
             ...data,
-            categoryName: findCategory?.name || "",
-            subcategoryName: findSubCategory?.name || "",
+            categoryName: findCategory?.name || '',
+            subcategoryName: findSubCategory?.name || '',
           });
         }
       };
-  
+
       fetchData();
     }
   }, [categories]);
 
   const router = useRouter();
 
- const saveAsDraft = async () => {
+  const saveAsDraft = async () => {
     const data = values;
 
     setLoading(true);
 
-
     try {
-
       let response = {
         success: false,
-        message: ""
-      }
+        message: '',
+      };
 
       if (!currentForm19) {
         const serverResponse = await saveData({
           ...data,
-          statusId: 0
+          statusId: 0,
         });
 
         response = serverResponse;
       }
 
       if (currentForm19) {
-
         const serverResponse = await editData(
-          unitNo || "",
+          unitNo || '',
           30,
           {
             ...data,
-            statusId: 0
+            statusId: 0,
           },
-          user?.PK || ""
+          user?.PK || ''
         );
 
         response = serverResponse;
-
       }
 
       if (response.success) {
-        toast.success("Draft saved successfully");
+        toast.success('Draft saved successfully');
 
         if (!currentForm19) {
-          router.replace(permissions.link(
-            unitNo || "",
-            true
-          ))
+          router.replace(permissions.link(unitNo || '', true));
         }
 
         if (currentForm19) {
@@ -153,100 +142,93 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
       } else {
         toast.error(response.message);
       }
-      
     } catch (error) {
       console.error(error);
-      toast.error("Error while saving the draft");
+      toast.error('Error while saving the draft');
     }
 
     setLoading(false);
-  }
+  };
 
-  const onSubmit = handleSubmit(async (data) => {
-
-    try {
-
-      let response = {
-        success: false,
-        message: ""
-      }
-
-      if (!currentForm19) {
-        const serverResponse = await saveData({
-          ...data,
-          createdBy: user?.PK || "",
-          createdByName: `${user?.firstName} ${user?.lastName}`,
-          statusId: 1
-        });
-
-        response = serverResponse;
-      }
-      if (currentForm19) {
-        const serverResponse = await editData(
-          unitNo || "",
-          30,
-          {
-            ...data,
-            statusId: 1
-          },
-          user?.PK || ""
-        );
-        response = serverResponse;
-      }
-      if (response.success) {
-
-        toast.success("Form submitted successfully");
+  const onSubmit = handleSubmit(
+    async (data) => {
+      try {
+        let response = {
+          success: false,
+          message: '',
+        };
 
         if (!currentForm19) {
-          router.replace(permissions.link(
-            unitNo || "",
-            true
-          ))
-        }
+          const serverResponse = await saveData({
+            ...data,
+            createdBy: user?.PK || '',
+            createdByName: `${user?.firstName} ${user?.lastName}`,
+            statusId: 1,
+          });
 
+          response = serverResponse;
+        }
         if (currentForm19) {
-          router.refresh();
+          const serverResponse = await editData(
+            unitNo || '',
+            30,
+            {
+              ...data,
+              statusId: 1,
+            },
+            user?.PK || ''
+          );
+          response = serverResponse;
         }
+        if (response.success) {
+          toast.success('Form submitted successfully');
 
-      } else {
-        toast.error(response.message);
+          if (!currentForm19) {
+            router.replace(permissions.link(unitNo || '', true));
+          }
+
+          if (currentForm19) {
+            router.refresh();
+          }
+        } else {
+          toast.error(response.message);
+        }
+      } catch (error) {
+        console.log(error);
+        toast.error('Error while submitting the form');
       }
-
-    } catch (error) {
-      console.log(error);
-      toast.error("Error while submitting the form");
+    },
+    (err) => {
+      console.log(err);
+      toast.error('Missing required fields');
     }
-  }, (err) => {
-    console.log(err);
-    toast.error("Missing required fields");
-  });
+  );
 
   const cancelSubmission = async () => {
     setLoading(true);
     const response = await editData(
-      unitNo || "",
+      unitNo || '',
       30,
       {
         ...currentForm19,
         statusId: 0,
       },
-      user?.PK || ""
+      user?.PK || ''
     );
 
     if (response.success) {
-      toast.success("Submission cancelled");
+      toast.success('Submission cancelled');
       router.refresh();
     } else {
       toast.error(response.message);
     }
 
     setLoading(false);
-  } 
+  };
 
   const renderLease = (
     <Card>
       <CardHeader title="Unit Details" subheader="Unit Information" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Box
@@ -258,11 +240,11 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text disabled={!isEditable} name="tenantDetails.shop" label="Shop Name"/>
-          <Field.Text disabled={!isEditable} name="unitDetails.unitNumber" label="Unit Number"/>
+          <Field.Text disabled={!isEditable} name="tenantDetails.shop" label="Shop Name" />
+          <Field.Text disabled={!isEditable} name="unitDetails.unitNumber" label="Unit Number" />
 
-          <Field.Text disabled={!isEditable} name="unitDetails.floor" label="Location"/>
-          <Field.DatePicker disabled={!isEditable} name="Date" label="Date"/>
+          <Field.Text disabled={!isEditable} name="unitDetails.floor" label="Location" />
+          <Field.DatePicker disabled={!isEditable} name="Date" label="Date" />
         </Box>
       </Stack>
     </Card>
@@ -275,7 +257,6 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
         subheader="Cost is computed based on government standards"
         sx={{ mb: 3 }}
       />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
@@ -297,7 +278,8 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
             md: 'repeat(5, 1fr)',
           }}
         >
-          <Field.Text disabled={!isEditable}
+          <Field.Text
+            disabled={!isEditable}
             name="formFields.lateOpeningPenalty"
             label="Late Opening Penalty"
             placeholder="0.00"
@@ -330,7 +312,8 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
             md: 'repeat(5, 1fr)',
           }}
         >
-          <Field.Text disabled={!isEditable}
+          <Field.Text
+            disabled={!isEditable}
             name="formFields.otherAmount"
             label="Other Amount"
             placeholder="0.00"
@@ -363,7 +346,8 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
             md: 'repeat(5, 1fr)',
           }}
         >
-          <Field.Text disabled={!isEditable}
+          <Field.Text
+            disabled={!isEditable}
             name="formFields.total"
             label="Total"
             placeholder="0.00"
@@ -393,7 +377,6 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
   const renderPermissionToTradeRequest = (
     <Card>
       <CardHeader title="Permission to Trade Request (Tenant)" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>
@@ -411,13 +394,17 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text disabled={!isEditable} name="formFields.tarName"  label="Tenant/ TAR"/>
+          <Field.Text disabled={!isEditable} name="formFields.tarName" label="Tenant/ TAR" />
           <StatusField
             name="formFields.tarStatus"
             label="Confirmation Status"
             disabled={!isEditable}
           />
-          <Field.DatePicker disabled={!isEditable} name="formFields.tarApprovalDate" label="Approval Date" />
+          <Field.DatePicker
+            disabled={!isEditable}
+            name="formFields.tarApprovalDate"
+            label="Approval Date"
+          />
         </Box>
       </Stack>
     </Card>
@@ -426,7 +413,6 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
   const renderPermissionToTradeLandlordNOC = (
     <Card>
       <CardHeader title="Permission to Trade-Landlord NOC" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Box
@@ -438,13 +424,21 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text disabled={!isEditable} name="formFields.rddName" label="Retail Design & Delivery Department"/>
+          <Field.Text
+            disabled={!isEditable}
+            name="formFields.rddName"
+            label="Retail Design & Delivery Department"
+          />
           <StatusField
             name="formFields.rddStatus"
             label="Confirmation Status"
             disabled={!isEditable}
           />
-          <Field.DatePicker disabled={!isEditable} name="formFields.rddApprovalDate" label="Approval Date" />
+          <Field.DatePicker
+            disabled={!isEditable}
+            name="formFields.rddApprovalDate"
+            label="Approval Date"
+          />
         </Box>
 
         <Divider sx={{ borderStyle: 'dashed' }} />
@@ -458,17 +452,21 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text disabled={!isEditable}
+          <Field.Text
+            disabled={!isEditable}
             name="formFields.facilitiesManagementName"
             label="Facilities Management"
-            
           />
           <StatusField
             name="formFields.facilitiesManagementStatus"
             label="Confirmation Status"
             disabled={!isEditable}
           />
-          <Field.DatePicker disabled={!isEditable} name="formFields.facilitiesManagementApprovalDate" label="Approval Date" />
+          <Field.DatePicker
+            disabled={!isEditable}
+            name="formFields.facilitiesManagementApprovalDate"
+            label="Approval Date"
+          />
         </Box>
 
         <Divider sx={{ borderStyle: 'dashed' }} />
@@ -482,13 +480,21 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text disabled={!isEditable} name="formFields.financeDepartmentName" label="Finance Department"/>
+          <Field.Text
+            disabled={!isEditable}
+            name="formFields.financeDepartmentName"
+            label="Finance Department"
+          />
           <StatusField
             name="formFields.financeDepartmentStatus"
             label="Confirmation Status"
             disabled={!isEditable}
           />
-          <Field.DatePicker disabled={!isEditable} name="formFields.financeDepartmentApprovalDate" label="Approval Date" />
+          <Field.DatePicker
+            disabled={!isEditable}
+            name="formFields.financeDepartmentApprovalDate"
+            label="Approval Date"
+          />
         </Box>
 
         <Divider sx={{ borderStyle: 'dashed' }} />
@@ -502,13 +508,21 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text disabled={!isEditable} name="formFields.leasingDepartmentName" label="Leasing Department"/>
+          <Field.Text
+            disabled={!isEditable}
+            name="formFields.leasingDepartmentName"
+            label="Leasing Department"
+          />
           <StatusField
             name="formFields.leasingDepartmentStatus"
             label="Confirmation Status"
             disabled={!isEditable}
           />
-          <Field.DatePicker disabled={!isEditable} name="formFields.leasingDepartmentApprovalDate" label="Approval Date" />
+          <Field.DatePicker
+            disabled={!isEditable}
+            name="formFields.leasingDepartmentApprovalDate"
+            label="Approval Date"
+          />
         </Box>
 
         <Divider sx={{ borderStyle: 'dashed' }} />
@@ -522,7 +536,11 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text disabled={!isEditable} name="formFields.retailRelationshipName" label="Retail Relationship"/>
+          <Field.Text
+            disabled={!isEditable}
+            name="formFields.retailRelationshipName"
+            label="Retail Relationship"
+          />
           {/* <Field.Autocomplete
             name="ConfirmationStatus"
             label="Confirmation Status"
@@ -536,7 +554,11 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
             label="Confirmation Status"
             disabled={!isEditable}
           />
-          <Field.DatePicker disabled={!isEditable} name="formFields.retailRelationshipApprovalDate" label="Approval Date" />
+          <Field.DatePicker
+            disabled={!isEditable}
+            name="formFields.retailRelationshipApprovalDate"
+            label="Approval Date"
+          />
         </Box>
       </Stack>
     </Card>
@@ -548,7 +570,6 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
         title="Landlord/PM-FM Inspection Witnessing Approval Status/Comments"
         sx={{ mb: 3 }}
       />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Box
@@ -560,7 +581,11 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text disabled={!isEditable} name="formFields.generalManagerName" label="General Manager"/>
+          <Field.Text
+            disabled={!isEditable}
+            name="formFields.generalManagerName"
+            label="General Manager"
+          />
           <Field.Autocomplete
             name="ConfirmationStatus"
             label="Confirmation Status"
@@ -569,76 +594,93 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
             value="Approved"
             options={['Approved', 'Not Approved']}
           />
-          <Field.DatePicker disabled={!isEditable} name="formFields.generalManagerApprovalDate" label="Approval Date" />
+          <Field.DatePicker
+            disabled={!isEditable}
+            name="formFields.generalManagerApprovalDate"
+            label="Approval Date"
+          />
         </Box>
 
-        <Field.Text disabled={!isEditable} name="formFields.remarks" label="Comments/Remarks" multiline rows={4} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.remarks"
+          label="Comments/Remarks"
+          multiline
+          rows={4}
+        />
       </Stack>
     </Card>
   );
 
   const renderActions = (
-      <Box sx={{ width: '100%' }}>
-        <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
-          {isApprover && (currentForm19?.statusId === 1 || currentForm19?.statusId === 5) && (
+    <Box sx={{ width: '100%' }}>
+      <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
+        {isApprover && (currentForm19?.statusId === 1 || currentForm19?.statusId === 5) && (
+          <LoadingButton
+            color="inherit"
+            size="large"
+            variant="contained"
+            type="button"
+            onClick={() => {
+              setReviewModalOpen(true);
+            }}
+          >
+            Approve
+          </LoadingButton>
+        )}
+        {isSubmitted && isEditor && (
+          <LoadingButton
+            color="inherit"
+            size="large"
+            variant="contained"
+            type="button"
+            loading={loading}
+            onClick={cancelSubmission}
+          >
+            Cancel Submission
+          </LoadingButton>
+        )}
+        {!isSubmitted && isEditor && !isApproved && (
+          <>
             <LoadingButton
               color="inherit"
               size="large"
               variant="contained"
               type="button"
-              onClick={() => {setReviewModalOpen(true)}}
+              loading={isSubmitting || loading}
+              disabled={!isEditable}
+              onClick={saveAsDraft}
             >
-              Approve
+              Save as draft
             </LoadingButton>
-          )}
-          {isSubmitted && isEditor && (
             <LoadingButton
-              color="inherit"
+              type="submit"
+              variant="contained"
               size="large"
-              variant="outlined"
-              type="button"
-              loading={loading}
-              onClick={cancelSubmission} 
+              loading={isSubmitting || loading}
+              disabled={!isEditable || isSubmitting || loading}
             >
-              Cancel Submission
+              {!currentForm19 ? 'Submit' : 'Save changes'}
             </LoadingButton>
-          )}
-          {!isSubmitted && isEditor && !isApproved &&  (
-            <>
-            <LoadingButton
-            color="inherit"
-            size="large"
-            variant="outlined"
-            type="button"
-            loading={isSubmitting || loading}
-            disabled={!isEditable}
-            onClick={saveAsDraft}
-          >
-            Save as draft
-          </LoadingButton>
-          <LoadingButton
-            type="submit"
-            variant="contained"
-            size="large"
-            loading={isSubmitting || loading}
-            disabled={!isEditable || isSubmitting || loading}
-          >
-            {!currentForm19 ? 'Submit' : 'Save changes'}
-          </LoadingButton>
           </>
         )}
-        </Stack>
-      </Box>
-    );
+      </Stack>
+    </Box>
+  );
 
   return (
     <Form methods={methods} onSubmit={onSubmit}>
       <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
         <DisplayStatus
           statusId={currentForm19?.statusId || 0}
-          message={currentForm19?.reviewerComments || ""}
+          message={currentForm19?.reviewerComments || ''}
         />
-        <FormInformation isApproved={isApproved} description='PERMISSION TO TRADE' nonPtlf categoryList={categories} />
+        <FormInformation
+          isApproved={isApproved}
+          description="PERMISSION TO TRADE"
+          nonPtlf
+          categoryList={categories}
+        />
         {renderpenaltyStatement}
         {renderPermissionToTradeRequest}
         {renderPermissionToTradeLandlordNOC}

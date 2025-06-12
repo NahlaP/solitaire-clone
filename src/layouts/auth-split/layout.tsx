@@ -1,6 +1,7 @@
 'use client';
 
 import type { Theme, SxProps, Breakpoint } from '@mui/material/styles';
+import { Box, useTheme } from '@mui/material';
 
 import Alert from '@mui/material/Alert';
 
@@ -11,6 +12,7 @@ import { useBoolean } from 'src/hooks/use-boolean';
 import { CONFIG } from 'src/config-global';
 
 import { Section } from './section';
+import Solitaire from 'src/assets/illustrations/solitaire-bg';
 import { Main, Content } from './main';
 import { HeaderBase } from '../core/header-base';
 import { LayoutSection } from '../core/layout-section';
@@ -29,41 +31,12 @@ export type AuthSplitLayoutProps = {
 
 export function AuthSplitLayout({ sx, section, children }: AuthSplitLayoutProps) {
   const mobileNavOpen = useBoolean();
-
+  const theme = useTheme();
   const layoutQuery: Breakpoint = 'md';
 
   return (
     <LayoutSection
-      headerSection={
-        /** **************************************
-         * Header
-         *************************************** */
-        <HeaderBase
-          disableElevation
-          layoutQuery={layoutQuery}
-          onOpenNav={mobileNavOpen.onTrue}
-          slotsDisplay={{
-            signIn: false,
-            account: false,
-            purchase: false,
-            contacts: false,
-            searchbar: false,
-            workspaces: false,
-            menuButton: false,
-            localization: false,
-            notifications: false,
-          }}
-          slots={{
-            topArea: (
-              <Alert severity="info" sx={{ display: 'none', borderRadius: 0 }}>
-                This is an info Alert.
-              </Alert>
-            ),
-          }}
-          slotProps={{ container: { maxWidth: false } }}
-          sx={{ position: { [layoutQuery]: 'fixed' } }}
-        />
-      }
+      headerSection={null}
       /** **************************************
        * Footer
        *************************************** */
@@ -73,11 +46,11 @@ export function AuthSplitLayout({ sx, section, children }: AuthSplitLayoutProps)
        *************************************** */
       sx={sx}
       cssVars={{
-        '--layout-auth-content-width': '420px',
+        '--layout-auth-content-width': '470px',
       }}
     >
       <Main layoutQuery={layoutQuery}>
-        <Section
+        {/*<Section
           title={section?.title}
           layoutQuery={layoutQuery}
           imgUrl={section?.imgUrl}
@@ -110,7 +83,29 @@ export function AuthSplitLayout({ sx, section, children }: AuthSplitLayoutProps)
               icon: `${CONFIG.site.basePath}/assets/icons/platforms/ic-supabase.svg`,
             },
           ]}
-        />
+        />*/}
+        <Box
+          sx={{
+            backgroundImage: `url(${CONFIG.site.basePath}/assets/illustrations/1-scaled.webp)`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            px: 3,
+            pb: 3,
+            width: 1,
+            maxWidth: '33.33%',
+            display: 'none',
+            position: 'relative',
+            pt: 'var(--layout-header-desktop-height)',
+            [theme.breakpoints.up(layoutQuery)]: {
+              gap: 8,
+              display: 'flex',
+              alignItems: 'center',
+              flexDirection: 'column',
+              justifyContent: 'center',
+            },
+            ...sx,
+          }}
+        ></Box>
         <Content layoutQuery={layoutQuery}>{children}</Content>
       </Main>
     </LayoutSection>

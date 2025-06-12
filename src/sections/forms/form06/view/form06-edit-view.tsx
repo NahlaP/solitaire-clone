@@ -18,39 +18,55 @@ import VersionList, { IVersionList } from 'src/components/version-list/version-l
 import useIsMobile from 'src/hooks/use-mobile';
 import { IForm06 } from 'src/types/forms/form06';
 
-const versions:IVersionList[] = [
-  { version: 'RR1', submitted: '01/15/2022', reviewed:"01/16/2021", status: 'REJECTED', link: "/forms/form06/GF09/edit?version=1" },
-  { version: 'AWC', submitted: '03/10/2022', reviewed:"01/16/2021", status: 'APPROVED', link: "/forms/form06/GF09/edit" },
+const versions: IVersionList[] = [
+  {
+    version: 'RR1',
+    submitted: '01/15/2022',
+    reviewed: '01/16/2021',
+    status: 'REJECTED',
+    link: '/forms/form06/GF09/edit?version=1',
+  },
+  {
+    version: 'AWC',
+    submitted: '03/10/2022',
+    reviewed: '01/16/2021',
+    status: 'APPROVED',
+    link: '/forms/form06/GF09/edit',
+  },
 ];
-
 
 type Props = {
   unitId: string;
-  data: IForm06
+  data: IForm06;
 };
 
 export function Form06EditView({ unitId, data }: Props) {
-
   const isMobile = useIsMobile();
 
   const searchParams = useSearchParams();
   const version = searchParams.get('version');
-  const [versionSheet,setVersionSheet] = useState<boolean>(false);
+  const [versionSheet, setVersionSheet] = useState<boolean>(false);
 
-  const currentForm06 = version === "1" ? FORM06V1 : FORM06VO;
+  const currentForm06 = version === '1' ? FORM06V1 : FORM06VO;
 
   return (
     <DashboardContent>
-      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255)', backdropFilter: 'blur(2px)' }}>
+      <div
+        style={{
+          position: 'sticky',
+          top: '64px',
+          zIndex: 1,
+          backgroundColor: '#F5F3E9',
+          backdropFilter: 'blur(2px)',
+        }}
+      >
         <CustomBreadcrumbs
-          heading={
-            isMobile ?
-            "FORM 06":
-            "FORM 06 - MEP DETAIL DESIGN SUBMISSION LIST"
-          }
+          heading={isMobile ? 'FORM 06' : 'FORM 06 - MEP DETAIL DESIGN SUBMISSION LIST'}
           links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'New Form 06' }]}
           sx={{ mb: { xs: 3, md: 5 } }}
-          action={data.statusId === 2 && <Chip type={"success"} message={currentForm06.recordStatus} />}
+          action={
+            data.statusId === 2 && <Chip type={'success'} message={currentForm06.recordStatus} />
+          }
         />
         {/* <VersionList
           isOpen={versionSheet}

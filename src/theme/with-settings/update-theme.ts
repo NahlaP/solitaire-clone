@@ -109,5 +109,5 @@ function getPalettePrimary(primaryColorName: SettingsState['primaryColor']) {
 
 function getBackgroundDefault(contrast: SettingsState['contrast']) {
   /** [2] */
-  return contrast === 'default' ? '#FFFFFF' : coreGreyPalette[200];
+  return contrast === 'default' ? '#F5F3E9' : coreGreyPalette[200];
 }

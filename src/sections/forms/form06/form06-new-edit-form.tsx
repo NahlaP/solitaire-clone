@@ -43,19 +43,15 @@ type Props = {
 };
 
 export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
-
   const { categories } = useCategoryStore();
 
-  const defaultValues = useMemo(
-    () => currentForm06,
-    [currentForm06]
-  );
+  const defaultValues = useMemo(() => currentForm06, [currentForm06]);
 
   // FORM CONTROL
   const [loading, setLoading] = useState(false);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const { user } = useAuthContext();
-  const permissions = FORMFLOW["10"];
+  const permissions = FORMFLOW['10'];
   const isEditor = permissions?.submitter.some((permission) => permission === user?.role);
   const isApprover = permissions?.reviewer?.some((permission) => permission === user?.role);
   const isSubmitted = currentForm06?.statusId === 1;
@@ -67,7 +63,6 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
   });
   const [files, setFiles] = useState<File[]>([]);
   const [toDelete, setToDelete] = useState<string[]>([]);
-
 
   const methods = useForm<Form06SchemaType>({
     resolver: zodResolver(Form06Schema),
@@ -92,60 +87,57 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
     if (categories.length > 0) {
       const fetchData = async () => {
         if (!currentForm06) {
-          const data = await setBaseData(unitNo || "", 10);
+          const data = await setBaseData(unitNo || '', 10);
 
           const findCategory = categories.find((category) => category.id === data.categoryId);
           const findSubCategory = categories.find((category) => category.id === data.subcategoryId);
 
           reset({
             ...data,
-            categoryName: findCategory?.name || "",
-            subcategoryName: findSubCategory?.name || "",
+            categoryName: findCategory?.name || '',
+            subcategoryName: findSubCategory?.name || '',
           });
         }
       };
-  
+
       fetchData();
     }
   }, [categories]);
 
   const handleDrop = useCallback(
     (acceptedFiles: File[]) => {
-      
       setFiles((prevFiles) => [...prevFiles, ...acceptedFiles]);
-      
     },
     [setValue]
   );
 
-  const handleRemoveFile = useCallback((file:File | string) => {
-
+  const handleRemoveFile = useCallback((file: File | string) => {
     if (typeof file !== 'string') {
       setFiles((prevFiles) => prevFiles.filter((f) => f.name !== file.name));
     }
-
   }, []);
 
-  const saveAsDraft = async() => {
-
+  const saveAsDraft = async () => {
     const data = values;
 
     try {
-
       let response = {
         success: false,
-        message: ""
-      }
+        message: '',
+      };
 
       if (!currentForm06) {
-        const serverResponse = await saveData({
-          ...data,
-          statusId: 0,
-          createdByName: `${user?.firstName} ${user?.lastName}`,
-        }, files.map(file => ({
-          field: "conceptDesign",
-          file: file
-        })));
+        const serverResponse = await saveData(
+          {
+            ...data,
+            statusId: 0,
+            createdByName: `${user?.firstName} ${user?.lastName}`,
+          },
+          files.map((file) => ({
+            field: 'conceptDesign',
+            file: file,
+          }))
+        );
 
         setFiles([]);
 
@@ -153,21 +145,20 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
       }
 
       if (currentForm06) {
-
-        console.log("toDelete", toDelete);
+        console.log('toDelete', toDelete);
 
         const serverResponse = await editData(
-          unitNo || "",
+          unitNo || '',
           10,
           {
             ...data,
             statusId: 0,
             createdByName: `${user?.firstName} ${user?.lastName}`,
           },
-          user?.PK || "",
-          files.map(file => ({
-            field: "conceptDesign",
-            file: file
+          user?.PK || '',
+          files.map((file) => ({
+            field: 'conceptDesign',
+            file: file,
           })),
           toDelete
         );
@@ -176,17 +167,13 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
         setToDelete([]);
 
         response = serverResponse;
-
       }
 
       if (response.success) {
-        toast.success("Draft saved successfully");
+        toast.success('Draft saved successfully');
 
         if (!currentForm06) {
-          router.replace(permissions.link(
-            unitNo || "",
-            true
-          ))
+          router.replace(permissions.link(unitNo || '', true));
         }
 
         if (currentForm06) {
@@ -195,121 +182,121 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
       } else {
         toast.error(response.message);
       }
-      
     } catch (error) {
       console.error(error);
-      toast.error("Error while saving the draft");
+      toast.error('Error while saving the draft');
     }
-  }
+  };
 
-  const onSubmit = handleSubmit(async (data) => {
-
-    if (files.length === 0 && (!currentForm06 || (currentForm06?.uploads && currentForm06?.uploads.length === 0))) {
-      toast.error("Please upload at least one file");
-      return;
-    }
-
-    try {
-
-      let response = {
-        success: false,
-        message: ""
+  const onSubmit = handleSubmit(
+    async (data) => {
+      if (
+        files.length === 0 &&
+        (!currentForm06 || (currentForm06?.uploads && currentForm06?.uploads.length === 0))
+      ) {
+        toast.error('Please upload at least one file');
+        return;
       }
 
-      if (!currentForm06) {
-        const serverResponse = await saveData({
-          ...data,
-          statusId: 1,
-          updatedByName: `${user?.firstName} ${user?.lastName}`,
-        }, files.map((file) => ({
-          field: "conceptDesign",
-          file
-        })));
-
-        setFiles([]);
-
-        response = serverResponse;
-      }
-
-      if (currentForm06) {
-
-        console.log("toDelete", toDelete);
-
-        const serverResponse = await editData(
-          unitNo || "",
-          10,
-          {
-            ...data,
-            statusId: 1,
-            updatedByName: `${user?.firstName} ${user?.lastName}`,
-          },
-          user?.PK || "",
-          files.map((file) => ({
-            field: "conceptDesign",
-            file
-          })),
-          toDelete
-        );
-        
-        setFiles([]);
-        setToDelete([]);
-
-        response = serverResponse;
-
-      }
-
-      if (response.success) {
-        toast.success("Form submitted successfully");
+      try {
+        let response = {
+          success: false,
+          message: '',
+        };
 
         if (!currentForm06) {
-          router.replace(permissions.link(
-            unitNo || "",
-            true
-          ))
+          const serverResponse = await saveData(
+            {
+              ...data,
+              statusId: 1,
+              updatedByName: `${user?.firstName} ${user?.lastName}`,
+            },
+            files.map((file) => ({
+              field: 'conceptDesign',
+              file,
+            }))
+          );
+
+          setFiles([]);
+
+          response = serverResponse;
         }
 
         if (currentForm06) {
-          router.refresh();
+          console.log('toDelete', toDelete);
+
+          const serverResponse = await editData(
+            unitNo || '',
+            10,
+            {
+              ...data,
+              statusId: 1,
+              updatedByName: `${user?.firstName} ${user?.lastName}`,
+            },
+            user?.PK || '',
+            files.map((file) => ({
+              field: 'conceptDesign',
+              file,
+            })),
+            toDelete
+          );
+
+          setFiles([]);
+          setToDelete([]);
+
+          response = serverResponse;
         }
-      } else {
-        toast.error(response.message);
+
+        if (response.success) {
+          toast.success('Form submitted successfully');
+
+          if (!currentForm06) {
+            router.replace(permissions.link(unitNo || '', true));
+          }
+
+          if (currentForm06) {
+            router.refresh();
+          }
+        } else {
+          toast.error(response.message);
+        }
+        // toast.success(currentForm02 ? 'Edit Success!' : 'Create Success!');
+      } catch (error) {
+        console.log(error);
+        toast.error('Error while submitting the form');
       }
-      // toast.success(currentForm02 ? 'Edit Success!' : 'Create Success!');
-    } catch (error) {
-      console.log(error);
-      toast.error("Error while submitting the form");
+    },
+    (err) => {
+      console.log(err);
+      toast.error('Missing required formFields');
     }
-  }, (err) => {
-    console.log(err);
-    toast.error("Missing required formFields");
-  });
+  );
 
   const cancelSubmission = async () => {
     setLoading(true);
     const response = await editData(
-      unitNo || "",
+      unitNo || '',
       10,
       {
         ...currentForm06,
         statusId: 0,
       },
-      user?.PK || ""
+      user?.PK || ''
     );
 
     if (response.success) {
-      toast.success("Submission cancelled");
+      toast.success('Submission cancelled');
       router.refresh();
     } else {
       toast.error(response.message);
     }
 
     setLoading(false);
-  } 
+  };
 
   const renderSubmittalChecklist = (
     <Card>
       <CardHeader title="Submittal Checklist" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
@@ -337,26 +324,41 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
 
         <Divider />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist1"
           label="1 Set of all drawings soft copy in PDF format"
         />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist2" label="1 Set of Arch. Drawings" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist2"
+          label="1 Set of Arch. Drawings"
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist3"
           label="All Drawings are fully dimensioned (metric) with grid lines"
         />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist4"
           label="Line shops and restaurants use: 1/50 scale"
         />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist5" label="Anchors and mini-majors : 1/100 scale" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist5"
+          label="Anchors and mini-majors : 1/100 scale"
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist6" label="Drawings are clearly referenced" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist6"
+          label="Drawings are clearly referenced"
+        />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
@@ -364,49 +366,97 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
           Common drawings required for all unit
         </Typography>
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist7"
           label="Coordinated Reflected Ceiling Layout (incl. all above ceiling layout)"
         />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist8" label="Small Power Layout*" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist8"
+          label="Small Power Layout*"
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist9" label="Lighting layout*" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist9"
+          label="Lighting layout*"
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist10" label="Power Load Distribution Schedule*" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist10"
+          label="Power Load Distribution Schedule*"
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist11" label="Power Single Line diagram*" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist11"
+          label="Power Single Line diagram*"
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist12" label="Emergency Lighting Layout*" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist12"
+          label="Emergency Lighting Layout*"
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist13" label="Telephone and Data layout *" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist13"
+          label="Telephone and Data layout *"
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist14"
           label="Fire Alarm Layout - below & above ceiling*"
         />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist15" label="Fire alarm schematic" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist15"
+          label="Fire alarm schematic"
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist16"
           label="Firefighting Layout - below & above ceiling *"
         />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist17"
           label="HVAC Layout* including FCU/AHU chilled water ducting"
         />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist18" label="Heat Load Calculation*" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist18"
+          label="Heat Load Calculation*"
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist19" label="Water Piping layout*" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist19"
+          label="Water Piping layout*"
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist20" label="Drainage Piping layout*" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist20"
+          label="Drainage Piping layout*"
+        />
 
         <Field.Checkbox disabled={!isEditable} name="formFields.checklist21" label="Others" />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist22" label="TVR (Form 07)* (if any)" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist22"
+          label="TVR (Form 07)* (if any)"
+        />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
@@ -414,22 +464,47 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
           For F&B/Café Units (in addition to above)
         </Typography>
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist23" label="Heat Load for kitchen*" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist23"
+          label="Heat Load for kitchen*"
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist24" label="Kitchen hood drawing and calculations*" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist24"
+          label="Kitchen hood drawing and calculations*"
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist25" label="Ventilation layout*" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist25"
+          label="Ventilation layout*"
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist26" label="Ventilation Schematic Diagram*" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist26"
+          label="Ventilation Schematic Diagram*"
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist27"
           label="Kitchen hood fire suppression system layout*"
         />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist28" label="LPG Piping distribution layout*" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist28"
+          label="LPG Piping distribution layout*"
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist29" label="Kitchen equipment layout*" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist29"
+          label="Kitchen equipment layout*"
+        />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
@@ -437,37 +512,62 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
           Roof Access units and Anchors units only (in addition to above)
         </Typography>
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist30"
           label="Chilled water piping layout inside unit *"
         />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist31"
           label="Essential Power/ Central Battery system Layout*"
         />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist32" label="Roof small power layout*" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist32"
+          label="Roof small power layout*"
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist33"
           label="Roof HVAC Layout* (ducting and chilled water)"
         />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist34" label="Smoke extract distribution layout*" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist34"
+          label="Smoke extract distribution layout*"
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist35" label="Security/CCTV/PAVA System Layout" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist35"
+          label="Security/CCTV/PAVA System Layout"
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist36" label="HVAC Equipment selections*" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist36"
+          label="HVAC Equipment selections*"
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist37" label="Electrical Equipment technical details" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist37"
+          label="Electrical Equipment technical details"
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist38"
           label="Firefighting Equipment technical specs submissions"
         />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist39"
           label="Fire Alarm Equipment technical specs submissions*"
         />
@@ -480,27 +580,25 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
   const renderFileUpload = (
     <Card>
       <CardHeader title="MEP Detail Design Upload" sx={{ mb: 3 }} />
-      <Divider />
+
       <Stack sx={{ p: 3 }}>
-
-      {isEditable && (<Field.Upload
-        name="photoReference"
-        multiple
-        // @ts-ignore
-        accept={["*"]}
-        disabled={!isEditable}
-        value={files}
-        onDrop={handleDrop}
-        onRemove={handleRemoveFile}
-      />)}
-      {currentForm06?.uploads && currentForm06.uploads.length > 0 && <Typography sx={{mb:2, mt: isEditable ? 2 : 0}}>Existing Files</Typography>}
-      <FileViwer
-        edit={isEditable}
-        files={currentForm06?.uploads || []}
-        onChange={setToDelete}
-      />
+        {isEditable && (
+          <Field.Upload
+            name="photoReference"
+            multiple
+            // @ts-ignore
+            accept={['*']}
+            disabled={!isEditable}
+            value={files}
+            onDrop={handleDrop}
+            onRemove={handleRemoveFile}
+          />
+        )}
+        {currentForm06?.uploads && currentForm06.uploads.length > 0 && (
+          <Typography sx={{ mb: 2, mt: isEditable ? 2 : 0 }}>Existing Files</Typography>
+        )}
+        <FileViwer edit={isEditable} files={currentForm06?.uploads || []} onChange={setToDelete} />
       </Stack>
-
     </Card>
   );
 
@@ -513,7 +611,9 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
             size="large"
             variant="contained"
             type="button"
-            onClick={() => {setReviewModalOpen(true)}}
+            onClick={() => {
+              setReviewModalOpen(true);
+            }}
           >
             Approve
           </LoadingButton>
@@ -523,66 +623,75 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
           <LoadingButton
             color="inherit"
             size="large"
-            variant="outlined"
+            variant="contained"
             type="button"
             loading={loading}
-            onClick={cancelSubmission} 
+            onClick={cancelSubmission}
           >
             Cancel Submission
           </LoadingButton>
         )}
         {!isSubmitted && isEditor && !isApproved && !isUnderReview && (
           <>
-          <LoadingButton
-          color="inherit"
-          size="large"
-          variant="outlined"
-          type="button"
-          loading={isSubmitting}
-          onClick={saveAsDraft}
-        >
-          Save as draft
-        </LoadingButton>
-        <LoadingButton
-          type="submit"
-          variant="contained"
-          size="large"
-          loading={isSubmitting}
-          disabled={!isEditable || isSubmitting}
-        >
-          {!currentForm06 ? 'Submit' : 'Save changes'}
-        </LoadingButton>
-        </>
-      )}
+            <LoadingButton
+              color="inherit"
+              size="large"
+              variant="contained"
+              type="button"
+              loading={isSubmitting}
+              onClick={saveAsDraft}
+            >
+              Save as draft
+            </LoadingButton>
+            <LoadingButton
+              type="submit"
+              variant="contained"
+              size="large"
+              loading={isSubmitting}
+              disabled={!isEditable || isSubmitting}
+            >
+              {!currentForm06 ? 'Submit' : 'Save changes'}
+            </LoadingButton>
+          </>
+        )}
       </Stack>
     </Box>
   );
 
   return (
     <>
-    <Form methods={methods} onSubmit={onSubmit}>
-      <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        {/* {errorCard(currentForm06?.formFields.rddComments || "")} */}
-        <DisplayStatus
-          statusId={currentForm06?.statusId || 0}
-          message={currentForm06?.reviewerComments || ""}
-          upload={currentForm06?.reviewerUploads && currentForm06?.reviewerUploads.length > 0 ? {
-            fileName: currentForm06?.reviewerUploads[0].fileName,
-            downloadUrl: currentForm06?.reviewerUploads[0].downloadUrl
-          } : undefined}
-        />
-        <FormInformation isApproved nonPtlf description="MEP DETAIL DESIGN SUBMISSION LIST" categoryList={categories} />
-        {renderSubmittalChecklist}
-        {renderFileUpload}
-        {renderActions}
-      </Stack>
-    </Form>
-    <CommentStatusModal
-      open={reviewModalOpen}
-      onClose={() => setReviewModalOpen(false)}
-      unitId={unitNo || ""}
-      formNumber={10}
-    />
+      <Form methods={methods} onSubmit={onSubmit}>
+        <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
+          {/* {errorCard(currentForm06?.formFields.rddComments || "")} */}
+          <DisplayStatus
+            statusId={currentForm06?.statusId || 0}
+            message={currentForm06?.reviewerComments || ''}
+            upload={
+              currentForm06?.reviewerUploads && currentForm06?.reviewerUploads.length > 0
+                ? {
+                    fileName: currentForm06?.reviewerUploads[0].fileName,
+                    downloadUrl: currentForm06?.reviewerUploads[0].downloadUrl,
+                  }
+                : undefined
+            }
+          />
+          <FormInformation
+            isApproved
+            nonPtlf
+            description="MEP DETAIL DESIGN SUBMISSION LIST"
+            categoryList={categories}
+          />
+          {renderSubmittalChecklist}
+          {renderFileUpload}
+          {renderActions}
+        </Stack>
+      </Form>
+      <CommentStatusModal
+        open={reviewModalOpen}
+        onClose={() => setReviewModalOpen(false)}
+        unitId={unitNo || ''}
+        formNumber={10}
+      />
     </>
   );
 }
