@@ -16,6 +16,7 @@ interface Props {
   onChange?: (signature: string) => void; // Optional callback for signature change
   formMode?: boolean; // Optional prop to indicate form mode
   isSigned?: boolean; // Optional prop to indicate if the signature is already signed
+  disabled?: boolean; // Optional prop to disable the button
 }
 
 const Signature: React.FC<Props> = ({
@@ -23,6 +24,7 @@ const Signature: React.FC<Props> = ({
   onChange,
   formMode = false, // Default to false if not provided
   isSigned = false, // Default to false if not provided
+  disabled = false, // Default to false if not provided
 }) => {
   const { user, setState } = useAuthContext();
   const [open, setOpen] = useState(false);
@@ -57,6 +59,21 @@ const Signature: React.FC<Props> = ({
       // send singature to the server
       try {
         const generateFileName = `signature-${user?.userId}-${Date.now()}.png`;
+        console.log("URL", `${USERAPI}/${encodeURIComponent(user?.PK || "")}`);
+        console.log("SEND DATA", {
+          firstName: user.firstName,
+          lastName: user.lastName,
+          email: user.email,
+          contact: user.contact,
+          address: user.address,
+          initials: user.initials,
+          role: user.role,
+          units: user.units,
+          updatedBy: user?.PK,
+          signatureImage: {   
+            fileName: generateFileName
+          } 
+        })
 
         const { data } = await awsAxios.put(`${USERAPI}/${encodeURIComponent(user?.PK || "")}`, {
           firstName: user.firstName,
@@ -140,7 +157,7 @@ const Signature: React.FC<Props> = ({
 
   return (
     <>
-      <Button variant="contained" size="small" onClick={handleOpen} sx={sx}>
+      <Button variant="contained" size="small" onClick={handleOpen} sx={sx} disabled={disabled}>
         {formMode && isSigned ? "Signed" : formMode ? "Sign Here" : "Signature"}
       </Button>
 

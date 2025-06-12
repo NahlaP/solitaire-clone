@@ -47,7 +47,7 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
   const { companies } = useCompaniesStore();
 
   const defaultValues = useMemo<IPostPtlf | undefined>(
-    () => currentForm01 ? currentForm01 : undefined,
+    () => (currentForm01 ? currentForm01 : undefined),
     [currentForm01]
   );
 
@@ -96,23 +96,23 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
       toast.error('Unable to find the content to generate the PDF.');
       return;
     }
-  
+
     try {
       const canvas = await html2canvas(element, { scale: 2 }); // Increase scale for better quality
       const imgData = canvas.toDataURL('image/png');
-  
+
       const pdf = new jsPDF('p', 'mm', 'a4'); // A4 size in portrait mode
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = pdf.internal.pageSize.getHeight();
-  
+
       const imgWidth = canvas.width;
       const imgHeight = canvas.height;
-  
+
       // Calculate the height of the image in PDF units
       const imgHeightInPDF = (imgHeight * pdfWidth) / imgWidth;
-  
+
       let y = 0; // Vertical offset for each page
-  
+
       while (y < imgHeightInPDF) {
         pdf.addImage(
           imgData,
@@ -122,13 +122,13 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
           pdfWidth,
           imgHeightInPDF
         );
-  
+
         y += pdfHeight; // Move to the next page
         if (y < imgHeightInPDF) {
           pdf.addPage(); // Add a new page if content overflows
         }
       }
-  
+
       pdf.save('download.pdf');
       toast.success('PDF downloaded successfully!');
     } catch (error) {
@@ -141,12 +141,7 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
     <Card>
       <CardHeader
         title="TENANCY LOCATION"
-        subheader={
-          <Box>
-            Development and Unit Information
-          </Box>
-            
-        }
+        subheader={<Box>Development and Unit Information</Box>}
         sx={{ mb: 3 }}
       />
       <Divider />
@@ -168,13 +163,12 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
           <Field.Text disabled={isApproved} name="unitDetails.floor" label="Unit Floor" />
           <Field.Text disabled={isApproved} name="unitDetails.zone" label="Unit Zone" />
           <Field.Select
-            placeholder='Select Category'
+            placeholder="Select Category"
             name="unitDetails.category"
             label="Unit Category"
             disabled={isApproved}
-            
           >
-            {["F&B", "Line Shop", "Anchor"].map((item) => (
+            {['F&B', 'Line Shop', 'Anchor'].map((item) => (
               <option key={item} value={item}>
                 {item}
               </option>
@@ -183,7 +177,13 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
           <Field.Text disabled={isApproved} name="unitDetails.subCategory" label="Sub-Category" />
         </Box>
 
-        <Field.Text disabled={isApproved} name="fields.areaComment" label="Area / Comment" multiline rows={4} />
+        <Field.Text
+          disabled={isApproved}
+          name="fields.areaComment"
+          label="Area / Comment"
+          multiline
+          rows={4}
+        />
       </Stack>
     </Card>
   );
@@ -281,31 +281,41 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
         <Field.Select
           name="parentCompanyId"
           label="Parent Company/ Group"
-          placeholder='Select Parent Company'
+          placeholder="Select Parent Company"
           disabled={isApproved}
         >
-          {companies.filter(item => item.isParentCompany).map((company) => (
-            <MenuItem key={company.id} value={company.id}>
-              {company.name}
-            </MenuItem>
-          ))}
+          {companies
+            .filter((item) => item.isParentCompany)
+            .map((company) => (
+              <MenuItem key={company.id} value={company.id}>
+                {company.name}
+              </MenuItem>
+            ))}
         </Field.Select>
 
         <Field.Select
           name="companyId"
           label="Company"
-          placeholder='Select Parent Company'
+          placeholder="Select Parent Company"
           disabled={isApproved}
           // onChange={setCompanyName}
         >
-          {companies.filter(item => !item.isParentCompany).map((company) => (
-            <MenuItem key={company.id} value={company.id}>
-              {company.name}
-            </MenuItem>
-          ))}
+          {companies
+            .filter((item) => !item.isParentCompany)
+            .map((company) => (
+              <MenuItem key={company.id} value={company.id}>
+                {company.name}
+              </MenuItem>
+            ))}
         </Field.Select>
 
-        <Field.Text name="formFields.permittedUse" label="Permitted Use" multiline rows={4} disabled={isApproved} />
+        <Field.Text
+          name="formFields.permittedUse"
+          label="Permitted Use"
+          multiline
+          rows={4}
+          disabled={isApproved}
+        />
 
         <Box
           columnGap={2}
@@ -316,14 +326,21 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
             md: 'repeat(1, 1fr)',
           }}
         >
-          {/* <Field.Text name="tenantDetails.leasingContactName1" label="Leasing Contact Person" />
-          <Field.Text name="tenantDetails.leasingContactDesignation1" label="Designation" />
-          <Field.Text name="tenantDetails.leasingContactNumber1" label="Telephone / Mobile Number" />
-          <Field.Text name="tenantDetails.leasingContactEmail1" label="Email" /> */}
-
+          a
           <Field.Text
-            name='formFields.contactPerson1'
+            name="formFields.contactPerson1"
             label="Leasing Contact Person"
+            disabled={isApproved}
+          />
+          <Field.Text
+            name="formFields.contactPersons1Designation"
+            label="Designation"
+            disabled={isApproved}
+          />
+          <Field.Text name="formFields.contactPersons1Email" label="Email" disabled={isApproved} />
+          <Field.Text
+            name="formFields.contactPersons1Number"
+            label="Telephone / Mobile Number"
             disabled={isApproved}
           />
         </Box>
@@ -344,7 +361,13 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
         </Box> */}
 
         {/* <Field.Text name="tenantDetails.officeAddress" label="Office Address" multiline rows={4} /> */}
-        <Field.Text name="tenantDetails.contactComments" label="Comments" multiline rows={4} disabled={isApproved} />
+        <Field.Text
+          name="tenantDetails.contactComments"
+          label="Comments"
+          multiline
+          rows={4}
+          disabled={isApproved}
+        />
       </Stack>
     </Card>
   );
@@ -368,7 +391,7 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="formFields.Term" label="Term" disabled={isApproved} />
+          <Field.Text name="formFields.Term" type="number" label="Term" disabled={isApproved} />
           <Field.Text
             name="formFields.fitOutPeriodDays"
             label="Fit Out Period (Days)"
@@ -395,25 +418,69 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
           />
           <Field.Text name="CommencementComment" label="Comment" disabled={isApproved} />
 
-          <Field.DatePicker name="formFields.estimatedOpeningDate" label="Estimated Opening Date" disabled={isApproved} />
-          <Field.Text name="formFields.estimatedOpeningComment" label="Comment" disabled={isApproved} />
+          <Field.DatePicker
+            name="formFields.estimatedOpeningDate"
+            label="Estimated Opening Date"
+            disabled={isApproved}
+          />
+          <Field.Text
+            name="formFields.estimatedOpeningComment"
+            label="Comment"
+            disabled={isApproved}
+          />
 
-          <Field.DatePicker name="formFields.leaseExpiryDate" label="Lease Expiry Date" disabled={isApproved} />
+          <Field.DatePicker
+            name="formFields.leaseExpiryDate"
+            label="Lease Expiry Date"
+            disabled={isApproved}
+          />
           <Field.Text name="formFields.leaseExpiryComment" label="Comment" disabled={isApproved} />
 
-          <Field.DatePicker name="formFields.buildingOpeningDate" label="Building Opening Date" disabled={isApproved} />
-          <Field.Text name="formFields.buildingOpeningComment" label="Comment" disabled={isApproved} />
+          <Field.DatePicker
+            name="formFields.buildingOpeningDate"
+            label="Building Opening Date"
+            disabled={isApproved}
+          />
+          <Field.Text
+            name="formFields.buildingOpeningComment"
+            label="Comment"
+            disabled={isApproved}
+          />
 
-          <Field.DatePicker name="formFields.handOverDate" label="Date of Handover" disabled={isApproved} />
+          <Field.DatePicker
+            name="formFields.handOverDate"
+            label="Date of Handover"
+            disabled={isApproved}
+          />
           <Field.Text name="formFields.handoverComment" label="Comment" disabled={isApproved} />
 
-          <Field.DatePicker name="formFields.conceptDesignDate" label="Concept Design Submission" disabled={isApproved} />
-          <Field.Text name="formFields.conceptDesignComment" label="Comment" disabled={isApproved} />
+          <Field.DatePicker
+            name="formFields.conceptDesignDate"
+            label="Concept Design Submission"
+            disabled={isApproved}
+          />
+          <Field.Text
+            name="formFields.conceptDesignComment"
+            label="Comment"
+            disabled={isApproved}
+          />
 
-          <Field.DatePicker name="formFields.detailedDesignDate" label="Detailed Design Submission" disabled={isApproved} />
-          <Field.Text name="formFields.detailedDesignComment" label="Comment" disabled={isApproved} />
+          <Field.DatePicker
+            name="formFields.detailedDesignDate"
+            label="Detailed Design Submission"
+            disabled={isApproved}
+          />
+          <Field.Text
+            name="formFields.detailedDesignComment"
+            label="Comment"
+            disabled={isApproved}
+          />
         </Box>
-        <Field.DatePicker name="estimatedTradeDate" label="Estimated Trade Date" disabled={isApproved} />
+        <Field.DatePicker
+          name="estimatedTradeDate"
+          label="Estimated Trade Date"
+          disabled={isApproved}
+        />
       </Stack>
     </Card>
   );
@@ -439,9 +506,17 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
       <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
-        <Field.Text name="formFields.leasingAdminName" label="Leasing Admin" disabled={isApproved} />
+        <Field.Text
+          name="formFields.leasingAdminName"
+          label="Leasing Admin"
+          disabled={isApproved}
+        />
         <Field.DatePicker name="formFields.dateIssued" label="Date Issued" disabled={isApproved} />
-        <Field.Text name="formFields.approvedLeasingName" label="Approved - Leasing" disabled={isApproved} />
+        <Field.Text
+          name="formFields.approvedLeasingName"
+          label="Approved - Leasing"
+          disabled={isApproved}
+        />
       </Stack>
     </Card>
   );
@@ -457,7 +532,11 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Field.Text name="formFields.notifiedBy" label="Notified By" disabled={isApproved} />
-        <Field.DatePicker name="formFields.dateContacted" label="Date Contacted" disabled={isApproved} />
+        <Field.DatePicker
+          name="formFields.dateContacted"
+          label="Date Contacted"
+          disabled={isApproved}
+        />
       </Stack>
     </Card>
   );
@@ -466,7 +545,7 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
     <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="row" justifyContent="flex-end" flexWrap="wrap">
         {/* <Signature /> */}
-        
+
         {!isApproved && (
           <LoadingButton
             color="inherit"
@@ -478,39 +557,50 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
           >
             Save as draft
           </LoadingButton>
-      )}
-      {!isApproved && (
-        <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting} disabled={isApproved}>
-          {!currentForm01 ? 'Submit' : 'Save changes'}
-        </LoadingButton>
-      )}
-      {isApproved && (
-        <LoadingButton
-          size="large"
-          variant="contained"
-          color='primary'
-          onClick={() => router.push(`/forms/form01/${unitId}/edit/extract`)}  
-        >
-          Extract
-        </LoadingButton>
-      )}
+        )}
+        {!isApproved && (
+          <LoadingButton
+            type="submit"
+            variant="contained"
+            size="large"
+            loading={isSubmitting}
+            disabled={isApproved}
+          >
+            {!currentForm01 ? 'Submit' : 'Save changes'}
+          </LoadingButton>
+        )}
+        {isApproved && (
+          <LoadingButton
+            size="large"
+            variant="contained"
+            color="primary"
+            onClick={() => router.push(`/forms/form01/${unitId}/edit/extract`)}
+          >
+            Extract
+          </LoadingButton>
+        )}
       </Stack>
     </Box>
   );
 
   return (
-    <div id='form01'>
-    <Form methods={methods} onSubmit={onSubmit}>
-      <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        {/* {renderTenancy} */}
-        <FormInformation nonPtlf isApproved={isApproved} description='PROPOSAL TO LEASE FORM' categoryList={categories} />
-        {renderContactDetails}
-        {renderKeyDates}
-        {renderNotificationToReleaseUnitDrawings}
-        {renderNotifyKickOff}
-        {renderActions}
-      </Stack>
-    </Form>
+    <div id="form01">
+      <Form methods={methods} onSubmit={onSubmit}>
+        <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
+          {/* {renderTenancy} */}
+          <FormInformation
+            nonPtlf
+            isApproved={isApproved}
+            description="PROPOSAL TO LEASE FORM"
+            categoryList={categories}
+          />
+          {renderContactDetails}
+          {renderKeyDates}
+          {renderNotificationToReleaseUnitDrawings}
+          {renderNotifyKickOff}
+          {renderActions}
+        </Stack>
+      </Form>
     </div>
   );
 }

@@ -82,8 +82,6 @@ export function AccountGeneral() {
         updatedBy: user?.PK
       });
       
-      console.log('response', response, status);
-
       if (status === 200) {
         toast.success('Update success!');
         setState?.({
