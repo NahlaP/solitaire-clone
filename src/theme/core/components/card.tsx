@@ -33,7 +33,8 @@ const MuiCardHeader: Components<Theme>['MuiCardHeader'] = {
   styleOverrides: {
     root: ({ theme }) => ({
       padding: theme.spacing(2, 3, 1),
-      backgroundColor: '#EDC15B',
+      backgroundColor:
+        theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.primary.main,
     }),
     title: ({ theme }) => ({
       color: '#36454F',

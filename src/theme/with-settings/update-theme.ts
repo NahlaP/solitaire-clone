@@ -97,6 +97,8 @@ const PRIMARY_COLORS = {
   blue: PRIMARY_COLOR.blue,
   orange: PRIMARY_COLOR.orange,
   red: PRIMARY_COLOR.red,
+  mustard: PRIMARY_COLOR.mustard,
+  coffee: PRIMARY_COLOR.coffee,
 };
 
 function getPalettePrimary(primaryColorName: SettingsState['primaryColor']) {
