@@ -966,7 +966,7 @@ export default function Form03NewEditForm({ currentForm03, unitNo }: Props) {
         {!isApproved && (
           <>
             <LoadingButton
-              variant="outlined"
+              variant="contained"
               size="large"
               onClick={saveAsDraft}
               loading={isSubmitting}

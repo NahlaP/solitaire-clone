@@ -326,7 +326,6 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
             md: 'repeat(1, 1fr)',
           }}
         >
-          a
           <Field.Text
             name="formFields.contactPerson1"
             label="Leasing Contact Person"
@@ -573,7 +572,6 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
           <LoadingButton
             size="large"
             variant="contained"
-            color="primary"
             onClick={() => router.push(`/forms/form01/${unitId}/edit/extract`)}
           >
             Extract
