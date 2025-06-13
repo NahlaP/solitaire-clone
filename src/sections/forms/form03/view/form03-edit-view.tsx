@@ -28,7 +28,7 @@ export function Form03EditView({ unitId, data }: Props) {
           position: 'sticky',
           top: '64px',
           zIndex: 1,
-          backgroundColor: 'rgba(255,255,255)',
+          backgroundColor: '#F5F3E9',
           backdropFilter: 'blur(2px)',
         }}
       >

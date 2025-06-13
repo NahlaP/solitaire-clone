@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { toast } from 'sonner';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -46,7 +46,6 @@ export default function AdminPtlf() {
   const loadingSave = useBoolean();
 
   const loadingSend = useBoolean();
-
 
   const { user } = useAuthContext();
 
@@ -108,7 +107,6 @@ export default function AdminPtlf() {
 
   const methods = useForm({
     resolver: zodResolver(PostPtlfSchema),
-
   });
 
   const {
@@ -123,10 +121,10 @@ export default function AdminPtlf() {
     reset((prev) => ({
       ...prev,
       formId: 1,
-      createdBy: user?.PK || "",
+      createdBy: user?.PK || '',
       statusId: 1,
-    }))
-  }, [])
+    }));
+  }, []);
 
   const handleSaveAsDraft = handleSubmit(async (data) => {
     loadingSave.onTrue();
@@ -151,8 +149,10 @@ export default function AdminPtlf() {
       if (selectedUnit) {
         const fetchData = async () => {
           try {
-            const { data } = await awsAxios.get(`${UNITAPI}/${encodeURIComponent(selectedUnit.id)}`);
-            console.log("unit data", data);
+            const { data } = await awsAxios.get(
+              `${UNITAPI}/${encodeURIComponent(selectedUnit.id)}`
+            );
+            console.log('unit data', data);
             const response = data[0] as IUnit;
 
             if (response) {
@@ -182,7 +182,7 @@ export default function AdminPtlf() {
           } catch (error) {
             console.error('Error fetching unit details:', error);
           }
-        }
+        };
 
         fetchData();
       }
@@ -190,7 +190,6 @@ export default function AdminPtlf() {
   }, [values?.unitId]);
 
   useEffect(() => {
-
     const categoryId = values?.categoryId;
 
     if (categoryId) {
@@ -199,12 +198,10 @@ export default function AdminPtlf() {
       if (selectedCategory) {
         reset((prevValues) => ({
           ...prevValues,
-          categoryName : selectedCategory.name,
+          categoryName: selectedCategory.name,
         }));
       }
     }
-
-
   }, [values?.categoryId]);
 
   // set subcategory name
@@ -217,7 +214,7 @@ export default function AdminPtlf() {
       if (selectedSubcategory) {
         reset((prevValues) => ({
           ...prevValues,
-          subcategoryName : selectedSubcategory.name,
+          subcategoryName: selectedSubcategory.name,
         }));
       }
     }
@@ -233,7 +230,7 @@ export default function AdminPtlf() {
       if (selectedCompany) {
         reset((prevValues) => ({
           ...prevValues,
-          companyName : selectedCompany.name,
+          companyName: selectedCompany.name,
         }));
       }
     }
@@ -249,59 +246,54 @@ export default function AdminPtlf() {
       if (selectedParentCompany) {
         reset((prevValues) => ({
           ...prevValues,
-          parentCompanyName : selectedParentCompany.name,
+          parentCompanyName: selectedParentCompany.name,
         }));
       }
     }
   }, [values?.parentCompanyId]);
 
-  const onSubmit = handleSubmit(async (form) => {
+  const onSubmit = handleSubmit(
+    async (form) => {
+      const findCar = userList.find((user) => user.role === 'CAR');
 
-    const findCar = userList.find(user => user.role === "CAR");
-
-    if (!findCar) {
-      toast.error("No CAR found");
-      return;
-    }
-
-    try {
-      
-      const fetchCar = await getUserDetails(findCar.id);
-
-      const { data } = await awsAxios.post(POSTPTLFAPI, {
-        ...form,
-        customFields: {},
-        carId: findCar.id,
-        carFirstName: findCar.firstName,
-        carLastName: findCar.lastName,
-        carInitials: `${findCar.firstName.charAt(0)}${findCar.lastName.charAt(0)}`,
-        carEmail: findCar.email,
-        carContact: fetchCar.contact,
-      });
-
-      console.log("data", data);
-
-      if ("error" in data) {
-
-        toast.error(data.message);
-
-      } else {
-
-        toast.success(`PTLF for ${form.shopName} created successfully`);
-
-        router.push("/");
-
+      if (!findCar) {
+        toast.error('No CAR found');
+        return;
       }
 
-    } catch (error) {
-      console.log(error);
-      toast.error("Error submitting form");
-    }
-  }, (err) => {
-    console.log(err);
-    toast.error("Missing form values.")
-  });
+      try {
+        const fetchCar = await getUserDetails(findCar.id);
 
+        const { data } = await awsAxios.post(POSTPTLFAPI, {
+          ...form,
+          customFields: {},
+          carId: findCar.id,
+          carFirstName: findCar.firstName,
+          carLastName: findCar.lastName,
+          carInitials: `${findCar.firstName.charAt(0)}${findCar.lastName.charAt(0)}`,
+          carEmail: findCar.email,
+          carContact: fetchCar.contact,
+        });
+
+        console.log('data', data);
+
+        if ('error' in data) {
+          toast.error(data.message);
+        } else {
+          toast.success(`PTLF for ${form.shopName} created successfully`);
+
+          router.push('/');
+        }
+      } catch (error) {
+        console.log(error);
+        toast.error('Error submitting form');
+      }
+    },
+    (err) => {
+      console.log(err);
+      toast.error('Missing form values.');
+    }
+  );
 
   const renderContactDetails = (
     <Card>
@@ -310,7 +302,6 @@ export default function AdminPtlf() {
         subheader="Leasing and Tenant Contact Details"
         sx={{ mb: 3 }}
       />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         {/* <Field.Text name="tenantDetails.retailerGroup" label="Parent Company/ Group" />
@@ -332,27 +323,30 @@ export default function AdminPtlf() {
         <Field.Select
           name="parentCompanyId"
           label="Parent Company/ Group"
-          placeholder='Select Parent Company'
-          
+          placeholder="Select Parent Company"
         >
-          {companies.filter(item => item.isParentCompany).map((company) => (
-            <MenuItem key={company.id} value={company.id}>
-              {company.name}
-            </MenuItem>
-          ))}
+          {companies
+            .filter((item) => item.isParentCompany)
+            .map((company) => (
+              <MenuItem key={company.id} value={company.id}>
+                {company.name}
+              </MenuItem>
+            ))}
         </Field.Select>
 
         <Field.Select
           name="companyId"
           label="Company"
-          placeholder='Select Parent Company'
+          placeholder="Select Parent Company"
           // onChange={setCompanyName}
         >
-          {companies.filter(item => !item.isParentCompany).map((company) => (
-            <MenuItem key={company.id} value={company.id}>
-              {company.name}
-            </MenuItem>
-          ))}
+          {companies
+            .filter((item) => !item.isParentCompany)
+            .map((company) => (
+              <MenuItem key={company.id} value={company.id}>
+                {company.name}
+              </MenuItem>
+            ))}
         </Field.Select>
 
         <Field.Text name="formFields.permittedUse" label="Permitted Use" multiline rows={4} />
@@ -381,22 +375,10 @@ export default function AdminPtlf() {
               </MenuItem>
             ))}
           </Field.Select> */}
-          <Field.Text
-            name='formFields.contactPerson1'
-            label="Leasing Contact Person"
-          />
-          <Field.Text
-            name='formFields.contactPersons1Designation'
-            label="Designation"
-          />
-          <Field.Text
-            name='formFields.contactPersons1Email'
-            label="Email"
-          />
-          <Field.Text
-            name='formFields.contactPersons1Number'
-            label="Telephone / Mobile Number"
-          />
+          <Field.Text name="formFields.contactPerson1" label="Leasing Contact Person" />
+          <Field.Text name="formFields.contactPersons1Designation" label="Designation" />
+          <Field.Text name="formFields.contactPersons1Email" label="Email" />
+          <Field.Text name="formFields.contactPersons1Number" label="Telephone / Mobile Number" />
         </Box>
 
         {/* <Box
@@ -427,7 +409,6 @@ export default function AdminPtlf() {
         subheader="Design, Handover and Fit Out Dates"
         sx={{ mb: 3 }}
       />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Box
@@ -459,7 +440,6 @@ export default function AdminPtlf() {
           }}
         >
           <Field.DatePicker
-        
             name="formFields.commencementDate"
             label="Estimated Fit Out Commencement Date"
           />
@@ -480,7 +460,10 @@ export default function AdminPtlf() {
           <Field.DatePicker name="formFields.conceptDesignDate" label="Concept Design Submission" />
           <Field.Text name="formFields.conceptDesignComment" label="Comment" />
 
-          <Field.DatePicker name="formFields.detailedDesignDate" label="Detailed Design Submission" />
+          <Field.DatePicker
+            name="formFields.detailedDesignDate"
+            label="Detailed Design Submission"
+          />
           <Field.Text name="formFields.detailedDesignComment" label="Comment" />
         </Box>
         <Field.DatePicker name="estimatedTradeDate" label="Estimated Trade Date" />
@@ -491,10 +474,9 @@ export default function AdminPtlf() {
   const renderNotes = (
     <Card>
       <CardHeader title="NOTES" subheader="Lessee Terms and Conditions" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
-        <Field.Editor  name="Notes" sx={{ color: 'text.secondary', textAlign: 'justify' }}  />
+        <Field.Editor name="Notes" sx={{ color: 'text.secondary', textAlign: 'justify' }} />
       </Stack>
     </Card>
   );
@@ -506,7 +488,6 @@ export default function AdminPtlf() {
         subheader="Leasing Admin, Approved Leasing"
         sx={{ mb: 3 }}
       />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Field.Text name="formFields.leasingAdminName" label="Leasing Admin" />
@@ -523,7 +504,6 @@ export default function AdminPtlf() {
         subheader="Tenant Coordination Team"
         sx={{ mb: 3 }}
       />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Field.Text name="formFields.notifiedBy" label="Notified By" />
@@ -535,31 +515,35 @@ export default function AdminPtlf() {
   const renderActions = (
     <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="row" justifyContent="flex-end" flexWrap="wrap">
-        
         <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting}>
           Submit
         </LoadingButton>
-      
       </Stack>
     </Box>
   );
 
   return (
     <DashboardContent>
-    <div id='form01'>
-    <Form methods={methods} onSubmit={onSubmit}>
-      <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        {/* {renderTenancy} */}
-        <FormInformation isApproved={false} description='PROPOSAL TO LEASE FORM' edit unitList={units} categoryList={categories} />
-        {renderContactDetails}
-        {renderKeyDates}
-        {/* {renderNotes} */}
-        {renderNotificationToReleaseUnitDrawings}
-        {renderNotifyKickOff}
-        {renderActions}
-      </Stack>
-    </Form>
-    </div>
+      <div id="form01">
+        <Form methods={methods} onSubmit={onSubmit}>
+          <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
+            {/* {renderTenancy} */}
+            <FormInformation
+              isApproved={false}
+              description="PROPOSAL TO LEASE FORM"
+              edit
+              unitList={units}
+              categoryList={categories}
+            />
+            {renderContactDetails}
+            {renderKeyDates}
+            {/* {renderNotes} */}
+            {renderNotificationToReleaseUnitDrawings}
+            {renderNotifyKickOff}
+            {renderActions}
+          </Stack>
+        </Form>
+      </div>
     </DashboardContent>
   );
 }

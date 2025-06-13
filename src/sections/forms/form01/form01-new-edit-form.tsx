@@ -378,7 +378,6 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
         subheader="Design, Handover and Fit Out Dates"
         sx={{ mb: 3 }}
       />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Box
@@ -502,7 +501,6 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
         subheader="Leasing Admin, Approved Leasing"
         sx={{ mb: 3 }}
       />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Field.Text
@@ -527,7 +525,6 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
         subheader="Tenant Coordination Team"
         sx={{ mb: 3 }}
       />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Field.Text name="formFields.notifiedBy" label="Notified By" disabled={isApproved} />
