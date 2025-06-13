@@ -76,6 +76,7 @@ export default function Form08NewEditForm({ currentForm08, unitNo }: Props) {
 
   // if edit then fetch the ptlf to insert base data
   useEffect(() => {
+    
     if (categories.length > 0) {
       const fetchData = async () => {
         if (!currentForm08) {

@@ -35,10 +35,7 @@ import { ICompanyList } from 'src/types/official/company';
 import { User } from 'src/sections/user-main/view/user-list';
 import { IUserList } from 'src/types/official/user';
 import { IPostPtlf, POSTPTLFAPI, PostPtlfSchema } from 'src/types/ptlf';
-import UserDialog from 'src/sections/user-main/view/user-dialog';
-import { form } from 'src/theme/core/components/form';
 import { useAuthContext } from 'src/auth/hooks';
-import { dA } from '@fullcalendar/core/internal-common';
 import { useUserStore } from 'src/store/useUserStore';
 import { getUserDetails } from 'src/sections/unit-main/view/unit-functions';
 import { useCompaniesStore } from 'src/store/useCompanies';
@@ -258,44 +255,6 @@ export default function AdminPtlf() {
     }
   }, [values?.parentCompanyId]);
 
-  // // set tar delivery fields
-  // useEffect(() => {
-  //   const deliveryId = values?.deliveryId;
-
-  //   if (deliveryId) {
-  //     const selectedDelivery = users.find((user) => user.id === deliveryId);
-
-  //     if (selectedDelivery) {
-  //       reset((prevValues) => ({
-  //         ...prevValues,
-  //         deliveryId : selectedDelivery.id,
-  //         deliveryEmail : selectedDelivery.email,
-  //         deliveryFirstName : selectedDelivery.firstName,
-  //         deliveryLastName : selectedDelivery.lastName,
-  //         deliveryInitials : `${selectedDelivery.firstName.charAt(0)}${selectedDelivery.lastName.charAt(0)}`,
-  //       }));
-  //     }
-  //   }
-  // }, [values?.deliveryId]);
-
-  // // set designer fields
-  // useEffect(() => {
-  //   const designerId = values?.designerId;
-  //   if (designerId) {
-  //     const selectedDesigner = users.find((user) => user.id === designerId);
-  //     if (selectedDesigner) {
-  //       reset((prevValues) => ({
-  //         ...prevValues,
-  //         designerId: selectedDesigner.id,
-  //         designerEmail: selectedDesigner.email,
-  //         designerFirstName: selectedDesigner.firstName,
-  //         designerLastName: selectedDesigner.lastName,
-  //         designerInitials: `${selectedDesigner.firstName.charAt(0)}${selectedDesigner.lastName.charAt(0)}`,
-  //       }));
-  //     }
-  //   }
-  // }, [values?.designerId]);
-
   const onSubmit = handleSubmit(async (form) => {
 
     const findCar = userList.find(user => user.role === "CAR");
@@ -404,7 +363,7 @@ export default function AdminPtlf() {
           display="grid"
           gridTemplateColumns={{
             xs: 'repeat(1, 1fr)',
-            md: 'repeat(1, 1fr)',
+            md: 'repeat(2, 1fr)',
           }}
         >
           {/* <Field.Text name="tenantDetails.leasingContactName1" label="Leasing Contact Person" />
@@ -425,6 +384,18 @@ export default function AdminPtlf() {
           <Field.Text
             name='formFields.contactPerson1'
             label="Leasing Contact Person"
+          />
+          <Field.Text
+            name='formFields.contactPersons1Designation'
+            label="Designation"
+          />
+          <Field.Text
+            name='formFields.contactPersons1Email'
+            label="Email"
+          />
+          <Field.Text
+            name='formFields.contactPersons1Number'
+            label="Telephone / Mobile Number"
           />
         </Box>
 
@@ -468,7 +439,7 @@ export default function AdminPtlf() {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="formFields.Term" label="Term" />
+          <Field.Text name="formFields.Term" type="number" label="Term" />
           <Field.Text
             name="formFields.fitOutPeriodDays"
             label="Fit Out Period (Days)"

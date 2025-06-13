@@ -1,6 +1,6 @@
 import { z as zod } from 'zod';
 
-import { type IBaseForm, FormBaseSchema } from 'src/types/forms/form';
+import { BaseFormSchema, IBaseForm } from '../base';
 
 export type IForm01 = IBaseForm & {
   fields: {
@@ -30,7 +30,7 @@ export type IForm01 = IBaseForm & {
   
 };
 
-export const Form01Schema = FormBaseSchema.merge(  zod.object({
+export const Form01Schema = BaseFormSchema.merge(  zod.object({
   fields: zod.object({
     permittedUse: zod.string(),
     areaComment: zod.string(),

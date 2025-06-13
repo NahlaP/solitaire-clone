@@ -8,17 +8,10 @@ import form01 from 'src/_mock/_units/GF-09/FORM01.json';
 import { toast } from 'sonner';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
-import { IPostPtlf } from 'src/types/ptlf';
+import { IForm01 } from 'src/types/forms/form01';
+import { IPostPtlf, PostPtlfSchemaType } from 'src/types/ptlf';
 
-type Props = {
-  formData?: IPostPtlf;
-};
-
-export function Form01TemplateView({ formData }: Props) {
-  if (!formData) {
-    return null;
-  }
-
+export function Form01TemplateView({ data }: { data: IPostPtlf }) {
   const downloadPDF = async () => {
     const page1 = document.getElementById('page1');
     const page2 = document.getElementById('page2');
@@ -74,38 +67,38 @@ export function Form01TemplateView({ formData }: Props) {
       <Stack spacing={3} sx={{ p: 3 }}>
         <Grid item xs={12} sm={6} sx={{ mb: 2 }}>
           <Typography fontWeight="bold">Development</Typography>
-          <Typography>{formData.shopName}</Typography>
+          <Typography>{data.shopName}</Typography>
         </Grid>
 
         <Grid container spacing={2}>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Unit Area (sqm)</Typography>
-            <Typography>{formData.unitNumber}</Typography>
+            <Typography>{''}</Typography>
           </Grid>
 
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Unit Number</Typography>
-            <Typography>{formData.unitNumber}</Typography>
+            <Typography>{data.unitNumber}</Typography>
           </Grid>
 
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Unit Floor</Typography>
-            <Typography>{formData.floor}</Typography>
+            <Typography>{data.floor}</Typography>
           </Grid>
 
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Unit Zone</Typography>
-            <Typography>{formData.zone}</Typography>
+            <Typography>{data.zone}</Typography>
           </Grid>
 
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Unit Category</Typography>
-            <Typography>{formData.categoryName}</Typography>
+            <Typography>{data.categoryName}</Typography>
           </Grid>
 
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Sub-Category</Typography>
-            <Typography>{formData.subcategoryName}</Typography>
+            <Typography>{data.subcategoryName}</Typography>
           </Grid>
         </Grid>
       </Stack>
@@ -121,32 +114,79 @@ export function Form01TemplateView({ formData }: Props) {
       <Stack spacing={3} sx={{ p: 3 }}>
         <Grid item xs={12} sm={6} sx={{ mb: 2 }}>
           <Typography fontWeight="bold">Parent Company/ Group</Typography>
-          <Typography>{formData.parentCompanyName}</Typography>
+          <Typography>{data.parentCompanyName}</Typography>
         </Grid>
 
         <Grid container spacing={2}>
           <Grid item xs={12} sm={6}>
-            <Typography fontWeight="bold">Company</Typography>
-            <Typography>{formData.companyName}</Typography>
+            <Typography fontWeight="bold">Proposed Tenant's Company Name</Typography>
+            <Typography>{data.companyName}</Typography>
+          </Grid>
+          <Grid item xs={12} sm={6}>
+            {/* <Typography fontWeight="bold">Company Code</Typography> */}
+            {/* CLAIF  */}
+            <Typography></Typography>
           </Grid>
         </Grid>
 
         <Grid item xs={12} sm={6}>
-          <Typography fontWeight="bold">Permitted Use</Typography>
-          <Typography>{formData.formFields?.permittedUse}</Typography>
+          <Typography fontWeight="bold" sx={{ mt: 2 }}>
+            Proposed Shop/ Trade Name
+          </Typography>
+          <Typography>{data.shopName}</Typography>
         </Grid>
-
-        <Grid container spacing={2}>
+        <Grid item xs={12} sm={6}>
+          <Typography fontWeight="bold" sx={{ mt: 2 }}>
+            Permitted Use
+          </Typography>
+          <Typography>{data.formFields.permittedUse}</Typography>
+        </Grid>
+        <Grid container spacing={2} sx={{ mt: 1 }}>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Leasing Contact Person</Typography>
-            <Typography>{formData.formFields?.contactPerson1}</Typography>
+            <Typography>{data.formFields.leasingAdminName}</Typography>
           </Grid>
+          {/* <Grid item xs={12} sm={6}>
+            <Typography fontWeight="bold">Designation</Typography>
+            <Typography>{data.d}</Typography>
+          </Grid> */}
+          {/* <Grid item xs={12} sm={6}>
+            <Typography fontWeight="bold">Telephone/ Mobile Number</Typography>
+            <Typography>{data.leasingContactNumber1}</Typography>
+          </Grid> */}
+          {/* <Grid item xs={12} sm={6}>
+            <Typography fontWeight="bold">Email</Typography>
+            <Typography>{data.leasingContactEmail1}</Typography>
+          </Grid>
+          <Grid item xs={12} sm={6}>
+            <Typography fontWeight="bold">Leasing Contact Person</Typography>
+            <Typography>{data.leasingContactName2}</Typography>
+          </Grid>
+          <Grid item xs={12} sm={6}>
+            <Typography fontWeight="bold">Designation</Typography>
+            <Typography>{data.leasingContactDesignation2}</Typography>
+          </Grid>
+          <Grid item xs={12} sm={6}>
+            <Typography fontWeight="bold">Telephone/ Mobile Number</Typography>
+            <Typography>{data.leasingContactNumber2}</Typography>
+          </Grid>
+          <Grid item xs={12} sm={6}>
+            <Typography fontWeight="bold">Email</Typography>
+            <Typography>{data.leasingContactEmail2}</Typography>
+          </Grid> */}
         </Grid>
-
+        {/* <Grid item xs={12} sm={6}>
+          <Typography fontWeight="bold" sx={{ mt: 2 }}>
+            Office Address
+          </Typography>
+          <Typography>{data.officeAddress}</Typography>
+        </Grid> */}
         <Grid item xs={12} sm={6}>
-          <Typography fontWeight="bold">Comments</Typography>
+          <Typography fontWeight="bold" sx={{ mt: 2 }}>
+            Comments
+          </Typography>
           <Typography sx={{ textAlign: 'justify' }}>
-            {formData.formFields?.tenantComments}
+            {data.formFields.commencementComment}
           </Typography>
         </Grid>
       </Stack>
@@ -166,71 +206,80 @@ export function Form01TemplateView({ formData }: Props) {
         <Grid container spacing={2}>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Term</Typography>
-            <Typography>{formData.formFields?.Term}</Typography>
+            <Typography>{data.formFields.Term}</Typography>
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Fit Out Period (Days)</Typography>
-            <Typography>{formData.formFields?.fitOutPeriodDays}</Typography>
+            <Typography>{data.formFields.fitOutPeriodDays}</Typography>
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Estimated Fit Out Commencement Date</Typography>
-            <Typography>{formData.formFields?.commencementDate}</Typography>
+            <Typography>{data.formFields.commencementDate}</Typography>
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Comment</Typography>
-            <Typography>{formData.formFields?.commencementComment}</Typography>
+            <Typography>{data.formFields.commencementComment}</Typography>
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Estimated Opening Date</Typography>
-            <Typography>{formData.formFields?.estimatedOpeningDate}</Typography>
+            <Typography>{data.formFields.estimatedOpeningDate}</Typography>
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Comment</Typography>
-            <Typography>{formData.formFields?.estimatedOpeningComment}</Typography>
+            <Typography>{data.formFields.estimatedOpeningComment}</Typography>
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Lease Expiry Date</Typography>
-            <Typography>{formData.formFields?.leaseExpiryDate}</Typography>
+            <Typography>{data.formFields.leaseExpiryDate}</Typography>
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Comment</Typography>
-            <Typography>{formData.formFields?.leaseExpiryComment}</Typography>
+            <Typography>{data.formFields.leaseExpiryComment}</Typography>
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Building Opening Date</Typography>
-            <Typography>{formData.formFields?.buildingOpeningDate}</Typography>
+            <Typography>{data.formFields.buildingOpeningDate}</Typography>
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Comment</Typography>
-            <Typography>{formData.formFields?.buildingOpeningComment}</Typography>
+            <Typography>{data.formFields.buildingOpeningComment}</Typography>
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Date of Handover</Typography>
-            <Typography>{formData.formFields?.handOverDate}</Typography>
+            <Typography>{data.formFields.handOverDate}</Typography>
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Comment</Typography>
-            <Typography>{formData.formFields?.handoverComment}</Typography>
+            <Typography>{data.formFields.handoverComment}</Typography>
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Concept Design Submission</Typography>
-            <Typography>{formData.formFields?.conceptDesignDate}</Typography>
+            <Typography>{data.formFields.conceptDesignDate}</Typography>
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Comment</Typography>
-            <Typography>{formData.formFields?.conceptDesignComment}</Typography>
+            <Typography>{data.formFields.conceptDesignDate}</Typography>
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Detailed Design Submission</Typography>
-            <Typography>{formData.formFields?.detailedDesignDate}</Typography>
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <Typography fontWeight="bold">Comment</Typography>
-            <Typography>{formData.formFields?.detailedDesignComment}</Typography>
+            <Typography>{data.formFields.detailedDesignDate}</Typography>
           </Grid>
         </Grid>
       </Stack>
     </Paper>
+  );
+
+  const renderNotes = (
+    <></>
+    // <Paper variant="outlined">
+    //   <CardHeader title="NOTES" subheader="Lessee Terms and Conditions" />
+
+    //   <Divider sx={{ mt: 2 }} />
+
+    //   <Stack spacing={3} sx={{ p: 3 }}>
+    //     <Typography sx={{ textAlign: 'justify' }}>{data.notes}</Typography>
+    //   </Stack>
+    // </Paper>
   );
 
   const renderNotifToReleaseUnitDrawings = (
@@ -245,20 +294,16 @@ export function Form01TemplateView({ formData }: Props) {
       <Stack spacing={3} sx={{ p: 3 }}>
         <Grid container spacing={2}>
           <Grid item xs={12} sm={4}>
-            <Typography fontWeight="bold" sx={{ mb: 10 }}>
-              Leasing Admin
-            </Typography>
-            <Typography>{formData.formFields?.leasingAdminName}</Typography>
+            <Typography fontWeight="bold">Leasing Admin</Typography>
+            <Typography>{data.formFields.leasingAdminName}</Typography>
           </Grid>
           <Grid item xs={12} sm={4}>
-            <Typography fontWeight="bold" sx={{ mb: 10 }}>
-              Approved-Leasing
-            </Typography>
-            <Typography>{formData.formFields?.approvedLeasingName}</Typography>
+            <Typography fontWeight="bold">Approved-Leasing</Typography>
+            <Typography>{data.formFields.approvedLeasingName}</Typography>
           </Grid>
           <Grid item xs={12} sm={4}>
             <Typography fontWeight="bold">Date Issued</Typography>
-            <Typography>{formData.formFields?.dateIssued}</Typography>
+            <Typography>{data.formFields.dateIssued}</Typography>
           </Grid>
         </Grid>
       </Stack>
@@ -277,14 +322,14 @@ export function Form01TemplateView({ formData }: Props) {
       <Stack spacing={3} sx={{ p: 3 }}>
         <Grid container spacing={2}>
           <Grid item xs={12} sm={6}>
-            <Typography fontWeight="bold" sx={{ mb: 10 }}>
+            <Typography fontWeight="bold" sx={{}}>
               Notified by
             </Typography>
-            <Typography>{formData.formFields?.notifiedBy}</Typography>
+            <Typography>{data.formFields.notifiedBy}</Typography>
           </Grid>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Date Contacted</Typography>
-            <Typography>{formData.formFields?.dateContacted}</Typography>
+            <Typography>{data.formFields.dateContacted}</Typography>
           </Grid>
         </Grid>
       </Stack>

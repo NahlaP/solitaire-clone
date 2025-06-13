@@ -16,7 +16,11 @@ import { fData } from 'src/utils/format-number';
 import { toast } from 'src/components/snackbar';
 import { Form, Field, schemaHelper } from 'src/components/hook-form';
 
-import { useMockedUser } from 'src/auth/hooks';
+import { useAuthContext, useMockedUser } from 'src/auth/hooks';
+import Signature from 'src/components/signature/signature';
+import { USERAPI, UserType, UserTypeSchema } from 'src/types/official/user';
+import { CardHeader } from '@mui/material';
+import awsAxios from 'src/utils/aws-axios';
 
 // ----------------------------------------------------------------------
 
@@ -41,25 +45,21 @@ export const UpdateUserSchema = zod.object({
 });
 
 export function AccountGeneral() {
-  const { user } = useMockedUser();
+  const { user, setState } = useAuthContext();
 
-  const defaultValues = {
-    displayName: user?.displayName || '',
-    email: user?.email || '',
-    photoURL: user?.photoURL || null,
-    phoneNumber: user?.phoneNumber || '',
-    country: user?.country || '',
+  const defaultValues:UserType = {
     address: user?.address || '',
-    state: user?.state || '',
-    city: user?.city || '',
-    zipCode: user?.zipCode || '',
-    about: user?.about || '',
-    isPublic: user?.isPublic || false,
+    firstName: user?.firstName || '',
+    lastName: user?.lastName || '',
+    initials: user?.initials || '',
+    contact: user?.contact || '',
+    email: user?.email || '',
+    role: user?.role || '',
   };
 
-  const methods = useForm<UpdateUserSchemaType>({
-    mode: 'all',
-    resolver: zodResolver(UpdateUserSchema),
+  const methods = useForm<UserType>({
+    // mode: 'all',
+    resolver: zodResolver(UserTypeSchema),
     defaultValues,
   });
 
@@ -70,9 +70,27 @@ export function AccountGeneral() {
 
   const onSubmit = handleSubmit(async (data) => {
     try {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      toast.success('Update success!');
-      console.info('DATA', data);
+      const { data:response, status } = await awsAxios.put(`${USERAPI}/${encodeURIComponent(user?.PK || "")}`, {
+        firstName: data.firstName,
+        lastName: data.lastName,
+        email: data.email,
+        contact: data.contact,
+        address: data.address,
+        initials: data.initials,
+        role: data.role,
+        units: user?.units,
+        updatedBy: user?.PK
+      });
+      
+      if (status === 200) {
+        toast.success('Update success!');
+        setState?.({
+          user: response,
+          loading: false,
+        });
+      } else {
+        toast.error('Update failed!');
+      }
     } catch (error) {
       console.error(error);
     }
@@ -117,21 +135,38 @@ export function AccountGeneral() {
               sx={{ mt: 5 }}
             />
 
-            <Button variant="soft" color="error" sx={{ mt: 3 }}>
+            <Stack spacing={1} direction="column" alignItems="center" sx={{ mt: 3 }}>
+            
+            <Signature
+              sx={{ width: '100%',py: 2 }}
+            />
+            <Button variant="soft" color="error" fullWidth>
               Delete user
             </Button>
+            </Stack>
           </Card>
         </Grid>
 
         <Grid xs={12} md={8}>
           <Card sx={{ p: 3 }}>
+            {/* <CardHeader
+              title="Account Information"
+            /> */}
             <Box
               rowGap={3}
               columnGap={2}
               display="grid"
               gridTemplateColumns={{ xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' }}
+              
             >
-              <Field.Text name="displayName" label="Name" />
+              <Field.Text name="email" label="Email address" disabled />
+              <Field.Text name="role" label="Role" disabled />
+              <Field.Text name="firstName" label="First name" />
+              <Field.Text name="lastName" label="Last name" />
+              <Field.Text name="initials" label="Initials" />
+              <Field.Text name="contact" label="Contact number" />
+              <Field.Text name="address" label="Address" />
+              {/* <Field.Text name="displayName" label="Name" />
               <Field.Text name="email" label="Email address" />
               <Field.Phone name="phoneNumber" label="Phone number" />
               <Field.Text name="address" label="Address" />
@@ -140,11 +175,11 @@ export function AccountGeneral() {
 
               <Field.Text name="state" label="State/region" />
               <Field.Text name="city" label="City" />
-              <Field.Text name="zipCode" label="Zip/code" />
+              <Field.Text name="zipCode" label="Zip/code" /> */}
             </Box>
 
             <Stack spacing={3} alignItems="flex-end" sx={{ mt: 3 }}>
-              <Field.Text name="about" multiline rows={4} label="About" />
+              {/* <Field.Text name="about" multiline rows={4} label="About" /> */}
 
               <LoadingButton type="submit" variant="contained" loading={isSubmitting}>
                 Save changes

@@ -1,7 +1,8 @@
 'use client';
 
 import type { Theme, SxProps, Breakpoint } from '@mui/material/styles';
-import { Box, useTheme } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
+import { Box } from '@mui/material';
 
 import Alert from '@mui/material/Alert';
 

@@ -1,3 +1,7 @@
+import { em } from "@fullcalendar/core/internal-common";
+import { init } from "next/dist/compiled/webpack/webpack";
+import { z } from "zod";
+
 export const USERAPI = "/users" as const;
 
 export type IRoles = "SMT" | "CAR" | "LEAD" | "DELIVERY" | "DESIGNER" | "TAR" | "LEASING" | "MEP";
@@ -26,7 +30,11 @@ export interface IUser {
   units: {
     unitId: string;
     unitNumber: string;
-  }[]
+  }[];
+  signatureImage?: {
+    
+  }
+  signatureImageDownloadUrl?: string | null; // URL to download the signature image
 }
 
 export interface IUserList {
@@ -43,6 +51,19 @@ export interface IUserList {
   initials: string; // e.g., "TT"
   "GSI-Admin-Users-SK": string; // e.g., "EMAIL#ttimbol08@gmail.com"
 }
+
+export const UserTypeSchema = z.object({
+  firstName: z.string().min(1, { message: "First name is required" }),
+  lastName: z.string().min(1, { message: "Last name is required" }),
+  contact: z.string().min(1, { message: "Contact is required" }),
+  address: z.string().min(1, { message: "Address is required" }),
+  initials: z.string().min(1, { message: "Initials are required" }),
+  email: z.string().email({ message: "Email must be a valid email address" }),
+  role: z.string().min(1, { message: "Role is required" }),
+});
+
+export type UserType = z.infer<typeof UserTypeSchema>;
+
 
 // export function extractUserInfo(item: string) {
 //   const parts = item.split('#'); // Split the string by '#'
