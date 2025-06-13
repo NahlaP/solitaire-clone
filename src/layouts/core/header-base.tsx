@@ -197,7 +197,6 @@ export function HeaderBase({
                   Need help?
                 </Link> 
               )} */}
-
               <Typography
                 variant="caption"
                 sx={{ display: { xs: 'none', sm: 'block' } }}
@@ -207,29 +206,21 @@ export function HeaderBase({
               >
                 {new Date().toDateString()}
               </Typography>
-
               {/* -- Searchbar -- */}
               {/* {searchbar && <Searchbar data-slot="searchbar" data={data?.nav} />} */}
-
               {/* -- Language popover -- */}
               {localization && <LanguagePopover data-slot="localization" data={data?.langs} />}
-
               {/* -- Notifications popover -- */}
               {/* {notifications && (
                 <NotificationsDrawer data-slot="notifications" data={data?.notifications} />
               )} */}
-
               {/* {contacts && <ContactsPopover data-slot="contacts" data={data?.contacts} />} */}
-
               {/* -- Settings button -- */}
-              {/* settings && <SettingsButton data-slot="settings" /> */}
-
+              {/*settings && <SettingsButton data-slot="settings" /> */}
               {/* -- Account drawer -- */}
               {account && <AccountDrawer data-slot="account" data={data?.account} />}
-
               {/* -- Sign in button -- */}
               {signIn && <SignInButton />}
-
               {/* -- Purchase button -- */}
               {purchase && (
                 <Button
