@@ -5,5 +5,6 @@ export const metadata = {
 };
 
 export default function Page() {
-  return <Form04TemplateView />;
+  return null;
+  // return <Form04TemplateView />;
 }
