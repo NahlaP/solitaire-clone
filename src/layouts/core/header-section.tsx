@@ -81,7 +81,7 @@ export function HeaderSection({
       [theme.breakpoints.up(layoutQuery)]: {
         height: 'var(--layout-header-desktop-height)',
       },
-      backgroundColor: "#fff"
+      backgroundColor: '#F5F3E9',
     },
     offset: {
       // ...bgBlur({ color: varAlpha(theme.vars.palette.background.defaultChannel, 0.8) }),
@@ -89,7 +89,7 @@ export function HeaderSection({
   };
 
   return (
-      <AppBar
+    <AppBar
       position="sticky"
       className={layoutClasses.header}
       sx={{

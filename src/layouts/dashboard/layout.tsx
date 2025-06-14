@@ -38,12 +38,11 @@ export type DashboardLayoutProps = {
   children: React.ReactNode;
   data?: {
     nav?: NavSectionProps['data'];
-    currentUnit?: string
+    currentUnit?: string;
   };
 };
 
 export function DashboardLayout({ sx, children, data }: DashboardLayoutProps) {
-
   const { user } = useAuthContext();
 
   const theme = useTheme();
@@ -83,7 +82,7 @@ export function DashboardLayout({ sx, children, data }: DashboardLayoutProps) {
             disableElevation={isNavVertical}
             onOpenNav={mobileNavOpen.onTrue}
             data={{
-              nav: getFilteredNavData(user?.role !== "SMT"),
+              nav: getFilteredNavData(user?.role !== 'SMT'),
               langs: allLangs,
               account: _account,
               contacts: _contacts,
@@ -160,7 +159,7 @@ export function DashboardLayout({ sx, children, data }: DashboardLayoutProps) {
         sidebarSection={
           isNavHorizontal ? null : (
             <NavVertical
-              data={getFilteredNavData(user?.role !== "SMT")}
+              data={getFilteredNavData(user?.role !== 'SMT')}
               isNavMini={isNavMini}
               layoutQuery={layoutQuery}
               cssVars={navColorVars.section}
@@ -187,7 +186,7 @@ export function DashboardLayout({ sx, children, data }: DashboardLayoutProps) {
           '--layout-nav-mini-width': '88px',
           '--layout-nav-vertical-width': '300px',
           '--layout-nav-horizontal-height': '64px',
-          '--layout-dashboard-content-pt': theme.spacing(1),
+          '--layout-dashboard-content-pt': theme.spacing(5),
           '--layout-dashboard-content-pb': theme.spacing(8),
           '--layout-dashboard-content-px': theme.spacing(5),
         }}

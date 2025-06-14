@@ -135,14 +135,11 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
   const addEditSnagList = useBoolean();
   const [selectedRowIds, setSelectedRowIds] = useState<GridRowSelectionModel>([]);
 
-  const defaultValues = useMemo(
-    () => currentForm15,
-    [currentForm15]
-  )
+  const defaultValues = useMemo(() => currentForm15, [currentForm15]);
 
   const methods = useForm({
     resolver: zodResolver(Form15Schema),
-    defaultValues
+    defaultValues,
     // resolver: zodResolver(Form14Schema),
     // defaultValues
   });
@@ -150,17 +147,17 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
   // access control section
   const { categories } = useCategoryStore();
   const { user } = useAuthContext();
-  const permissions = FORMFLOW["24"]
+  const permissions = FORMFLOW['24'];
   const isEditor = permissions.submitter.some((role) => role === user?.role);
   const isApprover = permissions.reviewer?.some((role) => role === user?.role);
   const isSubmited = currentForm15?.statusId === 1;
-  const isEditable =  isFieldEditable({
+  const isEditable = isFieldEditable({
     isEditor,
     statusId: currentForm15?.statusId,
-  })
+  });
   const isApproved = currentForm15?.statusId === 2;
-  const [ loading, setLoading ] = useState(false);
-  const [ reviewerModalOpen, setReviewModalOpen ] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [reviewerModalOpen, setReviewModalOpen] = useState(false);
 
   const {
     reset,
@@ -178,7 +175,7 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
     if (categories.length > 0) {
       const fetchData = async () => {
         if (!currentForm15) {
-          const data = await setBaseData(unitNo || "", 24);
+          const data = await setBaseData(unitNo || '', 24);
 
           console.info('BASE DATA', data);
 
@@ -188,12 +185,12 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
           reset({
             // ...values,
             ...data,
-            categoryName: findCategory?.name || "",
-            subcategoryName: findSubCategory?.name || "",
+            categoryName: findCategory?.name || '',
+            subcategoryName: findSubCategory?.name || '',
           });
         }
       };
-  
+
       fetchData();
     }
   }, [categories]);
@@ -201,147 +198,135 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
   const router = useRouter();
 
   const saveAsDraft = async () => {
-      const data = values;
-  
-      setLoading(true);
-  
+    const data = values;
+
+    setLoading(true);
+
+    try {
+      let response = {
+        success: false,
+        message: '',
+      };
+
+      if (!currentForm15) {
+        const serverResponse = await saveData({
+          ...data,
+          statusId: 0,
+        });
+
+        response = serverResponse;
+      }
+
+      if (currentForm15) {
+        const serverResponse = await editData(
+          unitNo || '',
+          24,
+          {
+            ...data,
+            statusId: 0,
+          },
+          user?.PK || ''
+        );
+
+        response = serverResponse;
+      }
+
+      if (response.success) {
+        toast.success('Draft saved successfully');
+
+        if (!currentForm15) {
+          router.replace(permissions.link(unitNo || '', true));
+        }
+
+        if (currentForm15) {
+          router.refresh();
+        }
+      } else {
+        toast.error(response.message);
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error('Error while saving the draft');
+    }
+
+    setLoading(false);
+  };
+
+  const onSubmit = handleSubmit(
+    async (data) => {
       try {
-  
         let response = {
           success: false,
-          message: ""
-        }
-  
+          message: '',
+        };
+
         if (!currentForm15) {
           const serverResponse = await saveData({
             ...data,
-            statusId: 0
+            createdBy: user?.PK || '',
+            createdByName: `${user?.firstName} ${user?.lastName}`,
+            statusId: 1,
           });
-  
+
           response = serverResponse;
         }
-  
         if (currentForm15) {
-  
           const serverResponse = await editData(
-            unitNo || "",
+            unitNo || '',
             24,
             {
               ...data,
-              statusId: 0
+              statusId: 1,
             },
-            user?.PK || ""
+            user?.PK || ''
           );
-  
           response = serverResponse;
-  
         }
-  
         if (response.success) {
-          toast.success("Draft saved successfully");
-  
+          toast.success('Form submitted successfully');
+
           if (!currentForm15) {
-            router.replace(permissions.link(
-              unitNo || "",
-              true
-            ))
+            router.replace(permissions.link(unitNo || '', true));
           }
-  
+
           if (currentForm15) {
             router.refresh();
           }
         } else {
           toast.error(response.message);
         }
-        
       } catch (error) {
-        console.error(error);
-        toast.error("Error while saving the draft");
+        console.log(error);
+        toast.error('Error while submitting the form');
       }
-  
-      setLoading(false);
+    },
+    (err) => {
+      console.log(err);
+      toast.error('Missing required fields');
     }
-  
-  const onSubmit = handleSubmit(async (data) => {
-
-    try {
-
-      let response = {
-        success: false,
-        message: ""
-      }
-
-      if (!currentForm15) {
-        const serverResponse = await saveData({
-          ...data,
-          createdBy: user?.PK || "",
-          createdByName: `${user?.firstName} ${user?.lastName}`,
-          statusId: 1
-        });
-
-        response = serverResponse;
-      }
-      if (currentForm15) {
-        const serverResponse = await editData(
-          unitNo || "",
-          24,
-          {
-            ...data,
-            statusId: 1
-          },
-          user?.PK || ""
-        );
-        response = serverResponse;
-      }
-      if (response.success) {
-
-        toast.success("Form submitted successfully");
-
-        if (!currentForm15) {
-          router.replace(permissions.link(
-            unitNo || "",
-            true
-          ))
-        }
-
-        if (currentForm15) {
-          router.refresh();
-        }
-
-      } else {
-        toast.error(response.message);
-      }
-
-    } catch (error) {
-      console.log(error);
-      toast.error("Error while submitting the form");
-    }
-    }, (err) => {
-    console.log(err);
-    toast.error("Missing required fields");
-  });
+  );
 
   const cancelSubmission = async () => {
     setLoading(true);
     const response = await editData(
-      unitNo || "" || "",
+      unitNo || '' || '',
       24,
       {
         ...currentForm15,
         statusId: 0,
       },
-      user?.PK || ""
+      user?.PK || ''
     );
 
     if (response.success) {
-      toast.success("Submission cancelled");
+      toast.success('Submission cancelled');
       router.refresh();
     } else {
       toast.error(response.message);
     }
 
     setLoading(false);
-  } 
+  };
 
   const handleDelete = () => {
     if (selectedRowIds.length === 0) {
@@ -353,12 +338,12 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
     const updatedItems = currentItems.filter(
       (item) => item.id !== undefined && !selectedRowIds.includes(item.id as any)
     );
-    
+
     setValue('formFields.inspectionItems', updatedItems);
     confirmDeleteRows.onFalse();
     setSelectedRowIds([]);
     toast.success('Selected items deleted successfully');
-  }
+  };
 
   const renderUnitDetails = (
     <Box
@@ -455,7 +440,6 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
   const renderApproval = (
     <Card>
       <CardHeader title="Overall Status" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Typography variant="subtitle1" sx={{ mb: 0.5, textAlign: 'justify' }}>
@@ -475,10 +459,20 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
           Remarks
         </Typography>
 
-        <Field.Checkbox disabled={isApproved} name="fields.remarksChecklist1" label="Complies with approved design" />
+        <Field.Checkbox
+          disabled={isApproved}
+          name="fields.remarksChecklist1"
+          label="Complies with approved design"
+        />
 
         <Field.Checkbox disabled={isApproved} name="fields.remarksChecklist2" label="Others:" />
-        <Field.Text disabled={isApproved} name="fields.othersComments" label="Others" multiline rows={1} />
+        <Field.Text
+          disabled={isApproved}
+          name="fields.othersComments"
+          label="Others"
+          multiline
+          rows={1}
+        />
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
@@ -505,7 +499,11 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
             options={['Approved', 'For Revision']}
           />
 
-          <Field.DatePicker name="fields.tarAcknowledgementDate" label="Acknowledgement Date" disabled={isApproved} />
+          <Field.DatePicker
+            name="fields.tarAcknowledgementDate"
+            label="Acknowledgement Date"
+            disabled={isApproved}
+          />
         </Box>
 
         <Divider sx={{ borderStyle: 'dashed' }} />
@@ -533,7 +531,11 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
             options={['Approved', 'For Revision']}
           />
 
-          <Field.DatePicker name="fields.rddAcknowledgementDate" label="Acknowledgement Date" disabled={isApproved} />
+          <Field.DatePicker
+            name="fields.rddAcknowledgementDate"
+            label="Acknowledgement Date"
+            disabled={isApproved}
+          />
         </Box>
       </Stack>
     </Card>
@@ -548,7 +550,9 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
             size="large"
             variant="contained"
             type="button"
-            onClick={() => {setReviewModalOpen(true)}}
+            onClick={() => {
+              setReviewModalOpen(true);
+            }}
           >
             Approve
           </LoadingButton>
@@ -557,38 +561,38 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
           <LoadingButton
             color="inherit"
             size="large"
-            variant="outlined"
+            variant="contained"
             type="button"
             loading={loading}
-            onClick={cancelSubmission} 
+            onClick={cancelSubmission}
           >
             Cancel Submission
           </LoadingButton>
         )}
-        {!isSubmited && isEditor && !isApproved &&  (
+        {!isSubmited && isEditor && !isApproved && (
           <>
-          <LoadingButton
-          color="inherit"
-          size="large"
-          variant="outlined"
-          type="button"
-          loading={isSubmitting || loading}
-          onClick={saveAsDraft}
-          disabled={!isEditable || isSubmitting}
-        >
-          Save as draft
-        </LoadingButton>
-        <LoadingButton
-          type="submit"
-          variant="contained"
-          size="large"
-          loading={isSubmitting || loading}
-          disabled={!isEditable || isSubmitting}
-        >
-          {!currentForm15 ? 'Submit' : 'Save changes'}
-        </LoadingButton>
-        </>
-      )}
+            <LoadingButton
+              color="inherit"
+              size="large"
+              variant="contained"
+              type="button"
+              loading={isSubmitting || loading}
+              onClick={saveAsDraft}
+              disabled={!isEditable || isSubmitting}
+            >
+              Save as draft
+            </LoadingButton>
+            <LoadingButton
+              type="submit"
+              variant="contained"
+              size="large"
+              loading={isSubmitting || loading}
+              disabled={!isEditable || isSubmitting}
+            >
+              {!currentForm15 ? 'Submit' : 'Save changes'}
+            </LoadingButton>
+          </>
+        )}
       </Stack>
     </Box>
   );
@@ -599,17 +603,23 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
           <DisplayStatus
             statusId={currentForm15?.statusId || 0}
-            message={currentForm15?.reviewerComments || ""}
+            message={currentForm15?.reviewerComments || ''}
             upload={
-              currentForm15?.reviewerUploads && currentForm15?.reviewerUploads.length > 0 ? {
-                fileName: currentForm15?.reviewerUploads[0].fileName,
-                downloadUrl: currentForm15?.reviewerUploads[0].downloadUrl,
-              } : undefined
+              currentForm15?.reviewerUploads && currentForm15?.reviewerUploads.length > 0
+                ? {
+                    fileName: currentForm15?.reviewerUploads[0].fileName,
+                    downloadUrl: currentForm15?.reviewerUploads[0].downloadUrl,
+                  }
+                : undefined
             }
           />
           <Card>
-            <CardHeader title="Unit Details" subheader={isMobile && "ARCHITECTURAL INSPECTION REPORT"} sx={{ mb: 3 }} />
-            <Divider />
+            <CardHeader
+              title="Unit Details"
+              subheader={isMobile && 'ARCHITECTURAL INSPECTION REPORT'}
+              sx={{ mb: 3 }}
+            />
+
             {renderUnitDetails}
             <Divider sx={{ borderStyle: 'dashed' }} />
             {renderDataGrid}
@@ -622,7 +632,7 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
         open={reviewerModalOpen}
         onClose={() => setReviewModalOpen(false)}
         formNumber={24}
-        unitId={unitNo || ""}
+        unitId={unitNo || ''}
       />
       <ConfirmDialog
         title="Delete"
@@ -633,7 +643,11 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
             Are you sure you want to delete <strong> {selectedRowIds.length} </strong> items?
           </>
         }
-        action={<Button color="error" onClick={handleDelete}>Delete</Button>}
+        action={
+          <Button color="error" onClick={handleDelete}>
+            Delete
+          </Button>
+        }
       />
       <NewItemDialog
         open={addEditSnagList.value}

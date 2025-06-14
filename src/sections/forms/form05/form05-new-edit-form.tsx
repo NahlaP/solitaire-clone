@@ -38,9 +38,7 @@ import CommentStatusModal from '../confirmation-modal/coment-status-modal';
 import DisplayStatus from '../confirmation-modal/display-status';
 // import { type IForm05, Form05Schema, type Form05SchemaType } from 'src/types/forms/form05';
 
-const FILES = [
-  '/assets/GF09/drawings/TORYARCH.pdf'
-];
+const FILES = ['/assets/GF09/drawings/TORYARCH.pdf'];
 
 type Props = {
   currentForm05?: IForm05;
@@ -48,19 +46,14 @@ type Props = {
 };
 
 export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
-
   const { categories } = useCategoryStore();
 
-  
-  const defaultValues = useMemo(
-    () => currentForm05 ? currentForm05 : undefined,
-    [currentForm05]
-  );
+  const defaultValues = useMemo(() => (currentForm05 ? currentForm05 : undefined), [currentForm05]);
 
   const [loading, setLoading] = useState(false);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const { user } = useAuthContext();
-  const permissions = FORMFLOW["9"];
+  const permissions = FORMFLOW['9'];
   const isEditor = permissions?.submitter.some((permission) => permission === user?.role);
   const isApprover = permissions?.reviewer?.some((permission) => permission === user?.role);
   const isSubmitted = currentForm05?.statusId === 1;
@@ -77,7 +70,6 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
     resolver: zodResolver(Form05Schema),
     defaultValues,
   });
-  
 
   const router = useRouter();
 
@@ -97,60 +89,57 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
     if (categories.length > 0) {
       const fetchData = async () => {
         if (!currentForm05) {
-          const data = await setBaseData(unitNo || "", 9);
+          const data = await setBaseData(unitNo || '', 9);
 
           const findCategory = categories.find((category) => category.id === data.categoryId);
           const findSubCategory = categories.find((category) => category.id === data.subcategoryId);
 
           reset({
             ...data,
-            categoryName: findCategory?.name || "",
-            subcategoryName: findSubCategory?.name || "",
+            categoryName: findCategory?.name || '',
+            subcategoryName: findSubCategory?.name || '',
           });
         }
       };
-  
+
       fetchData();
     }
   }, [categories]);
 
   const handleDrop = useCallback(
     (acceptedFiles: File[]) => {
-      
       setFiles((prevFiles) => [...prevFiles, ...acceptedFiles]);
-      
     },
     [setValue]
   );
 
-  const handleRemoveFile = useCallback((file:File | string) => {
-
+  const handleRemoveFile = useCallback((file: File | string) => {
     if (typeof file !== 'string') {
       setFiles((prevFiles) => prevFiles.filter((f) => f.name !== file.name));
     }
-
   }, []);
 
-  const saveAsDraft = async() => {
-
+  const saveAsDraft = async () => {
     const data = values;
 
     try {
-
       let response = {
         success: false,
-        message: ""
-      }
+        message: '',
+      };
 
       if (!currentForm05) {
-        const serverResponse = await saveData({
-          ...data,
-          statusId: 0,
-          createdByName: `${user?.firstName} ${user?.lastName}`,
-        }, files.map(file => ({
-          field: "conceptDesign",
-          file: file
-        })));
+        const serverResponse = await saveData(
+          {
+            ...data,
+            statusId: 0,
+            createdByName: `${user?.firstName} ${user?.lastName}`,
+          },
+          files.map((file) => ({
+            field: 'conceptDesign',
+            file: file,
+          }))
+        );
 
         setFiles([]);
 
@@ -158,21 +147,20 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
       }
 
       if (currentForm05) {
-
-        console.log("toDelete", toDelete);
+        console.log('toDelete', toDelete);
 
         const serverResponse = await editData(
-          unitNo || "",
+          unitNo || '',
           9,
           {
             ...data,
             statusId: 0,
             createdByName: `${user?.firstName} ${user?.lastName}`,
           },
-          user?.PK || "",
-          files.map(file => ({
-            field: "conceptDesign",
-            file: file
+          user?.PK || '',
+          files.map((file) => ({
+            field: 'conceptDesign',
+            file: file,
           })),
           toDelete
         );
@@ -181,17 +169,13 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
         setToDelete([]);
 
         response = serverResponse;
-
       }
 
       if (response.success) {
-        toast.success("Draft saved successfully");
+        toast.success('Draft saved successfully');
 
         if (!currentForm05) {
-          router.replace(permissions.link(
-            unitNo || "",
-            true
-          ))
+          router.replace(permissions.link(unitNo || '', true));
         }
 
         if (currentForm05) {
@@ -200,143 +184,141 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
       } else {
         toast.error(response.message);
       }
-      
     } catch (error) {
       console.error(error);
-      toast.error("Error while saving the draft");
+      toast.error('Error while saving the draft');
     }
-  }
+  };
 
-  const onSubmit = handleSubmit(async (data) => {
-
-    if (files.length === 0 && (!currentForm05 || (currentForm05?.uploads && currentForm05?.uploads.length === 0))) {
-      toast.error("Please upload at least one file");
-      return;
-    }
-
-
-    try {
-
-      let response = {
-        success: false,
-        message: ""
+  const onSubmit = handleSubmit(
+    async (data) => {
+      if (
+        files.length === 0 &&
+        (!currentForm05 || (currentForm05?.uploads && currentForm05?.uploads.length === 0))
+      ) {
+        toast.error('Please upload at least one file');
+        return;
       }
 
-      if (!currentForm05) {
-        const serverResponse = await saveData({
-          ...data,
-          statusId: 1,
-          updatedByName: `${user?.firstName} ${user?.lastName}`,
-        }, files.map((file) => ({
-          field: "conceptDesign",
-          file
-        })));
-
-        setFiles([]);
-
-        response = serverResponse;
-      }
-
-      if (currentForm05) {
-
-        console.log("toDelete", toDelete);
-
-        const serverResponse = await editData(
-          unitNo || "",
-          9,
-          {
-            ...data,
-            statusId: 1,
-            updatedByName: `${user?.firstName} ${user?.lastName}`,
-          },
-          user?.PK || "",
-          files.map((file) => ({
-            field: "conceptDesign",
-            file
-          })),
-          toDelete
-        );
-        
-        setFiles([]);
-        setToDelete([]);
-
-        response = serverResponse;
-
-      }
-
-      if (response.success) {
-        toast.success("Form submitted successfully");
+      try {
+        let response = {
+          success: false,
+          message: '',
+        };
 
         if (!currentForm05) {
-          router.replace(permissions.link(
-            unitNo || "",
-            true
-          ))
+          const serverResponse = await saveData(
+            {
+              ...data,
+              statusId: 1,
+              updatedByName: `${user?.firstName} ${user?.lastName}`,
+            },
+            files.map((file) => ({
+              field: 'conceptDesign',
+              file,
+            }))
+          );
+
+          setFiles([]);
+
+          response = serverResponse;
         }
 
         if (currentForm05) {
-          router.refresh();
+          console.log('toDelete', toDelete);
+
+          const serverResponse = await editData(
+            unitNo || '',
+            9,
+            {
+              ...data,
+              statusId: 1,
+              updatedByName: `${user?.firstName} ${user?.lastName}`,
+            },
+            user?.PK || '',
+            files.map((file) => ({
+              field: 'conceptDesign',
+              file,
+            })),
+            toDelete
+          );
+
+          setFiles([]);
+          setToDelete([]);
+
+          response = serverResponse;
         }
-      } else {
-        toast.error(response.message);
+
+        if (response.success) {
+          toast.success('Form submitted successfully');
+
+          if (!currentForm05) {
+            router.replace(permissions.link(unitNo || '', true));
+          }
+
+          if (currentForm05) {
+            router.refresh();
+          }
+        } else {
+          toast.error(response.message);
+        }
+        // toast.success(currentForm02 ? 'Edit Success!' : 'Create Success!');
+      } catch (error) {
+        console.log(error);
+        toast.error('Error while submitting the form');
       }
-      // toast.success(currentForm02 ? 'Edit Success!' : 'Create Success!');
-    } catch (error) {
-      console.log(error);
-      toast.error("Error while submitting the form");
+    },
+    (err) => {
+      console.log(err);
+      toast.error('Missing required formFields');
     }
-  }, (err) => {
-    console.log(err);
-    toast.error("Missing required formFields");
-  });
+  );
 
   const cancelSubmission = async () => {
     setLoading(true);
     const response = await editData(
-      unitNo || "",
+      unitNo || '',
       9,
       {
         ...currentForm05,
         statusId: 0,
       },
-      user?.PK || ""
+      user?.PK || ''
     );
 
     if (response.success) {
-      toast.success("Submission cancelled");
+      toast.success('Submission cancelled');
       router.refresh();
     } else {
       toast.error(response.message);
     }
 
     setLoading(false);
-  } 
+  };
 
   const renderFileUpload = (
     <Card>
       <CardHeader title="ARCHITECTURAL DETAIL DESIGN UPLOAD" sx={{ mb: 3 }} />
-      <Divider />
+
       <Box sx={{ p: 3 }}>
-
-        {isEditable && <Field.Upload
-          name="photoReference"
-          multiple
-          disabled={!isEditable}
-          // @ts-ignore
-          accept={["*"]}
-          value={files}
-          onDrop={handleDrop}
-          onRemove={handleRemoveFile}
-
-          />}
-
-          {currentForm05?.uploads && currentForm05.uploads.length > 0 && <Typography sx={{mb:2, mt: isEditable ? 2 : 0}}>Existing Files</Typography>}
-          
-          <FileViwer
-            edit={isEditable}
-            files={currentForm05?.uploads || []}
-            onChange={setToDelete}
+        {isEditable && (
+          <Field.Upload
+            name="photoReference"
+            multiple
+            disabled={!isEditable}
+            // @ts-ignore
+            accept={['*']}
+            value={files}
+            onDrop={handleDrop}
+            onRemove={handleRemoveFile}
           />
+        )}
+
+        {currentForm05?.uploads && currentForm05.uploads.length > 0 && (
+          <Typography sx={{ mb: 2, mt: isEditable ? 2 : 0 }}>Existing Files</Typography>
+        )}
+
+        <FileViwer edit={isEditable} files={currentForm05?.uploads || []} onChange={setToDelete} />
       </Box>
     </Card>
   );
@@ -344,207 +326,539 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
   const renderSubmittalChecklist = (
     <Card>
       <CardHeader title="DRFAWING SUBMITTAL CHECKLIST" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
           1. General Arrangement/Layout
         </Typography>
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist1" label="Furniture Layout" />
-        <Field.Text disabled={!isEditable} name="formFields.comments1" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist1"
+          label="Furniture Layout"
+        />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments1"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist2" label="Shopwindow display" />
-        <Field.Text disabled={!isEditable} name="formFields.comments2" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist2"
+          label="Shopwindow display"
+        />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments2"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
         <Field.Checkbox disabled={!isEditable} name="formFields.checklist3" label="Storage" />
-        <Field.Text disabled={!isEditable} name="formFields.comments3" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments3"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
         <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
           2. Service Counter design & detail
         </Typography>
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist4"
           label="POS counter assembly blow up details with material/fin specs"
         />
-        <Field.Text disabled={!isEditable} name="formFields.comments4" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments4"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist5" label=" Lighting concept" />
-        <Field.Text disabled={!isEditable} name="formFields.comments5" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist5"
+          label=" Lighting concept"
+        />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments5"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
         <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
           3. Interior Finishes
         </Typography>
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist6"
           label="Built-up wall (self-supporting secondary wall details, large section drawings, fixing and support details)"
         />
-        <Field.Text disabled={!isEditable} name="formFields.comments6" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments6"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist7"
           label="Wall finishes- including blow up sections, junction/interfacing details with different materials"
         />
-        <Field.Text disabled={!isEditable} name="formFields.comments7" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments7"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist8"
           label="any built in wall units/features- full details, top and base fixing details, lighting"
         />
-        <Field.Text disabled={!isEditable} name="formFields.comments8" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments8"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist9"
           label="Waterproofing Details (as applicable for wet areas and unit with outdoor entry point)"
         />
-        <Field.Text disabled={!isEditable} name="formFields.comments9" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments9"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist10" label="Floor finish and threshold finishes" />
-        <Field.Text disabled={!isEditable} name="formFields.comments10" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist10"
+          label="Floor finish and threshold finishes"
+        />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments10"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist11" label="Sub-flooring details" />
-        <Field.Text disabled={!isEditable} name="formFields.comments11" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist11"
+          label="Sub-flooring details"
+        />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments11"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist12" label="Ceiling finishes including features" />
-        <Field.Text disabled={!isEditable} name="formFields.comments12" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist12"
+          label="Ceiling finishes including features"
+        />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments12"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist13"
           label="Ceiling levels/ ceiling feature drop levels"
         />
-        <Field.Text disabled={!isEditable} name="formFields.comments13" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments13"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist14" label="Schedule of finishes" />
-        <Field.Text disabled={!isEditable} name="formFields.comments14" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist14"
+          label="Schedule of finishes"
+        />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments14"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist15" label="Schedule of doors" />
-        <Field.Text disabled={!isEditable} name="formFields.comments15" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist15"
+          label="Schedule of doors"
+        />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments15"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist16" label="Branding elements & wall features" />
-        <Field.Text disabled={!isEditable} name="formFields.comments16" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist16"
+          label="Branding elements & wall features"
+        />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments16"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist17" label="Secondary signage" />
-        <Field.Text disabled={!isEditable} name="formFields.comments17" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist17"
+          label="Secondary signage"
+        />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments17"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
         <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
           4. FF&E Indoors - furniture schedule with:
         </Typography>
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist18"
           label="specification/technical data sheets with supplier information"
         />
-        <Field.Text disabled={!isEditable} name="formFields.comments18" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments18"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist19" label="photos & references" />
-        <Field.Text disabled={!isEditable} name="formFields.comments19" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist19"
+          label="photos & references"
+        />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments19"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist20"
           label="Lighting selection for Retail areas, shopwindows/DCZ, Storage"
         />
-        <Field.Text disabled={!isEditable} name="formFields.comments20" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments20"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist21"
           label="specification/technical data sheets with supplier information"
         />
-        <Field.Text disabled={!isEditable} name="formFields.comments21" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments21"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
         <Field.Checkbox disabled={!isEditable} name="formFields.checklist22" label="samples" />
-        <Field.Text disabled={!isEditable} name="formFields.comments22" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments22"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist23"
           label="Lighting LUX level REPORT including color temperature"
         />
-        <Field.Text disabled={!isEditable} name="formFields.comments23" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments23"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
         <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
           5. Shopfront, Window Display, Design Control Zone
         </Typography>
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist24"
           label="Type of closure, fixing and support details"
         />
-        <Field.Text disabled={!isEditable} name="formFields.comments24" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments24"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist25"
           label="lighting selection, layout and specification"
         />
-        <Field.Text disabled={!isEditable} name="formFields.comments25" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments25"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist26" label="photos & references" />
-        <Field.Text disabled={!isEditable} name="formFields.comments26" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist26"
+          label="photos & references"
+        />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments26"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist27"
           label="Lighting selection for shop windows, design control zones"
         />
-        <Field.Text disabled={!isEditable} name="formFields.comments27" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments27"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist28"
           label="specification/technical data sheets with supplier information"
         />
-        <Field.Text disabled={!isEditable} name="formFields.comments28" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments28"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
         <Field.Checkbox disabled={!isEditable} name="formFields.checklist29" label="samples" />
-        <Field.Text disabled={!isEditable} name="formFields.comments29" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments29"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist30"
           label="Lighting LUX level REPORT including color temperature"
         />
-        <Field.Text disabled={!isEditable} name="formFields.comments30" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments30"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
         <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
           6. Signage (4 types)-Shopfront signage design (English&Arabic, Logo) with:
         </Typography>
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist31" label="signage details and specifications" />
-        <Field.Text disabled={!isEditable} name="formFields.comments31" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist31"
+          label="signage details and specifications"
+        />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments31"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist32" label="installation, fixing, mounting details" />
-        <Field.Text disabled={!isEditable} name="formFields.comments32" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist32"
+          label="installation, fixing, mounting details"
+        />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments32"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist33"
           label="full scale mock up print/template required on site for review"
         />
-        <Field.Text disabled={!isEditable} name="formFields.comments33" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments33"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist34" label="illuminated sample letter" />
-        <Field.Text disabled={!isEditable} name="formFields.comments34" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist34"
+          label="illuminated sample letter"
+        />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments34"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
         <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
           7. Interfacing Details
         </Typography>
 
         <Field.Checkbox disabled={!isEditable} name="formFields.checklist35" label="Threshold" />
-        <Field.Text disabled={!isEditable} name="formFields.comments35" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments35"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist36" label="Floor junction details" />
-        <Field.Text disabled={!isEditable} name="formFields.comments36" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist36"
+          label="Floor junction details"
+        />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments36"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist37" label="Secondary wall liner" />
-        <Field.Text disabled={!isEditable} name="formFields.comments37" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist37"
+          label="Secondary wall liner"
+        />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments37"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist38" label="Ceiling levels and support details" />
-        <Field.Text disabled={!isEditable} name="formFields.comments38" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist38"
+          label="Ceiling levels and support details"
+        />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments38"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist39"
           label="Sub flooring details (to follow landlord standard details)"
         />
-        <Field.Text disabled={!isEditable} name="formFields.comments39" label="Comments/Remarks" multiline rows={1} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments39"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist40" label="Structural if required" />
-        <Field.Text disabled={!isEditable} name="formFields.comments40" label="Comments/Remarks" multiline rows={1} />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist40"
+          label="Structural if required"
+        />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.comments40"
+          label="Comments/Remarks"
+          multiline
+          rows={1}
+        />
       </Stack>
     </Card>
   );
@@ -552,7 +866,6 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
   const renderSubmittalChecklistA = (
     <Card>
       <CardHeader title="Drawing Submittal Checklist" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={4} sx={{ p: 3 }}>
         <Typography variant="subtitle2" sx={{ textAlign: 'justify' }}>
@@ -572,121 +885,137 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
           Checklist
         </Typography>
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist41"
           label="A. 1 Set of all drawings (hard copy) on A3 size & 1 soft copy in PDF"
         />
-     
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist42"
           label="B. All Drawings are fully dimensioned (metric)"
         />
-       
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist43"
           label="C. All Drawings are fully referenced in English"
         />
-      
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist44"
           label="D. Line shops and restaurants use: 1/50 scale"
         />
-       
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist45"
           label="E. Materials are clearly referenced on drawings. Sample Board does not exceed 50cmx35cm (use more than 1 if required)"
         />
-      
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist46"
           label="F. Actual materials sample to be included submit 1 Set"
         />
-       
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist47"
           label="G. Names of actual manufactures to be included"
         />
-       
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist48" label="H. Structural & Services Assessment" />
-        
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist49" label="I. Tenant Variation Request (TVR) if any" />
-       
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist48"
+          label="H. Structural & Services Assessment"
+        />
+
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist49"
+          label="I. Tenant Variation Request (TVR) if any"
+        />
+
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist50"
           label="J. Furniture layout plan with merchandising & services* (DB & FACP) 1:50 scale*"
         />
-      
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist51"
           label="K. Flooring Plan* 1:50 scale (except anchors)*"
         />
-     
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist52"
           label="L. Reflected Ceiling Plan with lighting and AC Diffuser, smoke detectors, sprinklers, speakers - 1:50 scale*"
         />
-   
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist53"
           label="M. Interior section elevations (all) - 1:50 scale"
         />
-     
-        <Field.Checkbox disabled={!isEditable}
+
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist54"
           label="N. Full details in large scale drawings (junction details, termination details, fixing
                 and support details) for walls, sub-flooring, flooring, joinery items, ceiling/ceiling
                 features, information on menu if applicable, branding details, etc."
         />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist55"
           label="O. Shopfront workshop drawings- including SIGNAGE installation details & interface details with Landlord finishes-1:20 scale"
         />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist56"
           label="P. Signage package (interior, shopfront & exterior) including package for submittal to statutory Authorities for approval - 1:20 scale."
         />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist57"
           label="Q. Shopfront sections (at least 1 through entrance and 1 through window display) - 1:50 scale"
         />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist58"
           label="R. Updated Shopfront - 3D Image in color Material sample board - maximum 50cm x 35 cm*"
         />
 
-
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist59"
           label="S. Schedule of material finishes as referenced in the drawings*, structural
                 calculations for special requirements, glazing, heavy equipment, safe, etc."
         />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.checklist60" label="T. Updated Interior - 3D Images" />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.checklist60"
+          label="T. Updated Interior - 3D Images"
+        />
 
-
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.checklist61"
           label="U. Interior Furniture and texture details"
         />
-
       </Stack>
     </Card>
   );
-
 
   const renderActions = (
     <Box sx={{ width: '100%' }}>
@@ -697,7 +1026,9 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
             size="large"
             variant="contained"
             type="button"
-            onClick={() => {setReviewModalOpen(true)}}
+            onClick={() => {
+              setReviewModalOpen(true);
+            }}
           >
             Approve
           </LoadingButton>
@@ -707,69 +1038,77 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
           <LoadingButton
             color="inherit"
             size="large"
-            variant="outlined"
+            variant="contained"
             type="button"
             loading={loading}
-            onClick={cancelSubmission} 
+            onClick={cancelSubmission}
           >
             Cancel Submission
           </LoadingButton>
         )}
         {!isSubmitted && isEditor && !isApproved && !isUnderReview && (
           <>
-          <LoadingButton
-          color="inherit"
-          size="large"
-          variant="outlined"
-          type="button"
-          loading={isSubmitting}
-          onClick={saveAsDraft}
-        >
-          Save as draft
-        </LoadingButton>
-        <LoadingButton
-          type="submit"
-          variant="contained"
-          size="large"
-          loading={isSubmitting}
-          disabled={!isEditable || isSubmitting}
-        >
-          {!currentForm05 ? 'Submit' : 'Save changes'}
-        </LoadingButton>
-        </>
-      )}
+            <LoadingButton
+              color="inherit"
+              size="large"
+              variant="contained"
+              type="button"
+              loading={isSubmitting}
+              onClick={saveAsDraft}
+            >
+              Save as draft
+            </LoadingButton>
+            <LoadingButton
+              type="submit"
+              variant="contained"
+              size="large"
+              loading={isSubmitting}
+              disabled={!isEditable || isSubmitting}
+            >
+              {!currentForm05 ? 'Submit' : 'Save changes'}
+            </LoadingButton>
+          </>
+        )}
       </Stack>
     </Box>
   );
 
   return (
     <>
-    <Form methods={methods} onSubmit={onSubmit}>
-      <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        <DisplayStatus  
-          statusId={currentForm05?.statusId || 0}
-          message={currentForm05?.reviewerComments || ""}
-          upload={ (currentForm05?.reviewerUploads && currentForm05.reviewerUploads.length > 0) ? {
-            fileName: currentForm05?.reviewerUploads[0]?.fileName,
-            downloadUrl: currentForm05?.reviewerUploads[0]?.downloadUrl,
-          } : undefined }
-        />
-        <FormInformation nonPtlf isApproved categoryList={categories} description="ARCHITECTURAL DETAIL DESIGN SUBMISSION LIST" />
-        {renderFileUpload}
-        {renderSubmittalChecklist}
-        {renderSubmittalChecklistA}
-        {/* {renderTARRequest} */}
-        {/* {renderRDDComments} */}
-        {renderActions}
-      </Stack>
-    </Form>
-    <CommentStatusModal
-      open={reviewModalOpen}
-      onClose={() => setReviewModalOpen(false)}
-      formNumber={9}
-      unitId={unitNo || ""}
-
-    />
+      <Form methods={methods} onSubmit={onSubmit}>
+        <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
+          <DisplayStatus
+            statusId={currentForm05?.statusId || 0}
+            message={currentForm05?.reviewerComments || ''}
+            upload={
+              currentForm05?.reviewerUploads && currentForm05.reviewerUploads.length > 0
+                ? {
+                    fileName: currentForm05?.reviewerUploads[0]?.fileName,
+                    downloadUrl: currentForm05?.reviewerUploads[0]?.downloadUrl,
+                  }
+                : undefined
+            }
+          />
+          <FormInformation
+            nonPtlf
+            isApproved
+            categoryList={categories}
+            description="ARCHITECTURAL DETAIL DESIGN SUBMISSION LIST"
+          />
+          {renderFileUpload}
+          {renderSubmittalChecklist}
+          {renderSubmittalChecklistA}
+          {/* {renderTARRequest} */}
+          {/* {renderRDDComments} */}
+          {renderActions}
+        </Stack>
+      </Form>
+      <CommentStatusModal
+        open={reviewModalOpen}
+        onClose={() => setReviewModalOpen(false)}
+        formNumber={9}
+        unitId={unitNo || ''}
+      />
     </>
   );
 }

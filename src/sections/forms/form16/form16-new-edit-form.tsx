@@ -33,7 +33,13 @@ import { Form, Field } from 'src/components/hook-form';
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
 
-import { Form16ItemType, Form16Schema, Form16SchemaType, photoReferenceModel, type IForm16 } from 'src/types/forms/form16';
+import {
+  Form16ItemType,
+  Form16Schema,
+  Form16SchemaType,
+  photoReferenceModel,
+  type IForm16,
+} from 'src/types/forms/form16';
 
 import { RDD_VALUE, TAR_VALUE } from '@units/GF-09/default';
 import NewItemDialog from './form16-new-item-dialog';
@@ -72,7 +78,7 @@ const columns: GridColDef[] = [
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            style={{ textDecoration: "underline", color: "#1976d2" }}
+            style={{ textDecoration: 'underline', color: '#1976d2' }}
             // onClick={() => setTimeout(() => URL.revokeObjectURL(url), 1000)}
           >
             {value.name}
@@ -80,27 +86,27 @@ const columns: GridColDef[] = [
         );
       }
       // If it's a string and looks like an image URL
-      if (typeof value === "string" && value.match(/\.(jpeg|jpg|png|gif|webp)$/i)) {
+      if (typeof value === 'string' && value.match(/\.(jpeg|jpg|png|gif|webp)$/i)) {
         return (
           <a
             href={value}
             target="_blank"
             rel="noopener noreferrer"
-            style={{ textDecoration: "underline", color: "#1976d2" }}
+            style={{ textDecoration: 'underline', color: '#1976d2' }}
           >
             {value}
           </a>
         );
       }
       // Otherwise, show file name or string as plain text
-      
-      if (typeof value === "string") {
+
+      if (typeof value === 'string') {
         return (
           <a
             href={value}
             target="_blank"
             rel="noopener noreferrer"
-            style={{ textDecoration: "underline", color: "#1976d2" }}
+            style={{ textDecoration: 'underline', color: '#1976d2' }}
           >
             {value}
           </a>
@@ -154,7 +160,7 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
   const { user } = useAuthContext();
   const isSubmitted = currentForm16?.statusId === 1;
   const isApproved = currentForm16?.statusId === 2;
-  const permissions = FORMFLOW["26"];
+  const permissions = FORMFLOW['26'];
   const isEditor = permissions?.submitter.some((permission) => permission === user?.role);
   const isApprover = permissions?.reviewer?.some((permission) => permission === user?.role);
   const isEditable = isFieldEditable({
@@ -164,7 +170,7 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
 
   const methods = useForm({
     resolver: zodResolver(Form16Schema),
-    defaultValues: currentForm16
+    defaultValues: currentForm16,
   });
 
   const {
@@ -183,108 +189,108 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
     if (categories.length > 0) {
       const fetchData = async () => {
         if (!currentForm16) {
-          const data = await setBaseData(unitNo || "", 26);
+          const data = await setBaseData(unitNo || '', 26);
 
           const findCategory = categories.find((category) => category.id === data.categoryId);
           const findSubCategory = categories.find((category) => category.id === data.subcategoryId);
 
           reset({
             ...data,
-            categoryName: findCategory?.name || "",
-            subcategoryName: findSubCategory?.name || "",
+            categoryName: findCategory?.name || '',
+            subcategoryName: findSubCategory?.name || '',
           });
         }
       };
-  
+
       fetchData();
     }
   }, [categories]);
 
   const router = useRouter();
 
-  const saveAsDraft = async() => {
-
+  const saveAsDraft = async () => {
     const data = values;
 
     try {
-
       let response = {
         success: false,
-        message: ""
-      }
+        message: '',
+      };
 
-      const uploadList = data.formFields.archFinalSnagList?.filter((item) => typeof item.fileReference !== "string");
+      const uploadList = data.formFields.archFinalSnagList?.filter(
+        (item) => typeof item.fileReference !== 'string'
+      );
 
       if (!currentForm16) {
-        const serverResponse = await saveData({
-          ...data,
-          formFields: {
-            archFinalSnagList: data.formFields.archFinalSnagList?.filter(item => item.fileReference).map((item) => {
+        const serverResponse = await saveData(
+          {
+            ...data,
+            formFields: {
+              archFinalSnagList: data.formFields.archFinalSnagList
+                ?.filter((item) => item.fileReference)
+                .map((item) => {
+                  if (typeof item.fileReference !== 'string')
+                    return {
+                      ...item,
+                      fileReference: item.id || '',
+                    };
 
-              if (typeof item.fileReference !== "string") return {
-                ...item,
-                fileReference: item.id || ""
-              }
-
-              return item
-              
-            })
+                  return item;
+                }),
+            },
+            statusId: 0,
+            createdByName: `${user?.firstName} ${user?.lastName}`,
           },
-          statusId: 0,
-          createdByName: `${user?.firstName} ${user?.lastName}`,
-        }, uploadList?.map((item) => ({
-          field: item.id || "",
-          file: item.fileReference as File,
-        })));
+          uploadList?.map((item) => ({
+            field: item.id || '',
+            file: item.fileReference as File,
+          }))
+        );
 
         response = serverResponse;
       }
 
       if (currentForm16) {
-
         const serverResponse = await editData(
-          unitNo || "",
+          unitNo || '',
           26,
           {
             ...data,
             formFields: {
-              archFinalSnagList: data.formFields.archFinalSnagList?.filter(item => item.fileReference).map((item) => {
+              archFinalSnagList: data.formFields.archFinalSnagList
+                ?.filter((item) => item.fileReference)
+                .map((item) => {
+                  if (typeof item.fileReference !== 'string')
+                    return {
+                      ...item,
+                      fileReference: item.id || '',
+                    };
 
-                if (typeof item.fileReference !== "string") return {
-                  ...item,
-                  fileReference: item.id || ""
-                }
-
-                return item
-                
-              })
+                  return item;
+                }),
             },
             // subcategoryId : "CATEGORY#1747567555729-6c06rta6",
             // categoryId: "CATEGORY#1747567405409-86la3901",
             statusId: 0,
             createdByName: `${user?.firstName} ${user?.lastName}`,
           },
-          user?.PK || "",
+          user?.PK || '',
           uploadList?.map((item) => ({
-            field: item.id || "",
+            field: item.id || '',
             file: item.fileReference as File,
           })),
           toDelete
         );
 
         response = serverResponse;
-
       }
 
       if (response.success) {
-        toast.success("Draft saved successfully");
+        toast.success('Draft saved successfully');
         setToDelete([]);
 
         if (!currentForm16) {
-          router.replace(permissions.link(
-            unitNo || "",
-            true
-          ))
+          router.replace(permissions.link(unitNo || '', true));
         }
 
         if (currentForm16) {
@@ -293,142 +299,136 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
       } else {
         toast.error(response.message);
       }
-      
     } catch (error) {
       console.error(error);
-      toast.error("Error while saving the draft");
+      toast.error('Error while saving the draft');
     }
-  }
+  };
 
-  const onSubmit = handleSubmit(async (data) => {
+  const onSubmit = handleSubmit(
+    async (data) => {
+      try {
+        let response = {
+          success: false,
+          message: '',
+        };
 
-    try {
-
-      let response = {
-        success: false,
-        message: ""
-      }
-
-      const uploadList = data.formFields.archFinalSnagList?.filter((item) => typeof item.fileReference !== "string");
-      if (!currentForm16) {
-
-        // create upload list
-
-        const serverResponse = await saveData({
-          ...data,
-          formFields: {
-            archFinalSnagList: data.formFields.archFinalSnagList?.map((item) => {
-
-              if (typeof item.fileReference !== "string") return {
-                ...item,
-                fileReference: item.id || ""
-              }
-
-              return item
-              
-            })
-          },
-          statusId: 1,
-          updatedByName: `${user?.firstName} ${user?.lastName}`,
-        }, uploadList?.map((item) => ({
-          field: item.id || "",
-          file: item.fileReference as File,
-        })),
-        toDelete
-      );
-
-        response = serverResponse;
-      }
-
-      if (currentForm16) {
-
-        const serverResponse = await editData(
-          unitNo || "",
-          26,
-          {
-            ...data,
-            formFields: {
-              archFinalSnagList: data.formFields.archFinalSnagList?.map((item) => {
-
-                if (typeof item.fileReference !== "string") return {
-                  ...item,
-                  fileReference: item.id || ""
-                }
-
-                return item
-                
-              })
-            },
-            statusId: 1,
-            updatedByName: `${user?.firstName} ${user?.lastName}`,
-          },
-          user?.PK || "",
-          uploadList?.map((item) => ({
-            field: item.id || "",
-            file: item.fileReference as File,
-          })),
-          toDelete
+        const uploadList = data.formFields.archFinalSnagList?.filter(
+          (item) => typeof item.fileReference !== 'string'
         );
-
-        response = serverResponse;
-
-      }
-
-      if (response.success) {
-        toast.success("Form submitted successfully");
-        setToDelete([]);
-
         if (!currentForm16) {
-          router.replace(permissions.link(
-            unitNo || "",
-            true
-          ))
+          // create upload list
+
+          const serverResponse = await saveData(
+            {
+              ...data,
+              formFields: {
+                archFinalSnagList: data.formFields.archFinalSnagList?.map((item) => {
+                  if (typeof item.fileReference !== 'string')
+                    return {
+                      ...item,
+                      fileReference: item.id || '',
+                    };
+
+                  return item;
+                }),
+              },
+              statusId: 1,
+              updatedByName: `${user?.firstName} ${user?.lastName}`,
+            },
+            uploadList?.map((item) => ({
+              field: item.id || '',
+              file: item.fileReference as File,
+            })),
+            toDelete
+          );
+
+          response = serverResponse;
         }
 
         if (currentForm16) {
-          router.refresh();
+          const serverResponse = await editData(
+            unitNo || '',
+            26,
+            {
+              ...data,
+              formFields: {
+                archFinalSnagList: data.formFields.archFinalSnagList?.map((item) => {
+                  if (typeof item.fileReference !== 'string')
+                    return {
+                      ...item,
+                      fileReference: item.id || '',
+                    };
+
+                  return item;
+                }),
+              },
+              statusId: 1,
+              updatedByName: `${user?.firstName} ${user?.lastName}`,
+            },
+            user?.PK || '',
+            uploadList?.map((item) => ({
+              field: item.id || '',
+              file: item.fileReference as File,
+            })),
+            toDelete
+          );
+
+          response = serverResponse;
         }
-      } else {
-        toast.error(response.message);
+
+        if (response.success) {
+          toast.success('Form submitted successfully');
+          setToDelete([]);
+
+          if (!currentForm16) {
+            router.replace(permissions.link(unitNo || '', true));
+          }
+
+          if (currentForm16) {
+            router.refresh();
+          }
+        } else {
+          toast.error(response.message);
+        }
+        // toast.success(currentForm02 ? 'Edit Success!' : 'Create Success!');
+      } catch (error) {
+        console.log(error);
+        toast.error('Error while submitting the form');
       }
-      // toast.success(currentForm02 ? 'Edit Success!' : 'Create Success!');
-    } catch (error) {
-      console.log(error);
-      toast.error("Error while submitting the form");
+    },
+    (err) => {
+      console.log(err);
+      toast.error('Missing required formFields');
     }
-  }, (err) => {
-    console.log(err);
-    toast.error("Missing required formFields");
-  });
+  );
 
   const cancelSubmission = async () => {
     setLoading(true);
     const response = await editData(
-      unitNo || "",
+      unitNo || '',
       26,
       {
         ...currentForm16,
         statusId: 0,
       },
-      user?.PK || ""
+      user?.PK || ''
     );
 
     if (response.success) {
-      toast.success("Submission cancelled");
+      toast.success('Submission cancelled');
       router.refresh();
     } else {
       toast.error(response.message);
     }
 
     setLoading(false);
-  } 
+  };
 
   const handleDeleteRows = () => {
-
     if (currentForm16) {
       selectedRowIds.forEach((id) => {
-
-        let deleteKeys:string[] = [];
+        let deleteKeys: string[] = [];
 
         const findKey = currentForm16.uploads?.find((upload) => upload.field === id);
 
@@ -436,11 +436,12 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
           deleteKeys.push(findKey.field);
         }
         setToDelete(deleteKeys);
-        
-      })
+      });
     }
 
-    const newMaterialList = values.formFields?.archFinalSnagList?.filter((item) => !selectedRowIds.includes(item.id || ""));
+    const newMaterialList = values.formFields?.archFinalSnagList?.filter(
+      (item) => !selectedRowIds.includes(item.id || '')
+    );
     setValue('formFields.archFinalSnagList', newMaterialList);
 
     confirmDeleteRows.onFalse();
@@ -452,7 +453,6 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
       gridTemplateColumns={{ xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' }}
       sx={{ m: 4 }}
     >
-      
       <Stack spacing={1.5} sx={{ typography: 'body2', mb: 1.5 }}>
         <Stack direction="row">
           <Box component="span" sx={{ width: 120, flexShrink: 0, typography: 'subtitle2' }}>
@@ -485,30 +485,29 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
   );
 
   const renderRows = useMemo<Form16ItemType[]>(() => {
-    return values.formFields?.archFinalSnagList?.map((item, index) => {
+    return (
+      values.formFields?.archFinalSnagList?.map((item, index) => {
+        if (typeof item.fileReference === 'string') {
+          const uploadRefrence = currentForm16?.uploads?.find(
+            (upload) => upload.field === item.fileReference
+          );
 
-      if (typeof item.fileReference === "string") {
-        const uploadRefrence = currentForm16?.uploads?.find((upload) => upload.field === item.fileReference);
+          return {
+            id: item.id || index.toString(),
+            itemDescription: item.itemDescription,
+            fileReference: uploadRefrence?.downloadUrl || '',
+            status: item.status || 'OPEN',
+          };
+        }
 
         return {
           id: item.id || index.toString(),
           itemDescription: item.itemDescription,
-          fileReference: uploadRefrence?.downloadUrl || "",
-          status: item.status || "OPEN",
-        }
-
-      }
-
-  
-      return {
-        id: item.id || index.toString(),
-        itemDescription: item.itemDescription,
-        fileReference: item.fileReference || "",
-        status: item.status
-      }
-
-    }) || [];
-    
+          fileReference: item.fileReference || '',
+          status: item.status,
+        };
+      }) || []
+    );
   }, [values.formFields?.archFinalSnagList, values?.uploads]);
 
   const renderDataGrid = (
@@ -569,7 +568,6 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
   const renderApproval = (
     <Card>
       <CardHeader title="Overall Status" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Typography variant="subtitle2" sx={{ mb: 0.5, textAlign: 'justify' }}>
@@ -626,7 +624,11 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
             options={['Approved', 'For Revision']}
           />
 
-          <Field.DatePicker disabled={isApproved} name="fields.rddDesignInspectionDate" label="Inspection Date" />
+          <Field.DatePicker
+            disabled={isApproved}
+            name="fields.rddDesignInspectionDate"
+            label="Inspection Date"
+          />
         </Box>
 
         <Divider sx={{ borderStyle: 'dashed' }} />
@@ -654,7 +656,11 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
             options={['Approved', 'For Revision']}
           />
 
-          <Field.DatePicker disabled={isApproved} name="fields.tarAcknowledgementDate" label="Acknowledgement Date" />
+          <Field.DatePicker
+            disabled={isApproved}
+            name="fields.tarAcknowledgementDate"
+            label="Acknowledgement Date"
+          />
         </Box>
       </Stack>
     </Card>
@@ -669,7 +675,9 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
             size="large"
             variant="contained"
             type="button"
-            onClick={() => {setReviewModalOpen(true)}}
+            onClick={() => {
+              setReviewModalOpen(true);
+            }}
           >
             Approve
           </LoadingButton>
@@ -679,38 +687,38 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
           <LoadingButton
             color="inherit"
             size="large"
-            variant="outlined"
+            variant="contained"
             type="button"
             loading={loading}
-            onClick={cancelSubmission} 
+            onClick={cancelSubmission}
           >
             Cancel Submission
           </LoadingButton>
         )}
-        {!isSubmitted && isEditor && !isApproved &&  (
+        {!isSubmitted && isEditor && !isApproved && (
           <>
-          <LoadingButton
-          color="inherit"
-          size="large"
-          variant="outlined"
-          type="button"
-          loading={isSubmitting}
-          onClick={saveAsDraft}
-          disabled={!isEditable || isSubmitting}
-        >
-          Save as draft
-        </LoadingButton>
-        <LoadingButton
-          type="submit"
-          variant="contained"
-          size="large"
-          loading={isSubmitting}
-          disabled={!isEditable || isSubmitting}
-        >
-          {!currentForm16 ? 'Submit' : 'Save changes'}
-        </LoadingButton>
-        </>
-      )}
+            <LoadingButton
+              color="inherit"
+              size="large"
+              variant="contained"
+              type="button"
+              loading={isSubmitting}
+              onClick={saveAsDraft}
+              disabled={!isEditable || isSubmitting}
+            >
+              Save as draft
+            </LoadingButton>
+            <LoadingButton
+              type="submit"
+              variant="contained"
+              size="large"
+              loading={isSubmitting}
+              disabled={!isEditable || isSubmitting}
+            >
+              {!currentForm16 ? 'Submit' : 'Save changes'}
+            </LoadingButton>
+          </>
+        )}
       </Stack>
     </Box>
   );
@@ -721,17 +729,23 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
           <DisplayStatus
             statusId={currentForm16?.statusId || 0}
-            message={currentForm16?.reviewerComments || ""}
+            message={currentForm16?.reviewerComments || ''}
             upload={
-              currentForm16?.reviewerUploads && currentForm16?.reviewerUploads.length > 0 ? {
-                fileName: currentForm16?.reviewerUploads[0].fileName || "",
-                downloadUrl: currentForm16?.reviewerUploads[0].downloadUrl || "",
-              }:undefined
+              currentForm16?.reviewerUploads && currentForm16?.reviewerUploads.length > 0
+                ? {
+                    fileName: currentForm16?.reviewerUploads[0].fileName || '',
+                    downloadUrl: currentForm16?.reviewerUploads[0].downloadUrl || '',
+                  }
+                : undefined
             }
           />
           <Card>
-            <CardHeader title="Unit Details" subheader={isMobile && "ARCHITECTURAL FINAL SNAG LISTT"} sx={{ mb: 3 }} />
-            <Divider />
+            <CardHeader
+              title="Unit Details"
+              subheader={isMobile && 'ARCHITECTURAL FINAL SNAG LISTT'}
+              sx={{ mb: 3 }}
+            />
+
             {renderUnitDetails}
             <Divider sx={{ borderStyle: 'dashed' }} />
             {renderDataGrid}
@@ -749,21 +763,28 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
             Are you sure you want to delete <strong> {selectedRowIds.length} </strong> items?
           </>
         }
-        action={<Button color="error" onClick={handleDeleteRows}>Delete</Button>}
+        action={
+          <Button color="error" onClick={handleDeleteRows}>
+            Delete
+          </Button>
+        }
       />
-      <CommentStatusModal 
+      <CommentStatusModal
         open={reviewModalOpen}
         onClose={() => setReviewModalOpen(false)}
         formNumber={26}
-        unitId={unitNo || ""}
+        unitId={unitNo || ''}
       />
       <NewItemDialog
         open={addEditSnagList.value}
         onClose={addEditSnagList.onFalse}
         onEditCreate={(data) => {
-          const updatedList = [...(values.formFields?.archFinalSnagList || []), {
-            ...data,
-          }]
+          const updatedList = [
+            ...(values.formFields?.archFinalSnagList || []),
+            {
+              ...data,
+            },
+          ];
 
           setValue('formFields.archFinalSnagList', updatedList);
         }}

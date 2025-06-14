@@ -11,13 +11,7 @@ import jsPDF from 'jspdf';
 import { IForm01 } from 'src/types/forms/form01';
 import { IPostPtlf, PostPtlfSchemaType } from 'src/types/ptlf';
 
-export function Form01TemplateView({
-  data
-}:{
-  data: IPostPtlf
-}) {
-
-
+export function Form01TemplateView({ data }: { data: IPostPtlf }) {
   const downloadPDF = async () => {
     const page1 = document.getElementById('page1');
     const page2 = document.getElementById('page2');
@@ -79,7 +73,7 @@ export function Form01TemplateView({
         <Grid container spacing={2}>
           <Grid item xs={12} sm={6}>
             <Typography fontWeight="bold">Unit Area (sqm)</Typography>
-            <Typography>{""}</Typography>
+            <Typography>{''}</Typography>
           </Grid>
 
           <Grid item xs={12} sm={6}>
@@ -134,6 +128,7 @@ export function Form01TemplateView({
             <Typography></Typography>
           </Grid>
         </Grid>
+
         <Grid item xs={12} sm={6}>
           <Typography fontWeight="bold" sx={{ mt: 2 }}>
             Proposed Shop/ Trade Name
@@ -190,7 +185,9 @@ export function Form01TemplateView({
           <Typography fontWeight="bold" sx={{ mt: 2 }}>
             Comments
           </Typography>
-          <Typography sx={{ textAlign: 'justify' }}>{data.formFields.commencementComment}</Typography>
+          <Typography sx={{ textAlign: 'justify' }}>
+            {data.formFields.commencementComment}
+          </Typography>
         </Grid>
       </Stack>
     </Paper>
@@ -297,15 +294,11 @@ export function Form01TemplateView({
       <Stack spacing={3} sx={{ p: 3 }}>
         <Grid container spacing={2}>
           <Grid item xs={12} sm={4}>
-            <Typography fontWeight="bold">
-              Leasing Admin
-            </Typography>
+            <Typography fontWeight="bold">Leasing Admin</Typography>
             <Typography>{data.formFields.leasingAdminName}</Typography>
           </Grid>
           <Grid item xs={12} sm={4}>
-            <Typography fontWeight="bold">
-              Approved-Leasing
-            </Typography>
+            <Typography fontWeight="bold">Approved-Leasing</Typography>
             <Typography>{data.formFields.approvedLeasingName}</Typography>
           </Grid>
           <Grid item xs={12} sm={4}>
@@ -329,7 +322,7 @@ export function Form01TemplateView({
       <Stack spacing={3} sx={{ p: 3 }}>
         <Grid container spacing={2}>
           <Grid item xs={12} sm={6}>
-            <Typography fontWeight="bold" sx={{ }}>
+            <Typography fontWeight="bold" sx={{}}>
               Notified by
             </Typography>
             <Typography>{data.formFields.notifiedBy}</Typography>
@@ -363,7 +356,6 @@ export function Form01TemplateView({
         <Paper variant="outlined" sx={{ mt: 3, p: 3 }}>
           <Stack spacing={{ xs: 3, md: 5 }}>
             <Logo sx={{ width: 350, height: 60, mb: 5 }} disableLink />
-            {renderNotes}
             {renderNotifToReleaseUnitDrawings}
             {renderNotifToProceedWithKickoff}
           </Stack>

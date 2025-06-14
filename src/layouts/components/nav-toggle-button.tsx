@@ -20,7 +20,7 @@ export function NavToggleButton({ isNavMini, sx, ...other }: NavToggleButtonProp
         top: 24,
         position: 'fixed',
         color: 'action.active',
-        bgcolor: 'background.default',
+        bgcolor: '#ffff',
         transform: 'translateX(-50%)',
         zIndex: 'var(--layout-nav-zIndex)',
         left: isNavMini ? 'var(--layout-nav-mini-width)' : 'var(--layout-nav-vertical-width)',

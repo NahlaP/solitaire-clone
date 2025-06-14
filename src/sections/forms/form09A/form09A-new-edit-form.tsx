@@ -40,12 +40,11 @@ type Props = {
 };
 
 export default function Form09ANewEditForm({ currentForm09A, unitNo }: Props) {
- 
-  const { categories} = useCategoryStore();
+  const { categories } = useCategoryStore();
   const [loading, setLoading] = useState(false);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const { user } = useAuthContext();
-  const permissions = FORMFLOW["17"];
+  const permissions = FORMFLOW['17'];
   const isEditor = permissions?.submitter.some((permission) => permission === user?.role);
   const isApprover = permissions?.reviewer?.some((permission) => permission === user?.role);
   const isSubmitted = currentForm09A?.statusId === 1;
@@ -54,14 +53,13 @@ export default function Form09ANewEditForm({ currentForm09A, unitNo }: Props) {
     isEditor,
     statusId: currentForm09A?.statusId,
   });
-  
-  const [ files, setFiles ] = useState<File[]>([]);
-  const [ toDelete, setToDelete ] = useState<string[]>([]);
-  
+
+  const [files, setFiles] = useState<File[]>([]);
+  const [toDelete, setToDelete] = useState<string[]>([]);
 
   const methods = useForm<Form09ASchemaType>({
     resolver: zodResolver(Form09ASchema),
-    defaultValues: currentForm09A
+    defaultValues: currentForm09A,
   });
 
   const {
@@ -82,98 +80,86 @@ export default function Form09ANewEditForm({ currentForm09A, unitNo }: Props) {
     if (categories.length > 0) {
       const fetchData = async () => {
         if (!currentForm09A) {
-          const data = await setBaseData(unitNo || "", 17);
+          const data = await setBaseData(unitNo || '', 17);
 
           const findCategory = categories.find((category) => category.id === data.categoryId);
           const findSubCategory = categories.find((category) => category.id === data.subcategoryId);
 
           reset({
             ...data,
-            categoryName: findCategory?.name || "",
-            subcategoryName: findSubCategory?.name || "",
+            categoryName: findCategory?.name || '',
+            subcategoryName: findSubCategory?.name || '',
           });
         }
       };
-  
+
       fetchData();
     }
   }, [categories]);
 
-  const handleDrop = useCallback(
-    (acceptedFiles: File[]) => {
-      
-      setFiles((prevFiles) => [...prevFiles, ...acceptedFiles]);
-      // const currentFiles = getValues('photoReference') || [];
-      // setValue('photoReference', [...currentFiles, ...newFiles], { shouldValidate: true });
-    },
-    []
-  );
+  const handleDrop = useCallback((acceptedFiles: File[]) => {
+    setFiles((prevFiles) => [...prevFiles, ...acceptedFiles]);
+    // const currentFiles = getValues('photoReference') || [];
+    // setValue('photoReference', [...currentFiles, ...newFiles], { shouldValidate: true });
+  }, []);
 
-  const handleRemoveFile = useCallback((file:File | string) => {
-
+  const handleRemoveFile = useCallback((file: File | string) => {
     if (typeof file !== 'string') {
       setFiles((prevFiles) => prevFiles.filter((f) => f.name !== file.name));
     }
-
   }, []);
 
   const saveAsDraft = async () => {
-
     const data = values;
 
     try {
-
       let response = {
         success: false,
-        message: ""
-      }
+        message: '',
+      };
 
       if (!currentForm09A) {
-        const serverResponse = await saveData({
-          ...data,
-          statusId: 0
-        },
-        files.map((file) => ({
-          field: "files",
-          file
-        }))
-      );
+        const serverResponse = await saveData(
+          {
+            ...data,
+            statusId: 0,
+          },
+          files.map((file) => ({
+            field: 'files',
+            file,
+          }))
+        );
 
         response = serverResponse;
       }
 
       if (currentForm09A) {
-
         const serverResponse = await editData(
-          unitNo || "",
+          unitNo || '',
           17,
           {
             ...data,
-            statusId: 0
+            statusId: 0,
           },
-          user?.PK || "",
+          user?.PK || '',
           files.map((file) => ({
-            field: "files",
-            file
+            field: 'files',
+            file,
           })),
           toDelete
         );
 
         response = serverResponse;
-
       }
 
       if (response.success) {
-        toast.success("Draft saved successfully");
+        toast.success('Draft saved successfully');
 
         setToDelete([]);
         setFiles([]);
 
         if (!currentForm09A) {
-          router.replace(permissions.link(
-            unitNo || "",
-            true
-          ))
+          router.replace(permissions.link(unitNo || '', true));
         }
 
         if (currentForm09A) {
@@ -182,112 +168,107 @@ export default function Form09ANewEditForm({ currentForm09A, unitNo }: Props) {
       } else {
         toast.error(response.message);
       }
-      
     } catch (error) {
       console.error(error);
-      toast.error("Error while saving the draft");
+      toast.error('Error while saving the draft');
     }
-  }
+  };
 
-  const onSubmit = handleSubmit(async (data) => {
-
-    try {
-
-      let response = {
-        success: false,
-        message: ""
-      }
-
-      if (!currentForm09A) {
-        const serverResponse = await saveData({
-          ...data,
-          statusId: 1
-        },
-        files.map((file) => ({
-          field: "files",
-          file
-        }))
-      );
-
-        response = serverResponse;
-      }
-
-      if (currentForm09A) {
-
-        const serverResponse = await editData(
-          unitNo || "",
-          17,
-          {
-            ...data,
-            statusId: 1
-          },
-          user?.PK || "",
-          files.map((file) => ({
-            field: "files",
-            file
-          })),
-          toDelete
-        );
-
-        response = serverResponse;
-
-      }
-
-      if (response.success) {
-        toast.success("Form submitted successfully");
-
-        setToDelete([]);
-        setFiles([]);
+  const onSubmit = handleSubmit(
+    async (data) => {
+      try {
+        let response = {
+          success: false,
+          message: '',
+        };
 
         if (!currentForm09A) {
-          router.replace(permissions.link(
-            unitNo || "",
-            true
-          ))
+          const serverResponse = await saveData(
+            {
+              ...data,
+              statusId: 1,
+            },
+            files.map((file) => ({
+              field: 'files',
+              file,
+            }))
+          );
+
+          response = serverResponse;
         }
 
         if (currentForm09A) {
-          router.refresh();
+          const serverResponse = await editData(
+            unitNo || '',
+            17,
+            {
+              ...data,
+              statusId: 1,
+            },
+            user?.PK || '',
+            files.map((file) => ({
+              field: 'files',
+              file,
+            })),
+            toDelete
+          );
+
+          response = serverResponse;
         }
-      } else {
-        toast.error(response.message);
+
+        if (response.success) {
+          toast.success('Form submitted successfully');
+
+          setToDelete([]);
+          setFiles([]);
+
+          if (!currentForm09A) {
+            router.replace(permissions.link(unitNo || '', true));
+          }
+
+          if (currentForm09A) {
+            router.refresh();
+          }
+        } else {
+          toast.error(response.message);
+        }
+        // toast.success(currentForm09A ? 'Edit Success!' : 'Create Success!');
+      } catch (error) {
+        console.log(error);
+        toast.error('Error while submitting the form');
       }
-      // toast.success(currentForm09A ? 'Edit Success!' : 'Create Success!');
-    } catch (error) {
-      console.log(error);
-      toast.error("Error while submitting the form");
+    },
+    (err) => {
+      console.log(err);
+      toast.error('Missing required fields');
     }
-  }, (err) => {
-    console.log(err);
-    toast.error("Missing required fields");
-  });
+  );
 
   const cancelSubmission = async () => {
     setLoading(true);
     const response = await editData(
-      unitNo || "",
+      unitNo || '',
       17,
       {
         ...currentForm09A,
         statusId: 0,
       },
-      user?.PK || ""
+      user?.PK || ''
     );
 
     if (response.success) {
-      toast.success("Submission cancelled");
+      toast.success('Submission cancelled');
       router.refresh();
     } else {
       toast.error(response.message);
     }
 
     setLoading(false);
-  } 
+  };
 
   const renderNOC = (
     <Card>
       <CardHeader title="NOC to Proceed" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>
@@ -322,7 +303,11 @@ export default function Form09ANewEditForm({ currentForm09A, unitNo }: Props) {
           Sincerely,
         </Typography>
 
-        <Field.Text name="formFields.rddManagerName"  label="RDD-Tenancy Delivery Manager" disabled={!isEditable} />
+        <Field.Text
+          name="formFields.rddManagerName"
+          label="RDD-Tenancy Delivery Manager"
+          disabled={!isEditable}
+        />
       </Stack>
     </Card>
   );
@@ -330,7 +315,6 @@ export default function Form09ANewEditForm({ currentForm09A, unitNo }: Props) {
   const renderAcknowledgement = (
     <Card>
       <CardHeader title="Acknowledgement & NOC" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Box
@@ -346,7 +330,6 @@ export default function Form09ANewEditForm({ currentForm09A, unitNo }: Props) {
             disabled={!isEditable}
             name="formFields.landlordName"
             label="Landlord`s Representative-PM/FM/Mall Management"
-            
           />
 
           <StatusField
@@ -363,7 +346,11 @@ export default function Form09ANewEditForm({ currentForm09A, unitNo }: Props) {
             options={['Approved', 'Not Approved']}
           /> */}
 
-          <Field.DatePicker disabled={!isEditable} name="formFields.landlordApprovalDate" label="Approval Date" />
+          <Field.DatePicker
+            disabled={!isEditable}
+            name="formFields.landlordApprovalDate"
+            label="Approval Date"
+          />
         </Box>
 
         <Divider sx={{ borderStyle: 'dashed' }} />
@@ -382,24 +369,20 @@ export default function Form09ANewEditForm({ currentForm09A, unitNo }: Props) {
   const renderUploadFile = (
     <Card>
       <CardHeader title="Upload File" sx={{ mb: 3 }} />
-      <Divider />
+
       <Stack spacing={3} sx={{ p: 3 }}>
         {isEditable && (
-          <Field.Upload 
-            name='uploadFile'
+          <Field.Upload
+            name="uploadFile"
             multiple
             // @ts-ignore
-            accept={["*"]}
+            accept={['*']}
             value={files}
             onDrop={handleDrop}
             onRemove={handleRemoveFile}
           />
         )}
-        <FileViwer
-          files={currentForm09A?.uploads || []}
-          edit={isEditable}
-          onChange={setToDelete}
-        />
+        <FileViwer files={currentForm09A?.uploads || []} edit={isEditable} onChange={setToDelete} />
         {/* <UploadFile
           name="formFields.uploadFile"
           label="Email proof"
@@ -407,7 +390,7 @@ export default function Form09ANewEditForm({ currentForm09A, unitNo }: Props) {
         /> */}
       </Stack>
     </Card>
-  )
+  );
 
   const renderActions = (
     <Box sx={{ width: '100%' }}>
@@ -418,7 +401,9 @@ export default function Form09ANewEditForm({ currentForm09A, unitNo }: Props) {
             size="large"
             variant="contained"
             type="button"
-            onClick={() => {setReviewModalOpen(true)}}
+            onClick={() => {
+              setReviewModalOpen(true);
+            }}
           >
             Approve
           </LoadingButton>
@@ -427,59 +412,64 @@ export default function Form09ANewEditForm({ currentForm09A, unitNo }: Props) {
           <LoadingButton
             color="inherit"
             size="large"
-            variant="outlined"
+            variant="contained"
             type="button"
             loading={loading}
-            onClick={cancelSubmission} 
+            onClick={cancelSubmission}
           >
             Cancel Submission
           </LoadingButton>
         )}
-        {!isSubmitted && isEditor && !isApproved &&  (
+        {!isSubmitted && isEditor && !isApproved && (
           <>
-          <LoadingButton
-          color="inherit"
-          size="large"
-          variant="outlined"
-          type="button"
-          loading={isSubmitting}
-          onClick={saveAsDraft}
-          disabled={!isEditable || isSubmitting}
-        >
-          Save as draft
-        </LoadingButton>
-        <LoadingButton
-          type="submit"
-          variant="contained"
-          size="large"
-          loading={isSubmitting}
-          disabled={!isEditable || isSubmitting}
-        >
-          {!currentForm09A ? 'Submit' : 'Save changes'}
-        </LoadingButton>
-        </>
-      )}
+            <LoadingButton
+              color="inherit"
+              size="large"
+              variant="contained"
+              type="button"
+              loading={isSubmitting}
+              onClick={saveAsDraft}
+              disabled={!isEditable || isSubmitting}
+            >
+              Save as draft
+            </LoadingButton>
+            <LoadingButton
+              type="submit"
+              variant="contained"
+              size="large"
+              loading={isSubmitting}
+              disabled={!isEditable || isSubmitting}
+            >
+              {!currentForm09A ? 'Submit' : 'Save changes'}
+            </LoadingButton>
+          </>
+        )}
       </Stack>
     </Box>
   );
 
   return (
     <>
-    <Form methods={methods} onSubmit={onSubmit}>
-      <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-      <FormInformation isApproved nonPtlf categoryList={categories} description="SITE MOBILIZATION NOC NOTIFICATION" />
-        {renderNOC}
-        {renderUploadFile}
-        {renderAcknowledgement}
-        {renderActions}
-      </Stack>
-    </Form>
-    <CommentStatusModal
-      open={reviewModalOpen}
-      onClose={() => setReviewModalOpen(false)}
-      unitId={unitNo || ""}
-      formNumber={17}
-    />
+      <Form methods={methods} onSubmit={onSubmit}>
+        <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
+          <FormInformation
+            isApproved
+            nonPtlf
+            categoryList={categories}
+            description="SITE MOBILIZATION NOC NOTIFICATION"
+          />
+          {renderNOC}
+          {renderUploadFile}
+          {renderAcknowledgement}
+          {renderActions}
+        </Stack>
+      </Form>
+      <CommentStatusModal
+        open={reviewModalOpen}
+        onClose={() => setReviewModalOpen(false)}
+        unitId={unitNo || ''}
+        formNumber={17}
+      />
     </>
   );
 }

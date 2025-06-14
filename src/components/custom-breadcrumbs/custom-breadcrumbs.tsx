@@ -23,13 +23,12 @@ export function CustomBreadcrumbs({
   sx,
   ...other
 }: CustomBreadcrumbsProps) {
-
   const router = useRouter();
 
   const lastLink = links[links.length - 1].name;
 
   const renderHeading = (
-    <Typography variant="h4" sx={{ mb: 2, ...slotProps?.heading }}>
+    <Typography variant="h4" sx={{ mb: 2, ...slotProps?.heading, color: '#36454F' }}>
       {heading}
     </Typography>
   );
@@ -62,9 +61,15 @@ export function CustomBreadcrumbs({
   );
 
   return (
-    <Stack spacing={2} sx={sx} position={"sticky"} top={0}>
+    <Stack spacing={2} sx={sx} position={'sticky'} top={0}>
       <Stack direction="row" alignItems="center">
-        <IconButton onClick={() => {router.back(); router.refresh()}} sx={{marginRight: 3, border: "1px solid #e9e9e9"}}>
+        <IconButton
+          onClick={() => {
+            router.back();
+            router.refresh();
+          }}
+          sx={{ marginRight: 3, border: '1px solid#657582' }}
+        >
           <ArrowLeftIcon />
         </IconButton>
         <Box sx={{ flexGrow: 1 }}>

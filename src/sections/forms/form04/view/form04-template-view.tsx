@@ -23,38 +23,42 @@ import { toast } from 'sonner';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 
-import form04 from 'src/_mock/_units/GF-09/FORM04.json';
+import { type IForm04 } from 'src/types/forms/form04';
 
-export function Form04TemplateView() {
+type Props = {
+  formData: IForm04;
+};
+
+export function Form04TemplateView({ formData: formDataProp }: Props) {
   const formData = {
-    development: form04.tenantDetails.shop,
-    area: form04.unitDetails.area,
-    unitNumber: form04.unitDetails.unitNumber,
-    floor: form04.unitDetails.floor,
-    zone: form04.unitDetails.zone,
-    category: form04.unitDetails.category,
-    subCategory: form04.unitDetails.subCategory,
-    checklist1: form04.fields.checklist1,
-    checklist2: form04.fields.checklist2,
-    checklist3: form04.fields.checklist3,
-    checklist4: form04.fields.checklist4,
-    checklist5: form04.fields.checklist5,
-    checklist6: form04.fields.checklist6,
-    checklist7: form04.fields.checklist7,
-    checklist8: form04.fields.checklist8,
-    checklist9: form04.fields.checklist9,
-    others: form04.fields.others,
-    checklist10: form04.fields.checklist10,
-    checklist11: form04.fields.checklist11,
-    checklist12: form04.fields.checklist12,
-    checklist13: form04.fields.checklist13,
-    checklist14: form04.fields.checklist14,
-    checklist15: form04.fields.checklist15,
-    checklist16: form04.fields.checklist16,
-    checklist17: form04.fields.checklist17,
-    checklist18: form04.fields.checklist18,
-    rddComments: form04.fields.rddComments,
-    tarApprovalDate: form04.fields.tarApprovalDate,
+    development: formDataProp.tenantDetails.shop,
+    area: formDataProp.unitDetails.area,
+    unitNumber: formDataProp.unitDetails.unitNumber,
+    floor: formDataProp.unitDetails.floor,
+    zone: formDataProp.unitDetails.zone,
+    category: formDataProp.unitDetails.categoryName,
+    subCategory: formDataProp.unitDetails.subcategoryName,
+    checklist1: formDataProp.formFields.checklist1,
+    checklist2: formDataProp.formFields.checklist2,
+    checklist3: formDataProp.formFields.checklist3,
+    checklist4: formDataProp.formFields.checklist4,
+    checklist5: formDataProp.formFields.checklist5,
+    checklist6: formDataProp.formFields.checklist6,
+    checklist7: formDataProp.formFields.checklist7,
+    checklist8: formDataProp.formFields.checklist8,
+    checklist9: formDataProp.formFields.checklist9,
+    others: formDataProp.formFields.others,
+    checklist10: formDataProp.formFields.checklist10,
+    checklist11: formDataProp.formFields.checklist11,
+    checklist12: formDataProp.formFields.checklist12,
+    checklist13: formDataProp.formFields.checklist13,
+    checklist14: formDataProp.formFields.checklist14,
+    checklist15: formDataProp.formFields.checklist15,
+    checklist16: formDataProp.formFields.checklist16,
+    checklist17: formDataProp.formFields.checklist17,
+    checklist18: formDataProp.formFields.checklist18,
+    rddComments: formDataProp.formFields.rddComments,
+    tarApprovalDate: formDataProp.formFields.tarApprovalDate,
   };
 
   const downloadPDF = async () => {
@@ -362,13 +366,13 @@ export function Form04TemplateView() {
             <Typography fontWeight="bold" sx={{ mb: 10 }}>
               Tenant Authorized Representative(TAR)
             </Typography>
-            <Typography>Nashwa Hijazi</Typography>
+            <Typography>{formDataProp.TARName || 'Nashwa Hijazi'}</Typography>
           </Grid>
           <Grid item xs={12} sm={4}>
             <Typography fontWeight="bold" sx={{ mb: 10 }}>
               Designation
             </Typography>
-            <Typography></Typography>
+            <Typography>{formDataProp.TARDesignation || ''}</Typography>
           </Grid>
           <Grid item xs={12} sm={4}>
             <Typography fontWeight="bold">Date</Typography>

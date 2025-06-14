@@ -51,7 +51,8 @@ const MuiTab: Components<Theme>['MuiTab'] = {
       fontWeight: theme.typography.fontWeightMedium,
       lineHeight: theme.typography.body2.lineHeight,
       [`&.${tabClasses.selected}`]: {
-        color: theme.vars.palette.text.primary,
+        // color: theme.vars.palette.text.primary,
+        color: '#A86E49',
         fontWeight: theme.typography.fontWeightSemiBold,
       },
     }),

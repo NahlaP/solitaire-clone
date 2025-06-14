@@ -3,7 +3,7 @@ import type { NavSectionProps } from 'src/components/nav-section';
 
 import Box from '@mui/material/Box';
 import { useTheme } from '@mui/material/styles';
-import Typography from "@mui/material/Typography";
+import Typography from '@mui/material/Typography';
 
 import { varAlpha, hideScrollY } from 'src/theme/styles';
 
@@ -49,16 +49,15 @@ export function NavVertical({
 
       <Scrollbar fillContent>
         <NavSectionVertical data={data} sx={{ px: 2, flex: '1 1 auto' }} {...other} />
-
       </Scrollbar>
     </>
-  )
+  );
 
   const renderNavMini = (
     <>
       {slots?.topArea ?? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 2.5 }}>
-        {/*
+          {/*
          <Logo />
         */}
         </Box>
@@ -83,7 +82,7 @@ export function NavVertical({
         display: 'none',
         position: 'fixed',
         flexDirection: 'column',
-        bgcolor: 'var(--layout-nav-bg)',
+        bgcolor: '#ffff',
         zIndex: 'var(--layout-nav-zIndex)',
         width: isNavMini ? 'var(--layout-nav-mini-width)' : 'var(--layout-nav-vertical-width)',
         borderRight: `1px solid var(--layout-nav-border-color, ${varAlpha(theme.vars.palette.grey['500Channel'], 0.12)})`,

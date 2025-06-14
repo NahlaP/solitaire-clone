@@ -79,7 +79,6 @@ export default function FormMOMNewEditForm({ currentFormKOM, unitNo }: Props) {
   const renderLease = (
     <Card>
       <CardHeader title="Unit Details" subheader="Unit Information" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Box
@@ -104,7 +103,6 @@ export default function FormMOMNewEditForm({ currentFormKOM, unitNo }: Props) {
   const renderArchMOM = (
     <Card>
       <CardHeader title="Arch Kick-off Meeting" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Box
@@ -133,7 +131,6 @@ export default function FormMOMNewEditForm({ currentFormKOM, unitNo }: Props) {
   const renderMEPMOM = (
     <Card>
       <CardHeader title="MEP Kick-off Meetingrch Kick-off Meeting" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Box
@@ -162,7 +159,6 @@ export default function FormMOMNewEditForm({ currentFormKOM, unitNo }: Props) {
   const renderConfirmation = (
     <Card>
       <CardHeader title="Acknowledged by" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Typography variant="subtitle1" sx={{ mb: 0.5 }}>

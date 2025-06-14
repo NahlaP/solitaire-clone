@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
+import Card from '@mui/material/Card';
 import Link from '@mui/material/Link';
 import Alert from '@mui/material/Alert';
 import Stack from '@mui/material/Stack';
@@ -92,7 +93,12 @@ export function AmplifySignInView() {
           {`Don't have an account?`}
         </Typography>
 
-        <Link component={RouterLink} href={paths.auth.amplify.signUp} variant="subtitle2">
+        <Link
+          component={RouterLink}
+          href={paths.auth.amplify.signUp}
+          variant="subtitle2"
+          color="#A86E49"
+        >
           Get started
         </Link>
       </Stack>
@@ -104,16 +110,6 @@ export function AmplifySignInView() {
       <Field.Text name="email" label="Email address" InputLabelProps={{ shrink: true }} />
 
       <Stack spacing={1.5}>
-        <Link
-          component={RouterLink}
-          href={paths.auth.amplify.resetPassword}
-          variant="body2"
-          color="inherit"
-          sx={{ alignSelf: 'flex-end' }}
-        >
-          Forgot password?
-        </Link>
-
         <Field.Text
           name="password"
           label="Password"
@@ -130,16 +126,32 @@ export function AmplifySignInView() {
             ),
           }}
         />
+
+        <Link
+          component={RouterLink}
+          href={paths.auth.amplify.resetPassword}
+          variant="body2"
+          color="inherit"
+          sx={{ alignSelf: 'flex-end' }}
+        >
+          Forgot password?
+        </Link>
       </Stack>
 
       <LoadingButton
         fullWidth
-        color="inherit"
+        // color="inherit"
         size="large"
         type="submit"
         variant="contained"
         loading={isSubmitting}
         loadingIndicator="Sign in..."
+        sx={{
+          bgcolor: '#A86E49',
+          '&:hover': {
+            bgcolor: '#8B5A3C',
+          },
+        }}
       >
         Sign in
       </LoadingButton>
@@ -148,8 +160,6 @@ export function AmplifySignInView() {
 
   return (
     <>
-      {renderHead}
-
       {!!errorMsg && (
         <Alert severity="error" sx={{ mb: 3 }}>
           {errorMsg}
@@ -157,7 +167,12 @@ export function AmplifySignInView() {
       )}
 
       <Form methods={methods} onSubmit={onSubmit}>
-        {renderForm}
+        <Card>
+          <Stack spacing={3} sx={{ p: 3 }}>
+            {renderHead}
+            {renderForm}
+          </Stack>
+        </Card>
       </Form>
     </>
   );

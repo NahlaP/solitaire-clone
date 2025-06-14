@@ -97,6 +97,8 @@ const PRIMARY_COLORS = {
   blue: PRIMARY_COLOR.blue,
   orange: PRIMARY_COLOR.orange,
   red: PRIMARY_COLOR.red,
+  mustard: PRIMARY_COLOR.mustard,
+  coffee: PRIMARY_COLOR.coffee,
 };
 
 function getPalettePrimary(primaryColorName: SettingsState['primaryColor']) {
@@ -109,5 +111,5 @@ function getPalettePrimary(primaryColorName: SettingsState['primaryColor']) {
 
 function getBackgroundDefault(contrast: SettingsState['contrast']) {
   /** [2] */
-  return contrast === 'default' ? '#FFFFFF' : coreGreyPalette[200];
+  return contrast === 'default' ? '#F5F3E9' : coreGreyPalette[200];
 }

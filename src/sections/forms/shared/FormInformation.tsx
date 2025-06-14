@@ -39,7 +39,7 @@ const FormInformation:React.FC<{
         }
         sx={{ mb: 3 }}
       />
-      <Divider />
+      {/* <Divider /> */}
 
       <Stack spacing={3} sx={{ p: 3 }}>
 
