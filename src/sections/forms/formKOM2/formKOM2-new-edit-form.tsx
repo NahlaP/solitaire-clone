@@ -988,13 +988,17 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
             md: 'repeat(2, 1fr)',
           }}
         >
-          {/* <Field.Text name="formFields.tarName" label="TAR" disabled={isEditor || currentFormKOM2?.statusId === 2} /> */}
-          <Signature
+          <Field.Text
+            name="formFields.tarName"
+            label="TAR"
+            disabled={isEditor || currentFormKOM2?.statusId === 2}
+          />
+          {/* <Signature
             onChange={(signature) => {}}
             sx={{ height: '100%' }}
             formMode
             isSigned={false}
-          />
+          /> */}
 
           <Field.DatePicker
             name="formFields.tarAcknowledgementDate"
