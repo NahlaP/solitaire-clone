@@ -37,17 +37,14 @@ type Props = {
 };
 
 export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
-  const defaultValues = useMemo(
-    () => currentForm18,
-    [currentForm18]
-  );
+  const defaultValues = useMemo(() => currentForm18, [currentForm18]);
 
-  const permissions = FORMFLOW["28"];
+  const permissions = FORMFLOW['28'];
   const { categories } = useCategoryStore();
   const { user } = useAuthContext();
   const isEditor = permissions?.submitter.some((permission) => permission === user?.role);
   const isApprover = permissions?.reviewer?.some((permission) => permission === user?.role);
-  const isApproved = typeof currentForm18?.statusId === "number"  &&  currentForm18.statusId === 2;
+  const isApproved = typeof currentForm18?.statusId === 'number' && currentForm18.statusId === 2;
   const isSubmitted = currentForm18?.statusId === 1;
   const isEditable = isFieldEditable({
     isEditor,
@@ -80,19 +77,19 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
     if (categories.length > 0) {
       const fetchData = async () => {
         if (!currentForm18) {
-          const data = await setBaseData(unitNo || "", 28);
+          const data = await setBaseData(unitNo || '', 28);
 
           const findCategory = categories.find((category) => category.id === data.categoryId);
           const findSubCategory = categories.find((category) => category.id === data.subcategoryId);
 
           reset({
             ...data,
-            categoryName: findCategory?.name || "",
-            subcategoryName: findSubCategory?.name || "",
+            categoryName: findCategory?.name || '',
+            subcategoryName: findSubCategory?.name || '',
           });
         }
       };
-  
+
       fetchData();
     }
   }, [categories]);
@@ -102,47 +99,40 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
 
     setLoading(true);
 
-
     try {
-
       let response = {
         success: false,
-        message: ""
-      }
+        message: '',
+      };
 
       if (!currentForm18) {
         const serverResponse = await saveData({
           ...data,
-          statusId: 0
+          statusId: 0,
         });
 
         response = serverResponse;
       }
 
       if (currentForm18) {
-
         const serverResponse = await editData(
-          unitNo || "",
+          unitNo || '',
           28,
           {
             ...data,
-            statusId: 0
+            statusId: 0,
           },
-          user?.PK || ""
+          user?.PK || ''
         );
 
         response = serverResponse;
-
       }
 
       if (response.success) {
-        toast.success("Draft saved successfully");
+        toast.success('Draft saved successfully');
 
         if (!currentForm18) {
-          router.replace(permissions.link(
-            unitNo || "",
-            true
-          ))
+          router.replace(permissions.link(unitNo || '', true));
         }
 
         if (currentForm18) {
@@ -151,100 +141,94 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
       } else {
         toast.error(response.message);
       }
-      
     } catch (error) {
       console.error(error);
-      toast.error("Error while saving the draft");
+      toast.error('Error while saving the draft');
     }
 
     setLoading(false);
-  }
+  };
 
-  const onSubmit = handleSubmit(async (data) => {
-
-    try {
-
-      let response = {
-        success: false,
-        message: ""
-      }
-
-      if (!currentForm18) {
-        const serverResponse = await saveData({
-          ...data,
-          createdBy: user?.PK || "",
-          createdByName: `${user?.firstName} ${user?.lastName}`,
-          statusId: 1
-        });
-
-        response = serverResponse;
-      }
-      if (currentForm18) {
-        const serverResponse = await editData(
-          unitNo || "",
-          28,
-          {
-            ...data,
-            statusId: 1
-          },
-          user?.PK || ""
-        );
-        response = serverResponse;
-      }
-      if (response.success) {
-
-        toast.success("Form submitted successfully");
+  const onSubmit = handleSubmit(
+    async (data) => {
+      try {
+        let response = {
+          success: false,
+          message: '',
+        };
 
         if (!currentForm18) {
-          router.replace(permissions.link(
-            unitNo || "",
-            true
-          ))
-        }
+          const serverResponse = await saveData({
+            ...data,
+            createdBy: user?.PK || '',
+            createdByName: `${user?.firstName} ${user?.lastName}`,
+            statusId: 1,
+          });
 
+          response = serverResponse;
+        }
         if (currentForm18) {
-          router.refresh();
+          const serverResponse = await editData(
+            unitNo || '',
+            28,
+            {
+              ...data,
+              statusId: 1,
+            },
+            user?.PK || ''
+          );
+          response = serverResponse;
         }
+        if (response.success) {
+          toast.success('Form submitted successfully');
 
-      } else {
-        toast.error(response.message);
+          if (!currentForm18) {
+            router.replace(permissions.link(unitNo || '', true));
+          }
+
+          if (currentForm18) {
+            router.refresh();
+          }
+        } else {
+          toast.error(response.message);
+        }
+      } catch (error) {
+        console.log(error);
+        toast.error('Error while submitting the form');
       }
-
-    } catch (error) {
-      console.log(error);
-      toast.error("Error while submitting the form");
+    },
+    (err) => {
+      console.log(err);
+      toast.error('Missing required fields');
     }
-  }, (err) => {
-    console.log(err);
-    toast.error("Missing required fields");
-  });
+  );
 
   const cancelSubmission = async () => {
     setLoading(true);
     const response = await editData(
-      unitNo || "",
+      unitNo || '',
       28,
       {
         ...currentForm18,
         statusId: 0,
       },
-      user?.PK || ""
+      user?.PK || ''
     );
 
     if (response.success) {
-      toast.success("Submission cancelled");
+      toast.success('Submission cancelled');
       router.refresh();
     } else {
       toast.error(response.message);
     }
 
     setLoading(false);
-  } 
+  };
 
   const renderLocalAuthorityApprovals = (
     <Card>
       <CardHeader title="LOCAL AUTHORITY APPROVALS" sx={{ mb: 3 }} />
-      <Divider />
+
       <Stack spacing={3} sx={{ p: 3 }}>
         <Box
           columnGap={2}
@@ -255,23 +239,32 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Checkbox disabled={!isEditable}
+          <Field.Checkbox
+            disabled={!isEditable}
             name="formFields.civilDefenseFLSDrawingApproval"
             label="Civil Defense FLS drawing Approval"
           />
 
-          <Field.Checkbox disabled={!isEditable}
+          <Field.Checkbox
+            disabled={!isEditable}
             name="formFields.civilDefenseCompletionCertificate"
             label="Civil Defense Completion Certificate"
           />
 
-          <Field.Checkbox disabled={!isEditable}
+          <Field.Checkbox
+            disabled={!isEditable}
             name="formFields.civilothers"
             label="OTHERS: (Shisha, CID, CB,Health Dept, etc.)"
           />
         </Box>
 
-        <Field.Text disabled={!isEditable} name="formFields.statusAndComments1" label="RDD Comments" multiline rows={3} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.statusAndComments1"
+          label="RDD Comments"
+          multiline
+          rows={3}
+        />
 
         <Box
           columnGap={2}
@@ -282,18 +275,26 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Checkbox disabled={!isEditable}
+          <Field.Checkbox
+            disabled={!isEditable}
             name="formFields.civilDefenseLPGdrawingsApproval"
             label="Civil Defense LPG drawings Approval (FB units)"
           />
 
-          <Field.Checkbox disabled={!isEditable}
+          <Field.Checkbox
+            disabled={!isEditable}
             name="formFields.municipalityBuildingApprovalCompletionCertificate"
             label="Municipality Building Approval Completion Certificate"
           />
         </Box>
 
-        <Field.Text disabled={!isEditable} name="formFields.statusAndComments2" label="RDD Comments" multiline rows={3} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.statusAndComments2"
+          label="RDD Comments"
+          multiline
+          rows={3}
+        />
 
         <Box
           columnGap={2}
@@ -304,12 +305,26 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Checkbox disabled={!isEditable} name="formFields.foodAuthority" label="Food Authority" />
+          <Field.Checkbox
+            disabled={!isEditable}
+            name="formFields.foodAuthority"
+            label="Food Authority"
+          />
 
-          <Field.Checkbox disabled={!isEditable} name="formFields.balady" label="Balady (Commercial Activity License)" />
+          <Field.Checkbox
+            disabled={!isEditable}
+            name="formFields.balady"
+            label="Balady (Commercial Activity License)"
+          />
         </Box>
 
-        <Field.Text disabled={!isEditable} name="formFields.statusAndComments3" label="RDD Comments" multiline rows={3} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.statusAndComments3"
+          label="RDD Comments"
+          multiline
+          rows={3}
+        />
       </Stack>
     </Card>
   );
@@ -317,122 +332,254 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
   const renderTestReportChecklists = (
     <Card>
       <CardHeader title="TEST REPORT, TESTING & COMMISIONING and CERTIFICATES" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.testReportChecklist1"
           label="Form 10 - Wet and dry area sub-flooring waterproofing / bitumen application, GC Screed Undertaking letter, pond test report, photos and Tenant's Waterproofing certificate, warranty and Liability Letter"
         />
-        <Field.Text disabled={!isEditable} name="formFields.testReportComment1" label="RDD Comments" multiline rows={3} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.testReportComment1"
+          label="RDD Comments"
+          multiline
+          rows={3}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.testReportChecklist2"
           label="Form 10 - Drainage Gravity test report"
         />
-        <Field.Text disabled={!isEditable} name="formFields.testReportComment2" label="RDD Comments" multiline rows={3} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.testReportComment2"
+          label="RDD Comments"
+          multiline
+          rows={3}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.testReportChecklist3"
           label="Form 10 - Cold Water Supply pressure test report"
         />
-        <Field.Text disabled={!isEditable} name="formFields.testReportComment3" label="RDD Comments" multiline rows={3} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.testReportComment3"
+          label="RDD Comments"
+          multiline
+          rows={3}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.testReportChecklist4"
           label="Form 12 - Cold Water Supply acitvation report, Tenant's Water & Drainage Undertaking Letter with Chlorination water quality report from approved service provider (FB Units)"
         />
-        <Field.Text disabled={!isEditable} name="formFields.testReportComment4" label="RDD Comments" multiline rows={3} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.testReportComment4"
+          label="RDD Comments"
+          multiline
+          rows={3}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.testReportChecklist5"
           label="Form 10 - Fire Fighting SPR pressure test report with photos and calibration certificate"
         />
-        <Field.Text disabled={!isEditable} name="formFields.testReportComment5" label="RDD Comments" multiline rows={3} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.testReportComment5"
+          label="RDD Comments"
+          multiline
+          rows={3}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.testReportChecklist6"
           label="Form 12 - Fire Fighting activation report with supervisory valve photos in opened position"
         />
-        <Field.Text disabled={!isEditable} name="formFields.testReportComment6" label="RDD Comments" multiline rows={3} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.testReportComment6"
+          label="RDD Comments"
+          multiline
+          rows={3}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.testReportChecklist7"
           label="Form 10 - Chilled Water pressure test report with photos and calibration certificate"
         />
-        <Field.Text disabled={!isEditable} name="formFields.testReportComment7" label="RDD Comments" multiline rows={3} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.testReportComment7"
+          label="RDD Comments"
+          multiline
+          rows={3}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.testReportChecklist8"
           label="Form 12 - Chilled Water flushing report with chemical treatment laboratory test result from mall service provider"
         />
-        <Field.Text disabled={!isEditable} name="formFields.testReportComment8" label="RDD Comments" multiline rows={3} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.testReportComment8"
+          label="RDD Comments"
+          multiline
+          rows={3}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.testReportChecklist9"
           label="Form 10 - Electrical Megger Test Report with calibaration certificate"
         />
-        <Field.Text disabled={!isEditable} name="formFields.testReportComment9" label="RDD Comments" multiline rows={3} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.testReportComment9"
+          label="RDD Comments"
+          multiline
+          rows={3}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.testReportChecklist10"
           label="Form 12 - Electrical permanent power activation report"
         />
-        <Field.Text disabled={!isEditable} name="formFields.testReportComment10" label="RDD Comments" multiline rows={3} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.testReportComment10"
+          label="RDD Comments"
+          multiline
+          rows={3}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.testReportChecklist11"
           label="Electrical Live Test Report by mall approved 3rd party Agency"
         />
-        <Field.Text disabled={!isEditable} name="formFields.testReportComment11" label="RDD Comments" multiline rows={3} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.testReportComment11"
+          label="RDD Comments"
+          multiline
+          rows={3}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.testReportChecklist12"
           label="Fire Alarm Commissioning Report by mall service provider"
         />
-        <Field.Text disabled={!isEditable} name="formFields.testReportComment12" label="RDD Comments" multiline rows={3} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.testReportComment12"
+          label="RDD Comments"
+          multiline
+          rows={3}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.testReportChecklist13"
           label="Fire Alarm Interface Report by mall service provider"
         />
-        <Field.Text disabled={!isEditable} name="formFields.testReportComment13" label="RDD Comments" multiline rows={3} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.testReportComment13"
+          label="RDD Comments"
+          multiline
+          rows={3}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.testReportChecklist14"
           label="CHW and Air balancing Test Report by mall approved 3rd Party Agency"
         />
-        <Field.Text disabled={!isEditable} name="formFields.testReportComment14" label="RDD Comments" multiline rows={3} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.testReportComment14"
+          label="RDD Comments"
+          multiline
+          rows={3}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.testReportChecklist15"
           label="FAHU T&C report by mall approved 3rd Party Agency"
         />
-        <Field.Text disabled={!isEditable} name="formFields.testReportComment15" label="RDD Comments" multiline rows={3} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.testReportComment15"
+          label="RDD Comments"
+          multiline
+          rows={3}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.testReportChecklist16"
           label="Ecology unit T&C report report by mall approved 3rd Party Agency"
         />
-        <Field.Text disabled={!isEditable} name="formFields.testReportComment16" label="RDD Comments" multiline rows={3} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.testReportComment16"
+          label="RDD Comments"
+          multiline
+          rows={3}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.testReportChecklist17"
           label="Fire suppression system T&C report by tenant supplier"
         />
-        <Field.Text disabled={!isEditable} name="formFields.testReportComment17" label="RDD Comments" multiline rows={3} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.testReportComment17"
+          label="RDD Comments"
+          multiline
+          rows={3}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.testReportChecklist18"
           label="Kitchen hood T&C report by tenant supplier"
         />
-        <Field.Text disabled={!isEditable} name="formFields.testReportComment18" label="RDD Comments" multiline rows={3} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.testReportComment18"
+          label="RDD Comments"
+          multiline
+          rows={3}
+        />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.testReportChecklist19"
           label="LPG pressure test, T&C report by Civil Defense and Mall approved service provider"
         />
-        <Field.Text disabled={!isEditable} name="formFields.testReportComment19" label="RDD Comments" multiline rows={3} />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.testReportComment19"
+          label="RDD Comments"
+          multiline
+          rows={3}
+        />
       </Stack>
     </Card>
   );
@@ -440,14 +587,33 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
   const renderArchAndMEPSnagReport = (
     <Card>
       <CardHeader title="ARCHITECTURE & MEP SNAG/PRE-OPENING REPORT" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
-        <Field.Checkbox disabled={!isEditable} name="formFields.archSnagChecklist" label="Architecture Snag list completed" />
-        <Field.Text disabled={!isEditable} name="formFields.archSnagComments" label="Comments" multiline rows={1} />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.archSnagChecklist"
+          label="Architecture Snag list completed"
+        />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.archSnagComments"
+          label="Comments"
+          multiline
+          rows={1}
+        />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.mepSnagChecklist" label="MEP Snag list completed" />
-        <Field.Text disabled={!isEditable} name="formFields.mepSnagComments" label="Comments" multiline rows={1} />
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.mepSnagChecklist"
+          label="MEP Snag list completed"
+        />
+        <Field.Text
+          disabled={!isEditable}
+          name="formFields.mepSnagComments"
+          label="Comments"
+          multiline
+          rows={1}
+        />
       </Stack>
     </Card>
   );
@@ -455,69 +621,80 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
   const renderOthersChecklist = (
     <Card>
       <CardHeader title="OTHERS" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.othersChecklist1"
           label="Full set RDD/Landlord stamped approved Final Architecture Design Details including Façade Structural Report with Structural Consultant's NOC and Tenant Undertaking Letter along with relevant Fire Rating Certificates of materials used"
         />
-        <Field.Text disabled={!isEditable}
+        <Field.Text
+          disabled={!isEditable}
           name="formFields.othersChecklistComments1"
           label="RDD Comments"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.othersChecklist2"
           label="Full set RDD/Landlord stamped approved Final MEP Design Details"
         />
-        <Field.Text disabled={!isEditable}
+        <Field.Text
+          disabled={!isEditable}
           name="formFields.othersChecklistComments2"
           label="RDD Comments"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.othersChecklist3"
           label="As-built Architecture and MEP drawings in PDF and CAD format"
         />
-        <Field.Text disabled={!isEditable}
+        <Field.Text
+          disabled={!isEditable}
           name="formFields.othersChecklistComments3"
           label="RDD Comments"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.othersChecklist4"
           label="Annual Maintenance Contract (AMC) copy - Fire Life Safety System from Mall Service Provider (ETECH)"
         />
-        <Field.Text disabled={!isEditable}
+        <Field.Text
+          disabled={!isEditable}
           name="formFields.othersChecklistComments4"
           label="RDD Comments"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.othersChecklist5"
           label="Annual Maintenance Contract (AMC) copy - LPG from Mall Service Provider (GASCO)"
         />
-        <Field.Text disabled={!isEditable}
+        <Field.Text
+          disabled={!isEditable}
           name="formFields.othersChecklistComments5"
           label="RDD Comments"
           multiline
           rows={1}
         />
 
-        <Field.Checkbox disabled={!isEditable}
+        <Field.Checkbox
+          disabled={!isEditable}
           name="formFields.othersChecklist6"
           label="Clearance of TVR invoices, fees and other charges paid"
         />
-        <Field.Text disabled={!isEditable}
+        <Field.Text
+          disabled={!isEditable}
           name="formFields.othersChecklistComments6"
           label="RDD Comments"
           multiline
@@ -530,7 +707,6 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
   const renderSubmittedBy = (
     <Card>
       <CardHeader title="SUBMITTED BY" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Box
@@ -552,7 +728,11 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
             options={['Approved', 'Not Approved']}
           />
 
-          <Field.DatePicker disabled={!isEditable} name="formFields.tarSubmissionDate" label="Submission Date" />
+          <Field.DatePicker
+            disabled={!isEditable}
+            name="formFields.tarSubmissionDate"
+            label="Submission Date"
+          />
         </Box>
       </Stack>
     </Card>
@@ -561,7 +741,6 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
   const renderCheckedBy = (
     <Card>
       <CardHeader title="RECEIVED/ CHECKED BY" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Box
@@ -573,7 +752,12 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text disabled={!isEditable} name="RDDName" value={RDD_VALUE} label="RDD Team/ Name" />
+          <Field.Text
+            disabled={!isEditable}
+            name="RDDName"
+            value={RDD_VALUE}
+            label="RDD Team/ Name"
+          />
           <Field.Autocomplete
             name="ConfirmationStatus"
             label="Confirmation Status"
@@ -583,7 +767,11 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
             options={['Approved', 'Not Approved']}
           />
 
-          <Field.DatePicker disabled={!isEditable} name="formFields.rddCheckDate" label="Inspection Date" />
+          <Field.DatePicker
+            disabled={!isEditable}
+            name="formFields.rddCheckDate"
+            label="Inspection Date"
+          />
         </Box>
 
         <Divider sx={{ borderStyle: 'dashed' }} />
@@ -605,7 +793,9 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
             size="large"
             variant="contained"
             type="button"
-            onClick={() => {setReviewModalOpen(true)}}
+            onClick={() => {
+              setReviewModalOpen(true);
+            }}
           >
             Approve
           </LoadingButton>
@@ -614,72 +804,79 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
           <LoadingButton
             color="inherit"
             size="large"
-            variant="outlined"
+            variant="contained"
             type="button"
             loading={loading}
-            onClick={cancelSubmission} 
+            onClick={cancelSubmission}
           >
             Cancel Submission
           </LoadingButton>
         )}
-        {!isSubmitted && isEditor && !isApproved &&  (
+        {!isSubmitted && isEditor && !isApproved && (
           <>
-          <LoadingButton
-          color="inherit"
-          size="large"
-          variant="outlined"
-          type="button"
-          loading={isSubmitting || loading}
-          disabled={!isEditable}
-          onClick={saveAsDraft}
-        >
-          Save as draft
-        </LoadingButton>
-        <LoadingButton
-          type="submit"
-          variant="contained"
-          size="large"
-          loading={isSubmitting || loading}
-          disabled={!isEditable || isSubmitting || loading}
-        >
-          {!currentForm18 ? 'Submit' : 'Save changes'}
-        </LoadingButton>
-        </>
-      )}
+            <LoadingButton
+              color="inherit"
+              size="large"
+              variant="contained"
+              type="button"
+              loading={isSubmitting || loading}
+              disabled={!isEditable}
+              onClick={saveAsDraft}
+            >
+              Save as draft
+            </LoadingButton>
+            <LoadingButton
+              type="submit"
+              variant="contained"
+              size="large"
+              loading={isSubmitting || loading}
+              disabled={!isEditable || isSubmitting || loading}
+            >
+              {!currentForm18 ? 'Submit' : 'Save changes'}
+            </LoadingButton>
+          </>
+        )}
       </Stack>
     </Box>
   );
 
   return (
     <>
-    <Form methods={methods} onSubmit={onSubmit}>
-      <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        <DisplayStatus
-          statusId={currentForm18?.statusId || 0}
-          message={currentForm18?.reviewerComments || ""}
-          upload={
-            currentForm18?.reviewerUploads && currentForm18?.reviewerUploads.length > 0 ? {
-              fileName: currentForm18?.reviewerUploads[0].fileName,
-              downloadUrl: currentForm18?.reviewerUploads[0].downloadUrl,
-            } : undefined
-          }
-        />
-        <FormInformation isApproved={isApproved} description='CLOSE-OUT DOCUMENTS LIST' nonPtlf categoryList={categories} />
-        {renderLocalAuthorityApprovals}
-        {renderTestReportChecklists}
-        {renderArchAndMEPSnagReport}
-        {renderOthersChecklist}
-        {/* {renderSubmittedBy} */}
-        {/* {renderCheckedBy} */}
-        {renderActions}
-      </Stack>
-    </Form>
-    <CommentStatusModal
-      open={reviewModalOpen}
-      onClose={() => setReviewModalOpen(false)}
-      formNumber={28}
-      unitId={unitNo || ""}
-    />
+      <Form methods={methods} onSubmit={onSubmit}>
+        <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
+          <DisplayStatus
+            statusId={currentForm18?.statusId || 0}
+            message={currentForm18?.reviewerComments || ''}
+            upload={
+              currentForm18?.reviewerUploads && currentForm18?.reviewerUploads.length > 0
+                ? {
+                    fileName: currentForm18?.reviewerUploads[0].fileName,
+                    downloadUrl: currentForm18?.reviewerUploads[0].downloadUrl,
+                  }
+                : undefined
+            }
+          />
+          <FormInformation
+            isApproved={isApproved}
+            description="CLOSE-OUT DOCUMENTS LIST"
+            nonPtlf
+            categoryList={categories}
+          />
+          {renderLocalAuthorityApprovals}
+          {renderTestReportChecklists}
+          {renderArchAndMEPSnagReport}
+          {renderOthersChecklist}
+          {/* {renderSubmittedBy} */}
+          {/* {renderCheckedBy} */}
+          {renderActions}
+        </Stack>
+      </Form>
+      <CommentStatusModal
+        open={reviewModalOpen}
+        onClose={() => setReviewModalOpen(false)}
+        formNumber={28}
+        unitId={unitNo || ''}
+      />
     </>
   );
 }

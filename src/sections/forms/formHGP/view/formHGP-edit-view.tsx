@@ -13,27 +13,31 @@ import Chip from 'src/components/custom-chip/Chips';
 
 type Props = {
   unitId: string;
-  data: IFormHGP
+  data: IFormHGP;
 };
 
 export function FormHGPEditView({ unitId, data }: Props) {
-
   const isMobile = useIsMobile();
 
   return (
     <DashboardContent>
-      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255)', backdropFilter: 'blur(2px)' }}>
+      <div
+        style={{
+          position: 'sticky',
+          top: '64px',
+          zIndex: 1,
+          backgroundColor: '#F5F3E9',
+          backdropFilter: 'blur(2px)',
+        }}
+      >
         <CustomBreadcrumbs
-          heading={
-            isMobile ?
-            "":
-            "HOARDING GRAPHICS AND PAYMENT"}
+          heading={isMobile ? '' : 'HOARDING GRAPHICS AND PAYMENT'}
           links={[
             { name: 'Dashboard', href: paths.dashboard.root },
             { name: 'Form Hoarding Graphics' },
           ]}
           sx={{ mb: { xs: 3, md: 3 } }}
-          action={ data.statusId === 2 && <Chip type="success" />}
+          action={data.statusId === 2 && <Chip type="success" />}
         />
       </div>
       <div style={{ marginTop: '16px' }}>

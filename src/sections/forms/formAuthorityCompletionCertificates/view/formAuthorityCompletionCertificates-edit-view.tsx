@@ -1,13 +1,12 @@
-'use client'
+'use client';
 
 import { paths } from 'src/routes/paths';
 
 import { DashboardContent } from 'src/layouts/dashboard';
 
-import { CustomBreadcrumbs } from "src/components/custom-breadcrumbs";
+import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
-import FORMAUTHDATA from "@units/GF-09/FORMAUTH.json"
-
+import FORMAUTHDATA from '@units/GF-09/FORMAUTH.json';
 
 import Chip from 'src/components/custom-chip/Chips';
 import FormAuthorityCompletionCertificatesNewEditForm from '../formAuthorityCompletionCertificates-new-edit-form';
@@ -18,20 +17,24 @@ import { record } from 'zod';
 type Props = {
   unitId: string;
   data: FormAuthorityCompletionCertificatesSchemaType;
-}
+};
 
 export function AuthorityCompletionCertificatesEditView({ unitId, data }: Props) {
-
   const isMobile = useIsMobile();
 
   return (
     <DashboardContent>
-      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255)', backdropFilter: 'blur(2px)' }}>
+      <div
+        style={{
+          position: 'sticky',
+          top: '64px',
+          zIndex: 1,
+          backgroundColor: '#F5F3E9',
+          backdropFilter: 'blur(2px)',
+        }}
+      >
         <CustomBreadcrumbs
-          heading={
-            isMobile ?
-            "":
-            "Authority Completion Certificates Document List"}
+          heading={isMobile ? '' : 'Authority Completion Certificates Document List'}
           links={[
             { name: 'Dashboard', href: paths.dashboard.root },
             { name: 'Authority Completion Certificates', href: paths.dashboard.tickets.root },
@@ -42,7 +45,10 @@ export function AuthorityCompletionCertificatesEditView({ unitId, data }: Props)
         />
       </div>
       <div style={{ marginTop: '16px' }}>
-        <FormAuthorityCompletionCertificatesNewEditForm unitNo={unitId} currentFormAuthorityCompletionCertificates={data} />
+        <FormAuthorityCompletionCertificatesNewEditForm
+          unitNo={unitId}
+          currentFormAuthorityCompletionCertificates={data}
+        />
       </div>
     </DashboardContent>
   );

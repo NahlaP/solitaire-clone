@@ -129,6 +129,8 @@ export function SettingsDrawer({
         { name: 'blue', value: PRIMARY_COLOR.blue.main },
         { name: 'orange', value: PRIMARY_COLOR.orange.main },
         { name: 'red', value: PRIMARY_COLOR.red.main },
+        { name: 'mustard', value: PRIMARY_COLOR.mustard.main },
+        { name: 'coffee', value: PRIMARY_COLOR.coffee.main },
       ]}
     />
   );

@@ -259,7 +259,7 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
         subheader="Leasing and Tenant Contact Details"
         sx={{ mb: 3 }}
       />
-      <Divider />
+      {/* <Divider /> */}
 
       <Stack spacing={3} sx={{ p: 3 }}>
         {/* <Field.Text name="tenantDetails.retailerGroup" label="Parent Company/ Group" />
@@ -326,7 +326,6 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
             md: 'repeat(1, 1fr)',
           }}
         >
-          a
           <Field.Text
             name="formFields.contactPerson1"
             label="Leasing Contact Person"
@@ -379,7 +378,6 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
         subheader="Design, Handover and Fit Out Dates"
         sx={{ mb: 3 }}
       />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Box
@@ -503,7 +501,6 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
         subheader="Leasing Admin, Approved Leasing"
         sx={{ mb: 3 }}
       />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Field.Text
@@ -528,7 +525,6 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
         subheader="Tenant Coordination Team"
         sx={{ mb: 3 }}
       />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Field.Text name="formFields.notifiedBy" label="Notified By" disabled={isApproved} />
@@ -573,7 +569,6 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
           <LoadingButton
             size="large"
             variant="contained"
-            color="primary"
             onClick={() => router.push(`/forms/form01/${unitId}/edit/extract`)}
           >
             Extract

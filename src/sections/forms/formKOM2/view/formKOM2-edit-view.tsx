@@ -6,7 +6,7 @@ import { DashboardContent } from 'src/layouts/dashboard';
 
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
-import FORMKOM2DATA from "@units/GF-09/FORMKOM2.json";
+import FORMKOM2DATA from '@units/GF-09/FORMKOM2.json';
 
 import FormKOM2NewEditForm from '../formKOM2-new-edit-form';
 import Chip from 'src/components/custom-chip/Chips';
@@ -18,22 +18,23 @@ type Props = {
   data: IFormKOM2;
 };
 
-export function FormKOM2EditView({ unitId, data }: Props) { 
-
+export function FormKOM2EditView({ unitId, data }: Props) {
   const isMobile = useIsMobile();
 
   return (
     <DashboardContent>
-      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255)', backdropFilter: 'blur(2px)' }}>
+      <div
+        style={{
+          position: 'sticky',
+          top: '64px',
+          zIndex: 1,
+          backgroundColor: '#F5F3E9',
+          backdropFilter: 'blur(2px)',
+        }}
+      >
         <CustomBreadcrumbs
-          heading={
-            isMobile ?
-            "":
-            "MOM | Tory Burch"}
-          links={[
-            { name: 'Dashboard', href: paths.dashboard.root },
-            { name: 'MOM' },
-          ]}
+          heading={isMobile ? '' : 'MOM | Tory Burch'}
+          links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'MOM' }]}
           sx={{ mb: { xs: 3, md: 3 } }}
           action={data.statusId === 2 && <Chip />}
         />

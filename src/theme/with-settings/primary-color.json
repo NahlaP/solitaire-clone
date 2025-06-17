@@ -38,5 +38,21 @@
     "dark": "#B71833",
     "darker": "#7A0930",
     "contrastText": "#FFFFFF"
+  },
+  "mustard": {
+    "lighter": "#edcd82",
+    "light": "#edc66b",
+    "main": "#EDC15B",
+    "dark": "#ebac1c",
+    "darker": "#e6a40e",
+    "contrastText": "#FFFFFF"
+  },
+  "coffee": {
+    "lighter": "#a3785b",
+    "light": "#a8714d",
+    "main": "#A86E49",
+    "dark": "#a3653e",
+    "darker": "#a35f34",
+    "contrastText": "#FFFFFF"
   }
 }

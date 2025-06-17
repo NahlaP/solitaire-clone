@@ -134,7 +134,7 @@ export default function NewClientForm() {
   const renderClientSetup = (
     <Card>
       <CardHeader title="Development Setup" sx={{ mb: 3 }} />
-      <Divider />
+      {/* <Divider /> */}
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
