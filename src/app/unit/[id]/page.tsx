@@ -43,6 +43,6 @@ export default async function Page({params: { id }}:Props) {
   )
 
   return (
-  <MainDashboardView data={fetchPLTFData.unitDetailsWidget as unknown as IPostPtlf} tasks={fetchPLTFData.tasksWidget} formStatuses={fetchPLTFData.rddFlowWidget} id={id} />
+  <MainDashboardView data={fetchPLTFData.unitDetailsWidget as unknown as IPostPtlf} tasks={fetchPLTFData.tasksWidget.tasks} formStatuses={fetchPLTFData.rddFlowWidget} id={id} />
   )
 }

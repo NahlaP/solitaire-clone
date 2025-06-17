@@ -30,7 +30,7 @@ export const FORMFLOW: Record<string, {
     title: "TENANT NOMINATION ASSIGN TAR (FORM 02)",
     submitter: [ "DELIVERY", "LEAD" ],
     reviser: [ "DELIVERY", "LEAD" ],
-    reviewer: [ "TAR" ],
+    // reviewer: [ "TAR" ],
     link: (unitId:string, edit:boolean) => `/forms/form02A/${unitId}/${edit ? "edit" : "create"}`,
   },
   "5": {
@@ -56,9 +56,9 @@ export const FORMFLOW: Record<string, {
   },
   "8": {
     title: "TENANT VARIATION REQUEST (FORM 07)",
-    submitter: [ "TAR"],
-    reviser: [ "TAR" ],
-    reviewer: [ "DESIGNER", "CAR", "LEAD"],
+    submitter: [ "LEAD", "DELIVERY"],
+    reviser: [ "LEAD", "DELIVERY" ],
+    // reviewer: [ "DESIGNER", "CAR", "LEAD"],
     link: (unitId:string, edit:boolean) => `/forms/form07/${unitId}/${edit ? "edit" : "create"}`,
     optional: true,
   },

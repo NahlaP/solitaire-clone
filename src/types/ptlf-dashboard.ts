@@ -99,18 +99,14 @@ export type PtlfDashboard = {
     prerequisites: number[];
   }>;
   tasksWidget: {
-    submitterTasks: Array<{
+    tasks: Array<{
       formId: number;
       formName: string;
       status: string;
       task: string;
-    }>;
-    reviewerTasks: Array<{
-      formId: number;
-      formName: string;
-      status: string;
-      task: string;
-    }>;
+      assignedTo: string[];
+      taskType: string;
+    }>
   };
   summary: {
     totalForms: number;

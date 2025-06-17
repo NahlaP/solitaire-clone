@@ -196,7 +196,6 @@ export default function UserDialog({ open, editMode, currentUser, onClose, onSav
             initials: localUser.initials,
             role: localUser.role,
             units: localUser.units,
-            // TODO - ADD smt ID
             updatedBy: user?.PK
           });
 
