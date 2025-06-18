@@ -3,7 +3,7 @@
 import type { IconButtonProps } from '@mui/material/IconButton';
 
 import { m } from 'framer-motion';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 
 import Tab from '@mui/material/Tab';
 import Box from '@mui/material/Box';
@@ -27,23 +27,35 @@ import { CustomTabs } from 'src/components/custom-tabs';
 import { NotificationItem } from './notification-item';
 
 import type { NotificationItemProps } from './notification-item';
+import { useNotificationStore } from 'src/store/useNotificationStore';
+import { INotification } from 'src/types/notification';
 
 // ----------------------------------------------------------------------
-
-const TABS = [
-  { value: 'all', label: 'All', count: 22 },
-  { value: 'unread', label: 'Unread', count: 12 },
-  { value: 'archived', label: 'Archived', count: 10 },
-];
 
 // ----------------------------------------------------------------------
 
 export type NotificationsDrawerProps = IconButtonProps & {
-  data?: NotificationItemProps[];
+  data?: INotification[];
 };
 
 export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDrawerProps) {
   const drawer = useBoolean();
+  const { notifications: mainNotfication, markRead } = useNotificationStore();
+  const tabsCount = useMemo(
+    () => [
+      {
+        value: 'all',
+        label: 'All',
+        count: mainNotfication.length,
+      },
+      {
+        value: 'unread',
+        label: 'Unread',
+        count: mainNotfication.filter((item) => item.isRead !== true).length,
+      },
+    ],
+    [mainNotfication]
+  );
 
   const [currentTab, setCurrentTab] = useState('all');
 
@@ -53,10 +65,11 @@ export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDr
 
   const [notifications, setNotifications] = useState(data);
 
-  const totalUnRead = notifications.filter((item) => item.isUnRead === true).length;
+  const totalUnRead = notifications.filter((item) => item.isRead !== true).length;
 
   const handleMarkAllAsRead = () => {
-    setNotifications(notifications.map((notification) => ({ ...notification, isUnRead: false })));
+    // setNotifications(notifications.map((notification) => ({ ...notification, isUnRead: false })));
+    markRead();
   };
 
   const renderHead = (
@@ -85,7 +98,7 @@ export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDr
 
   const renderTabs = (
     <CustomTabs variant="fullWidth" value={currentTab} onChange={handleChangeTab}>
-      {TABS.map((tab) => (
+      {tabsCount.map((tab) => (
         <Tab
           key={tab.value}
           iconPosition="end"
@@ -111,11 +124,25 @@ export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDr
   const renderList = (
     <Scrollbar>
       <Box component="ul">
-        {notifications?.map((notification) => (
-          <Box component="li" key={notification.id} sx={{ display: 'flex' }}>
+        {mainNotfication?.map((notification) => (
+          <Box component="li" key={notification.notificationId} sx={{ display: 'flex' }}>
             <NotificationItem notification={notification} />
           </Box>
         ))}
+      </Box>
+    </Scrollbar>
+  );
+
+  const renderUnreadList = (
+    <Scrollbar>
+      <Box component="ul">
+        {mainNotfication
+          .filter((item) => item.isRead !== true)
+          .map((notification) => (
+            <Box component="li" key={notification.notificationId} sx={{ display: 'flex' }}>
+              <NotificationItem notification={notification} />
+            </Box>
+          ))}
       </Box>
     </Scrollbar>
   );
@@ -158,13 +185,13 @@ export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDr
 
         {renderTabs}
 
-        {renderList}
+        {currentTab === 'all' ? renderList : renderUnreadList}
 
-        <Box sx={{ p: 1 }}>
+        {/* <Box sx={{ p: 1 }}>
           <Button fullWidth size="large">
             View all
           </Button>
-        </Box>
+        </Box> */}
       </Drawer>
     </>
   );

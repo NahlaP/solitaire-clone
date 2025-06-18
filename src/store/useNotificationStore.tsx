@@ -5,6 +5,7 @@ import { create } from 'zustand';
 interface NotificationStore {
   notifications: INotification[];
   fetchNotifications: () => Promise<void>;
+  markRead: () => Promise<void>;
 }
 
 export const useNotificationStore = create<NotificationStore>((set) => ({
@@ -17,6 +18,19 @@ export const useNotificationStore = create<NotificationStore>((set) => ({
       set({ notifications: notifications });
     } catch (error) {
       console.error('Error fetching notifications:', error);
+    }
+  },
+  markRead: async () => {
+    try {
+      // await awsAxios.post(`${NOTIFICATION_API}/mark-read`);
+      set((state) => ({
+        notifications: state.notifications.map((notification) => ({
+          ...notification,
+          isRead: true,
+        })),
+      }));
+    } catch (error) {
+      console.error('Error marking notifications as read:', error);
     }
   },
 }));

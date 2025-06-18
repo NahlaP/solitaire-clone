@@ -44,7 +44,7 @@ export function AuthCenteredLayout({ sx, children }: AuthCenteredLayoutProps) {
             workspaces: false,
             menuButton: false,
             localization: false,
-            notifications: false,
+            notifications: true,
           }}
           slots={{
             topArea: (
