@@ -65,7 +65,7 @@ export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDr
 
   const [notifications, setNotifications] = useState(data);
 
-  const totalUnRead = notifications.filter((item) => item.isRead !== true).length;
+  const totalUnRead = mainNotfication.filter((item) => item.isRead !== true).length;
 
   const handleMarkAllAsRead = () => {
     // setNotifications(notifications.map((notification) => ({ ...notification, isUnRead: false })));
