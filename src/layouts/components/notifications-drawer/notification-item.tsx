@@ -227,7 +227,7 @@ export function NotificationItem({ notification }: { notification: INotification
         if (notification.actionData && notification.actionData.formId) {
           router.push(
             FORMFLOW[notification.actionData.formId.toString()].link(
-              encode(notification.actionData.unitId || ''),
+              encodeURIComponent(notification.actionData.unitId || ''),
               true
             )
           );
