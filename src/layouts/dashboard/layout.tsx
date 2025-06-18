@@ -87,7 +87,7 @@ export function DashboardLayout({ sx, children, data }: DashboardLayoutProps) {
               account: _account,
               contacts: _contacts,
               workspaces: _workspaces,
-              notifications: _notifications,
+              // notifications: _notifications,
             }}
             slotsDisplay={{
               signIn: false,
