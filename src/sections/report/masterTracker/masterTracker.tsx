@@ -12,8 +12,8 @@ import {
   // styled,
   IconButton,
 } from '@mui/material';
-import { styled } from "@mui/material/styles"
-import { useState, type ReactElement, useRef } from 'react';
+import { styled } from '@mui/material/styles';
+import { useState, type ReactElement, useRef, useMemo } from 'react';
 import React from 'react';
 import { DashboardContent } from 'src/layouts/dashboard';
 
@@ -22,6 +22,8 @@ import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 
 import { Iconify } from 'src/components/iconify';
+import { FlatTrackerData, TrackerData } from 'src/types/tracker';
+import { s } from '@fullcalendar/core/internal-common';
 
 // Add these styled components at the top level
 const Level1Header = styled(TableCell)({
@@ -52,7 +54,7 @@ const Level2Header = styled(TableCell)({
   fontWeight: 600,
   position: 'sticky',
   zIndex: 2,
-  
+
   '&.MuiTableCell-stickyHeader': {
     backgroundColor: '#06C',
   },
@@ -69,7 +71,7 @@ const Level3Header = styled(TableCell)({
   fontWeight: 500,
   position: 'sticky',
   zIndex: 2,
-  
+
   '&.MuiTableCell-stickyHeader': {
     backgroundColor: '#FFCB99',
   },
@@ -79,11 +81,11 @@ const Level3Header = styled(TableCell)({
 const StyledTableCell = styled(TableCell)({
   paddingTop: '8px',
   paddingBottom: '8px',
-  paddingLeft: "12px",
-  paddingRight: "12px",
+  paddingLeft: '12px',
+  paddingRight: '12px',
   border: '1px solid #e0e0e0',
   whiteSpace: 'nowrap',
-  
+
   textAlign: 'center',
   '&': {
     backgroundColor: 'inherit',
@@ -94,9 +96,9 @@ const StyledTableCell = styled(TableCell)({
   },
 });
 
-const StyledLevel3 = styled(TableCell)(({theme}) => ({
-  whiteSpace: "nowrap"
-}))
+const StyledLevel3 = styled(TableCell)(({ theme }) => ({
+  whiteSpace: 'nowrap',
+}));
 
 // Define the column structure
 interface Column {
@@ -616,7 +618,7 @@ const renderHeaderRows = (columns: (ColumnGroup | Column)[]): ReactElement[] => 
 };
 
 // Complete sample data
-const sampleRows: RowData[] = [
+const sampleRows: FlatTrackerData = [
   {
     sn: 1,
     tcCode: 'VG/PG-SG/CD',
@@ -839,7 +841,7 @@ const sampleRows: RowData[] = [
   },
 ];
 
-export default function MasterTrackerReport() {
+export default function MasterTrackerReport({ data }: { data: TrackerData }) {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
 
@@ -853,6 +855,66 @@ export default function MasterTrackerReport() {
   };
 
   const leafColumns = getLeafColumns(columnGroups);
+
+  const tableRows = useMemo<FlatTrackerData>(() => {
+    return data.map((row, index) => ({
+      sn: row.SN,
+      tcCode: row.LEASING_INFORMATION.TCDMM_MEP,
+      unitType: row.LEASING_INFORMATION.Unit_Type,
+      unitNo: row.LEASING_INFORMATION.Unit_No,
+      shopName: row.LEASING_INFORMATION.Shop_Trade_Name,
+      zone: row.LEASING_INFORMATION.Zone,
+      ptlfReceived: row.LEASING_INFORMATION.PTLF_Received,
+      fitOutDays: row.LEASING_INFORMATION.Fit_Out_Days,
+      nlaLod: row.LEASING_INFORMATION.NLA_LOD_SQM,
+      contactTar: row.LEASING_INFORMATION.Contact_TAR,
+      archKom: row.KICK_OFF.ARCH_KOM,
+      mepKom: row.KICK_OFF.MEP_KOM,
+      designerAppointed: row.KICK_OFF.Designer_Appointed,
+      blank: '',
+      pcd: row.DESIGN_APPROVAL_STATUS.sub_groups.Concept_Design.PCD,
+      submitDate1: row.DESIGN_APPROVAL_STATUS.sub_groups.Concept_Design.SUBMN_date,
+      rev1: row.DESIGN_APPROVAL_STATUS.sub_groups.Concept_Design.Rev,
+      reviewed1: row.DESIGN_APPROVAL_STATUS.sub_groups.Concept_Design.Reviewed_Approved,
+      milestone2:
+        row.DESIGN_APPROVAL_STATUS.sub_groups.Detail_Design_MEP.Milestone_MS2_DD_Lease_Date,
+      submitDate2: row.DESIGN_APPROVAL_STATUS.sub_groups.Detail_Design_MEP.SUBMN_date,
+      rev2: row.DESIGN_APPROVAL_STATUS.sub_groups.Detail_Design_MEP.Rev,
+      approved2: row.DESIGN_APPROVAL_STATUS.sub_groups.Detail_Design_MEP.Approved,
+      submitDate3: row.DESIGN_APPROVAL_STATUS.sub_groups.Detail_Design_ARCH.SUBMN_date,
+      rev3: row.DESIGN_APPROVAL_STATUS.sub_groups.Detail_Design_ARCH.Rev,
+      reviewed2: row.DESIGN_APPROVAL_STATUS.sub_groups.Detail_Design_ARCH.Reviewed_Approved2,
+      signageApproved: row.TVR.Signage_Design_Sample_Approved,
+      installed: row.TVR.Installed,
+      ntpPiIssued: row.TVR.NTP_PI_Issued,
+      datePaid: row.TVR.Date_Paid,
+      completed: row.TVR.Completed,
+      contractorAppointed: row.FIT_OUT_STATUS.Contractor_Appointed,
+      siteMobilization: row.FIT_OUT_STATUS.Site_Mobilization_NOC_Issued,
+      milestone3: row.FIT_OUT_STATUS.Milestone_MS3_Lease_Est_FO_HO_Date,
+      actualHandover: row.FIT_OUT_STATUS.Actual_Handover_Date,
+      actualStart: row.FIT_OUT_STATUS.Actual_Start_On_Site,
+      ceilingClosure: row.FIT_OUT_STATUS.Ceiling_Closure_Approval,
+      finalCeiling: row.FIT_OUT_STATUS.Final_Ceiling_Lighting,
+      facadeSignage: row.FIT_OUT_STATUS.Facade_Signage_Comp_Date,
+      millworks: row.FIT_OUT_STATUS.Millworks_Completion,
+      roofEquipment: row.FIT_OUT_STATUS.Roof_Equipment_Heavy_Lifitng,
+      flsApproved: row.AUTHORITY_APPROVAL_STATUS.sub_groups.CIVIL_DEFENSE.FLS_Approved_Comp_Cert,
+      lpgApproved: row.AUTHORITY_APPROVAL_STATUS.sub_groups.CIVIL_DEFENSE.LPG_Approved_Comp_Cert,
+      lpgSupply: row.AUTHORITY_APPROVAL_STATUS.sub_groups.CIVIL_DEFENSE.LPG_Supply_Energized,
+      elecMegger: row.AUTHORITY_APPROVAL_STATUS.sub_groups.MUNICIPALITY.Elec_MEGGER_Insp_Approved,
+      electricityEnergized:
+        row.AUTHORITY_APPROVAL_STATUS.sub_groups.MUNICIPALITY.Electricity_Energized,
+      llNocIssued: row.AUTHORITY_APPROVAL_STATUS.sub_groups.MUNICIPALITY.LL_NOC_Issued,
+      decorPermit: row.AUTHORITY_APPROVAL_STATUS.sub_groups.MUNICIPALITY.Decor_Permit_Dwg_Approved,
+      siteProgress: row.MISCELLANEOUS_FIELDS.Site_Progress,
+      buildingOpening: row.MISCELLANEOUS_FIELDS.Building_Opening_Date,
+      fitoutCompletion: row.MISCELLANEOUS_FIELDS.Fit_out_Completion_Date,
+      commentsDelivery: row.MISCELLANEOUS_FIELDS.Comments_Delivery,
+      commentsDesign: row.MISCELLANEOUS_FIELDS.Comments_Design_Summary,
+      hoardingStatus: row.MISCELLANEOUS_FIELDS.Hoarding_Status,
+    }));
+  }, [data]);
 
   //const flexProps = { flex: '1 1 auto', display: 'flex', flexDirection: 'column' };
 
@@ -935,7 +997,10 @@ export default function MasterTrackerReport() {
                         colSpan={colSpan}
                         rowSpan={shouldSpanTwoRows ? 2 : 1}
                         className="Level1Header"
-                        sx={{ backgroundColor: `${col.backgroundColor} !important`, whiteSpace: "nowrap !important" }}
+                        sx={{
+                          backgroundColor: `${col.backgroundColor} !important`,
+                          whiteSpace: 'nowrap !important',
+                        }}
                       >
                         {col.label}
                       </TableCell>
@@ -951,7 +1016,12 @@ export default function MasterTrackerReport() {
                         if ('columns' in subCol) {
                           const colSpan = getLeafColumns(subCol.columns).length;
                           return (
-                            <TableCell key={subCol.id} colSpan={colSpan} sx={{whiteSpace: "nowrap"}} className="Level2Header">
+                            <TableCell
+                              key={subCol.id}
+                              colSpan={colSpan}
+                              sx={{ whiteSpace: 'nowrap' }}
+                              className="Level2Header"
+                            >
                               {subCol.label}
                             </TableCell>
                           );
@@ -977,7 +1047,7 @@ export default function MasterTrackerReport() {
                             className="Level3Header"
                             sx={{
                               minWidth: (subCol as Column).minWidth,
-                              whiteSpace: "nowrap"
+                              whiteSpace: 'nowrap',
                             }}
                           >
                             {subCol.label}
@@ -989,7 +1059,7 @@ export default function MasterTrackerReport() {
               </TableRow>
             </TableHead>
             <TableBody>
-              {sampleRows
+              {tableRows
                 .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                 .map((row, index) => (
                   <TableRow key={index} hover>

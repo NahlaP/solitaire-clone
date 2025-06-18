@@ -74,6 +74,13 @@ export default function UnitList() {
           shop: item.shopName,
         }))
       );
+      setInitialList(
+        response.map((item) => ({
+          id: item.PK,
+          unit: item.unitNumber,
+          shop: item.shopName,
+        }))
+      );
       // }
     } catch (error) {
       toast.error('Error fetching unit list');

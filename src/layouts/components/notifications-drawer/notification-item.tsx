@@ -13,6 +13,10 @@ import { CONFIG } from 'src/config-global';
 
 import { Label } from 'src/components/label';
 import { FileThumbnail } from 'src/components/file-thumbnail';
+import { INotification } from 'src/types/notification';
+import { useRouter } from 'next/navigation';
+import { FORMFLOW } from 'src/types/forms/form-names';
+import { encode } from 'punycode';
 
 // ----------------------------------------------------------------------
 
@@ -26,31 +30,40 @@ export type NotificationItemProps = {
   createdAt: string | number | null;
 };
 
-export function NotificationItem({ notification }: { notification: NotificationItemProps }) {
+export function NotificationItem({ notification }: { notification: INotification }) {
+  const router = useRouter();
+
   const renderAvatar = (
     <ListItemAvatar>
-      {notification.avatarUrl ? (
-        <Avatar src={notification.avatarUrl} sx={{ bgcolor: 'background.neutral' }} />
-      ) : (
-        <Stack
-          alignItems="center"
-          justifyContent="center"
-          sx={{ width: 40, height: 40, borderRadius: '50%', bgcolor: 'background.neutral' }}
-        >
-          <Box
-            component="img"
-            src={`${CONFIG.site.basePath}/assets/icons/notification/${(notification.type === 'order' && 'ic-order') || (notification.type === 'chat' && 'ic-chat') || (notification.type === 'mail' && 'ic-mail') || (notification.type === 'delivery' && 'ic-delivery')}.svg`}
-            sx={{ width: 24, height: 24 }}
-          />
-        </Stack>
-      )}
+      <Stack
+        alignItems="center"
+        justifyContent="center"
+        sx={{ width: 40, height: 40, borderRadius: '50%', bgcolor: 'background.neutral' }}
+      >
+        <Box
+          component="img"
+          src={`${CONFIG.site.basePath}/assets/icons/notification/${(notification.type === 'GENERAL' && 'ic-delivery') || 'ic-mail'}.svg`}
+          sx={{ width: 24, height: 24 }}
+        />
+      </Stack>
     </ListItemAvatar>
   );
 
   const renderText = (
     <ListItemText
       disableTypography
-      primary={reader(notification.title)}
+      // primary={reader(notification.title)}
+      onClick={() => {}}
+      primary={
+        <Box>
+          <Typography variant="subtitle2" sx={{ fontSize: 15, fontWeight: 600, mb: 0.5 }}>
+            {notification.title}
+          </Typography>
+          <Typography variant="body2" sx={{ fontSize: 13, color: 'text.secondary' }}>
+            {notification.message}
+          </Typography>
+        </Box>
+      }
       secondary={
         <Stack
           direction="row"
@@ -69,13 +82,18 @@ export function NotificationItem({ notification }: { notification: NotificationI
           }
         >
           {fToNow(notification.createdAt)}
-          {notification.category}
+          {notification.actionType
+            ? notification.actionType
+                .replace(/_/g, ' ')
+                .toLowerCase()
+                .replace(/\b\w/g, (c) => c.toUpperCase())
+            : 'General'}
         </Stack>
       }
     />
   );
 
-  const renderUnReadBadge = notification.isUnRead && (
+  const renderUnReadBadge = !notification.isRead && (
     <Box
       sx={{
         top: 26,
@@ -205,6 +223,18 @@ export function NotificationItem({ notification }: { notification: NotificationI
         alignItems: 'flex-start',
         borderBottom: (theme) => `dashed 1px ${theme.vars.palette.divider}`,
       }}
+      onClick={() => {
+        if (notification.actionData && notification.actionData.formId) {
+          router.push(
+            FORMFLOW[notification.actionData.formId.toString()].link(
+              encodeURIComponent(notification.actionData.unitId || ''),
+              true
+            )
+          );
+        } else if (notification.actionData && notification.actionData.unitId) {
+          router.push(`/unit/${encodeURIComponent(notification.actionData.unitId)}`);
+        }
+      }}
     >
       {renderUnReadBadge}
 
@@ -212,11 +242,11 @@ export function NotificationItem({ notification }: { notification: NotificationI
 
       <Stack sx={{ flexGrow: 1 }}>
         {renderText}
-        {notification.type === 'friend' && friendAction}
+        {/* {notification.type === 'friend' && friendAction}
         {notification.type === 'project' && projectAction}
         {notification.type === 'file' && fileAction}
         {notification.type === 'tags' && tagsAction}
-        {notification.type === 'payment' && paymentAction}
+        {notification.type === 'payment' && paymentAction} */}
       </Stack>
     </ListItemButton>
   );
@@ -230,7 +260,7 @@ function reader(data: string) {
       dangerouslySetInnerHTML={{ __html: data }}
       sx={{
         mb: 0.5,
-        '& p': { typography: 'body2', m: 0 },
+        '& p': { typography: 'body1', m: 0 },
         '& a': { color: 'inherit', textDecoration: 'none' },
         '& strong': { typography: 'subtitle2' },
       }}
