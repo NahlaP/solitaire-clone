@@ -211,9 +211,9 @@ export function HeaderBase({
               {/* -- Language popover -- */}
               {localization && <LanguagePopover data-slot="localization" data={data?.langs} />}
               {/* -- Notifications popover -- */}
-              {/* {notifications && (
+              {notifications && (
                 <NotificationsDrawer data-slot="notifications" data={data?.notifications} />
-              )} */}
+              )}
               {/* {contacts && <ContactsPopover data-slot="contacts" data={data?.contacts} />} */}
               {/* -- Settings button -- */}
               {/*settings && <SettingsButton data-slot="settings" /> */}
