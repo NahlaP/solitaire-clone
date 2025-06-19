@@ -990,15 +990,19 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
         >
           <Field.Text
             name="formFields.tarName"
-            label="TAR"
-            disabled={isEditor || currentFormKOM2?.statusId === 2}
+            label="TAR Full Name"
+            disabled={isEditable || currentFormKOM2?.statusId === 2}
           />
-          {/* <Signature
-            onChange={(signature) => {}}
+          <Signature
+            onChange={(signature) => {
+              setValue('formFields.tarSignature', signature);
+            }}
             sx={{ height: '100%' }}
             formMode
-            isSigned={false}
-          /> */}
+            // disabled={isEditor || currentFormKOM2?.statusId === 2}
+            isSigned={values.formFields.tarSignature ? true : false}
+            viewMode={isEditable || currentFormKOM2?.statusId === 2}
+          />
 
           <Field.DatePicker
             name="formFields.tarAcknowledgementDate"
@@ -1090,7 +1094,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
           </Card>
           {isEditor && renderUploadLod}
           {renderAcknowledgementReceipt}
-          {isReviser && renderConfirmation}
+          {(isReviser || currentFormKOM2?.statusId === 2) && renderConfirmation}
           {renderActions}
         </Box>
       </Form>
