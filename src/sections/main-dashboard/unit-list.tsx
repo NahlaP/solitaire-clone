@@ -49,6 +49,10 @@ export interface UnitType {
   shop: string;
 }
 
+function toPascalCase(str: string) {
+  return str.replace(/\w\S*/g, (txt) => txt.charAt(0).toUpperCase() + txt.slice(1).toLowerCase());
+}
+
 export default function UnitList() {
   const router = useRouter();
   const [initialList, setInitialList] = useState<UnitType[]>([]);
@@ -202,11 +206,8 @@ export default function UnitList() {
               }}
               onClick={() => router.push(`/unit/${encodeURIComponent(item.id)}`)}
             >
-              <Link
-                color="inherit"
-                sx={{ cursor: 'pointer', pr: 1, fontSize: '14px', textTransform: 'uppercase' }}
-              >
-                {item.shop} ({item.unit})
+              <Link color="inherit" sx={{ cursor: 'pointer', pr: 1, fontSize: '14px' }}>
+                {toPascalCase(item.shop)} ({item.unit})
               </Link>
             </Box>
           ))}
