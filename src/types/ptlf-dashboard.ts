@@ -1,3 +1,5 @@
+import { IForm03 } from './forms/form03';
+
 export type PtlfDashboard = {
   unitDetailsWidget: {
     carContact: string;
@@ -60,7 +62,7 @@ export type PtlfDashboard = {
     categoryId: string;
     rddLeadLastName: string;
     mepInitials: string;
-    "GSI-Units-SK": string;
+    'GSI-Units-SK': string;
     designerContact: string;
     rddLeadId: string;
     deliveryLastName: string;
@@ -77,14 +79,14 @@ export type PtlfDashboard = {
     estimatedTradeDate: string;
     mepContact: string;
     updatedAt: string;
-    "GSI-Units-PK": string;
+    'GSI-Units-PK': string;
     rddLeadContact: string;
     tarId: string;
     carId: string;
     parentCompanyName: string;
     SK: string;
   };
-  milestoneWidget: any | null;
+  milestoneWidget: IForm03 | null;
   rddFlowWidget: Array<{
     formId: number;
     name: string;
@@ -106,7 +108,7 @@ export type PtlfDashboard = {
       task: string;
       assignedTo: string[];
       taskType: string;
-    }>
+    }>;
   };
   summary: {
     totalForms: number;

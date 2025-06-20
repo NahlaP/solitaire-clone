@@ -23,10 +23,11 @@ import { useAuthContext } from 'src/auth/hooks';
 import { useRouter } from 'next/navigation';
 import { IUploadUrl } from 'src/types/base';
 import axios from 'axios';
+import Signature from 'src/components/signature/signature';
 
 const CommentStatusSchema = z.object({
   comment: z.string().optional(),
-  status: z.enum(["2", "3", "4", "5"], {
+  status: z.enum(['2', '3', '4', '5'], {
     required_error: 'Status is required',
   }),
 });
@@ -44,6 +45,7 @@ export default function CommentStatusModal({ open, onClose, formNumber, unitId }
   const router = useRouter();
   const { user } = useAuthContext();
   const [file, setFile] = useState<File | null>(null);
+  const [signatureModal, setSignatureModal] = useState(false);
 
   const methods = useForm<CommentStatusFormType>({
     resolver: zodResolver(CommentStatusSchema),
@@ -63,109 +65,118 @@ export default function CommentStatusModal({ open, onClose, formNumber, unitId }
 
   const handleFormSubmit = async (data: CommentStatusFormType) => {
     try {
+      console.log('Reviewer Form Requst Data: ', {
+        statusId: parseInt(data.status),
+        reviewerComments: data.comment ? data.comment : undefined,
+        userId: user?.PK,
+        reviewerUploads: file
+          ? [
+              {
+                field: 'reviewerUploads',
+                fileName: file.name,
+              },
+            ]
+          : [],
+      });
 
-      console.log(
-        "Reviewer Form Requst Data: ",
-        {
-          statusId: parseInt(data.status),
-          reviewerComments: data.comment ? data.comment: undefined,
-          userId: user?.PK,
-          reviewerUploads: file ? [
-            {
-              field: "reviewerUploads",
-              fileName: file.name,
-            }
-          ] : [],
-        }
-      )
-   
-      const { data:response }= await awsAxios.put(
+      const { data: response } = await awsAxios.put(
         `/forms/unit/${unitId}/form/${formNumber}/status`,
         {
           statusId: parseInt(data.status),
-          reviewerComments: data.comment ? data.comment: undefined,
+          reviewerComments: data.comment ? data.comment : undefined,
           userId: user?.PK,
-          reviewerUploads: file ? [
-            {
-              field: "reviewerUploads",
-              fileName: file.name,
-            }
-          ] : [],
+          reviewerUploads: file
+            ? [
+                {
+                  field: 'reviewerUploads',
+                  fileName: file.name,
+                },
+              ]
+            : [],
         }
       );
 
-      console.log("Form status response: ", response);
+      console.log('Form status response: ', response);
 
       if (file && Array.isArray(response.data.uploadUrls) && response.data.uploadUrls.length > 0) {
-
         const uploadUrls: IUploadUrl[] = response.data.uploadUrls;
-        
+
         await axios.put(uploadUrls[0].uploadUrl, file, {
           headers: {
-            "Content-Type": file.type,
+            'Content-Type': file.type,
           },
         });
-
 
         setFile(null); // Clear the file after upload
       }
 
-
       toast.success('Form status updated successfully');
       router.refresh();
       onClose();
-
     } catch (error) {
       toast.error('Error submitting form');
       console.error('Error submitting form:', error);
-
     }
     onClose();
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>Submit Comment and Status</DialogTitle>
-      <Divider />
-      <Form methods={methods} onSubmit={handleSubmit(handleFormSubmit)}>
-        <DialogContent>
-          <Stack spacing={3} sx={{ mt: 2 }}>
-            <Field.Text
-              name="comment"
-              label="Comment"
-              multiline
-              rows={4}
-              placeholder="Enter your comment here"
-            />
-            <Field.Select name="status" label="Status">
-              <MenuItem value="2">AWC</MenuItem>
-              <MenuItem value="3">R&R</MenuItem>
-              <MenuItem value="4">Incomplete</MenuItem>
-              <MenuItem value="5">Under Review</MenuItem>
-            </Field.Select>
-            {(values.status === "3" || values.status === "4") &&<Input
-              type="file"
-              fullWidth
-              onChange={(e) => {
-                const selectedFile = (e.target as HTMLInputElement).files?.[0];
-                if (selectedFile) {
-                  setFile(selectedFile);
-                }
-              }}
-            />}
-          </Stack>
-          
-        </DialogContent>
-        {/* <Divider /> */}
-        <DialogActions>
-          <Button onClick={onClose} color="inherit" disabled={isSubmitting}>
-            Cancel
-          </Button>
-          <Button type="submit" variant="contained" disabled={isSubmitting}>
-            Submit
-          </Button>
-        </DialogActions>
-      </Form>
-    </Dialog>
+    <>
+      <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+        <DialogTitle>Submit Comment and Status</DialogTitle>
+        <Divider />
+        <Form methods={methods} onSubmit={handleSubmit(handleFormSubmit)}>
+          <DialogContent>
+            <Stack spacing={3} sx={{ mt: 2 }}>
+              <Field.Text
+                name="comment"
+                label="Comment"
+                multiline
+                rows={4}
+                placeholder="Enter your comment here"
+              />
+              <Field.Select name="status" label="Status">
+                <MenuItem value="2">AWC</MenuItem>
+                <MenuItem value="3">R&R</MenuItem>
+                <MenuItem value="4">Incomplete</MenuItem>
+                <MenuItem value="5">Under Review</MenuItem>
+              </Field.Select>
+              {(values.status === '3' || values.status === '4') && (
+                <Input
+                  type="file"
+                  fullWidth
+                  onChange={(e) => {
+                    const selectedFile = (e.target as HTMLInputElement).files?.[0];
+                    if (selectedFile) {
+                      setFile(selectedFile);
+                    }
+                  }}
+                />
+              )}
+            </Stack>
+          </DialogContent>
+          {/* <Divider /> */}
+          <DialogActions>
+            <Button onClick={onClose} color="inherit" disabled={isSubmitting}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="contained" disabled={isSubmitting}>
+              Submit
+            </Button>
+          </DialogActions>
+        </Form>
+      </Dialog>
+      <Signature
+        noChild
+        isOpen={signatureModal}
+        formMode
+        onOpenChange={setSignatureModal}
+        submitAction={() => {
+          // onSubmit();
+          handleSubmit(handleFormSubmit)();
+          setSignatureModal(false);
+        }}
+      />
+    </>
   );
 }

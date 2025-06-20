@@ -10,34 +10,58 @@ import { toast } from 'sonner';
 import axios from 'axios';
 import { LoadingButton } from '@mui/lab';
 import { set } from 'nprogress';
+import Image from 'next/image';
 
 interface Props {
   sx?: SxProps;
-  onChange?: (signature: string) => void; // Optional callback for signature change
-  formMode?: boolean; // Optional prop to indicate form mode
-  isSigned?: boolean; // Optional prop to indicate if the signature is already signed
-  disabled?: boolean; // Optional prop to disable the button
-  viewMode?: boolean; // Optional prop to indicate view mode
+  onChange?: (signature: string) => void;
+  formMode?: boolean;
+  isSigned?: boolean;
+  disabled?: boolean;
+  viewMode?: boolean;
+  isOpen?: boolean; // <-- Add this line
+  onOpenChange?: (open: boolean) => void; // <-- Optional: callback for controlled mode
+  noChild?: boolean; // Optional prop to disable child rendering
+  submitAction?: () => void; // Optional prop for submit action
 }
 
 const Signature: React.FC<Props> = ({
   sx,
   onChange,
-  formMode = false, // Default to false if not provided
-  isSigned = false, // Default to false if not provided
-  disabled = false, // Default to false if not provided
-  viewMode = false, // Default to false if not provided
+  formMode = false,
+  isSigned = false,
+  disabled = false,
+  viewMode = false,
+  isOpen, // <-- Add this line
+  onOpenChange, // <-- Add this line
+  noChild = false, // Optional prop to disable child rendering,
+  submitAction, // Optional prop for submit action
 }) => {
   const { user, setState } = useAuthContext();
-  const [open, setOpen] = useState(false);
-  const [editMode, setEditMode] = useState(!Boolean(user?.signatureImageDownloadUrl)); // State to toggle edit mode
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = typeof isOpen === 'boolean' ? isOpen : internalOpen; // <-- Controlled or uncontrolled
+
+  const [editMode, setEditMode] = useState(!Boolean(user?.signatureImageDownloadUrl));
   const sigCanvasRef = useRef<SignatureCanvas>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
-  const [canvasWidth, setCanvasWidth] = useState(500); // Default width
+  const [canvasWidth, setCanvasWidth] = useState(500);
   const [loading, setLoading] = useState(false);
 
-  const handleOpen = () => setOpen(true);
-  const handleClose = () => setOpen(false);
+  const handleOpen = () => {
+    if (typeof isOpen === 'boolean') {
+      onOpenChange?.(true);
+    } else {
+      setInternalOpen(true);
+    }
+  };
+
+  const handleClose = () => {
+    if (typeof isOpen === 'boolean') {
+      onOpenChange?.(false);
+    } else {
+      setInternalOpen(false);
+    }
+  };
 
   useEffect(() => {
     console.log('User signature URL:', user?.signatureImageDownloadUrl);
@@ -100,7 +124,7 @@ const Signature: React.FC<Props> = ({
           });
 
           setEditMode(false); // Exit edit mode after saving
-          setOpen(false); // Close the dialog
+          onOpenChange ? onOpenChange(false) : setInternalOpen(false); // Close the dialog
 
           setState?.({
             user: user
@@ -133,7 +157,7 @@ const Signature: React.FC<Props> = ({
       toast.error('No signature available to apply to the form.');
     }
 
-    setOpen(false);
+    setInternalOpen(false);
   };
 
   useEffect(() => {
@@ -156,10 +180,11 @@ const Signature: React.FC<Props> = ({
 
   return (
     <>
-      <Button variant="contained" size="small" onClick={handleOpen} sx={sx} disabled={disabled}>
-        {formMode && isSigned ? 'Signed' : formMode ? 'Sign Here' : 'Signature'}
-      </Button>
-
+      {!noChild && (
+        <Button variant="contained" size="small" onClick={handleOpen} sx={sx} disabled={disabled}>
+          {formMode && isSigned ? 'Signed' : formMode ? 'Sign Here' : 'Signature'}
+        </Button>
+      )}
       <Dialog open={open} onClose={handleClose} ref={dialogRef}>
         <DialogTitle>{editMode ? 'Sign here' : 'Current Signature'}</DialogTitle>
         {editMode ? (
@@ -213,7 +238,14 @@ const Signature: React.FC<Props> = ({
                   Edit Signature
                 </Button>
                 {formMode && (
-                  <Button onClick={signForm} color="primary" variant="contained">
+                  <Button
+                    onClick={() => {
+                      submitAction ? submitAction() : signForm();
+                      handleClose();
+                    }}
+                    color="primary"
+                    variant="contained"
+                  >
                     Sign
                   </Button>
                 )}

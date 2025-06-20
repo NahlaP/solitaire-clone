@@ -40,6 +40,7 @@ import { isFieldEditable } from 'src/utils/isFieldEditable';
 import { Form02BSchema, Form02BSchemaType, IForm02B } from 'src/types/forms/form02B';
 import DisplayStatus from '../confirmation-modal/display-status';
 import FileViwer from 'src/components/file-viewer/file-viewer';
+import SignatureCard from 'src/components/signature/singature-card';
 
 type Props = {
   currentForm02?: IForm02B;
@@ -66,6 +67,7 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [toDelete, setToDelete] = useState<string[]>([]);
   const [files, setFiles] = useState<File[]>([]);
+  const [submitedSignature, setSubmittedSignature] = useState<boolean>(false);
 
   const defaultValues = useMemo(() => (currentForm02 ? currentForm02 : undefined), [currentForm02]);
 
@@ -205,6 +207,18 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
           const serverResponse = await saveData(
             {
               ...data,
+              formFields: {
+                ...data.formFields,
+                signatures: [
+                  {
+                    userId: user?.PK || '',
+                    imageUrl: user?.signatureImageDownloadUrl || '',
+                    name: `${user?.firstName} ${user?.lastName}`,
+                    description: 'Submitter',
+                    date: new Date().toISOString(),
+                  },
+                ],
+              },
               statusId: 1,
               updatedByName: `${user?.firstName} ${user?.lastName}`,
             },
@@ -223,6 +237,18 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
             6,
             {
               ...data,
+              formFields: {
+                ...data.formFields,
+                signatures: [
+                  {
+                    userId: user?.PK || '',
+                    imageUrl: user?.signatureImageDownloadUrl || '',
+                    name: `${user?.firstName} ${user?.lastName}`,
+                    description: 'Submitter',
+                    date: new Date().toISOString(),
+                  },
+                ],
+              },
               statusId: 1,
               updatedByName: `${user?.firstName} ${user?.lastName}`,
             },
@@ -516,11 +542,25 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
               Save as draft
             </LoadingButton>
             <LoadingButton
-              type="submit"
+              type="button"
+              // type="submit"
               variant="contained"
               size="large"
               loading={isSubmitting}
               disabled={!isEditable || isSubmitting}
+              onClick={() => {
+                // check if form is valid
+
+                // if (!methods.formState.isValid) {
+                //   // show error message
+                //   // console log missing fields
+
+                //   toast.error('Please fill all required fields');
+
+                //   return;
+                // }
+                setSubmittedSignature(true);
+              }}
             >
               {!currentForm02 ? 'Submit' : 'Save changes'}
             </LoadingButton>
@@ -562,6 +602,16 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
           {renderDesigner}
           {/* {renderContractor} */}
           {renderStatement}
+          <SignatureCard signatures={currentForm02?.formFields?.signatures || []} />
+          <Signature
+            noChild
+            isOpen={submitedSignature}
+            formMode
+            onOpenChange={setSubmittedSignature}
+            submitAction={() => {
+              onSubmit();
+            }}
+          />
           {renderActions}
         </Stack>
       </Form>
