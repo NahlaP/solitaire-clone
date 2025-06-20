@@ -28,7 +28,8 @@ import { useCategoryStore } from 'src/store/useCategories';
 import { editData, saveData, setBaseData } from 'src/lib/api';
 import awsAxios from 'src/utils/aws-axios';
 import { POSTPTLFAPI } from 'src/types/ptlf';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
+
 import { Form02ASchema, Form02ASchemaType } from 'src/types/forms/form02A';
 import { useAuthContext } from 'src/auth/hooks';
 import { FORMFLOW } from 'src/types/forms/form-names';
@@ -45,6 +46,7 @@ type Props = {
 
 export default function Form02ANewEditForm({ unitId, currentForm02 }: Props) {
   const router = useRouter();
+  const pathName = usePathname();
 
   const permissions = FORMFLOW['4'];
   const { categories } = useCategoryStore();
@@ -449,7 +451,7 @@ export default function Form02ANewEditForm({ unitId, currentForm02 }: Props) {
             <LoadingButton
               color="inherit"
               size="large"
-              variant="outlined"
+              variant="contained"
               type="button"
               loading={isSubmitting || loading}
               disabled={!isEditable}
@@ -467,6 +469,16 @@ export default function Form02ANewEditForm({ unitId, currentForm02 }: Props) {
               {!currentForm02 ? 'Submit' : 'Save changes'}
             </LoadingButton>
           </>
+        )}
+        {isApproved && (
+          <LoadingButton
+            size="large"
+            variant="contained"
+            color="primary"
+            onClick={() => router.push(`${pathName}/extract`)}
+          >
+            Extract
+          </LoadingButton>
         )}
       </Stack>
     </Box>
