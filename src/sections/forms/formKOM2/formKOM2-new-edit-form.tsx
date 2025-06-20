@@ -647,7 +647,6 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
                   )}
                   <GridToolbarColumnsButton />
                   <GridToolbarFilterButton />
-                  <GridToolbarExport />
                 </Stack>
               </Stack>
             </GridToolbarContainer>
@@ -1028,7 +1027,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
           <LoadingButton
             color="inherit"
             size="large"
-            variant="outlined"
+            variant="contained"
             type="button"
             loading={loading}
             onClick={cancelSubmission}
@@ -1041,7 +1040,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
             <LoadingButton
               color="inherit"
               size="large"
-              variant="outlined"
+              variant="contained"
               type="button"
               loading={isSubmitting || loading}
               onClick={saveAsDraft}

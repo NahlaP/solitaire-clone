@@ -1,6 +1,20 @@
 'use client';
 import React from 'react';
-import { Box, CardHeader, Typography, Grid, Paper, Divider, Button, Stack } from '@mui/material';
+import {
+  Box,
+  CardHeader,
+  Typography,
+  Grid,
+  Paper,
+  Divider,
+  Button,
+  Stack,
+  Table,
+  TableHead,
+  TableBody,
+  TableRow,
+  TableCell,
+} from '@mui/material';
 
 import { Logo } from 'src/components/logo';
 
@@ -10,7 +24,7 @@ import jsPDF from 'jspdf';
 
 import { IForm03 } from 'src/types/forms/form03';
 
-export function Form01Template2View({ data }: { data: IForm03 }) {
+export function Form03Template2View({ data }: { data: IForm03 }) {
   const downloadPDF = async () => {
     const page1 = document.getElementById('page1');
     const page2 = document.getElementById('page2');
@@ -54,7 +68,7 @@ export function Form01Template2View({ data }: { data: IForm03 }) {
   const renderHeader = (
     <Box sx={{ mb: 4, textAlign: 'center' }}>
       <Typography variant="h4" fontWeight="bold" gutterBottom>
-        FORM 01 - PROPOSAL TO LEASE FORM
+        FORM 03- TENANT'S FIT-OUT PROGRAMME MILESTONE
       </Typography>
     </Box>
   );
@@ -110,80 +124,139 @@ export function Form01Template2View({ data }: { data: IForm03 }) {
     </Box>
   );
 
-  {
-    /* const renderContactDetails = (
+  const renderMilestone1 = (
     <Box sx={{ p: 2 }}>
       <Typography variant="h6" fontWeight="bold" gutterBottom>
-        TENANT CONTACT DETAILS
+        MILESTONE DATES as per the LEASE
       </Typography>
       <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-        Leasing and Tenant Contact Information
+        Checklist
       </Typography>
       <Divider sx={{ my: 2 }} />
 
-      <Grid container spacing={3}>
-        <Grid item xs={12} md={6}>
-          <Typography variant="subtitle2" color="text.secondary">
-            Parent Company/Group
-          </Typography>
-          <Typography>{data.parentCompanyName}</Typography>
-        </Grid>
-        <Grid item xs={12} md={6}>
-          <Typography variant="subtitle2" color="text.secondary">
-            Company Name
-          </Typography>
-          <Typography>{data.companyName}</Typography>
-        </Grid>
-      </Grid>
-
-      <Grid item xs={12} md={6} sx={{ mt: 3 }}>
-        <Typography variant="subtitle2" color="text.secondary">
-          Permitted Use
-        </Typography>
-        <Typography>{data.formFields.permittedUse}</Typography>
-      </Grid>
-
-      <Grid container spacing={3} sx={{ mt: 1 }}>
-        <Grid item xs={12} md={6}>
-          <Typography variant="subtitle2" color="text.secondary">
-            Leasing Contact Person
-          </Typography>
-          <Typography>{data.formFields.leasingAdminName}</Typography>
-        </Grid>
-
-        <Grid item xs={12} md={6}>
-          <Typography variant="subtitle2" color="text.secondary">
-            Designation
-          </Typography>
-          <Typography>{data.formFields.contactPersons1Designation}</Typography>
-        </Grid>
-
-        <Grid item xs={12} md={6}>
-          <Typography variant="subtitle2" color="text.secondary">
-            Email
-          </Typography>
-          <Typography>{data.formFields.contactPersons1Email}</Typography>
-        </Grid>
-
-        <Grid item xs={12} md={6}>
-          <Typography variant="subtitle2" color="text.secondary">
-            Telephone/ Mobile Number
-          </Typography>
-          <Typography>{data.formFields.contactPersons1Number}</Typography>
-        </Grid>
-      </Grid>
-
-      <Grid container spacing={3} sx={{ mt: 0.5 }}>
-        <Grid item xs={12} md={6}>
-          <Typography variant="subtitle2" color="text.secondary">
-            Comment
-          </Typography>
-          <Typography>{data.formFields.tenantComments}</Typography>
-        </Grid>
-      </Grid>
+      <Table>
+        <TableHead>
+          <TableRow>
+            <TableCell>Milestone</TableCell>
+            <TableCell>Days</TableCell>
+            <TableCell>Date</TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          <TableRow>
+            <TableCell>1. Kick-Off Meeting</TableCell>
+            <TableCell>-</TableCell>
+            <TableCell>{data.formFields.komDate}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell>2. Tenant Authorized Rep(TAR) Appointment (Form 2)</TableCell>
+            <TableCell>-</TableCell>
+            <TableCell>{data.formFields.tarAppointmentDate}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell>3. Designer Appointment (Form 2)</TableCell>
+            <TableCell>-</TableCell>
+            <TableCell>{data.formFields.designerAppointmentDate}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell>4. *Concept Design Submission (Form 4)</TableCell>
+            <TableCell>-</TableCell>
+            <TableCell>{data.formFields.conceptDesignSubmissionDate}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell>5. *ARCH Detail Design Compliant submission date 5/5a</TableCell>
+            <TableCell>-</TableCell>
+            <TableCell>{data.formFields.archDetailCompliantSubmissionDate}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell>6. *MEP Detail Design Compliant submission date (Form 6)</TableCell>
+            <TableCell>-</TableCell>
+            <TableCell>{data.formFields.mepDrawingCompliantSubmissionDate}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell>7. Contractor Appointment (Form 2)</TableCell>
+            <TableCell>-</TableCell>
+            <TableCell>{data.formFields.contractorAppointmentDate}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell>8. *Fit-out period as per the lease (no. of)</TableCell>
+            <TableCell>-</TableCell>
+            <TableCell>{data.formFields.fitOutAsPerLeaseDate}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell>9. Municipality building permit</TableCell>
+            <TableCell>-</TableCell>
+            <TableCell>{data.formFields.municipalityBuildingPermitDate}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell>10. Civil Defense Fire Life Safety drawing approval</TableCell>
+            <TableCell>-</TableCell>
+            <TableCell>{data.formFields.civilDefenseFireLifeSafetyApprovalDate}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell>11. Civil Defense LPG drawing approval (if applicable)</TableCell>
+            <TableCell>-</TableCell>
+            <TableCell>{data.formFields.civilDefenseShopDrawingApprovalLPGDate}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell>12. SEC/W&E drawing approval</TableCell>
+            <TableCell>-</TableCell>
+            <TableCell>{data.formFields.weDrawingApprovalDate}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell>13. OTHERS: CID/HA/CB/Food Authority (if applicable)</TableCell>
+            <TableCell>-</TableCell>
+            <TableCell>{data.formFields.othersDate}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell>14. *Estimated Unit Handover/ Fit-out Commencement Date (Form 8)</TableCell>
+            <TableCell>-</TableCell>
+            <TableCell>{data.formFields.earlyUnitHandoverDate}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell>15. Site Mobilization NOC can proceed upon compliance (Form 9)</TableCell>
+            <TableCell>-</TableCell>
+            <TableCell>{data.formFields.siteMobilizationNOCDate}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell>16. Ceiling Closure</TableCell>
+            <TableCell>-</TableCell>
+            <TableCell>{data.formFields.ceilingClosureDate}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell>17. Shop Front Start</TableCell>
+            <TableCell>-</TableCell>
+            <TableCell>{data.formFields.shopFrontStartDate}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell>18. Second Fix Start</TableCell>
+            <TableCell>-</TableCell>
+            <TableCell>{data.formFields.secondFixStartDate}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell>19. Shop front Completion and Signage</TableCell>
+            <TableCell>-</TableCell>
+            <TableCell>{data.formFields.shopFrontCompletionAndSignageDate}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell>20. MEP Services Energization Start</TableCell>
+            <TableCell>-</TableCell>
+            <TableCell>{data.formFields.mepServicesEnergisationStartDate}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell>21. Merchandise/ Stocking Start</TableCell>
+            <TableCell>-</TableCell>
+            <TableCell>{data.formFields.merchandisingStartDate}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell>22. *Estimated Opening Date</TableCell>
+            <TableCell>-</TableCell>
+            <TableCell>{data.formFields.estimatedOpeningTradeDate}</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
     </Box>
-  ); */
-  }
+  );
 
   return (
     <>
@@ -197,23 +270,8 @@ export function Form01Template2View({ data }: { data: IForm03 }) {
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
             {/* Section 1: Tenancy Location */}
             {renderLease}
-            {/* Section 2: Tenant Contact Details */}
-          </Box>
-        </Paper>
-      </Box>
-
-      <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page2">
-        {/* Header */}
-        <Paper sx={{ p: 4 }}>
-          <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
-
-          {/* Main Form Content */}
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
-            {/* Section 3: Key Dates */}
-
-            {/* Section 4: Notification to Release Unit Drawings */}
-
-            {/* Section 5: Notification to Proceed with Kick-Off */}
+            {/* Section 2 */}
+            {renderMilestone1}
           </Box>
         </Paper>
       </Box>
