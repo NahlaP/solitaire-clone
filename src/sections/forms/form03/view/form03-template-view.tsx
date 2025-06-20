@@ -12,13 +12,7 @@ import jsPDF from 'jspdf';
 import form03 from 'src/_mock/_units/GF-09/FORM03.json';
 import { IForm03 } from 'src/types/forms/form03';
 
-export function Form03TemplateView({
-  data
-}: {
-  data: IForm03
-}) {
-
-
+export function Form03TemplateView({ data }: { data: IForm03 }) {
   const downloadPDF = async () => {
     const page1 = document.getElementById('page1');
     // const page2 = document.getElementById('page2');
@@ -519,7 +513,6 @@ export function Form03TemplateView({
       </Box>
 
       {/* Page 2 */}
-
 
       <Button
         variant="contained"
