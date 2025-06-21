@@ -13,7 +13,7 @@ import LoadingButton from '@mui/lab/LoadingButton';
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter } from 'src/routes/hooks';
+import { useRouter, usePathname } from 'src/routes/hooks';
 
 // components
 import { toast } from 'src/components/snackbar';
@@ -72,6 +72,8 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
   });
 
   const router = useRouter();
+
+  const pathName = usePathname();
 
   const {
     reset,
@@ -325,7 +327,7 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
 
   const renderSubmittalChecklist = (
     <Card>
-      <CardHeader title="DRFAWING SUBMITTAL CHECKLIST" sx={{ mb: 3 }} />
+      <CardHeader title="DRAWING SUBMITTAL CHECKLIST" sx={{ mb: 3 }} />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
@@ -1068,6 +1070,16 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
               {!currentForm05 ? 'Submit' : 'Save changes'}
             </LoadingButton>
           </>
+        )}
+        {isApproved && (
+          <LoadingButton
+            size="large"
+            variant="contained"
+            color="primary"
+            onClick={() => router.push(`${pathName}/extract`)}
+          >
+            Extract
+          </LoadingButton>
         )}
       </Stack>
     </Box>
