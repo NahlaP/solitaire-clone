@@ -23,12 +23,39 @@ import { toast } from 'sonner';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import { IForm05 } from 'src/types/forms/form05-combined';
+import { 
+  getGeneralArrangementLayout, 
+  getServiceCounterDesignDetails, 
+  getInteriorFinishes, 
+  getffeIndoorsFurnitureSchedule, 
+  getshopfrontWindowDisplayDesignControlZone, 
+  getShopfrontSignageDesign, 
+  getInterfacingDetails, 
+  getDrawingSubmittalChecklist 
+} from './form05-checklist-data';
+import { useCategoryStore } from 'src/store/useCategories';
 
 export function Form05Template2View({ data }: { data: IForm05 }) {
+  const { categories, fetchCategories } = useCategoryStore();
+
+  React.useEffect(() => {
+    if (categories.length === 0) fetchCategories();
+  }, [categories, fetchCategories]);
+
+  
+  const category = categories.find(cat => cat.id === data.categoryId);
+  const subcategory = categories.find(cat => cat.id === data.subcategoryId);
+
+  const categoryName = data.categoryName || category?.name || '';
+  const subcategoryName = data.subcategoryName || subcategory?.name || '';
+
   const downloadPDF = async () => {
     const page1 = document.getElementById('page1');
+    const page2 = document.getElementById('page2');
+    const page3 = document.getElementById('page3');
+    const page4 = document.getElementById('page4');
 
-    if (!page1) {
+    if (!page1 || !page2 || !page3 || !page4) {
       toast.error('Unable to find one or more sections to generate the PDF.');
       return;
     }
@@ -54,6 +81,9 @@ export function Form05Template2View({ data }: { data: IForm05 }) {
       };
 
       await renderPageToPDF(page1, true);
+      await renderPageToPDF(page2, false);
+      await renderPageToPDF(page3, false);
+      await renderPageToPDF(page4, false);
 
       pdf.save('download.pdf');
       toast.success('PDF downloaded successfully!');
@@ -62,6 +92,16 @@ export function Form05Template2View({ data }: { data: IForm05 }) {
       toast.error('Failed to generate the PDF.');
     }
   };
+
+  const generalArrangementLayout = getGeneralArrangementLayout(data);
+  const serviceCounterDesignDetails = getServiceCounterDesignDetails(data);
+  const interiorFinishes = getInteriorFinishes(data);
+  const ffeIndoorsFurnitureSchedule = getffeIndoorsFurnitureSchedule(data);
+  const shopfrontWindowDisplayDesignControlZone = getshopfrontWindowDisplayDesignControlZone(data);
+  const shopfrontSignageDesign = getShopfrontSignageDesign(data);
+  const interfacingDetails = getInterfacingDetails(data);
+  const drawingSubmittalChecklist = getDrawingSubmittalChecklist(data);
+
 
   const renderHeader = (
     <Box sx={{ mb: 4, textAlign: 'center' }}>
@@ -110,44 +150,17 @@ export function Form05Template2View({ data }: { data: IForm05 }) {
           <Typography variant="subtitle2" color="text.secondary">
             Unit Category
           </Typography>
-          <Typography>{data.categoryName}</Typography>
+          <Typography>{categoryName}</Typography>
         </Grid>
         <Grid item xs={12} md={6}>
           <Typography variant="subtitle2" color="text.secondary">
             Sub-Category
           </Typography>
-          <Typography>{data.subcategoryName}</Typography>
+          <Typography>{subcategoryName}</Typography>
         </Grid>
       </Grid>
     </Box>
   );
-
-  const generalArrangementLayout = [
-    {
-      checked: data.formFields.checklist1,
-      label: 'Furniture Layout',
-      comment: data.formFields.comments1,
-    },
-    {
-      checked: data.formFields.checklist2,
-      label: 'Shopwindow display',
-      comment: data.formFields.comments2,
-    },
-    { checked: data.formFields.checklist3, label: 'Storage', comment: data.formFields.comments3 },
-  ];
-
-  const serviceCounterDesignDetails = [
-    {
-      checked: data.formFields.checklist4,
-      label: 'POS counter assembly blow up details with material/fin specs',
-      comment: data.formFields.comments4,
-    },
-    {
-      checked: data.formFields.checklist5,
-      label: 'Lighting concept',
-      comment: data.formFields.comments5,
-    },
-  ];
 
   const renderSubmittalChecklist1 = (
     <Box sx={{ p: 2 }}>
@@ -231,108 +244,9 @@ export function Form05Template2View({ data }: { data: IForm05 }) {
     </Box>
   );
 
-  const interiorFinishes = [
-    {
-      checked: data.formFields.checklist6,
-      label:
-        'Built-up wall (self-supporting secondary wall details, large section drawings, fixing and support details)',
-      comment: data.formFields.comments6,
-    },
-    {
-      checked: data.formFields.checklist7,
-      label:
-        'Wall finishes- including blow up sections, junction/interfacing details with different materials',
-      comment: data.formFields.comments7,
-    },
-    {
-      checked: data.formFields.checklist8,
-      label:
-        'any built in wall units/features- full details, top and base fixing details, lighting',
-      comment: data.formFields.comments8,
-    },
-    {
-      checked: data.formFields.checklist9,
-      label:
-        'Waterproofing Details (as applicable for wet areas and unit with outdoor entry point)',
-      comment: data.formFields.comments9,
-    },
-    {
-      checked: data.formFields.checklist10,
-      label: 'Floor finish and threshold finishes',
-      comment: data.formFields.comments10,
-    },
-    {
-      checked: data.formFields.checklist11,
-      label: 'Sub-flooring details',
-      comment: data.formFields.comments11,
-    },
-    {
-      checked: data.formFields.checklist12,
-      label: 'Ceiling finishes including features',
-      comment: data.formFields.comments12,
-    },
-    {
-      checked: data.formFields.checklist13,
-      label: 'Ceiling levels/ ceiling feature drop levels',
-      comment: data.formFields.comments13,
-    },
-    {
-      checked: data.formFields.checklist14,
-      label: 'Schedule of finishes',
-      comment: data.formFields.comments14,
-    },
-    {
-      checked: data.formFields.checklist15,
-      label: 'Schedule of doors',
-      comment: data.formFields.comments15,
-    },
-    {
-      checked: data.formFields.checklist16,
-      label: 'Branding elements & wall features',
-      comment: data.formFields.comments16,
-    },
-    {
-      checked: data.formFields.checklist16,
-      label: 'Secondary signage',
-      comment: data.formFields.comments16,
-    },
-  ];
-
-  const ffeIndoorsFurnitureSchedule = [
-    {
-      checked: data.formFields.checklist17,
-      label: 'specification/technical data sheets with supplier information',
-      comment: data.formFields.comments17,
-    },
-    {
-      checked: data.formFields.checklist18,
-      label: 'photos & references',
-      comment: data.formFields.comments18,
-    },
-    {
-      checked: data.formFields.checklist19,
-      label: 'Lighting selection for Retail areas, shopwindows/DCZ, Storage',
-      comment: data.formFields.comments19,
-    },
-    {
-      checked: data.formFields.checklist20,
-      label: 'specification/technical data sheets with supplier information',
-      comment: data.formFields.comments20,
-    },
-    {
-      checked: data.formFields.checklist21,
-      label: 'samples',
-      comment: data.formFields.comments21,
-    },
-    {
-      checked: data.formFields.checklist22,
-      label: 'Lighting LUX level REPORT including color temperature',
-      comment: data.formFields.comments22,
-    },
-  ];
-
   const renderSubmittalChecklist2 = (
     <Box sx={{ p: 2 }}>
+      <Stack spacing={2}>
       <Typography variant="subtitle1" color="text.secondary">
         3. Interior Finishes
       </Typography>
@@ -404,8 +318,159 @@ export function Form05Template2View({ data }: { data: IForm05 }) {
           </ListItem>
         ))}
       </List>
+      </Stack>
     </Box>
   );
+
+const renderSubmittalChecklist3 =(
+    <Box sx={{ p: 2 }}>
+      <Stack spacing={2}>
+        <Typography variant="subtitle1" color="text.secondary">
+          5. Shopfront, Window Display, Design Control Zone
+        </Typography>
+        <List>
+          {shopfrontWindowDisplayDesignControlZone.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                  <Box
+                    sx={{
+                      mt: 1,
+                      px: 1.5,
+                      py: 1,
+                      borderRadius: 1,
+                      bgcolor: '#ffff',
+                      color: 'text.secondary',
+                      fontSize: 14,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      minHeight: 32,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {item.comment || <span style={{ color: '#aaa' }}>No comment</span>}
+                  </Box>
+                </Box>
+              </Box>
+            </ListItem>
+          ))}
+        </List>
+
+        <Typography variant="subtitle1" color="text.secondary">
+          6. Signage (4 types)-Shopfront signage design (English&Arabic, Logo) with:
+        </Typography>
+        <List>
+          {shopfrontSignageDesign.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                  <Box
+                    sx={{
+                      mt: 1,
+                      px: 1.5,
+                      py: 1,
+                      borderRadius: 1,
+                      bgcolor: '#ffff',
+                      color: 'text.secondary',
+                      fontSize: 14,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      minHeight: 32,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {item.comment || <span style={{ color: '#aaa' }}>No comment</span>}
+                  </Box>
+                </Box>
+              </Box>
+            </ListItem>
+          ))}
+        </List>
+
+        
+        <Typography variant="subtitle1" color="text.secondary">
+          7. Interfacing Details
+        </Typography>
+        <List>
+          {interfacingDetails.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                  <Box
+                    sx={{
+                      mt: 1,
+                      px: 1.5,
+                      py: 1,
+                      borderRadius: 1,
+                      bgcolor: '#ffff',
+                      color: 'text.secondary',
+                      fontSize: 14,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      minHeight: 32,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {item.comment || <span style={{ color: '#aaa' }}>No comment</span>}
+                  </Box>
+                </Box>
+              </Box>
+            </ListItem>
+          ))}
+        </List>
+        </Stack>
+    </Box>
+);
+
+const renderSubmittalChecklist4 = (
+  <Box sx={{ p: 2 }}>
+    <Typography variant="h6" fontWeight="bold" gutterBottom>
+      DRAWING SUBMITTAL CHECKLIST
+    </Typography>
+    <Divider sx={{ my: 2 }} />
+    <Stack spacing={2}>
+      <Typography variant="subtitle2" sx={{ color: 'text.primary' }}>
+        Note:
+      </Typography>
+      <Typography variant="subtitle2" sx={{ color: 'text.primary', textAlign: 'justify' }}>
+        Following are mandatory DESIGN CHECKLIST to be ticked with ALL applicable drawings submitted as part the submission package along with the attached FORM 5 - Architectural Final Design Submission List. Only COMPLETE submission will be accepted for review. Please ensure to re-check for any missing details before sending the file/submission package to avoid rejection and delays in approval process due to non-compliance.
+      </Typography>
+      <Divider />
+      <Typography variant="subtitle1" color="text.secondary">
+        Checklist
+      </Typography>
+      <List>
+        {drawingSubmittalChecklist.map((item, idx) => (
+          <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+            <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+              <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+              <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                <Typography variant="subtitle2" color="text.secondary">
+                  {item.label}
+                </Typography>
+              </Box>
+            </Box>
+          </ListItem>
+        ))}
+      </List>
+    </Stack>
+  </Box>
+);
 
   return (
     <>
@@ -425,16 +490,41 @@ export function Form05Template2View({ data }: { data: IForm05 }) {
         </Paper>
       </Box>
 
-      <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page1">
+      <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page2">
         {/* Header */}
         <Paper sx={{ p: 4 }}>
           <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
-          {renderHeader}
-
+          
           {/* Main Form Content */}
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
             {/* Section 3 */}
             {renderSubmittalChecklist2}
+          </Box>
+        </Paper>
+      </Box>
+
+      <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page3">
+        {/* Header */}
+        <Paper sx={{ p: 4 }}>
+          <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
+          
+          {/* Main Form Content */}
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
+            {/* Section 3 */}
+            {renderSubmittalChecklist3}
+          </Box>
+        </Paper>
+      </Box>
+
+      <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page4">
+        {/* Header */}
+        <Paper sx={{ p: 4 }}>
+          <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
+          
+          {/* Main Form Content */}
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
+            {/* Section 3 */}
+            {renderSubmittalChecklist4}
           </Box>
         </Paper>
       </Box>

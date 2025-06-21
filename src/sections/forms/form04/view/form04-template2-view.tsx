@@ -24,8 +24,22 @@ import { toast } from 'sonner';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import { IForm04 } from 'src/types/forms/form04';
+import { useCategoryStore } from 'src/store/useCategories';
 
 export function Form04Template2View({ data }: { data: IForm04 }) {
+  const { categories, fetchCategories } = useCategoryStore();
+
+  React.useEffect(() => {
+    if (categories.length === 0) fetchCategories();
+  }, [categories, fetchCategories]);
+
+  
+  const category = categories.find(cat => cat.id === data.categoryId);
+  const subcategory = categories.find(cat => cat.id === data.subcategoryId);
+
+  const categoryName = data.categoryName || category?.name || '';
+  const subcategoryName = data.subcategoryName || subcategory?.name || '';
+
   const downloadPDF = async () => {
     const page1 = document.getElementById('page1');
 
@@ -111,13 +125,13 @@ export function Form04Template2View({ data }: { data: IForm04 }) {
           <Typography variant="subtitle2" color="text.secondary">
             Unit Category
           </Typography>
-          <Typography>{data.categoryName}</Typography>
+          <Typography>{categoryName}</Typography>
         </Grid>
         <Grid item xs={12} md={6}>
           <Typography variant="subtitle2" color="text.secondary">
             Sub-Category
           </Typography>
-          <Typography>{data.subcategoryName}</Typography>
+          <Typography>{subcategoryName}</Typography>
         </Grid>
       </Grid>
     </Box>
@@ -197,38 +211,36 @@ export function Form04Template2View({ data }: { data: IForm04 }) {
         </Typography>
         <List>
           {checklistItems.map((item, idx) => (
-            <ListItem key={idx} disableGutters>
-              <ListItemIcon>
-                <Checkbox checked={item.checked} disabled />
-              </ListItemIcon>
-              <ListItemText
-                primary={
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }}/>
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
                   <Typography variant="subtitle2" color="text.secondary">
                     {item.label}
                   </Typography>
-                }
-              />
+                </Box>
+              </Box>
             </ListItem>
           ))}
         </List>
-        <TextField value={data.formFields.others} multiline rows={4} disabled sx={{ mt: 2 }} />
+
+        <TextField value={data.formFields.others} multiline rows={2} disabled sx={{ mt: 1 }} />
         <Divider sx={{ borderStyle: 'dashed', my: 2 }} />
+
         <Typography variant="h6" sx={{ mb: 0.5 }}>
           Checklist of Required Submission
         </Typography>
         <List>
           {requiredChecklist.map((item, idx) => (
-            <ListItem key={idx} disableGutters>
-              <ListItemIcon>
-                <Checkbox checked={item.checked} disabled />
-              </ListItemIcon>
-              <ListItemText
-                primary={
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }}/>
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
                   <Typography variant="subtitle2" color="text.secondary">
                     {item.label}
                   </Typography>
-                }
-              />
+                </Box>
+              </Box>
             </ListItem>
           ))}
         </List>
