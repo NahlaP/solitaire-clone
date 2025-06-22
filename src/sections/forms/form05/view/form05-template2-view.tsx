@@ -23,15 +23,15 @@ import { toast } from 'sonner';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import { IForm05 } from 'src/types/forms/form05-combined';
-import { 
-  getGeneralArrangementLayout, 
-  getServiceCounterDesignDetails, 
-  getInteriorFinishes, 
-  getffeIndoorsFurnitureSchedule, 
-  getshopfrontWindowDisplayDesignControlZone, 
-  getShopfrontSignageDesign, 
-  getInterfacingDetails, 
-  getDrawingSubmittalChecklist 
+import {
+  getGeneralArrangementLayout,
+  getServiceCounterDesignDetails,
+  getInteriorFinishes,
+  getffeIndoorsFurnitureSchedule,
+  getshopfrontWindowDisplayDesignControlZone,
+  getShopfrontSignageDesign,
+  getInterfacingDetails,
+  getDrawingSubmittalChecklist,
 } from './form05-checklist-data';
 import { useCategoryStore } from 'src/store/useCategories';
 
@@ -42,9 +42,8 @@ export function Form05Template2View({ data }: { data: IForm05 }) {
     if (categories.length === 0) fetchCategories();
   }, [categories, fetchCategories]);
 
-  
-  const category = categories.find(cat => cat.id === data.categoryId);
-  const subcategory = categories.find(cat => cat.id === data.subcategoryId);
+  const category = categories.find((cat) => cat.id === data.categoryId);
+  const subcategory = categories.find((cat) => cat.id === data.subcategoryId);
 
   const categoryName = data.categoryName || category?.name || '';
   const subcategoryName = data.subcategoryName || subcategory?.name || '';
@@ -101,7 +100,6 @@ export function Form05Template2View({ data }: { data: IForm05 }) {
   const shopfrontSignageDesign = getShopfrontSignageDesign(data);
   const interfacingDetails = getInterfacingDetails(data);
   const drawingSubmittalChecklist = getDrawingSubmittalChecklist(data);
-
 
   const renderHeader = (
     <Box sx={{ mb: 4, textAlign: 'center' }}>
@@ -247,82 +245,82 @@ export function Form05Template2View({ data }: { data: IForm05 }) {
   const renderSubmittalChecklist2 = (
     <Box sx={{ p: 2 }}>
       <Stack spacing={2}>
-      <Typography variant="subtitle1" color="text.secondary">
-        3. Interior Finishes
-      </Typography>
-      <List>
-        {interiorFinishes.map((item, idx) => (
-          <ListItem key={idx} disableGutters sx={{ py: 1 }}>
-            <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
-              <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
-              <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-                <Typography variant="subtitle2" color="text.secondary">
-                  {item.label}
-                </Typography>
-                <Box
-                  sx={{
-                    mt: 1,
-                    px: 1.5,
-                    py: 1,
-                    borderRadius: 1,
-                    bgcolor: '#ffff',
-                    color: 'text.secondary',
-                    fontSize: 14,
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    minHeight: 32,
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}
-                >
-                  {item.comment || <span style={{ color: '#aaa' }}>No comment</span>}
+        <Typography variant="subtitle1" color="text.secondary">
+          3. Interior Finishes
+        </Typography>
+        <List>
+          {interiorFinishes.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                  <Box
+                    sx={{
+                      mt: 1,
+                      px: 1.5,
+                      py: 1,
+                      borderRadius: 1,
+                      bgcolor: '#ffff',
+                      color: 'text.secondary',
+                      fontSize: 14,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      minHeight: 32,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {item.comment || <span style={{ color: '#aaa' }}>No comment</span>}
+                  </Box>
                 </Box>
               </Box>
-            </Box>
-          </ListItem>
-        ))}
-      </List>
+            </ListItem>
+          ))}
+        </List>
 
-      <Typography variant="subtitle1" color="text.secondary">
-        4. FF&E Indoors - furniture schedule with:
-      </Typography>
-      <List>
-        {ffeIndoorsFurnitureSchedule.map((item, idx) => (
-          <ListItem key={idx} disableGutters sx={{ py: 1 }}>
-            <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
-              <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
-              <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-                <Typography variant="subtitle2" color="text.secondary">
-                  {item.label}
-                </Typography>
-                <Box
-                  sx={{
-                    mt: 1,
-                    px: 1.5,
-                    py: 1,
-                    borderRadius: 1,
-                    bgcolor: '#ffff',
-                    color: 'text.secondary',
-                    fontSize: 14,
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    minHeight: 32,
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}
-                >
-                  {item.comment || <span style={{ color: '#aaa' }}>No comment</span>}
+        <Typography variant="subtitle1" color="text.secondary">
+          4. FF&E Indoors - furniture schedule with:
+        </Typography>
+        <List>
+          {ffeIndoorsFurnitureSchedule.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                  <Box
+                    sx={{
+                      mt: 1,
+                      px: 1.5,
+                      py: 1,
+                      borderRadius: 1,
+                      bgcolor: '#ffff',
+                      color: 'text.secondary',
+                      fontSize: 14,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      minHeight: 32,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {item.comment || <span style={{ color: '#aaa' }}>No comment</span>}
+                  </Box>
                 </Box>
               </Box>
-            </Box>
-          </ListItem>
-        ))}
-      </List>
+            </ListItem>
+          ))}
+        </List>
       </Stack>
     </Box>
   );
 
-const renderSubmittalChecklist3 =(
+  const renderSubmittalChecklist3 = (
     <Box sx={{ p: 2 }}>
       <Stack spacing={2}>
         <Typography variant="subtitle1" color="text.secondary">
@@ -397,7 +395,6 @@ const renderSubmittalChecklist3 =(
           ))}
         </List>
 
-        
         <Typography variant="subtitle1" color="text.secondary">
           7. Interfacing Details
         </Typography>
@@ -433,44 +430,48 @@ const renderSubmittalChecklist3 =(
             </ListItem>
           ))}
         </List>
-        </Stack>
+      </Stack>
     </Box>
-);
+  );
 
-const renderSubmittalChecklist4 = (
-  <Box sx={{ p: 2 }}>
-    <Typography variant="h6" fontWeight="bold" gutterBottom>
-      DRAWING SUBMITTAL CHECKLIST
-    </Typography>
-    <Divider sx={{ my: 2 }} />
-    <Stack spacing={2}>
-      <Typography variant="subtitle2" sx={{ color: 'text.primary' }}>
-        Note:
+  const renderSubmittalChecklist4 = (
+    <Box sx={{ p: 2 }}>
+      <Typography variant="h6" fontWeight="bold" gutterBottom>
+        DRAWING SUBMITTAL CHECKLIST
       </Typography>
-      <Typography variant="subtitle2" sx={{ color: 'text.primary', textAlign: 'justify' }}>
-        Following are mandatory DESIGN CHECKLIST to be ticked with ALL applicable drawings submitted as part the submission package along with the attached FORM 5 - Architectural Final Design Submission List. Only COMPLETE submission will be accepted for review. Please ensure to re-check for any missing details before sending the file/submission package to avoid rejection and delays in approval process due to non-compliance.
-      </Typography>
-      <Divider />
-      <Typography variant="subtitle1" color="text.secondary">
-        Checklist
-      </Typography>
-      <List>
-        {drawingSubmittalChecklist.map((item, idx) => (
-          <ListItem key={idx} disableGutters sx={{ py: 1 }}>
-            <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
-              <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
-              <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-                <Typography variant="subtitle2" color="text.secondary">
-                  {item.label}
-                </Typography>
+      <Divider sx={{ my: 2 }} />
+      <Stack spacing={2}>
+        <Typography variant="subtitle2" sx={{ color: 'text.primary' }}>
+          Note:
+        </Typography>
+        <Typography variant="subtitle2" sx={{ color: 'text.primary', textAlign: 'justify' }}>
+          Following are mandatory DESIGN CHECKLIST to be ticked with ALL applicable drawings
+          submitted as part the submission package along with the attached FORM 5 - Architectural
+          Final Design Submission List. Only COMPLETE submission will be accepted for review. Please
+          ensure to re-check for any missing details before sending the file/submission package to
+          avoid rejection and delays in approval process due to non-compliance.
+        </Typography>
+        <Divider />
+        <Typography variant="subtitle1" color="text.secondary">
+          Checklist
+        </Typography>
+        <List>
+          {drawingSubmittalChecklist.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                </Box>
               </Box>
-            </Box>
-          </ListItem>
-        ))}
-      </List>
-    </Stack>
-  </Box>
-);
+            </ListItem>
+          ))}
+        </List>
+      </Stack>
+    </Box>
+  );
 
   return (
     <>
@@ -494,7 +495,7 @@ const renderSubmittalChecklist4 = (
         {/* Header */}
         <Paper sx={{ p: 4 }}>
           <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
-          
+
           {/* Main Form Content */}
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
             {/* Section 3 */}
@@ -507,7 +508,7 @@ const renderSubmittalChecklist4 = (
         {/* Header */}
         <Paper sx={{ p: 4 }}>
           <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
-          
+
           {/* Main Form Content */}
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
             {/* Section 3 */}
@@ -520,7 +521,7 @@ const renderSubmittalChecklist4 = (
         {/* Header */}
         <Paper sx={{ p: 4 }}>
           <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
-          
+
           {/* Main Form Content */}
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
             {/* Section 3 */}
