@@ -918,6 +918,12 @@ export default function MasterTrackerReport({ data }: { data: TrackerData }) {
   }, [data]);
 
   const handleExportExcel = () => {
+    // Helper function to convert hex to ARGB format that works in all Excel versions
+    const hexToARGB = (hex: string) => {
+      // Add alpha channel (FF) and remove # if present
+      return 'FF' + hex.replace('#', '');
+    };
+
     // Create arrays for each header row
     const headerLevel1: any[] = [];
     const headerLevel2: any[] = [];
@@ -937,7 +943,10 @@ export default function MasterTrackerReport({ data }: { data: TrackerData }) {
         headerLevel1.push({
           v: col.label,
           s: {
-            fill: { fgColor: { rgb: col.backgroundColor.replace('#', '') } },
+            fill: {
+              patternType: 'solid', // Add this line
+              fgColor: { rgb: hexToARGB(col.backgroundColor) },
+            },
             font: { bold: true, sz: 14 },
             alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
             border: {
@@ -982,8 +991,11 @@ export default function MasterTrackerReport({ data }: { data: TrackerData }) {
               headerLevel2.push({
                 v: subCol.label,
                 s: {
-                  fill: { fgColor: { rgb: subCol.backgroundColor.replace('#', '') } },
-                  font: { bold: true, color: { rgb: 'FFFFFF' }, sz: 12 },
+                  fill: {
+                    patternType: 'solid', // Add this line
+                    fgColor: { rgb: hexToARGB(subCol.backgroundColor) },
+                  },
+                  font: { bold: true, color: { rgb: 'FFFFFFFF' }, sz: 12 },
                   alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
                   border: {
                     top: { style: 'thin' },
@@ -1013,7 +1025,8 @@ export default function MasterTrackerReport({ data }: { data: TrackerData }) {
                   v: leafCol.label,
                   s: {
                     fill: {
-                      fgColor: { rgb: (leafCol.backgroundColor || '#FFCB99').replace('#', '') },
+                      patternType: 'solid', // Add this line
+                      fgColor: { rgb: hexToARGB(leafCol.backgroundColor || '#FFCB99') },
                     },
                     font: { bold: true, sz: 11 },
                     alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
@@ -1034,7 +1047,9 @@ export default function MasterTrackerReport({ data }: { data: TrackerData }) {
                 v: subCol.label,
                 s: {
                   fill: {
-                    fgColor: { rgb: (subCol.backgroundColor || '#FFCB99').replace('#', '') },
+                    fgColor: {
+                      rgb: hexToARGB(subCol.backgroundColor || '#FFCB99'),
+                    },
                   },
                   font: { bold: true, sz: 11 },
                   alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
@@ -1125,8 +1140,8 @@ export default function MasterTrackerReport({ data }: { data: TrackerData }) {
           alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
           fill:
             row[col.id] !== undefined && row[col.id] !== ''
-              ? { fgColor: { rgb: 'FFFDE7' } }
-              : { fgColor: { rgb: 'FFFFFF' } },
+              ? { patternType: 'solid', fgColor: { rgb: 'FFFDE7' } } // Add patternType here
+              : { patternType: 'solid', fgColor: { rgb: 'FFFFFF' } }, // And here
         },
       }));
     });
