@@ -157,9 +157,17 @@ export function FormMaterialSampleTemplateView({ data }: { data: IMaterialSample
           {data.formFields.materialList?.map((item, idx) => (
             <TableRow key={item.id || idx}>
               <TableCell>
-                {typeof item.photoReference === 'string'
-                  ? item.photoReference
-                  : item.photoReference?.name}
+                {item.photoReference && (
+                  <img
+                    src={
+                      typeof item.photoReference === 'string'
+                        ? item.photoReference
+                        : URL.createObjectURL(item.photoReference)
+                    }
+                    alt="Material Sample"
+                    style={{ maxWidth: 100, maxHeight: 100 }}
+                  />
+                )}
               </TableCell>
               <TableCell>{item.materialName}</TableCell>
               <TableCell>{item.uploadDate}</TableCell>
