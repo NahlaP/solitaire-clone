@@ -22,7 +22,7 @@ import {
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter } from 'src/routes/hooks';
+import { useRouter, usePathname } from 'src/routes/hooks';
 
 // components
 import { toast } from 'src/components/snackbar';
@@ -153,6 +153,8 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
   } = methods;
 
   const router = useRouter();
+
+  const pathName = usePathname();
 
   const values = watch();
   const dataRow = watch('formFields.meetingList');
@@ -1057,6 +1059,16 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
               {!currentFormKOM2 ? 'Submit' : 'Save changes'}
             </LoadingButton>
           </>
+        )}
+        {isApproved && (
+          <LoadingButton
+            size="large"
+            variant="contained"
+            color="primary"
+            onClick={() => router.push(`${pathName}/extract`)}
+          >
+            Extract
+          </LoadingButton>
         )}
       </Stack>
     </Box>

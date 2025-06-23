@@ -25,7 +25,7 @@ import { FORMFLOW } from 'src/types/forms/form-names';
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter } from 'src/routes/hooks';
+import { useRouter, usePathname } from 'src/routes/hooks';
 
 import { useBoolean } from 'src/hooks/use-boolean';
 
@@ -127,6 +127,8 @@ export default function FormKOMInviteNewEditForm({ currentFormMaterialSample, un
   }, [categories]);
 
   const router = useRouter();
+
+  const pathName = usePathname();
 
   const savedDraft = async () => {
     setLoading(true);
@@ -401,6 +403,16 @@ export default function FormKOMInviteNewEditForm({ currentFormMaterialSample, un
         {!isApproved && isEditor && !isSubmitted && (
           <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting}>
             {!currentFormMaterialSample ? 'Submit' : 'Save changes'}
+          </LoadingButton>
+        )}
+        {isApproved && (
+          <LoadingButton
+            size="large"
+            variant="contained"
+            color="primary"
+            onClick={() => router.push(`${pathName}/extract`)}
+          >
+            Extract
           </LoadingButton>
         )}
       </Stack>
