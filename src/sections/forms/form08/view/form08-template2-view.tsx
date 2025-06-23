@@ -1,6 +1,21 @@
 'use client';
 import React from 'react';
-import { Box, CardHeader, Typography, Grid, Paper, Divider, Button, Stack } from '@mui/material';
+import {
+  Box,
+  CardHeader,
+  Typography,
+  Grid,
+  Paper,
+  Divider,
+  Button,
+  Stack,
+  Checkbox,
+  List,
+  ListItem,
+  ListItemIcon,
+  ListItemText,
+  TextField,
+} from '@mui/material';
 
 import { Logo } from 'src/components/logo';
 
@@ -8,12 +23,36 @@ import { toast } from 'sonner';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import { IForm08 } from 'src/types/forms/form08';
+import {
+  getCivilChecklist,
+  getFireSafetyChecklist,
+  getMechanicalChecklist,
+  getElectricalChecklist,
+  getPlumbingChecklist,
+  getOthersChecklist,
+} from './form08-checklist-data';
+import { useCategoryStore } from 'src/store/useCategories';
 
 export function Form08Template2View({ data }: { data: IForm08 }) {
+  const { categories, fetchCategories } = useCategoryStore();
+
+  React.useEffect(() => {
+    if (categories.length === 0) fetchCategories();
+  }, [categories, fetchCategories]);
+
+  const category = categories.find((cat) => cat.id === data.categoryId);
+  const subcategory = categories.find((cat) => cat.id === data.subcategoryId);
+
+  const categoryName = data.categoryName || category?.name || '';
+  const subcategoryName = data.subcategoryName || subcategory?.name || '';
+
   const downloadPDF = async () => {
     const page1 = document.getElementById('page1');
+    const page2 = document.getElementById('page2');
+    const page3 = document.getElementById('page3');
+    const page4 = document.getElementById('page4');
 
-    if (!page1) {
+    if (!page1 || !page2 || !page3 || !page4) {
       toast.error('Unable to find one or more sections to generate the PDF.');
       return;
     }
@@ -39,6 +78,9 @@ export function Form08Template2View({ data }: { data: IForm08 }) {
       };
 
       await renderPageToPDF(page1, true);
+      await renderPageToPDF(page2, false);
+      await renderPageToPDF(page3, false);
+      await renderPageToPDF(page4, false);
 
       pdf.save('download.pdf');
       toast.success('PDF downloaded successfully!');
@@ -47,6 +89,13 @@ export function Form08Template2View({ data }: { data: IForm08 }) {
       toast.error('Failed to generate the PDF.');
     }
   };
+
+  const civilChecklist = getCivilChecklist(data);
+  const fireSafetyChecklist = getFireSafetyChecklist(data);
+  const mechanicalChecklist = getMechanicalChecklist(data);
+  const electricalChecklist = getElectricalChecklist(data);
+  const plumbingChecklist = getPlumbingChecklist(data);
+  const othersChecklist = getOthersChecklist(data);
 
   const renderHeader = (
     <Box sx={{ mb: 4, textAlign: 'center' }}>
@@ -57,90 +106,334 @@ export function Form08Template2View({ data }: { data: IForm08 }) {
   );
 
   const renderLease = (
-    <Paper variant="outlined" sx={{ p: 3 }}>
-      <Box>
-        <Typography variant="h6" fontWeight="bold" gutterBottom>
-          TENANCY LOCATION
-        </Typography>
-        <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-          Development and Unit Information
-        </Typography>
-        <Divider sx={{ my: 2 }} />
+    <Box sx={{ p: 2 }}>
+      <Typography variant="h6" fontWeight="bold" gutterBottom>
+        TENANCY LOCATION
+      </Typography>
+      <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+        Development and Unit Information
+      </Typography>
+      <Divider sx={{ my: 2 }} />
 
-        <Grid container spacing={3}>
-          <Grid item xs={12} md={6}>
-            <Typography variant="subtitle2" color="text.secondary">
-              Shop Name
-            </Typography>
-            <Typography>{data.shopName}</Typography>
-          </Grid>
-          <Grid item xs={12} md={6}>
-            <Typography variant="subtitle2" color="text.secondary">
-              Unit Number
-            </Typography>
-            <Typography>{data.unitNumber}</Typography>
-          </Grid>
-          <Grid item xs={12} md={6}>
-            <Typography variant="subtitle2" color="text.secondary">
-              Unit Floor
-            </Typography>
-            <Typography>{data.floor}</Typography>
-          </Grid>
-          <Grid item xs={12} md={6}>
-            <Typography variant="subtitle2" color="text.secondary">
-              Unit Zone
-            </Typography>
-            <Typography>{data.zone}</Typography>
-          </Grid>
-          <Grid item xs={12} md={6}>
-            <Typography variant="subtitle2" color="text.secondary">
-              Unit Category
-            </Typography>
-            <Typography>{data.categoryName}</Typography>
-          </Grid>
-          <Grid item xs={12} md={6}>
-            <Typography variant="subtitle2" color="text.secondary">
-              Sub-Category
-            </Typography>
-            <Typography>{data.subcategoryName}</Typography>
-          </Grid>
+      <Grid container spacing={3}>
+        <Grid item xs={12} md={6}>
+          <Typography variant="subtitle2" color="text.secondary">
+            Shop Name
+          </Typography>
+          <Typography>{data.shopName}</Typography>
         </Grid>
-      </Box>
-    </Paper>
+        <Grid item xs={12} md={6}>
+          <Typography variant="subtitle2" color="text.secondary">
+            Unit Number
+          </Typography>
+          <Typography>{data.unitNumber}</Typography>
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <Typography variant="subtitle2" color="text.secondary">
+            Unit Floor
+          </Typography>
+          <Typography>{data.floor}</Typography>
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <Typography variant="subtitle2" color="text.secondary">
+            Unit Zone
+          </Typography>
+          <Typography>{data.zone}</Typography>
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <Typography variant="subtitle2" color="text.secondary">
+            Unit Category
+          </Typography>
+          <Typography>{categoryName}</Typography>
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <Typography variant="subtitle2" color="text.secondary">
+            Sub-Category
+          </Typography>
+          <Typography>{subcategoryName}</Typography>
+        </Grid>
+      </Grid>
+    </Box>
   );
 
-  const renderMilestone1 = (
-    <Paper variant="outlined" sx={{ p: 3 }}>
-      <Box>
-        <Typography variant="h6" fontWeight="bold" gutterBottom>
-          TENANCY LOCATION
+  const renderSubmittalChecklist1 = (
+    <Box sx={{ p: 2 }}>
+      <Typography variant="h6" fontWeight="bold" gutterBottom>
+        DRAWING SUBMITTAL CHECKLIST
+      </Typography>
+      <Divider sx={{ my: 2 }} />
+      <Stack spacing={2}>
+        <Typography variant="subtitle1" color="text.secondary">
+          Civil
         </Typography>
-        <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-          Development and Unit Information
+        <List>
+          {civilChecklist.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                  <Box
+                    sx={{
+                      mt: 1,
+                      px: 1.5,
+                      py: 1,
+                      borderRadius: 1,
+                      bgcolor: '#ffff',
+                      color: 'text.secondary',
+                      fontSize: 14,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      minHeight: 32,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {item.comment || <span style={{ color: '#aaa' }}>No comment</span>}
+                  </Box>
+                </Box>
+              </Box>
+            </ListItem>
+          ))}
+        </List>
+
+        <Typography variant="subtitle1" color="text.secondary">
+          Fire Life Safety
         </Typography>
-        <Divider sx={{ my: 2 }} />
-      </Box>
-    </Paper>
+        <List>
+          {fireSafetyChecklist.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                  <Box
+                    sx={{
+                      mt: 1,
+                      px: 1.5,
+                      py: 1,
+                      borderRadius: 1,
+                      bgcolor: '#ffff',
+                      color: 'text.secondary',
+                      fontSize: 14,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      minHeight: 32,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {item.comment || <span style={{ color: '#aaa' }}>No comment</span>}
+                  </Box>
+                </Box>
+              </Box>
+            </ListItem>
+          ))}
+        </List>
+      </Stack>
+    </Box>
   );
 
-  const renderKeyDates = <Paper variant="outlined" sx={{ p: 3 }}></Paper>;
+  const renderSubmittalChecklist2 = (
+    <Box sx={{ p: 2 }}>
+      <Stack spacing={2}>
+        <Typography variant="subtitle1" color="text.secondary">
+          Mechanical
+        </Typography>
+        <List>
+          {mechanicalChecklist.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                  <Box
+                    sx={{
+                      mt: 1,
+                      px: 1.5,
+                      py: 1,
+                      borderRadius: 1,
+                      bgcolor: '#ffff',
+                      color: 'text.secondary',
+                      fontSize: 14,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      minHeight: 32,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {item.comment || <span style={{ color: '#aaa' }}>No comment</span>}
+                  </Box>
+                </Box>
+              </Box>
+            </ListItem>
+          ))}
+        </List>
 
-  const renderNotificationToReleaseUnitDrawings = <Paper variant="outlined" sx={{ p: 3 }}></Paper>;
+        <Typography variant="subtitle1" color="text.secondary">
+          Electrical
+        </Typography>
+        <List>
+          {electricalChecklist.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                  <Box
+                    sx={{
+                      mt: 1,
+                      px: 1.5,
+                      py: 1,
+                      borderRadius: 1,
+                      bgcolor: '#ffff',
+                      color: 'text.secondary',
+                      fontSize: 14,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      minHeight: 32,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {item.comment || <span style={{ color: '#aaa' }}>No comment</span>}
+                  </Box>
+                </Box>
+              </Box>
+            </ListItem>
+          ))}
+        </List>
+      </Stack>
+    </Box>
+  );
 
-  const renderNotifToProceedWithKickoff = <Paper variant="outlined" sx={{ p: 3 }}></Paper>;
+  const renderSubmittalChecklist3 = (
+    <Box sx={{ p: 2 }}>
+      <Stack spacing={2}>
+        <Typography variant="subtitle1" color="text.secondary">
+          Plumbing
+        </Typography>
+        <List>
+          {plumbingChecklist.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                  <Box
+                    sx={{
+                      mt: 1,
+                      px: 1.5,
+                      py: 1,
+                      borderRadius: 1,
+                      bgcolor: '#ffff',
+                      color: 'text.secondary',
+                      fontSize: 14,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      minHeight: 32,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {item.comment || <span style={{ color: '#aaa' }}>No comment</span>}
+                  </Box>
+                </Box>
+              </Box>
+            </ListItem>
+          ))}
+        </List>
+
+        <Typography variant="subtitle1" color="text.secondary">
+          Miscellaneous/ Others
+        </Typography>
+        <List>
+          {othersChecklist.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                  <Box
+                    sx={{
+                      mt: 1,
+                      px: 1.5,
+                      py: 1,
+                      borderRadius: 1,
+                      bgcolor: '#ffff',
+                      color: 'text.secondary',
+                      fontSize: 14,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      minHeight: 32,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {item.comment || <span style={{ color: '#aaa' }}>No comment</span>}
+                  </Box>
+                </Box>
+              </Box>
+            </ListItem>
+          ))}
+        </List>
+      </Stack>
+    </Box>
+  );
 
   return (
     <>
-      <Box sx={{ maxWidth: 1200, mx: 'auto', p: 3 }} id="page1">
+      <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page1">
         {/* Header */}
         <Paper sx={{ p: 4 }}>
-          <Logo sx={{ width: 250, height: 50, mb: 2 }} disableLink />
+          <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
           {renderHeader}
 
           {/* Main Form Content */}
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
             {/* Section 1: Tenancy Location */}
             {renderLease}
+            {/* Section 2: Drawing Submittal Checklist */}
+            {renderSubmittalChecklist1}
+          </Box>
+        </Paper>
+      </Box>
+
+      <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page2">
+        {/* Header */}
+        <Paper sx={{ p: 4 }}>
+          <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
+
+          {/* Main Form Content */}
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
+            {/* Section 3 */}
+            {renderSubmittalChecklist2}
+          </Box>
+        </Paper>
+      </Box>
+
+      <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page2">
+        {/* Header */}
+        <Paper sx={{ p: 4 }}>
+          <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
+
+          {/* Main Form Content */}
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
+            {/* Section 3 */}
+            {renderSubmittalChecklist3}
           </Box>
         </Paper>
       </Box>

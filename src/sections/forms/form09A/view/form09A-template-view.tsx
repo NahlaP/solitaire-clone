@@ -1,21 +1,6 @@
 'use client';
-
-import React, { useEffect, useState } from 'react';
-import {
-  Box,
-  Button,
-  Checkbox,
-  CardHeader,
-  FormControl,
-  FormControlLabel,
-  FormGroup,
-  Typography,
-  Grid,
-  Paper,
-  Divider,
-  Stack,
-  TextField,
-} from '@mui/material';
+import React from 'react';
+import { Box, CardHeader, Typography, Grid, Paper, Divider, Button, Stack } from '@mui/material';
 
 import { Logo } from 'src/components/logo';
 
@@ -23,11 +8,27 @@ import { toast } from 'sonner';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 
-export function Form09ATemplateView() {
+import { IForm09A } from 'src/types/forms/form09A';
+import { useCategoryStore } from 'src/store/useCategories';
+
+export function Form09ATemplateView({ data }: { data: IForm09A }) {
+  const { categories, fetchCategories } = useCategoryStore();
+
+  React.useEffect(() => {
+    if (categories.length === 0) fetchCategories();
+  }, [categories, fetchCategories]);
+
+  const category = categories.find((cat) => cat.id === data.categoryId);
+  const subcategory = categories.find((cat) => cat.id === data.subcategoryId);
+
+  const categoryName = data.categoryName || category?.name || '';
+  const subcategoryName = data.subcategoryName || subcategory?.name || '';
+
   const downloadPDF = async () => {
     const page1 = document.getElementById('page1');
+    const page2 = document.getElementById('page2');
 
-    if (!page1) {
+    if (!page1 || !page2) {
       toast.error('Unable to find one or more sections to generate the PDF.');
       return;
     }
@@ -53,6 +54,7 @@ export function Form09ATemplateView() {
       };
 
       await renderPageToPDF(page1, true);
+      await renderPageToPDF(page2, false);
 
       pdf.save('download.pdf');
       toast.success('PDF downloaded successfully!');
@@ -62,124 +64,133 @@ export function Form09ATemplateView() {
     }
   };
 
-  const renderFormTitle = (
-    <Typography variant="h4" fontWeight="bold" gutterBottom align="center">
-      FORM 09A - SITE MOBILIZATION NOC NOTIFICATION
-    </Typography>
+  const renderHeader = (
+    <Box sx={{ mb: 4, textAlign: 'center' }}>
+      <Typography variant="h4" fontWeight="bold" gutterBottom>
+        FORM 09A - SITE MOBILIZATION NOC NOTIFICATION
+      </Typography>
+    </Box>
   );
 
   const renderLease = (
-    <Paper variant="outlined">
-      <CardHeader
-        title="TENANCY LOCATION"
-        subheader="Development and Unit Information"
-        sx={{
-          bgcolor: '#ffff',
-        }}
-      />
-      <Divider sx={{ mt: 2 }} />
+    <Box sx={{ p: 2 }}>
+      <Typography variant="h6" fontWeight="bold" gutterBottom>
+        TENANCY LOCATION
+      </Typography>
+      <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+        Development and Unit Information
+      </Typography>
+      <Divider sx={{ my: 2 }} />
 
-      <Stack spacing={3} sx={{ p: 3 }}>
-        <Grid item xs={12} sm={6}>
-          <Typography fontWeight="bold">Development</Typography>
+      <Grid container spacing={3}>
+        <Grid item xs={12} md={6}>
+          <Typography variant="subtitle2" color="text.secondary">
+            Shop Name
+          </Typography>
+          <Typography>{data.shopName}</Typography>
         </Grid>
-
-        <Grid container spacing={2}>
-          <Grid item xs={12} sm={6}>
-            <Typography fontWeight="bold">Unit Area (sqm)</Typography>
-          </Grid>
-
-          <Grid item xs={12} sm={6}>
-            <Typography fontWeight="bold">Unit Number</Typography>
-          </Grid>
-
-          <Grid item xs={12} sm={6}>
-            <Typography fontWeight="bold">Unit Floor</Typography>
-          </Grid>
-
-          <Grid item xs={12} sm={6}>
-            <Typography fontWeight="bold">Unit Zone</Typography>
-          </Grid>
-
-          <Grid item xs={12} sm={6}>
-            <Typography fontWeight="bold">Unit Category</Typography>
-          </Grid>
-
-          <Grid item xs={12} sm={6}>
-            <Typography fontWeight="bold">Sub-Category</Typography>
-          </Grid>
+        <Grid item xs={12} md={6}>
+          <Typography variant="subtitle2" color="text.secondary">
+            Unit Number
+          </Typography>
+          <Typography>{data.unitNumber}</Typography>
         </Grid>
-      </Stack>
-    </Paper>
+        <Grid item xs={12} md={6}>
+          <Typography variant="subtitle2" color="text.secondary">
+            Unit Floor
+          </Typography>
+          <Typography>{data.floor}</Typography>
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <Typography variant="subtitle2" color="text.secondary">
+            Unit Zone
+          </Typography>
+          <Typography>{data.zone}</Typography>
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <Typography variant="subtitle2" color="text.secondary">
+            Unit Category
+          </Typography>
+          <Typography>{categoryName}</Typography>
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <Typography variant="subtitle2" color="text.secondary">
+            Sub-Category
+          </Typography>
+          <Typography>{subcategoryName}</Typography>
+        </Grid>
+      </Grid>
+    </Box>
   );
 
   const renderNOC = (
-    <Paper variant="outlined">
-      <CardHeader
-        title="NOC TO PROCEED"
-        sx={{
-          bgcolor: '#ffff',
-        }}
-      />
-      <Divider sx={{ mt: 2 }} />
+    <Box sx={{ p: 2 }}>
+      <Typography variant="h6" fontWeight="bold" gutterBottom>
+        NOC TO PROCEED
+      </Typography>
+
+      <Divider sx={{ my: 2 }} />
 
       <Stack spacing={3} sx={{ p: 3 }}>
-        <Typography variant="subtitle1" sx={{ color: 'text.secondary' }}>
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           For the Attention of: Landlord`s Representative - PM/FM/Mall Management
         </Typography>
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
-        <Typography variant="subtitle1" sx={{ color: 'text.secondary', textAlign: 'justify' }}>
+        <Typography variant="body2" sx={{ color: 'text.secondary', textAlign: 'justify' }}>
           Dear Sir,
         </Typography>
 
-        <Typography variant="subtitle1" sx={{ color: 'text.secondary' }}>
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           The tenant has appointed -Fitout Contractor Company Name- as the Main Contractor to
           undertake fit-out decoration works within the above mentioned tenant`s unit/ space.
         </Typography>
 
-        <Typography variant="subtitle1" sx={{ color: 'text.secondary' }}>
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           Our team, Retail Design & Delivery Department has conducted due diligence to permit the
           tenant`s authorized contractors and personnel to mobilise.
         </Typography>
 
-        <Typography variant="subtitle1" sx={{ color: 'text.secondary' }}>
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           Please find attached completed Pre-mobilization requirements FYI and reference.
         </Typography>
 
-        <Typography variant="subtitle1" sx={{ color: 'text.secondary' }}>
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           Requesting for your Acknowledgement and NOC for tenant`s fit-out work to proceed.
         </Typography>
 
-        <Typography variant="subtitle1" sx={{ color: 'text.secondary' }}>
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           Sincerely,
         </Typography>
+
+        <Grid item xs={12} md={6}>
+          <Typography>{data.formFields.rddManagerName}</Typography>
+          <Typography variant="body2" color="text.secondary">
+            Shop Name
+          </Typography>
+        </Grid>
       </Stack>
-    </Paper>
+    </Box>
   );
 
   return (
     <>
-      {[
-        {
-          id: 'page1',
-          content: (
-            <>
-              <Logo sx={{ width: 350, height: 60, mb: 5 }} disableLink />
-              {renderFormTitle}
-              {renderLease}
-              {renderNOC}
-            </>
-          ),
-        },
-      ].map((page) => (
-        <Box key={page.id} p={4} id={page.id}>
-          <Paper variant="outlined" sx={{ mt: 3, p: 3 }}>
-            <Stack spacing={{ xs: 3, md: 5 }}>{page.content}</Stack>
-          </Paper>
-        </Box>
-      ))}
+      <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page1">
+        {/* Header */}
+        <Paper sx={{ p: 4 }}>
+          <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
+          {renderHeader}
+
+          {/* Main Form Content */}
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
+            {/* Section 1: Tenancy Location */}
+            {renderLease}
+            {/* Section 2 */}
+            {renderNOC}
+          </Box>
+        </Paper>
+      </Box>
 
       <Button
         variant="contained"

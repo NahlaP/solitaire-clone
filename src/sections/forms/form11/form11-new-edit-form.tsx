@@ -16,7 +16,7 @@ import { useBoolean } from 'src/hooks/use-boolean';
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter } from 'src/routes/hooks';
+import { useRouter, usePathname } from 'src/routes/hooks';
 
 // components
 import { toast } from 'src/components/snackbar';
@@ -95,6 +95,8 @@ export default function Form11NewEditForm({ currentForm11, unitNo }: Props) {
   }, [categories]);
 
   const router = useRouter();
+
+  const pathName = usePathname();
 
   const saveAsDraft = async () => {
     const data = values;
@@ -1305,6 +1307,16 @@ export default function Form11NewEditForm({ currentForm11, unitNo }: Props) {
               {!currentForm11 ? 'Submit' : 'Save changes'}
             </LoadingButton>
           </>
+        )}
+        {isApproved && (
+          <LoadingButton
+            size="large"
+            variant="contained"
+            color="primary"
+            onClick={() => router.push(`${pathName}/extract`)}
+          >
+            Extract
+          </LoadingButton>
         )}
       </Stack>
     </Box>

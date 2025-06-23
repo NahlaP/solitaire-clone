@@ -1,9 +1,11 @@
-import { Form08TemplateView } from 'src/sections/forms/form08/view/form08-template-view';
+import { getFormInformation } from 'src/lib/api';
+import { NotFoundView } from 'src/sections/error';
+import { Form08TemplateView, Form08Template2View } from 'src/sections/forms/form08/view';
 
-export const metadata = {
-  title: 'Extract Form 08',
-};
+export default async function Form08Extract({ params: { id } }: { params: { id: string } }) {
+  const data = await getFormInformation(id, 16);
 
-export default function Page() {
-  return <Form08TemplateView />;
+  if (!data) return <NotFoundView hideLayout />;
+
+  return <Form08Template2View data={data} />;
 }

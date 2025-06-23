@@ -23,8 +23,22 @@ import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 
 import { IForm03 } from 'src/types/forms/form03';
+import { useCategoryStore } from 'src/store/useCategories';
 
 export function Form03Template2View({ data }: { data: IForm03 }) {
+  const { categories, fetchCategories } = useCategoryStore();
+
+  React.useEffect(() => {
+    if (categories.length === 0) fetchCategories();
+  }, [categories, fetchCategories]);
+
+  
+  const category = categories.find(cat => cat.id === data.categoryId);
+  const subcategory = categories.find(cat => cat.id === data.subcategoryId);
+
+  const categoryName = data.categoryName || category?.name || '';
+  const subcategoryName = data.subcategoryName || subcategory?.name || '';
+
   const downloadPDF = async () => {
     const page1 = document.getElementById('page1');
     const page2 = document.getElementById('page2');
@@ -112,13 +126,13 @@ export function Form03Template2View({ data }: { data: IForm03 }) {
           <Typography variant="subtitle2" color="text.secondary">
             Unit Category
           </Typography>
-          <Typography>{data.categoryName}</Typography>
+          <Typography>{categoryName}</Typography>
         </Grid>
         <Grid item xs={12} md={6}>
           <Typography variant="subtitle2" color="text.secondary">
             Sub-Category
           </Typography>
-          <Typography>{data.subcategoryName}</Typography>
+          <Typography>{subcategoryName}</Typography>
         </Grid>
       </Grid>
     </Box>
