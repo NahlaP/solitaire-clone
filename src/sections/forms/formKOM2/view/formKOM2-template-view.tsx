@@ -3,6 +3,7 @@ import React from 'react';
 import {
   Box,
   CardHeader,
+  Checkbox,
   Typography,
   Grid,
   Paper,
@@ -25,7 +26,7 @@ import jsPDF from 'jspdf';
 import { IFormKOM2, IMOM } from 'src/types/forms/formKOM2';
 import { useCategoryStore } from 'src/store/useCategories';
 
-export function Form03Template2View({ data }: { data: IFormKOM2 }) {
+export function FormKOM2TemplateView({ data }: { data: IFormKOM2 }) {
   const { categories, fetchCategories } = useCategoryStore();
 
   React.useEffect(() => {
@@ -81,7 +82,7 @@ export function Form03Template2View({ data }: { data: IFormKOM2 }) {
   const renderHeader = (
     <Box sx={{ mb: 4, textAlign: 'center' }}>
       <Typography variant="h4" fontWeight="bold" gutterBottom>
-        MOM
+        FORM KOM - KICK-OFF MEETING
       </Typography>
     </Box>
   );
@@ -137,6 +138,146 @@ export function Form03Template2View({ data }: { data: IFormKOM2 }) {
     </Box>
   );
 
+  const renderMeeting = (
+    <Box sx={{ p: 2 }}>
+      <Typography variant="h6" fontWeight="bold" gutterBottom>
+        MEETING
+      </Typography>
+      <Divider sx={{ my: 2 }} />
+
+      <Table>
+        <TableHead>
+          <TableRow>
+            <TableCell>Subject</TableCell>
+            <TableCell>Date of Meeting</TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {data.formFields.meetingList?.map((item, idx) => (
+            <TableRow key={item.id || idx}>
+              <TableCell>{item.subject}</TableCell>
+              <TableCell>{item.meetingDate}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </Box>
+  );
+
+  const documentChecklist = [
+    {
+      checked: data.formFields.checklist.archTenantManual,
+      label: 'Design Criteria / Tenant Manual - ARCH',
+    },
+    {
+      checked: data.formFields.checklist.mepMatrix,
+      label: 'Condition of Premises / MEP Matrix (refer to LOD)',
+    },
+    {
+      checked: data.formFields.checklist.archLOD,
+      label: 'Architectural Lease Outline Diagram (LOD)',
+    },
+    {
+      checked: data.formFields.checklist.mepTenanManual,
+      label: 'Design Criteria / Tenant Manual - MEP',
+    },
+    {
+      checked: data.formFields.checklist.mepLOD,
+      label: 'MEP Lease Outline Diagram (LOD)',
+    },
+    {
+      checked: data.formFields.checklist.archMepRequirements,
+      label: 'Others - ARCH & MEP Mandatory Requirements',
+    },
+    {
+      checked: data.formFields.checklist.logisticsManual,
+      label:
+        'Logistic Manual - To Handover to Tenant$s PM/Contractore at the time of Pre-Mobilization Meeting',
+    },
+  ];
+
+  const renderChecklistAcknowledgement = (
+    <Box sx={{ p: 2 }}>
+      <Typography variant="h6" fontWeight="bold" gutterBottom>
+        ACKNOWLEDGEMENT RECEIPT OF RDD DOCUMENTS
+      </Typography>
+      <Divider sx={{ my: 2, mb: 2 }} />
+
+      <Grid container spacing={3}>
+        <Grid item xs={12} md={6}>
+          <Typography variant="subtitle2" color="text.secondary">
+            KOM Date
+          </Typography>
+          <Typography>{data.formFields.KOMDate}</Typography>
+        </Grid>
+      </Grid>
+
+      <Divider sx={{ borderStyle: 'dashed', mt: 2, mb: 4 }} />
+
+      <Box
+        columnGap={2}
+        rowGap={3}
+        display="grid"
+        gridTemplateColumns={{
+          xs: 'repeat(1, 1fr)',
+          md: 'repeat(2, 1fr)',
+        }}
+      >
+        {documentChecklist.map((item, idx) => (
+          <Stack direction="row" alignItems="center" spacing={1} key={idx}>
+            <Checkbox checked={!!item.checked} disabled />
+            <Typography variant="body2">{item.label}</Typography>
+          </Stack>
+        ))}
+      </Box>
+    </Box>
+  );
+
+  const renderTenantAcknowledgement = (
+    <Box sx={{ p: 2 }}>
+      <Typography variant="h6" fontWeight="bold" gutterBottom>
+        TENANT ACKNOWLEDGEMENT
+      </Typography>
+
+      <Divider sx={{ my: 2 }} />
+
+      <Stack spacing={3} sx={{ p: 3 }}>
+        <Typography variant="body2" sx={{ color: 'text.secondary', textAlign: 'justify' }}>
+          The Tenant hereby acknowledged receipt of the documents from Landlord's Retail Design and
+          Delivery (RDD) team as listed/checked above.
+        </Typography>
+
+        <Typography variant="body2" sx={{ color: 'text.secondary', textAlign: 'justify' }}>
+          The Tenant further acknowledged that the unit's Fit-out process has started from Kick-off
+          meeting date and shall fully comply with associated obligations pursuant to the Lease.
+        </Typography>
+
+        <Typography variant="body2" sx={{ color: 'text.secondary', textAlign: 'justify' }}>
+          The Tenant undertakes that the Landlord will not be held liable for any cost associated to
+          design and fitout process in the event of non-execution or termination of Lease Agreement.
+        </Typography>
+      </Stack>
+
+      <Divider sx={{ borderStyle: 'dashed', mb: 5 }} />
+
+      <Grid container spacing={3}>
+        <Grid item xs={12} md={6}>
+          <Typography variant="subtitle2" color="text.secondary">
+            TAR Full Name
+          </Typography>
+          <Typography>{data.formFields.tarName}</Typography>
+        </Grid>
+
+        <Grid item xs={12} md={6}>
+          <Typography variant="subtitle2" color="text.secondary">
+            Acknowledgement Date
+          </Typography>
+          <Typography>{data.formFields.tarAcknowledgementDate}</Typography>
+        </Grid>
+      </Grid>
+    </Box>
+  );
+
   return (
     <>
       <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page1">
@@ -150,6 +291,9 @@ export function Form03Template2View({ data }: { data: IFormKOM2 }) {
             {/* Section 1: Tenancy Location */}
             {renderLease}
             {/* Section 2 */}
+            {renderMeeting}
+            {renderChecklistAcknowledgement}
+            {renderTenantAcknowledgement}
           </Box>
         </Paper>
       </Box>

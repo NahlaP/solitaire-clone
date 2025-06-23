@@ -81,7 +81,7 @@ export function FormKOMTemplateView({ data }: { data: IFormKOMInvite }) {
   const renderHeader = (
     <Box sx={{ mb: 4, textAlign: 'center' }}>
       <Typography variant="h4" fontWeight="bold" gutterBottom>
-        KOM INVITE
+        KICK-OFF MEETING INVITE
       </Typography>
     </Box>
   );
