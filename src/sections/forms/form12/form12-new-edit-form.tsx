@@ -13,7 +13,7 @@ import LoadingButton from '@mui/lab/LoadingButton';
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter } from 'src/routes/hooks';
+import { useRouter, usePathname } from 'src/routes/hooks';
 
 // components
 import { toast } from 'src/components/snackbar';
@@ -91,6 +91,8 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
   }, [categories]);
 
   const router = useRouter();
+
+  const pathName = usePathname();
 
   const saveAsDraft = async () => {
     const data = values;
@@ -269,11 +271,9 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
           REQUIREMENTS (To Attach with LL-PM/FM Approved Form 10)
         </Typography>
 
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.drainageConnectionChecklist"
-          label="Drainage Connection"
-        />
+        <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
+          Drainage Connection
+        </Typography>
 
         <Field.Checkbox
           disabled={!isEditable}
@@ -295,15 +295,9 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.waterSupplyConnectionChecklist"
-          label={
-            <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
-              Water Supply Connection
-            </Typography>
-          }
-        />
+        <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
+          Water Supply Connection
+        </Typography>
 
         <Field.Checkbox
           disabled={!isEditable}
@@ -331,11 +325,9 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.energisingTenantDBChecklist"
-          label="Energising Tenant's DB"
-        />
+        <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
+          Energising Tenant's DB
+        </Typography>
 
         <Field.Checkbox
           disabled={!isEditable}
@@ -351,11 +343,9 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.fireAlarmConnectionChecklist"
-          label="Fire Alarm Connection"
-        />
+        <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
+          Fire Alarm Connection
+        </Typography>
 
         <Field.Checkbox
           disabled={!isEditable}
@@ -371,11 +361,9 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.fireFightingChecklist"
-          label="Fire Fighting - SPR Connection ZCV Valve Opening"
-        />
+        <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
+          Fire Fighting - SPR Connection ZCV Valve Opening
+        </Typography>
 
         <Field.Checkbox
           disabled={!isEditable}
@@ -391,11 +379,9 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.chilledWaterConnectionChecklist"
-          label="Chilled Water Connection CHW Valve Opening"
-        />
+        <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
+          Chilled Water Connection CHW Valve Opening
+        </Typography>
 
         <Field.Checkbox
           disabled={!isEditable}
@@ -417,7 +403,9 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
-        <Field.Checkbox disabled={!isEditable} name="formFields.lpgChecklist" label="lpg" />
+        <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
+          LPG
+        </Typography>
 
         <Field.Checkbox
           disabled={!isEditable}
@@ -559,6 +547,16 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
               {!currentForm12 ? 'Submit' : 'Save changes'}
             </LoadingButton>
           </>
+        )}
+        {isApproved && (
+          <LoadingButton
+            size="large"
+            variant="contained"
+            color="primary"
+            onClick={() => router.push(`${pathName}/extract`)}
+          >
+            Extract
+          </LoadingButton>
         )}
       </Stack>
     </Box>
