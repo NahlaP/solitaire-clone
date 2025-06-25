@@ -229,7 +229,7 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
     <Card>
       <CardHeader
         title="Pre-Mobilization Requirement Checklist"
-        subheader="Site Mobilization NOC will be issued only upon completion of the above list of requirements"
+        subheader="Site Mobilization NOC will be issued only upon completion of the following list of requirements"
         sx={{ mb: 3 }}
       />
 
@@ -302,13 +302,13 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
                 Application)"
         />
 
-        <Field.Text
+        {/*<Field.Text
           name="formFields.rddRemarks"
           disabled={!isEditable}
           label="RDD Comments/Remarks"
           multiline
           rows={4}
-        />
+        />*/}
       </Stack>
     </Card>
   );

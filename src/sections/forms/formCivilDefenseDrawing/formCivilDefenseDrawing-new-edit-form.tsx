@@ -553,7 +553,6 @@ export default function FormCivilDefenseDrawingNewEditForm({
                   >
                     Add
                   </Button>
-
                   {!!selectedRowIds.length && isEditable && (
                     <Button
                       size="small"
@@ -566,7 +565,7 @@ export default function FormCivilDefenseDrawingNewEditForm({
                   )}
                   <GridToolbarColumnsButton />
                   <GridToolbarFilterButton />
-                  <GridToolbarExport />
+                  GF-05 Puma
                 </Stack>
               </Stack>
             </GridToolbarContainer>

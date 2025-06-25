@@ -289,7 +289,7 @@ export default function FormHGRNewEditForm({ currentFormHGR, unitNo }: Props) {
 
   const renderHoardingGraphics = (
     <Card>
-      <CardHeader title="Hoarding Graphics Installation" sx={{ mb: 3 }} />
+      <CardHeader title="HOARDING GRAPHICS REMOVAL" sx={{ mb: 3 }} />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Stack spacing={1.5}>

@@ -607,7 +607,7 @@ export default function FormTenantMerchandiseNewEditForm({
                   )}
                   <GridToolbarColumnsButton />
                   <GridToolbarFilterButton />
-                  <GridToolbarExport />
+                  {/* <GridToolbarExport /> */}
                 </Stack>
               </Stack>
             </GridToolbarContainer>

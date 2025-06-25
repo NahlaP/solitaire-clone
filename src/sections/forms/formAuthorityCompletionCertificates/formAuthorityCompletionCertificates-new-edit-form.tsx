@@ -566,7 +566,7 @@ export default function FormAuthorityCompletionCertificatesNewEditForm({
                   )}
                   <GridToolbarColumnsButton />
                   <GridToolbarFilterButton />
-                  <GridToolbarExport />
+                  {/* <GridToolbarExport /> */}
                 </Stack>
               </Stack>
             </GridToolbarContainer>

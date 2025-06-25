@@ -1,7 +1,21 @@
-"use client";
+'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Box, Button, Card, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography, Checkbox, FormControlLabel, Autocomplete } from '@mui/material';
+import {
+  Box,
+  Button,
+  Card,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Stack,
+  TextField,
+  Typography,
+  Checkbox,
+  FormControlLabel,
+  Autocomplete,
+} from '@mui/material';
 import {
   DataGrid,
   GridColDef,
@@ -26,7 +40,6 @@ export interface Company {
   parentCompanyId: string; // ID of the parent company, if applicable
 }
 
-
 export default function CompanyList() {
   const [companies, setCompanies] = useState<Company[]>([]);
   const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
@@ -37,7 +50,6 @@ export default function CompanyList() {
 
   // FETCH COMPANIES FROM API
   useEffect(() => {
-
     const fetchCompanies = async () => {
       try {
         const { data } = await awsAxios.get(COMPANYAPI);
@@ -46,12 +58,11 @@ export default function CompanyList() {
 
         if (Array.isArray(response) && response.length > 0) {
           const transformedCompanies: Company[] = response.map((item) => {
-
             return {
               id: item.PK, // Use the primary key as the unique identifier
               name: item.extractedFormattedName, // Extracted name
-              isParentCompany: item.companyType === "PARENT", // Determine if it's a parent company
-              isOrphan: item.companyType === "ORPHAN", // Determine if it's an orphan
+              isParentCompany: item.companyType === 'PARENT', // Determine if it's a parent company
+              isOrphan: item.companyType === 'ORPHAN', // Determine if it's an orphan
               parentCompanyId: item.extractedParentId || '', // Extract parent company ID or set to empty
             };
           });
@@ -61,11 +72,10 @@ export default function CompanyList() {
       } catch (error) {
         toast.error('Failed to fetch companies');
       }
-    }
+    };
 
     fetchCompanies();
-
-  }, [])
+  }, []);
 
   const handleDelete = () => {
     setCompanies(companies.filter((company) => !selectedRowIds.includes(company.id)));
@@ -160,16 +170,12 @@ export default function CompanyList() {
       >
         <Typography variant="h6">Company List</Typography>
         <Stack direction="row" spacing={1}>
-          <Button
-            size="small"
-            startIcon={<Iconify icon="mingcute:add-line" />}
-            onClick={handleAdd}
-          >
+          <Button size="small" startIcon={<Iconify icon="mingcute:add-line" />} onClick={handleAdd}>
             Add
           </Button>
           <GridToolbarColumnsButton />
           <GridToolbarFilterButton />
-          <GridToolbarExport />
+          {/* <GridToolbarExport /> */}
         </Stack>
       </Stack>
     </GridToolbarContainer>
@@ -199,7 +205,11 @@ export default function CompanyList() {
             Are you sure you want to delete <strong>{selectedRowIds.length}</strong> items?
           </>
         }
-        action={<Button color="error" onClick={handleDelete}>Delete</Button>}
+        action={
+          <Button color="error" onClick={handleDelete}>
+            Delete
+          </Button>
+        }
       />
       <CompanyDialog
         open={dialogOpen}

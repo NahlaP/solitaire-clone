@@ -164,7 +164,7 @@ export function Form09Template2View({ data }: { data: IForm09 }) {
           ))}
         </List>
 
-        <TextField value={data.formFields.rddRemarks} multiline rows={3} disabled sx={{ mt: 1 }} />
+        {/* <TextField value={data.formFields.rddRemarks} multiline rows={3} disabled sx={{ mt: 1 }} /> */}
       </Stack>
     </Box>
   );
