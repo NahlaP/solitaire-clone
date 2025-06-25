@@ -73,7 +73,7 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
     <AnimateAvatar
       width={96}
       slotProps={{
-        avatar: { src: "", alt: "" },
+        avatar: { src: '', alt: '' },
         overlay: {
           border: 2,
           spacing: 3,
@@ -81,7 +81,7 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
         },
       }}
     >
-      {user?.initials.toUpperCase()}
+      {user?.initials?.toUpperCase()}
     </AnimateAvatar>
   );
 
@@ -90,7 +90,7 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
       <AccountButton
         open={open}
         onClick={handleOpenDrawer}
-        photoURL={""}
+        photoURL={''}
         displayName={`${user?.firstName} ${user?.lastName}`}
         sx={sx}
         {...other}
