@@ -43,7 +43,6 @@ export type IForm02B = IBaseForm & {
     // contractorAtt4Id: string;
     // contractorAtt5Name: string;
     // contractorAtt5Id: string;
-    signatures?: Signature[];
   };
 };
 
@@ -61,16 +60,6 @@ export const Form02BSchema = BaseFormSchema.merge(
       designerCompany: zod.string(),
       designerAddress: zod.string(),
       designerWebsite: zod.string(),
-      singatures: zod
-        .array(
-          zod.object({
-            imageUrl: zod.string().url({ message: 'Invalid image URL' }),
-            name: zod.string().min(1, { message: 'Name is required' }),
-            description: zod.string().optional(),
-            date: zod.string().optional(), // Optional date field
-          })
-        )
-        .optional(),
       // designerAtt1Name: zod.string(),
       // designerAtt1Id: zod.string(),
       // designerAtt2Name: zod.string(),

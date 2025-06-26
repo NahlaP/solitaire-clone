@@ -41,6 +41,7 @@ import { Form02BSchema, Form02BSchemaType, IForm02B } from 'src/types/forms/form
 import DisplayStatus from '../confirmation-modal/display-status';
 import FileViwer from 'src/components/file-viewer/file-viewer';
 import SignatureCard from 'src/components/signature/singature-card';
+import { uuidv4 } from 'src/utils/uuidv4';
 
 type Props = {
   currentForm02?: IForm02B;
@@ -51,6 +52,7 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
   const permissions = FORMFLOW['6'];
 
   const router = useRouter();
+  console.log('currentForm02', currentForm02);
 
   const pathName = usePathname();
 
@@ -209,25 +211,23 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
           const serverResponse = await saveData(
             {
               ...data,
-              formFields: {
-                ...data.formFields,
-                signatures: [
-                  {
-                    userId: user?.PK || '',
-                    imageUrl: user?.signatureImageDownloadUrl || '',
-                    name: `${user?.firstName} ${user?.lastName}`,
-                    description: 'Submitter',
-                    date: new Date().toISOString(),
-                  },
-                ],
-              },
               statusId: 1,
               updatedByName: `${user?.firstName} ${user?.lastName}`,
             },
             files.map((file) => ({
               field: 'fileItems',
               file: file,
-            }))
+            })),
+            [],
+            [
+              // {
+              //   userId: user?.PK || '',
+              //   name: `${user?.firstName} ${user?.lastName}`,
+              //   dateSigned: new Date().toISOString(),
+              //   field: `Submitter (${user?.role})`,
+              //   id: uuidv4(),
+              // },
+            ]
           );
 
           response = serverResponse;
@@ -239,18 +239,6 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
             6,
             {
               ...data,
-              formFields: {
-                ...data.formFields,
-                signatures: [
-                  {
-                    userId: user?.PK || '',
-                    imageUrl: user?.signatureImageDownloadUrl || '',
-                    name: `${user?.firstName} ${user?.lastName}`,
-                    description: 'Submitter',
-                    date: new Date().toISOString(),
-                  },
-                ],
-              },
               statusId: 1,
               updatedByName: `${user?.firstName} ${user?.lastName}`,
             },
@@ -259,7 +247,16 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
               field: 'fileItems',
               file: file,
             })),
-            toDelete
+            toDelete,
+            [
+              {
+                userId: user?.PK || '',
+                name: `${user?.firstName} ${user?.lastName}`,
+                dateSigned: new Date().toISOString(),
+                field: `Submitter (${user?.role})`,
+                id: uuidv4(),
+              },
+            ]
           );
 
           response = serverResponse;
@@ -287,7 +284,7 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
       }
     },
     (err) => {
-      console.log(err);
+      console.log('MISSING FIELDS', err);
       toast.error('Missing required fields');
     }
   );
@@ -299,6 +296,7 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
       6,
       {
         ...currentForm02,
+        signatures: [],
         statusId: 0,
       },
       user?.PK || ''
@@ -614,7 +612,7 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
           {renderDesigner}
           {/* {renderContractor} */}
           {renderStatement}
-          <SignatureCard signatures={currentForm02?.formFields?.signatures || []} />
+          <SignatureCard signatures={currentForm02?.signatures || []} />
           <Signature
             noChild
             isOpen={submitedSignature}
@@ -632,6 +630,7 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
         onClose={() => setReviewModalOpen(false)}
         unitId={unitId || ''}
         formNumber={6}
+        data={currentForm02}
       />
       {/* <ShowComment
       comment={currentForm02?.reviewerComments}

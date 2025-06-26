@@ -1,4 +1,5 @@
 import { Box, Stack, Typography } from '@mui/material';
+import { IAddSignature, ISignatureUrls } from 'src/types/signature';
 
 export interface Signature {
   userId: string;
@@ -9,7 +10,7 @@ export interface Signature {
 }
 
 interface SignatureCardProps {
-  signatures: Signature[];
+  signatures: IAddSignature[];
 }
 
 const SignatureCard: React.FC<SignatureCardProps> = ({ signatures = [] }) => {
@@ -22,16 +23,20 @@ const SignatureCard: React.FC<SignatureCardProps> = ({ signatures = [] }) => {
         {signatures.map((signature, index) => (
           <Box key={index} sx={{ textAlign: 'center' }}>
             <img
-              src={signature.imageUrl}
+              src={signature.downloadUrl}
               alt={signature.name}
-              style={{ width: '100px', height: 'auto', borderRadius: '8px' }}
+              style={{ width: '140px', height: 'auto', borderRadius: '8px' }}
             />
 
             <Typography variant="body2" sx={{ mt: 1 }}>
               {signature.name}
             </Typography>
-            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-              {signature.description}
+
+            <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
+              {signature.field}
+            </Typography>
+            <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
+              {new Date(signature.dateSigned).toLocaleDateString()}
             </Typography>
             {/* <Typography variant="caption" sx={{ color: 'text.secondary' }}>
               {signature.description}

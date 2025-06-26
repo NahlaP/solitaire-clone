@@ -59,8 +59,8 @@ export interface IBaseForm {
   userName: string; // e.g., "John Doe
   uploads: IUpload[]; // Array of file objects
   reviewerUploads?: IUpload[]; // Array of file objects
-  signatures: IAddSignature[];
-  signatureUrls: ISignatureUrls[];
+  signatures?: IAddSignature[];
+  // signatureUrls?: ISignatureUrls[];
 }
 
 export const BaseFormSchema = z.object({
@@ -130,25 +130,11 @@ export const BaseFormSchema = z.object({
         name: z.string().min(1, 'Name is required'), // Must be a non-empty string
         dateSigned: z.string().datetime({ offset: true }), // Must be a valid ISO date string
         field: z.string().min(1, 'Field is required'), // Must be a non-empty string
-        copyFromProfile: z.boolean(), // Must be a boolean
+        downloadLoadUrl: z.string().url('Invalid URL').optional(), // Optional valid URL
+        id: z.string().min(1, 'ID is required').optional(), // Must be a non-empty string
       })
     )
     .optional(), // Optional array of signatures
-  signatureUrls: z
-    .array(
-      z.object({
-        signatureId: z.string().min(1, 'Signature ID is required'), // Must be a non-empty string
-        userId: z.string().min(1, 'User ID is required'), // Must be a non-empty string
-        name: z.string().min(1, 'Name is required'), // Must be a non-empty string
-        field: z.string().min(1, 'Field is required'), // Must be a non-empty string
-        fileKey: z.string().min(1, 'File Key is required'), // Must be a non-empty string
-        copiedFromProfile: z.boolean(), // Must be a boolean
-        originalFileKey: z.string().optional(), // Optional string for original file key
-        downloadUrl: z.string().url('Invalid URL'), // Must be a valid URL
-        dateSigned: z.string().datetime({ offset: true }), // Must be a valid ISO date string
-      })
-    )
-    .optional(), // Optional array of signature URLs
   reviewerComments: z.string().optional(), // Optional string for reviewer comments
   createdAt: z.string().optional(), // Optional ISO date string
 });

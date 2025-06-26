@@ -34,7 +34,6 @@ export type IFormKOM2 = IBaseForm & {
     meetingList: Array<IMOM>;
     tarAcknowledgementDate?: string;
     tarName?: string;
-    tarSignature?: string;
     KOMDate: string;
   };
 };
@@ -65,7 +64,6 @@ export const FormKOM2Schema = BaseFormSchema.merge(
       tarAcknowledgementDate: zod.string().optional(),
       tarName: zod.string().optional(),
       KOMDate: zod.string(),
-      tarSignature: zod.string().optional(),
     }),
   })
 );

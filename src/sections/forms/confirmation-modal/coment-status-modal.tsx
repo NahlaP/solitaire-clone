@@ -13,7 +13,7 @@ import {
 } from '@mui/material';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
+import { date, z } from 'zod';
 import { Field } from 'src/components/hook-form';
 import { Form } from 'src/components/hook-form';
 import { toast } from 'sonner';
@@ -24,6 +24,9 @@ import { useRouter } from 'next/navigation';
 import { IUploadUrl } from 'src/types/base';
 import axios from 'axios';
 import Signature from 'src/components/signature/signature';
+import { editData } from 'src/lib/api';
+import { IAddSignature } from 'src/types/signature';
+import { uuidv4 } from 'src/utils/uuidv4';
 
 const CommentStatusSchema = z.object({
   comment: z.string().optional(),
@@ -39,13 +42,15 @@ type Props = {
   onClose: () => void;
   formNumber: number;
   unitId: string;
+  data?: Record<string, any>;
 };
 
-export default function CommentStatusModal({ open, onClose, formNumber, unitId }: Props) {
+export default function CommentStatusModal({ open, onClose, formNumber, unitId, data }: Props) {
   const router = useRouter();
   const { user } = useAuthContext();
   const [file, setFile] = useState<File | null>(null);
   const [signatureModal, setSignatureModal] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const methods = useForm<CommentStatusFormType>({
     resolver: zodResolver(CommentStatusSchema),
@@ -65,49 +70,47 @@ export default function CommentStatusModal({ open, onClose, formNumber, unitId }
 
   const handleFormSubmit = async (data: CommentStatusFormType) => {
     try {
-      console.log('Reviewer Form Requst Data: ', {
-        statusId: parseInt(data.status),
-        reviewerComments: data.comment ? data.comment : undefined,
-        userId: user?.PK,
-        reviewerUploads: file
-          ? [
-              {
-                field: 'reviewerUploads',
-                fileName: file.name,
-              },
-            ]
-          : [],
-      });
+      if (data.status !== '2') {
+        const { data: response } = await awsAxios.put(
+          `/forms/unit/${unitId}/form/${formNumber}/status`,
+          {
+            statusId: parseInt(data.status),
+            reviewerComments: data.comment ? data.comment : undefined,
+            userId: user?.PK,
+            reviewerUploads: file
+              ? [
+                  {
+                    field: 'reviewerUploads',
+                    fileName: file.name,
+                  },
+                ]
+              : [],
+          }
+        );
 
-      const { data: response } = await awsAxios.put(
-        `/forms/unit/${unitId}/form/${formNumber}/status`,
-        {
-          statusId: parseInt(data.status),
-          reviewerComments: data.comment ? data.comment : undefined,
-          userId: user?.PK,
-          reviewerUploads: file
-            ? [
-                {
-                  field: 'reviewerUploads',
-                  fileName: file.name,
-                },
-              ]
-            : [],
+        console.log('Form status response: ', response);
+
+        if (
+          file &&
+          Array.isArray(response.data.uploadUrls) &&
+          response.data.uploadUrls.length > 0
+        ) {
+          const uploadUrls: IUploadUrl[] = response.data.uploadUrls;
+
+          await axios.put(uploadUrls[0].uploadUrl, file, {
+            headers: {
+              'Content-Type': file.type,
+            },
+          });
+
+          setFile(null); // Clear the file after upload
         }
-      );
+      }
 
-      console.log('Form status response: ', response);
-
-      if (file && Array.isArray(response.data.uploadUrls) && response.data.uploadUrls.length > 0) {
-        const uploadUrls: IUploadUrl[] = response.data.uploadUrls;
-
-        await axios.put(uploadUrls[0].uploadUrl, file, {
-          headers: {
-            'Content-Type': file.type,
-          },
-        });
-
-        setFile(null); // Clear the file after upload
+      // handle signature if status is 2
+      if (data.status === '2') {
+        setSignatureModal(true);
+        return;
       }
 
       toast.success('Form status updated successfully');
@@ -118,6 +121,50 @@ export default function CommentStatusModal({ open, onClose, formNumber, unitId }
       console.error('Error submitting form:', error);
     }
     onClose();
+  };
+
+  const signDocument = async () => {
+    setLoading(true);
+    // get signatures
+    const signatures: IAddSignature[] = data?.signatures || [];
+
+    try {
+      const response = await editData(
+        unitId || '',
+        6,
+        {
+          ...data,
+          signatures: [
+            ...signatures.filter((sig) => sig.userId !== user?.PK),
+            {
+              userId: user?.PK || '',
+              name: `${user?.firstName} ${user?.lastName}`,
+              field: `Reviewer (${user?.role})`,
+              dateSigned: new Date().toISOString(),
+              id: uuidv4(),
+            },
+          ],
+          statusId: 2,
+          reviewerComments: values.comment || '',
+        },
+        user?.PK || ''
+      );
+
+      if (response.success) {
+        toast.success('Document signed successfully');
+        router.refresh();
+      } else {
+        toast.error(response.message);
+      }
+      onClose();
+      router.refresh();
+      onClose();
+    } catch (error) {
+      toast.error('Error signing document');
+      console.error('Error signing document:', error);
+    }
+
+    setLoading(false);
   };
 
   return (
@@ -157,10 +204,10 @@ export default function CommentStatusModal({ open, onClose, formNumber, unitId }
           </DialogContent>
           {/* <Divider /> */}
           <DialogActions>
-            <Button onClick={onClose} color="inherit" disabled={isSubmitting}>
+            <Button onClick={onClose} color="inherit" disabled={isSubmitting || loading}>
               Cancel
             </Button>
-            <Button type="submit" variant="contained" disabled={isSubmitting}>
+            <Button type="submit" variant="contained" disabled={isSubmitting || loading}>
               Submit
             </Button>
           </DialogActions>
@@ -173,7 +220,7 @@ export default function CommentStatusModal({ open, onClose, formNumber, unitId }
         onOpenChange={setSignatureModal}
         submitAction={() => {
           // onSubmit();
-          handleSubmit(handleFormSubmit)();
+          signDocument();
           setSignatureModal(false);
         }}
       />

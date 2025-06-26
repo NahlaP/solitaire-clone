@@ -53,6 +53,8 @@ import { m } from 'framer-motion';
 import { form } from 'src/theme/core/components/form';
 import { arch } from 'os';
 import Signature from 'src/components/signature/signature';
+import SignatureCard from 'src/components/signature/singature-card';
+import { uuidv4 } from 'src/utils/uuidv4';
 
 const MEETING_LIST_MOCK = [
   { id: 1, subject: 'Subject 01', meetingDate: Date() },
@@ -105,6 +107,7 @@ type Props = {
 };
 
 export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) {
+  console.log('currentFormKOM2', currentFormKOM2);
   const isMobile = useIsMobile();
   const confirmDeleteRows = useBoolean();
   const addEditMeetingList = useBoolean();
@@ -122,6 +125,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
   const [loading, setLoading] = useState(false);
   const { fetchFiles, files } = useFileStore();
   const [toRemove, setToRemove] = useState<string[]>([]);
+  const [submitedSignature, setSubmittedSignature] = useState(false);
 
   // access control section
   const permissions = FORMFLOW['5'];
@@ -374,6 +378,16 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
                     },
                   ]
                 : []),
+            ],
+            [],
+            [
+              {
+                id: uuidv4(),
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                name: `${user?.firstName} ${user?.lastName}`,
+                dateSigned: new Date().toISOString(),
+              },
             ]
           );
 
@@ -423,7 +437,16 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
                   ]
                 : []),
             ],
-            toRemove
+            toRemove,
+            [
+              {
+                id: uuidv4(),
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                name: `${user?.firstName} ${user?.lastName}`,
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           response = serverResponse;
@@ -460,6 +483,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
       5,
       {
         ...currentFormKOM2,
+        signatures: [],
         statusId: 0,
       },
       user?.PK || ''
@@ -546,7 +570,18 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
           ...data,
           statusId: 2,
         },
-        user?.PK || ''
+        user?.PK || '',
+        [],
+        [],
+        [
+          {
+            id: uuidv4(),
+            field: `Reviewer (${user?.role})`,
+            userId: user?.PK || '',
+            name: `${user?.firstName} ${user?.lastName}`,
+            dateSigned: new Date().toISOString(),
+          },
+        ]
       );
 
       if (response.success) {
@@ -992,17 +1027,6 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
             label="TAR Full Name"
             disabled={isEditable || currentFormKOM2?.statusId === 2}
           />
-          <Signature
-            onChange={(signature) => {
-              setValue('formFields.tarSignature', signature);
-            }}
-            sx={{ height: '100%' }}
-            formMode
-            // disabled={isEditor || currentFormKOM2?.statusId === 2}
-            isSigned={values.formFields.tarSignature ? true : false}
-            viewMode={isEditable || currentFormKOM2?.statusId === 2}
-          />
-
           <Field.DatePicker
             name="formFields.tarAcknowledgementDate"
             label="Acknowledgement Date"
@@ -1022,7 +1046,9 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
             size="large"
             variant="contained"
             type="button"
-            onClick={tarApprove}
+            onClick={() => {
+              setSubmittedSignature(true);
+            }}
           >
             Acknowledge
           </LoadingButton>
@@ -1052,11 +1078,14 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
               Save as draft
             </LoadingButton>
             <LoadingButton
-              type="submit"
+              type="button"
               variant="contained"
               size="large"
               loading={isSubmitting || loading}
               disabled={!isEditable || isSubmitting}
+              onClick={() => {
+                setSubmittedSignature(true);
+              }}
             >
               {!currentFormKOM2 ? 'Submit' : 'Save changes'}
             </LoadingButton>
@@ -1094,6 +1123,20 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
           {isEditor && renderUploadLod}
           {renderAcknowledgementReceipt}
           {(isReviser || currentFormKOM2?.statusId === 2) && renderConfirmation}
+          <SignatureCard signatures={currentFormKOM2?.signatures || []} />
+          <Signature
+            noChild
+            isOpen={submitedSignature}
+            formMode
+            onOpenChange={setSubmittedSignature}
+            submitAction={() => {
+              if (isEditor) {
+                onSubmit();
+              } else {
+                tarApprove();
+              }
+            }}
+          />
           {renderActions}
         </Box>
       </Form>

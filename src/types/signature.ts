@@ -3,7 +3,8 @@ export interface IAddSignature {
   name: string;
   dateSigned: string;
   field: string;
-  copyFromProfile: boolean;
+  downloadUrl?: string;
+  id: string;
 }
 
 export interface ISignatureUrls {
