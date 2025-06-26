@@ -49,10 +49,8 @@ export function Form08Template2View({ data }: { data: IForm08 }) {
   const downloadPDF = async () => {
     const page1 = document.getElementById('page1');
     const page2 = document.getElementById('page2');
-    const page3 = document.getElementById('page3');
-    const page4 = document.getElementById('page4');
 
-    if (!page1 || !page2 || !page3 || !page4) {
+    if (!page1 || !page2) {
       toast.error('Unable to find one or more sections to generate the PDF.');
       return;
     }
@@ -79,8 +77,6 @@ export function Form08Template2View({ data }: { data: IForm08 }) {
 
       await renderPageToPDF(page1, true);
       await renderPageToPDF(page2, false);
-      await renderPageToPDF(page3, false);
-      await renderPageToPDF(page4, false);
 
       pdf.save('download.pdf');
       toast.success('PDF downloaded successfully!');

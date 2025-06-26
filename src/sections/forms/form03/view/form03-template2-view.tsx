@@ -32,18 +32,17 @@ export function Form03Template2View({ data }: { data: IForm03 }) {
     if (categories.length === 0) fetchCategories();
   }, [categories, fetchCategories]);
 
-  
-  const category = categories.find(cat => cat.id === data.categoryId);
-  const subcategory = categories.find(cat => cat.id === data.subcategoryId);
+  const category = categories.find((cat) => cat.id === data.categoryId);
+  const subcategory = categories.find((cat) => cat.id === data.subcategoryId);
 
   const categoryName = data.categoryName || category?.name || '';
   const subcategoryName = data.subcategoryName || subcategory?.name || '';
 
   const downloadPDF = async () => {
     const page1 = document.getElementById('page1');
-    const page2 = document.getElementById('page2');
+    // const page2 = document.getElementById('page2');
 
-    if (!page1 || !page2) {
+    if (!page1) {
       toast.error('Unable to find one or more sections to generate the PDF.');
       return;
     }
@@ -69,7 +68,7 @@ export function Form03Template2View({ data }: { data: IForm03 }) {
       };
 
       await renderPageToPDF(page1, true);
-      await renderPageToPDF(page2, false);
+      // await renderPageToPDF(page2, false);
 
       pdf.save('download.pdf');
       toast.success('PDF downloaded successfully!');
