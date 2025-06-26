@@ -1,0 +1,30 @@
+import { Box } from '@mui/material';
+import { IAddSignature } from 'src/types/signature';
+
+interface Props {
+  signatures: IAddSignature[];
+}
+
+const SignatureSection: React.FC<Props> = ({ signatures }) => (
+  <Box sx={{ p: 2 }}>
+    {signatures.map((signature) => (
+      <Box key={signature.id} sx={{ mb: 2, p: 2, border: '1px solid #ccc', borderRadius: '4px' }}>
+        <Box sx={{ mb: 1 }}>
+          <strong>{signature.name}</strong> - {new Date(signature.dateSigned).toLocaleDateString()}
+        </Box>
+        <Box sx={{ fontStyle: 'italic' }}>{signature.field}</Box>
+        {signature.downloadUrl && (
+          <Box sx={{ mt: 1 }}>
+            <img
+              src={signature.downloadUrl}
+              alt={`${signature.name}'s signature`}
+              style={{ maxWidth: '100px', maxHeight: '50px' }}
+            />
+          </Box>
+        )}
+      </Box>
+    ))}
+  </Box>
+);
+
+export default SignatureSection;

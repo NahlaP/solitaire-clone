@@ -52,8 +52,6 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
   const permissions = FORMFLOW['6'];
 
   const router = useRouter();
-  console.log('currentForm02', currentForm02);
-
   const pathName = usePathname();
 
   const { categories } = useCategoryStore();
@@ -71,7 +69,7 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [toDelete, setToDelete] = useState<string[]>([]);
   const [files, setFiles] = useState<File[]>([]);
-  const [submitedSignature, setSubmittedSignature] = useState<boolean>(false);
+  const [signatureModal, setSignatureModal] = useState<boolean>(false);
 
   const defaultValues = useMemo(() => (currentForm02 ? currentForm02 : undefined), [currentForm02]);
 
@@ -559,7 +557,7 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
 
                 //   return;
                 // }
-                setSubmittedSignature(true);
+                setSignatureModal(true);
               }}
             >
               {!currentForm02 ? 'Submit' : 'Save changes'}
@@ -615,9 +613,9 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
           <SignatureCard signatures={currentForm02?.signatures || []} />
           <Signature
             noChild
-            isOpen={submitedSignature}
+            isOpen={signatureModal}
             formMode
-            onOpenChange={setSubmittedSignature}
+            onOpenChange={setSignatureModal}
             submitAction={() => {
               onSubmit();
             }}

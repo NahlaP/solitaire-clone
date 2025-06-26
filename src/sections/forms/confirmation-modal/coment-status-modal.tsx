@@ -131,7 +131,7 @@ export default function CommentStatusModal({ open, onClose, formNumber, unitId, 
     try {
       const response = await editData(
         unitId || '',
-        6,
+        formNumber,
         {
           ...data,
           signatures: [

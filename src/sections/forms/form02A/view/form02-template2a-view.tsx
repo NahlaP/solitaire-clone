@@ -9,6 +9,7 @@ import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 
 import { IForm02A } from 'src/types/forms/form02A';
+import SignatureSection from '../../extraction/signature-section';
 
 export function Form02aTemplate2View({ data }: { data: IForm02A }) {
   const downloadPDF = async () => {
@@ -204,6 +205,7 @@ export function Form02aTemplate2View({ data }: { data: IForm02A }) {
             {renderTARContactDetails}
             {/* Section 3 */}
             {renderTenantResponsibility}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>

@@ -31,6 +31,9 @@ import { useAuthContext } from 'src/auth/hooks';
 import { isFieldEditable } from 'src/utils/isFieldEditable';
 import { editData, saveData, setBaseData } from 'src/lib/api';
 import FileViwer from 'src/components/file-viewer/file-viewer';
+import SignatureCard from 'src/components/signature/singature-card';
+import Signature from 'src/components/signature/signature';
+import { uuidv4 } from 'src/utils/uuidv4';
 
 type Props = {
   currentFormHGI?: IFormHGI;
@@ -55,6 +58,7 @@ export default function FormCivilDefenseNewEditForm({ currentFormHGI, unitNo }: 
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [toDelete, setToDelete] = useState<string[]>([]);
   const [files, setFiles] = useState<File[]>([]);
+  const [signatureModal, setSignatureModal] = useState(false);
 
   const defaultValues = useMemo(() => currentFormHGI, [currentFormHGI]);
 
@@ -197,7 +201,17 @@ export default function FormCivilDefenseNewEditForm({ currentFormHGI, unitNo }: 
             files.map((file) => ({
               field: 'files',
               file,
-            }))
+            })),
+            [],
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           response = serverResponse;
@@ -216,7 +230,16 @@ export default function FormCivilDefenseNewEditForm({ currentFormHGI, unitNo }: 
               field: 'files',
               file,
             })),
-            toDelete
+            toDelete,
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           response = serverResponse;
@@ -258,6 +281,7 @@ export default function FormCivilDefenseNewEditForm({ currentFormHGI, unitNo }: 
       {
         ...currentFormHGI,
         statusId: 0,
+        signatures: [],
       },
       user?.PK || ''
     );
@@ -379,11 +403,14 @@ export default function FormCivilDefenseNewEditForm({ currentFormHGI, unitNo }: 
               Save as draft
             </LoadingButton>
             <LoadingButton
-              type="submit"
+              type="button"
               variant="contained"
               size="large"
               loading={isSubmitting || loading}
               disabled={!isEditable || isSubmitting}
+              onClick={() => {
+                setSignatureModal(true);
+              }}
             >
               {!currentFormHGI ? 'Submit' : 'Save changes'}
             </LoadingButton>
@@ -413,6 +440,16 @@ export default function FormCivilDefenseNewEditForm({ currentFormHGI, unitNo }: 
           <FormInformation nonPtlf isApproved categoryList={categories} />
           {renderHoardingGraphics}
           {/* {renderRDDComments}  */}
+          <SignatureCard signatures={currentFormHGI?.signatures || []} />
+          <Signature
+            noChild
+            isOpen={signatureModal}
+            formMode
+            onOpenChange={setSignatureModal}
+            submitAction={() => {
+              onSubmit();
+            }}
+          />
           {renderActions}
         </Stack>
       </Form>
@@ -421,6 +458,7 @@ export default function FormCivilDefenseNewEditForm({ currentFormHGI, unitNo }: 
         onClose={() => setReviewModalOpen(false)}
         formNumber={18}
         unitId={unitNo || ''}
+        data={currentFormHGI}
       />
     </>
   );
