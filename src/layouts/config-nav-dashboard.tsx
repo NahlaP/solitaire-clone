@@ -44,6 +44,9 @@ const ICONS = {
   parameter: icon('ic-parameter'),
   masterTracker: icon('ic-masterTracker'),
   notes: icon('ic-notes'),
+  ticket: icon('ic-ticket'),
+  setup_option1: icon('ic-setup-option1'),
+  setup_option2: icon('ic-setup-option2'),
 };
 
 // ----------------------------------------------------------------------
@@ -60,12 +63,12 @@ export const navData = [
       {
         title: 'Notes',
         path: paths.dashboard.notes.root,
-        icon: ICONS.blog,
+        icon: ICONS.notes,
       },
       {
         title: 'Tickets',
         path: paths.dashboard.tickets.root,
-        icon: ICONS.file,
+        icon: ICONS.ticket,
       },
     ],
   },
@@ -170,7 +173,7 @@ export const navData = [
       {
         title: 'Client Setup',
         path: paths.dashboard.clientSetup.root,
-        icon: ICONS.job,
+        icon: ICONS.setup_option2,
       },
     ],
   },
