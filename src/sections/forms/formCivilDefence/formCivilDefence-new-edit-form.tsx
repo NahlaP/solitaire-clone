@@ -322,8 +322,7 @@ export default function FormCivilDefenseNewEditForm({ currentFormHGI, unitNo }: 
 
   const renderHoardingGraphics = (
     <Card>
-      <CardHeader title="Hoarding Graphics Installation" sx={{ mb: 3 }} />
-      <Divider />
+      <CardHeader title="CIVIL DEFENSE NOC" sx={{ mb: 3 }} />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Stack spacing={1.5}>

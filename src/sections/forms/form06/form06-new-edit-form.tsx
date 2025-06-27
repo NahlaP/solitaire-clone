@@ -15,7 +15,7 @@ import LoadingButton from '@mui/lab/LoadingButton';
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter } from 'src/routes/hooks';
+import { useRouter, usePathname } from 'src/routes/hooks';
 
 // types
 import { SetFormDefaultValues } from 'src/types/forms/form';
@@ -75,6 +75,7 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
   });
 
   const router = useRouter();
+  const pathName = usePathname();
 
   const {
     reset,
@@ -681,6 +682,16 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
               {!currentForm06 ? 'Submit' : 'Save changes'}
             </LoadingButton>
           </>
+        )}
+        {isApproved && (
+          <LoadingButton
+            size="large"
+            variant="contained"
+            color="primary"
+            onClick={() => router.push(`${pathName}/extract`)}
+          >
+            Extract
+          </LoadingButton>
         )}
       </Stack>
     </Box>

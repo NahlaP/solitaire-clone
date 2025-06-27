@@ -10,6 +10,7 @@ import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 
 import form02 from 'src/_mock/_units/GF-09/FORM02.json';
+import SignatureSection from '../../extraction/signature-section';
 
 export function Form02TemplateView() {
   const formData = {

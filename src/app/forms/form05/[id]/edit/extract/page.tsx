@@ -1,9 +1,11 @@
-import { Form05TemplateView } from 'src/sections/forms/form05/view/form05-template-view';
+import { getFormInformation } from 'src/lib/api';
+import { NotFoundView } from 'src/sections/error';
+import { Form05TemplateView, Form05Template2View } from 'src/sections/forms/form05/view';
 
-export const metadata = {
-  title: 'Print Form 05',
-};
+export default async function Form05Extract({ params: { id } }: { params: { id: string } }) {
+  const data = await getFormInformation(id, 9);
 
-export default function Form05EditExtractPage() {
-  return <Form05TemplateView />;
+  if (!data) return <NotFoundView hideLayout />;
+
+  return <Form05Template2View data={data} />;
 }

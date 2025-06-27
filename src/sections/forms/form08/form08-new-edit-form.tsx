@@ -15,7 +15,7 @@ import LoadingButton from '@mui/lab/LoadingButton';
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter } from 'src/routes/hooks';
+import { useRouter, usePathname } from 'src/routes/hooks';
 
 // components
 import { toast } from 'src/components/snackbar';
@@ -77,6 +77,8 @@ export default function Form08NewEditForm({ currentForm08, unitNo }: Props) {
   const values = watch();
 
   const router = useRouter();
+
+  const pathName = usePathname();
 
   // if edit then fetch the ptlf to insert base data
   useEffect(() => {
@@ -1040,6 +1042,16 @@ export default function Form08NewEditForm({ currentForm08, unitNo }: Props) {
               {!currentForm08 ? 'Submit' : 'Save changes'}
             </LoadingButton>
           </>
+        )}
+        {isApproved && (
+          <LoadingButton
+            size="large"
+            variant="contained"
+            color="primary"
+            onClick={() => router.push(`${pathName}/extract`)}
+          >
+            Extract
+          </LoadingButton>
         )}
       </Stack>
     </Box>

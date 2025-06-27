@@ -15,7 +15,7 @@ import LoadingButton from '@mui/lab/LoadingButton';
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter } from 'src/routes/hooks';
+import { useRouter, usePathname } from 'src/routes/hooks';
 
 // components
 import { toast } from 'src/components/snackbar';
@@ -75,6 +75,8 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
   const values = watch();
 
   const router = useRouter();
+
+  const pathName = usePathname();
 
   // if edit then fetch the ptlf to insert base data
   useEffect(() => {
@@ -256,7 +258,7 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
     <Card>
       <CardHeader
         title="Pre-Mobilization Requirement Checklist"
-        subheader="Site Mobilization NOC will be issued only upon completion of the above list of requirements"
+        subheader="Site Mobilization NOC will be issued only upon completion of the following list of requirements"
         sx={{ mb: 3 }}
       />
 
@@ -329,13 +331,13 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
                 Application)"
         />
 
-        <Field.Text
+        {/*<Field.Text
           name="formFields.rddRemarks"
           disabled={!isEditable}
           label="RDD Comments/Remarks"
           multiline
           rows={4}
-        />
+        />*/}
       </Stack>
     </Card>
   );
@@ -466,6 +468,16 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
               {!currentForm09 ? 'Submit' : 'Save changes'}
             </LoadingButton>
           </>
+        )}
+        {isApproved && (
+          <LoadingButton
+            size="large"
+            variant="contained"
+            color="primary"
+            onClick={() => router.push(`${pathName}/extract`)}
+          >
+            Extract
+          </LoadingButton>
         )}
       </Stack>
     </Box>

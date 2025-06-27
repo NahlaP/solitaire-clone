@@ -10,13 +10,26 @@ import jsPDF from 'jspdf';
 
 import { IForm02A } from 'src/types/forms/form02A';
 import SignatureSection from '../../extraction/signature-section';
+import { useCategoryStore } from 'src/store/useCategories';
 
 export function Form02aTemplate2View({ data }: { data: IForm02A }) {
+  const { categories, fetchCategories } = useCategoryStore();
+
+  React.useEffect(() => {
+    if (categories.length === 0) fetchCategories();
+  }, [categories, fetchCategories]);
+
+  const category = categories.find((cat) => cat.id === data.categoryId);
+  const subcategory = categories.find((cat) => cat.id === data.subcategoryId);
+
+  const categoryName = data.categoryName || category?.name || '';
+  const subcategoryName = data.subcategoryName || subcategory?.name || '';
+
   const downloadPDF = async () => {
     const page1 = document.getElementById('page1');
     const page2 = document.getElementById('page2');
 
-    if (!page1 || !page2) {
+    if (!page1) {
       toast.error('Unable to find one or more sections to generate the PDF.');
       return;
     }
@@ -42,7 +55,7 @@ export function Form02aTemplate2View({ data }: { data: IForm02A }) {
       };
 
       await renderPageToPDF(page1, true);
-      await renderPageToPDF(page2, false);
+      // await renderPageToPDF(page2, false);
 
       pdf.save('download.pdf');
       toast.success('PDF downloaded successfully!');
@@ -99,13 +112,13 @@ export function Form02aTemplate2View({ data }: { data: IForm02A }) {
           <Typography variant="subtitle2" color="text.secondary">
             Unit Category
           </Typography>
-          <Typography>{data.categoryName}</Typography>
+          <Typography>{categoryName}</Typography>
         </Grid>
         <Grid item xs={12} md={6}>
           <Typography variant="subtitle2" color="text.secondary">
             Sub-Category
           </Typography>
-          <Typography>{data.subcategoryName}</Typography>
+          <Typography>{subcategoryName}</Typography>
         </Grid>
       </Grid>
     </Box>

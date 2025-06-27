@@ -214,7 +214,7 @@ export default function UnitList() {
               onClick={() => router.push(`/unit/${encodeURIComponent(item.id)}`)}
             >
               <Link color="inherit" sx={{ cursor: 'pointer', pr: 1, fontSize: '14px' }}>
-                {toPascalCase(item.shop)} ({item.unit})
+                {item.unit} {toPascalCase(item.shop)}
               </Link>
             </Box>
           ))}

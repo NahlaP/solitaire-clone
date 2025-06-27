@@ -4,7 +4,7 @@ export interface IAddSignature {
   dateSigned: string;
   field: string;
   downloadUrl?: string;
-  id: string;
+  id?: string;
 }
 
 export interface ISignatureUrls {

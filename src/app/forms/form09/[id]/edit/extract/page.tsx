@@ -1,9 +1,11 @@
-import { Form09TemplateView } from 'src/sections/forms/form09/view/form09-template-view';
+import { getFormInformation } from 'src/lib/api';
+import { NotFoundView } from 'src/sections/error';
+import { Form09TemplateView, Form09Template2View } from 'src/sections/forms/form09/view';
 
-export const metadata = {
-  title: 'Extract Form 09',
-};
+export default async function Form09Extract({ params: { id } }: { params: { id: string } }) {
+  const data = await getFormInformation(id, 15);
 
-export default function Page() {
-  return <Form09TemplateView />;
+  if (!data) return <NotFoundView hideLayout />;
+
+  return <Form09Template2View data={data} />;
 }

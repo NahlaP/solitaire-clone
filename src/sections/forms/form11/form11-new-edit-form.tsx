@@ -16,7 +16,7 @@ import { useBoolean } from 'src/hooks/use-boolean';
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter } from 'src/routes/hooks';
+import { useRouter, usePathname } from 'src/routes/hooks';
 
 // components
 import { toast } from 'src/components/snackbar';
@@ -33,6 +33,9 @@ import { isFieldEditable } from 'src/utils/isFieldEditable';
 import { editData, saveData, setBaseData } from 'src/lib/api';
 import CommentStatusModal from '../confirmation-modal/coment-status-modal';
 import DisplayStatus from '../confirmation-modal/display-status';
+import SignatureCard from 'src/components/signature/singature-card';
+import Signature from 'src/components/signature/signature';
+import { uuidv4 } from 'src/utils/uuidv4';
 
 type Props = {
   currentForm11?: IForm11;
@@ -57,6 +60,7 @@ export default function Form11NewEditForm({ currentForm11, unitNo }: Props) {
 
   const [loading, setLoading] = useState(false);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [signatureModal, setSignatureModal] = useState(false);
 
   const methods = useForm<Form11SchemaType>({
     resolver: zodResolver(Form11Schema),
@@ -95,6 +99,8 @@ export default function Form11NewEditForm({ currentForm11, unitNo }: Props) {
   }, [categories]);
 
   const router = useRouter();
+
+  const pathName = usePathname();
 
   const saveAsDraft = async () => {
     const data = values;
@@ -160,12 +166,25 @@ export default function Form11NewEditForm({ currentForm11, unitNo }: Props) {
         };
 
         if (!currentForm11) {
-          const serverResponse = await saveData({
-            ...data,
-            createdBy: user?.PK || '',
-            createdByName: `${user?.firstName} ${user?.lastName}`,
-            statusId: 1,
-          });
+          const serverResponse = await saveData(
+            {
+              ...data,
+              createdBy: user?.PK || '',
+              createdByName: `${user?.firstName} ${user?.lastName}`,
+              statusId: 1,
+            },
+            [],
+            [],
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
+          );
 
           response = serverResponse;
         }
@@ -177,7 +196,18 @@ export default function Form11NewEditForm({ currentForm11, unitNo }: Props) {
               ...data,
               statusId: 1,
             },
-            user?.PK || ''
+            user?.PK || '',
+            [],
+            [],
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
           response = serverResponse;
         }
@@ -213,6 +243,7 @@ export default function Form11NewEditForm({ currentForm11, unitNo }: Props) {
       {
         ...currentForm11,
         statusId: 0,
+        signatures: [],
       },
       user?.PK || ''
     );
@@ -1296,15 +1327,28 @@ export default function Form11NewEditForm({ currentForm11, unitNo }: Props) {
               Save as draft
             </LoadingButton>
             <LoadingButton
-              type="submit"
+              type="button"
               variant="contained"
               size="large"
               loading={isSubmitting || loading}
               disabled={!isEditable || isSubmitting}
+              onClick={() => {
+                setSignatureModal(true);
+              }}
             >
               {!currentForm11 ? 'Submit' : 'Save changes'}
             </LoadingButton>
           </>
+        )}
+        {isApproved && (
+          <LoadingButton
+            size="large"
+            variant="contained"
+            color="primary"
+            onClick={() => router.push(`${pathName}/extract`)}
+          >
+            Extract
+          </LoadingButton>
         )}
       </Stack>
     </Box>
@@ -1334,6 +1378,16 @@ export default function Form11NewEditForm({ currentForm11, unitNo }: Props) {
           />
           {renderChecklist}
           {/* {renderApprovalInspection} */}
+          <SignatureCard signatures={currentForm11?.signatures || []} />
+          <Signature
+            noChild
+            isOpen={signatureModal}
+            formMode
+            onOpenChange={setSignatureModal}
+            submitAction={() => {
+              onSubmit();
+            }}
+          />
           {renderActions}
         </Stack>
       </Form>
@@ -1342,6 +1396,7 @@ export default function Form11NewEditForm({ currentForm11, unitNo }: Props) {
         onClose={() => setReviewModalOpen(false)}
         formNumber={21}
         unitId={unitNo || ''}
+        data={currentForm11}
       />
     </>
   );

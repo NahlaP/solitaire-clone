@@ -26,6 +26,7 @@ import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 
 import { type IForm04 } from 'src/types/forms/form04';
+import SignatureSection from '../../extraction/signature-section';
 
 type Props = {
   formData: IForm04;
@@ -417,6 +418,7 @@ export function Form04TemplateView({ formData: formDataProp }: Props) {
             {renderSubmittalChecklist2}
             {renderConfirmation}
             {renderRDDComments}
+            <SignatureSection signatures={formDataProp.signatures || []} />
           </Stack>
         </Paper>
       </Box>
