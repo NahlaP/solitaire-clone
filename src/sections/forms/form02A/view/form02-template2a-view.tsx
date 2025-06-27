@@ -27,7 +27,7 @@ export function Form02aTemplate2View({ data }: { data: IForm02A }) {
 
   const downloadPDF = async () => {
     const page1 = document.getElementById('page1');
-    const page2 = document.getElementById('page2');
+    // const page2 = document.getElementById('page2');
 
     if (!page1) {
       toast.error('Unable to find one or more sections to generate the PDF.');

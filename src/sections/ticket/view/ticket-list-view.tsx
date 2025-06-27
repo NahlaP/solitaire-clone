@@ -18,10 +18,9 @@ import TicketList from '../ticket-list';
 import { useAuthContext } from 'src/auth/hooks';
 
 export function TicketListView() {
-
   const { user } = useAuthContext();
 
-  const tabs = useTabs('myTicket'); 
+  const tabs = useTabs('myTicket');
 
   const TAB_OPTIONS = [
     { value: 'myTicket', label: 'My Tickets' },
@@ -54,22 +53,25 @@ export function TicketListView() {
 
           {tabs.value === 'myTicket' && (
             <Box sx={{ p: 3 }}>
-              <TicketList currentUserRole={user.role} tab="myTicket" canCreateOverride/>
+              <TicketList currentUserRole={user.role} tab="myTicket" canCreateOverride />
             </Box>
           )}
 
           {tabs.value === 'assignedTicket' && (
             <Box sx={{ p: 3 }}>
-              <TicketList currentUserRole={user.role} tab="assignedTicket" canCreateOverride={false} />
+              <TicketList
+                currentUserRole={user.role}
+                tab="assignedTicket"
+                canCreateOverride={false}
+              />
             </Box>
           )}
         </Card>
       ) : (
         <Card sx={{ p: 3 }}>
-          <TicketList currentUserRole={user?.role || "CAR"} canCreateOverride/>
+          <TicketList currentUserRole={user?.role || 'CAR'} canCreateOverride />
         </Card>
       )}
     </DashboardContent>
   );
 }
-
