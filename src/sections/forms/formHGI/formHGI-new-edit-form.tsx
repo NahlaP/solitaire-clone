@@ -16,7 +16,7 @@ import LoadingButton from '@mui/lab/LoadingButton';
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter } from 'src/routes/hooks';
+import { useRouter, usePathname } from 'src/routes/hooks';
 
 // components
 import { toast } from 'src/components/snackbar';
@@ -47,6 +47,8 @@ export default function FormHGINewEditForm({ currentFormHGI, unitNo }: Props) {
   const permissions = FORMFLOW['18'];
 
   const router = useRouter();
+
+  const pathName = usePathname();
 
   const { categories } = useCategoryStore();
   const { user } = useAuthContext();
@@ -297,7 +299,7 @@ export default function FormHGINewEditForm({ currentFormHGI, unitNo }: Props) {
 
   const renderHoardingGraphics = (
     <Card>
-      <CardHeader title="Hoarding Graphics Installation" sx={{ mb: 3 }} />
+      <CardHeader title="HOARDING GRAPHICS INSTALLATION" sx={{ mb: 3 }} />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Stack spacing={1.5}>
@@ -389,6 +391,16 @@ export default function FormHGINewEditForm({ currentFormHGI, unitNo }: Props) {
               {!currentFormHGI ? 'Submit' : 'Save changes'}
             </LoadingButton>
           </>
+        )}
+        {isApproved && (
+          <LoadingButton
+            size="large"
+            variant="contained"
+            color="primary"
+            onClick={() => router.push(`${pathName}/extract`)}
+          >
+            Extract
+          </LoadingButton>
         )}
       </Stack>
     </Box>
