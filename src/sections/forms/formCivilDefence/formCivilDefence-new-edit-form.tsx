@@ -1,5 +1,9 @@
 import { SetFormDefaultValues } from 'src/types/forms/form';
-import { type IFormHGI, FormHGISchema, type FormHGISchemaType } from 'src/types/forms/formHGI';
+import {
+  type IFormCivilDefenseNOC,
+  FormCivilDefenseNOCSchema,
+  type FormCivilDefenseNOCSchemaType,
+} from 'src/types/forms/formCivilDefenseNOC';
 
 import { useMemo, useCallback, useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
@@ -16,7 +20,7 @@ import LoadingButton from '@mui/lab/LoadingButton';
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter } from 'src/routes/hooks';
+import { useRouter, usePathname } from 'src/routes/hooks';
 
 // components
 import { toast } from 'src/components/snackbar';
@@ -33,37 +37,39 @@ import { editData, saveData, setBaseData } from 'src/lib/api';
 import FileViwer from 'src/components/file-viewer/file-viewer';
 
 type Props = {
-  currentFormHGI?: IFormHGI;
+  currentFormCivilDefenseNOC?: IFormCivilDefenseNOC;
   unitNo?: string;
 };
 
-export default function FormCivilDefenseNewEditForm({ currentFormHGI, unitNo }: Props) {
+export default function FormCivilDefenseNewEditForm({ currentFormCivilDefenseNOC, unitNo }: Props) {
   const permissions = FORMFLOW['20'];
 
   const { categories } = useCategoryStore();
   const { user } = useAuthContext();
 
-  const isApproved = currentFormHGI?.statusId === 2;
+  const isApproved = currentFormCivilDefenseNOC?.statusId === 2;
   const isEditor = permissions?.submitter.some((permission) => permission === user?.role);
   const isApprover = permissions?.reviewer?.some((permission) => permission === user?.role);
-  const isSubmitted = currentFormHGI?.statusId === 1;
+  const isSubmitted = currentFormCivilDefenseNOC?.statusId === 1;
   const isEditable = isFieldEditable({
     isEditor,
-    statusId: currentFormHGI?.statusId,
+    statusId: currentFormCivilDefenseNOC?.statusId,
   });
   const [loading, setLoading] = useState(false);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [toDelete, setToDelete] = useState<string[]>([]);
   const [files, setFiles] = useState<File[]>([]);
 
-  const defaultValues = useMemo(() => currentFormHGI, [currentFormHGI]);
+  const defaultValues = useMemo(() => currentFormCivilDefenseNOC, [currentFormCivilDefenseNOC]);
 
-  const methods = useForm<FormHGISchemaType>({
-    resolver: zodResolver(FormHGISchema),
+  const methods = useForm<FormCivilDefenseNOCSchemaType>({
+    resolver: zodResolver(FormCivilDefenseNOCSchema),
     defaultValues,
   });
 
   const router = useRouter();
+
+  const pathName = usePathname();
 
   const {
     reset,
@@ -80,7 +86,7 @@ export default function FormCivilDefenseNewEditForm({ currentFormHGI, unitNo }: 
   useEffect(() => {
     if (categories.length > 0) {
       const fetchData = async () => {
-        if (!currentFormHGI) {
+        if (!currentFormCivilDefenseNOC) {
           const data = await setBaseData(unitNo || '', 20);
 
           const findCategory = categories.find((category) => category.id === data.categoryId);
@@ -121,7 +127,7 @@ export default function FormCivilDefenseNewEditForm({ currentFormHGI, unitNo }: 
         message: '',
       };
 
-      if (!currentFormHGI) {
+      if (!currentFormCivilDefenseNOC) {
         const serverResponse = await saveData(
           {
             ...data,
@@ -136,7 +142,7 @@ export default function FormCivilDefenseNewEditForm({ currentFormHGI, unitNo }: 
         response = serverResponse;
       }
 
-      if (currentFormHGI) {
+      if (currentFormCivilDefenseNOC) {
         const serverResponse = await editData(
           unitNo || '',
           20,
@@ -161,11 +167,11 @@ export default function FormCivilDefenseNewEditForm({ currentFormHGI, unitNo }: 
         setToDelete([]);
         setFiles([]);
 
-        if (!currentFormHGI) {
+        if (!currentFormCivilDefenseNOC) {
           router.replace(permissions.link(unitNo || '', true));
         }
 
-        if (currentFormHGI) {
+        if (currentFormCivilDefenseNOC) {
           router.refresh();
         }
       } else {
@@ -187,7 +193,7 @@ export default function FormCivilDefenseNewEditForm({ currentFormHGI, unitNo }: 
           message: '',
         };
 
-        if (!currentFormHGI) {
+        if (!currentFormCivilDefenseNOC) {
           const serverResponse = await saveData(
             {
               ...data,
@@ -203,7 +209,7 @@ export default function FormCivilDefenseNewEditForm({ currentFormHGI, unitNo }: 
           response = serverResponse;
         }
 
-        if (currentFormHGI) {
+        if (currentFormCivilDefenseNOC) {
           const serverResponse = await editData(
             unitNo || '',
             20,
@@ -228,17 +234,17 @@ export default function FormCivilDefenseNewEditForm({ currentFormHGI, unitNo }: 
           setToDelete([]);
           setFiles([]);
 
-          if (!currentFormHGI) {
+          if (!currentFormCivilDefenseNOC) {
             router.replace(permissions.link(unitNo || '', true));
           }
 
-          if (currentFormHGI) {
+          if (currentFormCivilDefenseNOC) {
             router.refresh();
           }
         } else {
           toast.error(response.message);
         }
-        // toast.success(currentFormHGI ? 'Edit Success!' : 'Create Success!');
+        // toast.success(currentFormCivilDefenseNOC ? 'Edit Success!' : 'Create Success!');
       } catch (error) {
         console.log(error);
         toast.error('Error while submitting the form');
@@ -256,7 +262,7 @@ export default function FormCivilDefenseNewEditForm({ currentFormHGI, unitNo }: 
       unitNo || '',
       20,
       {
-        ...currentFormHGI,
+        ...currentFormCivilDefenseNOC,
         statusId: 0,
       },
       user?.PK || ''
@@ -296,7 +302,7 @@ export default function FormCivilDefenseNewEditForm({ currentFormHGI, unitNo }: 
     </Card>
   );
 
-  const renderHoardingGraphics = (
+  const renderCivilDefenseNOC = (
     <Card>
       <CardHeader title="CIVIL DEFENSE NOC" sx={{ mb: 3 }} />
 
@@ -313,7 +319,7 @@ export default function FormCivilDefenseNewEditForm({ currentFormHGI, unitNo }: 
             />
           )}
           <FileViwer
-            files={currentFormHGI?.uploads || []}
+            files={currentFormCivilDefenseNOC?.uploads || []}
             onChange={setToDelete}
             edit={isEditable}
           />
@@ -339,19 +345,21 @@ export default function FormCivilDefenseNewEditForm({ currentFormHGI, unitNo }: 
   const renderActions = (
     <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
-        {isApprover && (currentFormHGI?.statusId === 1 || currentFormHGI?.statusId === 5) && (
-          <LoadingButton
-            color="inherit"
-            size="large"
-            variant="contained"
-            type="button"
-            onClick={() => {
-              setReviewModalOpen(true);
-            }}
-          >
-            Approve
-          </LoadingButton>
-        )}
+        {isApprover &&
+          (currentFormCivilDefenseNOC?.statusId === 1 ||
+            currentFormCivilDefenseNOC?.statusId === 5) && (
+            <LoadingButton
+              color="inherit"
+              size="large"
+              variant="contained"
+              type="button"
+              onClick={() => {
+                setReviewModalOpen(true);
+              }}
+            >
+              Approve
+            </LoadingButton>
+          )}
         {isSubmitted && isEditor && (
           <LoadingButton
             color="inherit"
@@ -384,9 +392,19 @@ export default function FormCivilDefenseNewEditForm({ currentFormHGI, unitNo }: 
               loading={isSubmitting || loading}
               disabled={!isEditable || isSubmitting}
             >
-              {!currentFormHGI ? 'Submit' : 'Save changes'}
+              {!currentFormCivilDefenseNOC ? 'Submit' : 'Save changes'}
             </LoadingButton>
           </>
+        )}
+        {isApproved && (
+          <LoadingButton
+            size="large"
+            variant="contained"
+            color="primary"
+            onClick={() => router.push(`${pathName}/extract`)}
+          >
+            Extract
+          </LoadingButton>
         )}
       </Stack>
     </Box>
@@ -398,19 +416,20 @@ export default function FormCivilDefenseNewEditForm({ currentFormHGI, unitNo }: 
         <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
           {/* {renderLease} */}
           <DisplayStatus
-            statusId={currentFormHGI?.statusId || 0}
-            message={currentFormHGI?.reviewerComments || ''}
+            statusId={currentFormCivilDefenseNOC?.statusId || 0}
+            message={currentFormCivilDefenseNOC?.reviewerComments || ''}
             upload={
-              currentFormHGI?.reviewerUploads && currentFormHGI.reviewerUploads.length > 0
+              currentFormCivilDefenseNOC?.reviewerUploads &&
+              currentFormCivilDefenseNOC.reviewerUploads.length > 0
                 ? {
-                    fileName: currentFormHGI.reviewerUploads[0].fileName,
-                    downloadUrl: currentFormHGI.reviewerUploads[0].downloadUrl,
+                    fileName: currentFormCivilDefenseNOC.reviewerUploads[0].fileName,
+                    downloadUrl: currentFormCivilDefenseNOC.reviewerUploads[0].downloadUrl,
                   }
                 : undefined
             }
           />
           <FormInformation nonPtlf isApproved categoryList={categories} />
-          {renderHoardingGraphics}
+          {renderCivilDefenseNOC}
           {/* {renderRDDComments}  */}
           {renderActions}
         </Stack>
