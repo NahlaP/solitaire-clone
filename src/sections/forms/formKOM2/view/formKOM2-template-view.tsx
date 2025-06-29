@@ -25,6 +25,7 @@ import jsPDF from 'jspdf';
 
 import { IFormKOM2, IMOM } from 'src/types/forms/formKOM2';
 import { useCategoryStore } from 'src/store/useCategories';
+import SignatureSection from '../../extraction/signature-section';
 
 export function FormKOM2TemplateView({ data }: { data: IFormKOM2 }) {
   const { categories, fetchCategories } = useCategoryStore();
@@ -41,9 +42,9 @@ export function FormKOM2TemplateView({ data }: { data: IFormKOM2 }) {
 
   const downloadPDF = async () => {
     const page1 = document.getElementById('page1');
-    // const page2 = document.getElementById('page2');
+    const page2 = document.getElementById('page2');
 
-    if (!page1) {
+    if (!page1 || !page2) {
       toast.error('Unable to find one or more sections to generate the PDF.');
       return;
     }
@@ -69,7 +70,7 @@ export function FormKOM2TemplateView({ data }: { data: IFormKOM2 }) {
       };
 
       await renderPageToPDF(page1, true);
-      // await renderPageToPDF(page2, false);
+      await renderPageToPDF(page2, false);
 
       pdf.save('download.pdf');
       toast.success('PDF downloaded successfully!');
@@ -294,6 +295,9 @@ export function FormKOM2TemplateView({ data }: { data: IFormKOM2 }) {
             {renderMeeting}
             {renderChecklistAcknowledgement}
             {renderTenantAcknowledgement}
+            <Box id="page2">
+              <SignatureSection signatures={data.signatures || []} />
+            </Box>
           </Box>
         </Paper>
       </Box>

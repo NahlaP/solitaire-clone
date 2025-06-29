@@ -458,7 +458,7 @@ export default function FormCivilDefenseNewEditForm({ currentFormCivilDefenseNOC
           <FormInformation nonPtlf isApproved categoryList={categories} />
           {renderCivilDefenseNOC}
           {/* {renderRDDComments}  */}
-          <SignatureCard signatures={currentFormHGI?.signatures || []} />
+          <SignatureCard signatures={currentFormCivilDefenseNOC?.signatures || []} />
           <Signature
             noChild
             isOpen={signatureModal}
@@ -476,7 +476,7 @@ export default function FormCivilDefenseNewEditForm({ currentFormCivilDefenseNOC
         onClose={() => setReviewModalOpen(false)}
         formNumber={18}
         unitId={unitNo || ''}
-        data={currentFormHGI}
+        data={currentFormCivilDefenseNOC}
       />
     </>
   );

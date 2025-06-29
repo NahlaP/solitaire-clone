@@ -576,6 +576,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
         [],
         [],
         [
+          ...(currentFormKOM2?.signatures || []),
           {
             id: uuidv4(),
             field: `Reviewer (${user?.role})`,

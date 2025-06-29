@@ -2,12 +2,24 @@
  * @type {import('next').NextConfig}
  */
 
+import path from 'path';
+
 const isStaticExport = 'false';
 
 const nextConfig = {
   basePath: process.env.NEXT_PUBLIC_BASE_PATH,
   env: {
     BUILD_STATIC_EXPORT: isStaticExport,
+  },
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'rdd-files-dev.s3.eu-north-1.amazonaws.com',
+        port: '',
+        pathname: '/**',
+      },
+    ],
   },
   modularizeImports: {
     '@mui/icons-material': {

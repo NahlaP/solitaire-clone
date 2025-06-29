@@ -25,6 +25,7 @@ import jsPDF from 'jspdf';
 
 import { type FormHGISchemaType } from 'src/types/forms/formHGI';
 import { useCategoryStore } from 'src/store/useCategories';
+import SignatureSection from '../../extraction/signature-section';
 
 export function FormHGITemplateView({ data }: { data: FormHGISchemaType }) {
   const { categories, fetchCategories } = useCategoryStore();
@@ -215,6 +216,7 @@ export function FormHGITemplateView({ data }: { data: FormHGISchemaType }) {
             {/* Section 2 */}
             {renderFileList}
             {renderConditions}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>

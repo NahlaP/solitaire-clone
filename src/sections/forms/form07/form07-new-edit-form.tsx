@@ -31,6 +31,9 @@ import { FORMFLOW } from 'src/types/forms/form-names';
 import { isFieldEditable } from 'src/utils/isFieldEditable';
 import StatusField from '../fields/status-field';
 import CommentStatusModal from '../confirmation-modal/coment-status-modal';
+import SignatureCard from 'src/components/signature/singature-card';
+import Signature from 'src/components/signature/signature';
+import { uuidv4 } from 'src/utils/uuidv4';
 
 type Props = {
   currentForm07?: IForm07;
@@ -53,6 +56,7 @@ export default function Form07NewEditForm({ currentForm07, unitNo }: Props) {
     isEditor,
     statusId: currentForm07?.statusId,
   });
+  const [signatureModal, setSignatureModal] = useState(false);
 
   const methods = useForm<Form07SchemaType>({
     resolver: zodResolver(Form07Schema),
@@ -156,11 +160,24 @@ export default function Form07NewEditForm({ currentForm07, unitNo }: Props) {
         };
 
         if (!currentForm07) {
-          const serverResponse = await saveData({
-            ...data,
-            statusId: 1,
-            updatedByName: `${user?.firstName} ${user?.lastName}`,
-          });
+          const serverResponse = await saveData(
+            {
+              ...data,
+              statusId: 1,
+              updatedByName: `${user?.firstName} ${user?.lastName}`,
+            },
+            [],
+            [],
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
+          );
 
           response = serverResponse;
         }
@@ -174,7 +191,18 @@ export default function Form07NewEditForm({ currentForm07, unitNo }: Props) {
               statusId: 1,
               updatedByName: `${user?.firstName} ${user?.lastName}`,
             },
-            user?.PK || ''
+            user?.PK || '',
+            [],
+            [],
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           response = serverResponse;
@@ -213,6 +241,7 @@ export default function Form07NewEditForm({ currentForm07, unitNo }: Props) {
       {
         ...currentForm07,
         statusId: 0,
+        signatures: [],
       },
       user?.PK || ''
     );
@@ -561,11 +590,14 @@ export default function Form07NewEditForm({ currentForm07, unitNo }: Props) {
               Save as draft
             </LoadingButton>
             <LoadingButton
-              type="submit"
+              type="button"
               variant="contained"
               size="large"
               loading={isSubmitting}
               disabled={!isEditable || isSubmitting}
+              onClick={() => {
+                setSignatureModal(true);
+              }}
             >
               {!currentForm07 ? 'Submit' : 'Save changes'}
             </LoadingButton>
@@ -590,6 +622,16 @@ export default function Form07NewEditForm({ currentForm07, unitNo }: Props) {
           {renderTARApproval}
           {renderTVRCondition}
           {renderTVRCompletionRecord}
+          <SignatureCard signatures={currentForm07?.signatures || []} />
+          <Signature
+            noChild
+            isOpen={signatureModal}
+            formMode
+            onOpenChange={setSignatureModal}
+            submitAction={() => {
+              onSubmit();
+            }}
+          />
           {renderActions}
         </Stack>
       </Form>
@@ -598,6 +640,7 @@ export default function Form07NewEditForm({ currentForm07, unitNo }: Props) {
         onClose={() => setReviewModalOpen(false)}
         formNumber={8}
         unitId={unitNo || ''}
+        data={currentForm07}
       />
     </>
   );

@@ -218,13 +218,13 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
             })),
             [],
             [
-              // {
-              //   userId: user?.PK || '',
-              //   name: `${user?.firstName} ${user?.lastName}`,
-              //   dateSigned: new Date().toISOString(),
-              //   field: `Submitter (${user?.role})`,
-              //   id: uuidv4(),
-              // },
+              {
+                userId: user?.PK || '',
+                name: `${user?.firstName} ${user?.lastName}`,
+                dateSigned: new Date().toISOString(),
+                field: `Submitter (${user?.role})`,
+                id: uuidv4(),
+              },
             ]
           );
 

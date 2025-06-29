@@ -1,4 +1,5 @@
 import { Box } from '@mui/material';
+import Image from 'next/image';
 import { IAddSignature } from 'src/types/signature';
 
 interface Props {
@@ -18,11 +19,23 @@ const SignatureSection: React.FC<Props> = ({ signatures }) => {
           <Box sx={{ fontStyle: 'italic' }}>{signature.field}</Box>
           {signature.downloadUrl && (
             <Box sx={{ mt: 1 }}>
-              <img
-                src={signature.downloadUrl}
-                alt={`${signature.name}'s signature`}
-                style={{ maxWidth: '100px', maxHeight: '50px' }}
-              />
+              <div
+                style={{
+                  maxWidth: '120px',
+                  maxHeight: '60px',
+                  width: '120px',
+                  height: '60px',
+                  overflow: 'hidden',
+                  position: 'relative',
+                }}
+              >
+                <Image
+                  src={signature.downloadUrl}
+                  alt={`${signature.name}'s signature`}
+                  // style={{ maxWidth: '100px', maxHeight: '50px' }}
+                  fill
+                />
+              </div>
             </Box>
           )}
         </Box>

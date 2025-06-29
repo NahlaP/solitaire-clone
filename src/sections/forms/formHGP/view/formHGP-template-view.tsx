@@ -25,6 +25,7 @@ import jsPDF from 'jspdf';
 
 import { IFormHGP, type FormHGPSchemaType } from 'src/types/forms/formHGP';
 import { useCategoryStore } from 'src/store/useCategories';
+import SignatureSection from '../../extraction/signature-section';
 
 export function FormHGPTemplateView({ data }: { data: FormHGPSchemaType }) {
   const { categories, fetchCategories } = useCategoryStore();
@@ -215,6 +216,7 @@ export function FormHGPTemplateView({ data }: { data: FormHGPSchemaType }) {
             {/* Section 2 */}
             {renderFileList}
             {renderConditions}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>
