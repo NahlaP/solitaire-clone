@@ -26,6 +26,8 @@ import jsPDF from 'jspdf';
 import { IFormHGP, type FormHGPSchemaType } from 'src/types/forms/formHGP';
 import { useCategoryStore } from 'src/store/useCategories';
 import SignatureSection from '../../extraction/signature-section';
+import findImage from 'src/utils/find-file';
+import Image from 'next/image';
 
 export function FormHGPTemplateView({ data }: { data: FormHGPSchemaType }) {
   const { categories, fetchCategories } = useCategoryStore();
@@ -157,15 +159,19 @@ export function FormHGPTemplateView({ data }: { data: FormHGPSchemaType }) {
             <TableRow key={item.fileKey || idx}>
               <TableCell>
                 {item.fileName && (
-                  <img
-                    src={
-                      typeof item.fileName === 'string'
-                        ? item.fileName
-                        : URL.createObjectURL(item.fileName)
-                    }
-                    alt={item.fileName || 'File'}
-                    style={{ maxWidth: 100, maxHeight: 100 }}
-                  />
+                  <div
+                    style={{ position: 'relative', width: 100, height: 100, overflow: 'hidden' }}
+                  >
+                    <Image
+                      src={
+                        typeof item.fileName === 'string'
+                          ? findImage(item.field, data.uploads || [])
+                          : URL.createObjectURL(item.fileName)
+                      }
+                      alt={item.fileName || 'File'}
+                      fill
+                    />
+                  </div>
                 )}
               </TableCell>
             </TableRow>

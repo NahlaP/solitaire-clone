@@ -15,6 +15,7 @@ import {
   TableRow,
   TableCell,
 } from '@mui/material';
+import Image from 'next/image';
 
 import { Logo } from 'src/components/logo';
 
@@ -25,6 +26,7 @@ import jsPDF from 'jspdf';
 import { TenantMerchandiseSchemaType } from 'src/types/forms/formTenantMerchandise';
 import { useCategoryStore } from 'src/store/useCategories';
 import SignatureSection from '../../extraction/signature-section';
+import findImage from 'src/utils/find-file';
 
 export function FormTenantMerchandiseTemplateView({ data }: { data: TenantMerchandiseSchemaType }) {
   const { categories, fetchCategories } = useCategoryStore();
@@ -159,15 +161,19 @@ export function FormTenantMerchandiseTemplateView({ data }: { data: TenantMercha
             <TableRow key={item.id || idx}>
               <TableCell>
                 {item.fileReference && (
-                  <img
-                    src={
-                      typeof item.fileReference === 'string'
-                        ? item.fileReference
-                        : URL.createObjectURL(item.fileReference)
-                    }
-                    alt="Material Sample"
-                    style={{ maxWidth: 100, maxHeight: 100 }}
-                  />
+                  <div
+                    style={{ position: 'relative', width: 100, height: 100, overflow: 'hidden' }}
+                  >
+                    <Image
+                      src={
+                        typeof item.fileReference === 'string'
+                          ? findImage(item.fileReference, data.uploads || [])
+                          : URL.createObjectURL(item.fileReference)
+                      }
+                      alt={'File'}
+                      fill
+                    />
+                  </div>
                 )}
               </TableCell>
               <TableCell>{item.merchandiseName}</TableCell>

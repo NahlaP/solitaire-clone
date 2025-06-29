@@ -25,9 +25,12 @@ import jsPDF from 'jspdf';
 import { IMaterialSample } from 'src/types/forms/formMaterialSample';
 import { useCategoryStore } from 'src/store/useCategories';
 import SignatureSection from '../../extraction/signature-section';
+import Image from 'next/image';
+import findImage from 'src/utils/find-file';
 
 export function FormMaterialSampleTemplateView({ data }: { data: IMaterialSample }) {
   const { categories, fetchCategories } = useCategoryStore();
+  console.log(data);
 
   React.useEffect(() => {
     if (categories.length === 0) fetchCategories();
@@ -159,15 +162,21 @@ export function FormMaterialSampleTemplateView({ data }: { data: IMaterialSample
             <TableRow key={item.id || idx}>
               <TableCell>
                 {item.photoReference && (
-                  <img
-                    src={
-                      typeof item.photoReference === 'string'
-                        ? item.photoReference
-                        : URL.createObjectURL(item.photoReference)
-                    }
-                    alt="Material Sample"
-                    style={{ maxWidth: 100, maxHeight: 100 }}
-                  />
+                  <div
+                    style={{ width: 100, height: 100, overflow: 'hidden', position: 'relative' }}
+                  >
+                    <Image
+                      src={
+                        typeof item.photoReference === 'string'
+                          ? findImage(item.photoReference, data.uploads || [])
+                          : URL.createObjectURL(item.photoReference)
+                      }
+                      alt="Material Sample"
+                      fill
+                      style={{ objectFit: 'cover' }}
+                      loading="lazy"
+                    />
+                  </div>
                 )}
               </TableCell>
               <TableCell>{item.materialName}</TableCell>
