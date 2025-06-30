@@ -81,7 +81,7 @@ export function FormCivilDefenseDrawingTemplateView({ data }: { data: ICivilDefe
   const renderHeader = (
     <Box sx={{ mb: 4, textAlign: 'center' }}>
       <Typography variant="h4" fontWeight="bold" gutterBottom>
-        Document List
+        CIVIL DEFENSE DRAWING
       </Typography>
     </Box>
   );

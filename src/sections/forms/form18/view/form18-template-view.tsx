@@ -135,7 +135,7 @@ export function Form18TemplateView({ data }: { data: Form18SchemaType }) {
           <Typography variant="subtitle2" color="text.secondary">
             Unit Zone
           </Typography>
-          <Typography>{data.zone}</Typography>
+          {/*<Typography>{data.zone}</Typography>*/}
         </Grid>
         <Grid item xs={12} md={6}>
           <Typography variant="subtitle2" color="text.secondary">

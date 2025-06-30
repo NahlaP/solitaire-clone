@@ -65,7 +65,7 @@ export const BaseFormSchema = z.object({
   formId: z.number().int().positive('Form ID must be a positive integer'), // Must be a positive integer
   unitNumber: z.string().min(1, 'Unit Number is required'), // Must be a non-empty string
   shopName: z.string().min(1, 'Shop Name is required'), // Must be a non-empty string
-  zone: z.string().min(1, 'Zone is required'),
+  //zone: z.string().min(1, 'Zone is required'),
   floor: z.string().min(1, 'Floor is required'), // Must be a non-empty string
   deliveryId: z.string().optional(), // Optional string
   deliveryFirstName: z.string().optional(), // Optional string

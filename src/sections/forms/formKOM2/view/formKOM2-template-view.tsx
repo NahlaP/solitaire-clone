@@ -41,9 +41,9 @@ export function FormKOM2TemplateView({ data }: { data: IFormKOM2 }) {
 
   const downloadPDF = async () => {
     const page1 = document.getElementById('page1');
-    // const page2 = document.getElementById('page2');
+    const page2 = document.getElementById('page2');
 
-    if (!page1) {
+    if (!page1 || !page2) {
       toast.error('Unable to find one or more sections to generate the PDF.');
       return;
     }
@@ -69,7 +69,7 @@ export function FormKOM2TemplateView({ data }: { data: IFormKOM2 }) {
       };
 
       await renderPageToPDF(page1, true);
-      // await renderPageToPDF(page2, false);
+      await renderPageToPDF(page2, false);
 
       pdf.save('download.pdf');
       toast.success('PDF downloaded successfully!');
@@ -257,24 +257,6 @@ export function FormKOM2TemplateView({ data }: { data: IFormKOM2 }) {
           design and fitout process in the event of non-execution or termination of Lease Agreement.
         </Typography>
       </Stack>
-
-      <Divider sx={{ borderStyle: 'dashed', mb: 5 }} />
-
-      <Grid container spacing={3}>
-        <Grid item xs={12} md={6}>
-          <Typography variant="subtitle2" color="text.secondary">
-            TAR Full Name
-          </Typography>
-          <Typography>{data.formFields.tarName}</Typography>
-        </Grid>
-
-        <Grid item xs={12} md={6}>
-          <Typography variant="subtitle2" color="text.secondary">
-            Acknowledgement Date
-          </Typography>
-          <Typography>{data.formFields.tarAcknowledgementDate}</Typography>
-        </Grid>
-      </Grid>
     </Box>
   );
 
@@ -293,6 +275,18 @@ export function FormKOM2TemplateView({ data }: { data: IFormKOM2 }) {
             {/* Section 2 */}
             {renderMeeting}
             {renderChecklistAcknowledgement}
+          </Box>
+        </Paper>
+      </Box>
+
+      <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page2">
+        {/* Header */}
+        <Paper sx={{ p: 4 }}>
+          <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
+
+          {/* Main Form Content */}
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
+            {/* Section 3 */}
             {renderTenantAcknowledgement}
           </Box>
         </Paper>

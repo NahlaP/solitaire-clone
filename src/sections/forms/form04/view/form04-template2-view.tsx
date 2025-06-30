@@ -24,6 +24,7 @@ import { toast } from 'sonner';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import { IForm04 } from 'src/types/forms/form04';
+import { getChecklistItems, getRequiredChecklist } from './form04-checklist-data';
 import { useCategoryStore } from 'src/store/useCategories';
 
 export function Form04Template2View({ data }: { data: IForm04 }) {
@@ -33,9 +34,8 @@ export function Form04Template2View({ data }: { data: IForm04 }) {
     if (categories.length === 0) fetchCategories();
   }, [categories, fetchCategories]);
 
-  
-  const category = categories.find(cat => cat.id === data.categoryId);
-  const subcategory = categories.find(cat => cat.id === data.subcategoryId);
+  const category = categories.find((cat) => cat.id === data.categoryId);
+  const subcategory = categories.find((cat) => cat.id === data.subcategoryId);
 
   const categoryName = data.categoryName || category?.name || '';
   const subcategoryName = data.subcategoryName || subcategory?.name || '';
@@ -77,6 +77,9 @@ export function Form04Template2View({ data }: { data: IForm04 }) {
       toast.error('Failed to generate the PDF.');
     }
   };
+
+  const checklistItems = getChecklistItems(data);
+  const requiredChecklist = getRequiredChecklist(data);
 
   const renderHeader = (
     <Box sx={{ mb: 4, textAlign: 'center' }}>
@@ -137,57 +140,6 @@ export function Form04Template2View({ data }: { data: IForm04 }) {
     </Box>
   );
 
-  const checklistItems = [
-    {
-      checked: data.formFields.checklist1,
-      label: '1 Set of all drawings (hard copy) on A3 size & 1 soft copy in PDF',
-    },
-    { checked: data.formFields.checklist2, label: 'All Drawings are fully dimensioned (metric)' },
-    { checked: data.formFields.checklist3, label: 'All Drawings are fully referenced in English' },
-    { checked: data.formFields.checklist4, label: 'Line shops and restaurants use: 1/50 scale' },
-    { checked: data.formFields.checklist5, label: 'Anchors and mini-majors : 1/100 scale' },
-    { checked: data.formFields.checklist6, label: 'Materials are clearly referenced on drawings' },
-    {
-      checked: data.formFields.checklist7,
-      label: 'Names of materials manufactures to be included',
-    },
-    {
-      checked: data.formFields.checklist8,
-      label: 'Photos of actual materials sample to be included',
-    },
-    { checked: data.formFields.checklist9, label: 'Others - please indicate here:' },
-  ];
-
-  const requiredChecklist = [
-    {
-      checked: data.formFields.checklist10,
-      label: 'Furniture layout plan with merchandising & services',
-    },
-    { checked: data.formFields.checklist11, label: 'Flooring Plan' },
-    {
-      checked: data.formFields.checklist12,
-      label: 'Reflected Ceiling Plan with lighting and AC Diffuser layout',
-    },
-    { checked: data.formFields.checklist13, label: 'Interior section elevation (at least 2)' },
-    { checked: data.formFields.checklist14, label: 'Shopfront elevation with SIGNAGE' },
-    {
-      checked: data.formFields.checklist15,
-      label: 'Shopfront section (at least 1 through entrance and 1 through window display)',
-    },
-    {
-      checked: data.formFields.checklist16,
-      label: 'Photos of previous shops or anything that helps explain the concept',
-    },
-    {
-      checked: data.formFields.checklist17,
-      label: '3D rendered perspective of Shopfront with Signage minimum 3 views',
-    },
-    {
-      checked: data.formFields.checklist18,
-      label: '3D Interior rendered perspectives with minimum 3 views',
-    },
-  ];
-
   const renderSubmittalChecklist1 = (
     <Box sx={{ p: 2 }}>
       <Typography variant="h6" fontWeight="bold" gutterBottom>
@@ -213,7 +165,7 @@ export function Form04Template2View({ data }: { data: IForm04 }) {
           {checklistItems.map((item, idx) => (
             <ListItem key={idx} disableGutters sx={{ py: 1 }}>
               <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
-                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }}/>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
                 <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
                   <Typography variant="subtitle2" color="text.secondary">
                     {item.label}
@@ -234,7 +186,7 @@ export function Form04Template2View({ data }: { data: IForm04 }) {
           {requiredChecklist.map((item, idx) => (
             <ListItem key={idx} disableGutters sx={{ py: 1 }}>
               <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
-                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }}/>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
                 <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
                   <Typography variant="subtitle2" color="text.secondary">
                     {item.label}

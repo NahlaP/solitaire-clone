@@ -13,7 +13,7 @@ import LoadingButton from '@mui/lab/LoadingButton';
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter } from 'src/routes/hooks';
+import { useRouter, usePathname } from 'src/routes/hooks';
 
 // components
 import { toast } from 'src/components/snackbar';
@@ -61,6 +61,8 @@ export default function Form07NewEditForm({ currentForm07, unitNo }: Props) {
 
   const router = useRouter();
 
+  const pathName = usePathname();
+
   const {
     reset,
     watch,
@@ -93,6 +95,13 @@ export default function Form07NewEditForm({ currentForm07, unitNo }: Props) {
       fetchData();
     }
   }, [categories]);
+
+  // Autofill TAR name if user is TAR and creating a new form
+  useEffect(() => {
+    if (!currentForm07 && user?.role === 'TAR' && !values.formFields?.tvrProposalTar) {
+      setValue('formFields.tvrProposalTar', `${user.firstName} ${user.lastName}`.trim());
+    }
+  }, [user, currentForm07, setValue, values.formFields?.tvrProposalTar]);
 
   const saveAsDraft = async () => {
     const data = values;
