@@ -36,7 +36,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
     if (statusId === 3 || statusId === 4) return '#e86f6f';
 
     // UNDER REVIEW
-    if (statusId === 5 || statusId === 0) return '#f8d7cd';
+    if (statusId === 5) return '#f8d7cd';
 
     // EDITABLE
     return '#fff';

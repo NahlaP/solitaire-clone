@@ -146,9 +146,28 @@ export default function CommentStatusModal({ open, onClose, formNumber, unitId, 
           ],
           statusId: 2,
           reviewerComments: values.comment || '',
+          reviewerUploads: file
+            ? [
+                {
+                  field: 'reviewerUploads',
+                  fileName: file.name,
+                },
+              ]
+            : [],
         },
         user?.PK || ''
       );
+      console.log('Sign document response:', response);
+
+      if (response.reviewerUploads && file) {
+        const uploadUrls: IUploadUrl[] = response.reviewerUploads;
+
+        await axios.put(uploadUrls[0].uploadUrl, file, {
+          headers: {
+            'Content-Type': file.type,
+          },
+        });
+      }
 
       if (response.success) {
         toast.success('Document signed successfully');
@@ -188,7 +207,7 @@ export default function CommentStatusModal({ open, onClose, formNumber, unitId, 
                 <MenuItem value="4">Incomplete</MenuItem>
                 <MenuItem value="5">Under Review</MenuItem>
               </Field.Select>
-              {(values.status === '3' || values.status === '4') && (
+              {(values.status === '3' || values.status === '4' || values.status === '2') && (
                 <Input
                   type="file"
                   fullWidth

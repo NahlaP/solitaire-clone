@@ -266,6 +266,7 @@ export async function editData(
       return {
         success: true,
         message: 'Form saved successfully',
+        reviewerUploads: data.reviewerUploadUrls || undefined,
       };
     }
   } catch (error) {
