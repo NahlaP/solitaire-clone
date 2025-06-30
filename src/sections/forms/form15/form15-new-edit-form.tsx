@@ -45,6 +45,9 @@ import { isFieldEditable } from 'src/utils/isFieldEditable';
 import { editData, saveData, setBaseData } from 'src/lib/api';
 import CommentStatusModal from '../confirmation-modal/coment-status-modal';
 import DisplayStatus from '../confirmation-modal/display-status';
+import SignatureCard from 'src/components/signature/singature-card';
+import Signature from 'src/components/signature/signature';
+import { uuidv4 } from 'src/utils/uuidv4';
 
 const SNAG_LIST_MOCK = [
   {
@@ -134,6 +137,7 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
   const confirmDeleteRows = useBoolean();
   const addEditSnagList = useBoolean();
   const [selectedRowIds, setSelectedRowIds] = useState<GridRowSelectionModel>([]);
+  const [signatureModal, setSignatureModal] = useState(false);
 
   const defaultValues = useMemo(() => currentForm15, [currentForm15]);
 
@@ -263,12 +267,25 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
         };
 
         if (!currentForm15) {
-          const serverResponse = await saveData({
-            ...data,
-            createdBy: user?.PK || '',
-            createdByName: `${user?.firstName} ${user?.lastName}`,
-            statusId: 1,
-          });
+          const serverResponse = await saveData(
+            {
+              ...data,
+              createdBy: user?.PK || '',
+              createdByName: `${user?.firstName} ${user?.lastName}`,
+              statusId: 1,
+            },
+            [],
+            [],
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
+          );
 
           response = serverResponse;
         }
@@ -280,7 +297,18 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
               ...data,
               statusId: 1,
             },
-            user?.PK || ''
+            user?.PK || '',
+            [],
+            [],
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
           response = serverResponse;
         }
@@ -316,6 +344,7 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
       {
         ...currentForm15,
         statusId: 0,
+        signatures: [],
       },
       user?.PK || ''
     );
@@ -585,11 +614,14 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
               Save as draft
             </LoadingButton>
             <LoadingButton
-              type="submit"
+              type="button"
               variant="contained"
               size="large"
               loading={isSubmitting || loading}
               disabled={!isEditable || isSubmitting}
+              onClick={() => {
+                setSignatureModal(true);
+              }}
             >
               {!currentForm15 ? 'Submit' : 'Save changes'}
             </LoadingButton>
@@ -636,6 +668,16 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
             <Divider sx={{ borderStyle: 'dashed' }} />
             {renderDataGrid}
           </Card>
+          <SignatureCard signatures={currentForm15?.signatures || []} />
+          <Signature
+            noChild
+            isOpen={signatureModal}
+            formMode
+            onOpenChange={setSignatureModal}
+            submitAction={() => {
+              onSubmit();
+            }}
+          />
           {/* {renderApproval} */}
           {renderActions}
         </Box>
@@ -645,6 +687,7 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
         onClose={() => setReviewModalOpen(false)}
         formNumber={24}
         unitId={unitNo || ''}
+        data={currentForm15}
       />
       <ConfirmDialog
         title="Delete"

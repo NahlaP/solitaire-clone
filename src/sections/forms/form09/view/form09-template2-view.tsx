@@ -26,6 +26,7 @@ import jsPDF from 'jspdf';
 import { IForm09 } from 'src/types/forms/form09';
 import { getPreMobilizationRequirementChecklist } from './form09-checklist-data';
 import { useCategoryStore } from 'src/store/useCategories';
+import SignatureSection from '../../extraction/signature-section';
 
 export function Form09Template2View({ data }: { data: IForm09 }) {
   const { categories, fetchCategories } = useCategoryStore();
@@ -183,6 +184,7 @@ export function Form09Template2View({ data }: { data: IForm09 }) {
             {renderLease}
             {/* Section 2 */}
             {renderSubmittalChecklist1}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>

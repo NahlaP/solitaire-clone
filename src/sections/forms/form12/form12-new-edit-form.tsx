@@ -30,6 +30,9 @@ import { editData, saveData, setBaseData } from 'src/lib/api';
 import { watch } from 'fs';
 import CommentStatusModal from '../confirmation-modal/coment-status-modal';
 import DisplayStatus from '../confirmation-modal/display-status';
+import SignatureCard from 'src/components/signature/singature-card';
+import Signature from 'src/components/signature/signature';
+import { uuidv4 } from 'src/utils/uuidv4';
 
 type Props = {
   currentForm12?: IForm12;
@@ -50,6 +53,7 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
     isEditor,
     statusId: currentForm12?.statusId,
   });
+  const [signatureModal, setSignatureModal] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
@@ -158,12 +162,25 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
         };
 
         if (!currentForm12) {
-          const serverResponse = await saveData({
-            ...data,
-            createdBy: user?.PK || '',
-            createdByName: `${user?.firstName} ${user?.lastName}`,
-            statusId: 1,
-          });
+          const serverResponse = await saveData(
+            {
+              ...data,
+              createdBy: user?.PK || '',
+              createdByName: `${user?.firstName} ${user?.lastName}`,
+              statusId: 1,
+            },
+            [],
+            [],
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
+          );
 
           response = serverResponse;
         }
@@ -175,7 +192,18 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
               ...data,
               statusId: 1,
             },
-            user?.PK || ''
+            user?.PK || '',
+            [],
+            [],
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
           response = serverResponse;
         }
@@ -211,6 +239,7 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
       {
         ...currentForm12,
         statusId: 0,
+        signatures: [],
       },
       user?.PK || ''
     );
@@ -538,11 +567,14 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
               Save as draft
             </LoadingButton>
             <LoadingButton
-              type="submit"
+              type="button"
               variant="contained"
               size="large"
               loading={isSubmitting || loading}
               disabled={!isEditable || isSubmitting}
+              onClick={() => {
+                setSignatureModal(true);
+              }}
             >
               {!currentForm12 ? 'Submit' : 'Save changes'}
             </LoadingButton>
@@ -587,6 +619,16 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
           {renderConnectionChecklist}
           {/* {renderRDDEndorsement}
         {renderLandLordTeamApproval} */}
+          <SignatureCard signatures={currentForm12?.signatures || []} />
+          <Signature
+            noChild
+            isOpen={signatureModal}
+            formMode
+            onOpenChange={setSignatureModal}
+            submitAction={() => {
+              onSubmit();
+            }}
+          />
           {renderActions}
         </Stack>
       </Form>
@@ -595,6 +637,7 @@ export default function Form12NewEditForm({ currentForm12, unitNo }: Props) {
         onClose={() => setReviewModalOpen(false)}
         formNumber={22}
         unitId={unitNo || ''}
+        data={currentForm12}
       />
     </>
   );

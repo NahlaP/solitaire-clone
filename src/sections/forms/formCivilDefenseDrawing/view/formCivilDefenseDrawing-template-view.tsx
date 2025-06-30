@@ -24,6 +24,7 @@ import jsPDF from 'jspdf';
 
 import { type ICivilDefenseDrawing } from 'src/types/forms/formCivilDefenseDrawing';
 import { useCategoryStore } from 'src/store/useCategories';
+import SignatureSection from '../../extraction/signature-section';
 
 export function FormCivilDefenseDrawingTemplateView({ data }: { data: ICivilDefenseDrawing }) {
   const { categories, fetchCategories } = useCategoryStore();
@@ -183,6 +184,7 @@ export function FormCivilDefenseDrawingTemplateView({ data }: { data: ICivilDefe
             {renderLease}
             {/* Section 2 */}
             {renderDocumentList}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>

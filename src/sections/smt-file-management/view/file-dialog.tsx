@@ -18,8 +18,6 @@ import { LoadingButton } from '@mui/lab';
 import { z } from 'zod';
 import { toast } from 'sonner';
 
-import { Upload } from 'src/components/upload';
-
 import { FILEAPI, IFile, IFileRequest, IFileResponse } from 'src/types/official/file';
 import { useFileStore } from 'src/store/useFileStore';
 import { useAuthContext } from 'src/auth/hooks';
@@ -43,7 +41,7 @@ const FileRequestSchema = z.object({
 });
 
 export default function FileDialog({ open, currentFile, onClose, onSave }: Props) {
-  const { fileTypes, fetchFiles } = useFileStore();
+  const { fileTypes, fetchFiles, files, deleteFile } = useFileStore();
   const { user } = useAuthContext();
   const [form, setForm] = useState<IFileRequest>({
     fileName: '',
@@ -95,6 +93,13 @@ export default function FileDialog({ open, currentFile, onClose, onSave }: Props
       const { data } = await awsAxios.post(FILEAPI, {
         documents: [form],
       });
+
+      // find document type in fileTypes
+      const existingFileType = files.find((f) => f.documentType === form.documentType);
+
+      if (existingFileType) {
+        deleteFile(existingFileType?.id ?? ''); // Delete existing file if it exists
+      }
 
       if (Array.isArray(data) && data.length > 0) {
         const response = data[0] as IFileResponse | undefined;

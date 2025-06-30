@@ -10,6 +10,7 @@ import jsPDF from 'jspdf';
 
 import { IForm02C } from 'src/types/forms/form02C';
 import { useCategoryStore } from 'src/store/useCategories';
+import SignatureSection from '../../extraction/signature-section';
 
 export function Form02cTemplate2View({ data }: { data: IForm02C }) {
   const { categories, fetchCategories } = useCategoryStore();
@@ -224,6 +225,7 @@ export function Form02cTemplate2View({ data }: { data: IForm02C }) {
             {renderTARContactDetails}
             {/* Section 3 */}
             {renderTenantResponsibility}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>

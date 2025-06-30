@@ -34,6 +34,7 @@ import {
   getRoofWorksChecklist,
 } from './form14-checklist-data';
 import { useCategoryStore } from 'src/store/useCategories';
+import SignatureSection from '../../extraction/signature-section';
 
 export function Form14TemplateView({ data }: { data: IForm14 }) {
   const { categories, fetchCategories } = useCategoryStore();
@@ -550,6 +551,7 @@ export function Form14TemplateView({ data }: { data: IForm14 }) {
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
             {/* Section 3 */}
             {renderSubmittalChecklist5}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>

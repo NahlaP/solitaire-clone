@@ -38,6 +38,8 @@ import { success } from 'src/theme/core';
 import { set } from 'nprogress';
 import ShowComment from '../confirmation-modal/show-comment';
 import { isFieldEditable } from 'src/utils/isFieldEditable';
+import { uuidv4 } from 'src/utils/uuidv4';
+import SignatureCard from 'src/components/signature/singature-card';
 
 type Props = {
   currentForm02?: IForm02;
@@ -47,7 +49,7 @@ type Props = {
 export default function Form02ANewEditForm({ unitId, currentForm02 }: Props) {
   const router = useRouter();
   const pathName = usePathname();
-
+  console.log('Form02ANewEditForm', currentForm02);
   const permissions = FORMFLOW['4'];
   const { categories } = useCategoryStore();
   const { user } = useAuthContext();
@@ -62,6 +64,7 @@ export default function Form02ANewEditForm({ unitId, currentForm02 }: Props) {
 
   const [loading, setLoading] = useState(false);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [submitedSignature, setSubmittedSignature] = useState(false);
 
   const defaultValues = useMemo(() => (currentForm02 ? currentForm02 : undefined), [currentForm02]);
 
@@ -165,12 +168,25 @@ export default function Form02ANewEditForm({ unitId, currentForm02 }: Props) {
         };
 
         if (!currentForm02) {
-          const serverResponse = await saveData({
-            ...data,
-            createdBy: user?.PK || '',
-            createdByName: `${user?.firstName} ${user?.lastName}`,
-            statusId: 1,
-          });
+          const serverResponse = await saveData(
+            {
+              ...data,
+              createdBy: user?.PK || '',
+              createdByName: `${user?.firstName} ${user?.lastName}`,
+              statusId: 1,
+            },
+            [],
+            [],
+            [
+              {
+                id: uuidv4(),
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                name: `${user?.firstName} ${user?.lastName}`,
+                dateSigned: new Date().toISOString(),
+              },
+            ]
+          );
 
           response = serverResponse;
         }
@@ -182,7 +198,18 @@ export default function Form02ANewEditForm({ unitId, currentForm02 }: Props) {
               ...data,
               statusId: 1,
             },
-            user?.PK || ''
+            user?.PK || '',
+            [],
+            [],
+            [
+              {
+                id: uuidv4(),
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                name: `${user?.firstName} ${user?.lastName}`,
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
           response = serverResponse;
         }
@@ -217,6 +244,7 @@ export default function Form02ANewEditForm({ unitId, currentForm02 }: Props) {
       4,
       {
         ...currentForm02,
+        signature: [],
         statusId: 0,
       },
       user?.PK || ''
@@ -460,11 +488,14 @@ export default function Form02ANewEditForm({ unitId, currentForm02 }: Props) {
               Save as draft
             </LoadingButton>
             <LoadingButton
-              type="submit"
+              type="button"
               variant="contained"
               size="large"
               loading={isSubmitting || loading}
               disabled={!isEditable || isSubmitting || loading}
+              onClick={() => {
+                setSubmittedSignature(true);
+              }}
             >
               {!currentForm02 ? 'Submit' : 'Save changes'}
             </LoadingButton>
@@ -504,6 +535,16 @@ export default function Form02ANewEditForm({ unitId, currentForm02 }: Props) {
           {/* {renderDesigner}
         {renderContractor} */}
           {renderStatement}
+          <SignatureCard signatures={currentForm02?.signatures || []} />
+          <Signature
+            noChild
+            isOpen={submitedSignature}
+            formMode
+            onOpenChange={setSubmittedSignature}
+            submitAction={() => {
+              onSubmit();
+            }}
+          />
           {renderActions}
         </Stack>
       </Form>
@@ -512,6 +553,7 @@ export default function Form02ANewEditForm({ unitId, currentForm02 }: Props) {
         onClose={() => setReviewModalOpen(false)}
         unitId={unitId || ''}
         formNumber={4}
+        data={currentForm02}
       />
       {/* <ShowComment
       comment={currentForm02?.reviewerComments}

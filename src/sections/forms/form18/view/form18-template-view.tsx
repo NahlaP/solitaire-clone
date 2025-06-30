@@ -33,6 +33,7 @@ import {
 } from './form18-checklist-data';
 
 import { useCategoryStore } from 'src/store/useCategories';
+import SignatureSection from '../../extraction/signature-section';
 
 export function Form18TemplateView({ data }: { data: Form18SchemaType }) {
   const { categories, fetchCategories } = useCategoryStore();
@@ -378,6 +379,7 @@ export function Form18TemplateView({ data }: { data: Form18SchemaType }) {
             {/* Section 3 */}
             {renderArchAndMep}
             {renderOthers}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>

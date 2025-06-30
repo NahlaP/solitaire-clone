@@ -24,6 +24,9 @@ import jsPDF from 'jspdf';
 
 import { type Form16SchemaType } from 'src/types/forms/form16';
 import { useCategoryStore } from 'src/store/useCategories';
+import SignatureSection from '../../extraction/signature-section';
+import findImage from 'src/utils/find-file';
+import Image from 'next/image';
 
 export function Form17TemplateView({ data }: { data: Form16SchemaType }) {
   const { categories, fetchCategories } = useCategoryStore();
@@ -157,25 +160,39 @@ export function Form17TemplateView({ data }: { data: Form16SchemaType }) {
             <TableRow key={item.id || idx}>
               <TableCell>{item.itemDescription}</TableCell>
               <TableCell>
-                {Array.isArray(item.fileReference)
-                  ? item.fileReference.map((ref, i) =>
-                      typeof ref.photoItem === 'string' ? (
-                        <img
-                          key={i}
-                          src={ref.photoItem}
-                          alt="Snag Photo"
-                          style={{ maxWidth: 100, maxHeight: 100, marginRight: 8 }}
-                        />
-                      ) : ref.photoItem ? (
-                        <img
-                          key={i}
-                          src={URL.createObjectURL(ref.photoItem)}
-                          alt="Snag Photo"
-                          style={{ maxWidth: 100, maxHeight: 100, marginRight: 8 }}
-                        />
-                      ) : null
-                    )
-                  : ''}
+                {Array.isArray(item.fileReference) ? (
+                  item.fileReference.map((ref, i) =>
+                    typeof ref.photoItem === 'string' ? (
+                      <img
+                        key={i}
+                        src={ref.photoItem}
+                        alt="Snag Photo"
+                        style={{ maxWidth: 100, maxHeight: 100, marginRight: 8 }}
+                      />
+                    ) : ref.photoItem ? (
+                      <img
+                        key={i}
+                        src={URL.createObjectURL(ref.photoItem)}
+                        alt="Snag Photo"
+                        style={{ maxWidth: 100, maxHeight: 100, marginRight: 8 }}
+                      />
+                    ) : null
+                  )
+                ) : (
+                  <div
+                    style={{ position: 'relative', width: 100, height: 100, overflow: 'hidden' }}
+                  >
+                    <Image
+                      src={
+                        typeof item.fileReference === 'string'
+                          ? findImage(item.fileReference, data.uploads || [])
+                          : URL.createObjectURL(item.fileReference)
+                      }
+                      alt={'File'}
+                      fill
+                    />
+                  </div>
+                )}
               </TableCell>
               <TableCell>{item.status}</TableCell>
             </TableRow>
@@ -199,6 +216,7 @@ export function Form17TemplateView({ data }: { data: Form16SchemaType }) {
             {renderLease}
             {/* Section 2 */}
             {renderSnagList}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>

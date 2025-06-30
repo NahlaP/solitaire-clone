@@ -32,6 +32,9 @@ import FileViwer from 'src/components/file-viewer/file-viewer';
 import { cu } from '@fullcalendar/core/internal-common';
 import CommentStatusModal from '../confirmation-modal/coment-status-modal';
 import DisplayStatus from '../confirmation-modal/display-status';
+import SignatureCard from 'src/components/signature/singature-card';
+import Signature from 'src/components/signature/signature';
+import { uuidv4 } from 'src/utils/uuidv4';
 
 type Props = {
   currentFormHGI?: IFormHGI;
@@ -62,6 +65,7 @@ export default function FormHGINewEditForm({ currentFormHGI, unitNo }: Props) {
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [toDelete, setToDelete] = useState<string[]>([]);
   const [files, setFiles] = useState<File[]>([]);
+  const [signatureModal, setSignatureModal] = useState(false);
 
   const defaultValues = useMemo(() => currentFormHGI, [currentFormHGI]);
 
@@ -198,7 +202,17 @@ export default function FormHGINewEditForm({ currentFormHGI, unitNo }: Props) {
             files.map((file) => ({
               field: 'files',
               file,
-            }))
+            })),
+            [],
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           response = serverResponse;
@@ -217,7 +231,16 @@ export default function FormHGINewEditForm({ currentFormHGI, unitNo }: Props) {
               field: 'files',
               file,
             })),
-            toDelete
+            toDelete,
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           response = serverResponse;
@@ -259,6 +282,7 @@ export default function FormHGINewEditForm({ currentFormHGI, unitNo }: Props) {
       {
         ...currentFormHGI,
         statusId: 0,
+        signatures: [],
       },
       user?.PK || ''
     );
@@ -355,11 +379,14 @@ export default function FormHGINewEditForm({ currentFormHGI, unitNo }: Props) {
               Save as draft
             </LoadingButton>
             <LoadingButton
-              type="submit"
+              type="button"
               variant="contained"
               size="large"
               loading={isSubmitting}
               disabled={!isEditable || isSubmitting}
+              onClick={() => {
+                setSignatureModal(true);
+              }}
             >
               {!currentFormHGI ? 'Submit' : 'Save changes'}
             </LoadingButton>
@@ -399,6 +426,16 @@ export default function FormHGINewEditForm({ currentFormHGI, unitNo }: Props) {
           <FormInformation nonPtlf isApproved categoryList={categories} />
           {renderHoardingGraphics}
           {/* {renderRDDComments}  */}
+          <SignatureCard signatures={currentFormHGI?.signatures || []} />
+          <Signature
+            noChild
+            isOpen={signatureModal}
+            formMode
+            onOpenChange={setSignatureModal}
+            submitAction={() => {
+              onSubmit();
+            }}
+          />
           {renderActions}
         </Stack>
       </Form>
@@ -407,6 +444,7 @@ export default function FormHGINewEditForm({ currentFormHGI, unitNo }: Props) {
         onClose={() => setReviewModalOpen(false)}
         formNumber={18}
         unitId={unitNo || ''}
+        data={currentFormHGI}
       />
     </>
   );

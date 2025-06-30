@@ -25,6 +25,7 @@ import jsPDF from 'jspdf';
 
 import { IFormKOM2, IMOM } from 'src/types/forms/formKOM2';
 import { useCategoryStore } from 'src/store/useCategories';
+import SignatureSection from '../../extraction/signature-section';
 
 export function FormKOM2TemplateView({ data }: { data: IFormKOM2 }) {
   const { categories, fetchCategories } = useCategoryStore();
@@ -288,6 +289,9 @@ export function FormKOM2TemplateView({ data }: { data: IFormKOM2 }) {
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
             {/* Section 3 */}
             {renderTenantAcknowledgement}
+            <Box id="page2">
+              <SignatureSection signatures={data.signatures || []} />
+            </Box>
           </Box>
         </Paper>
       </Box>

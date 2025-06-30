@@ -25,6 +25,7 @@ import jsPDF from 'jspdf';
 
 import { type FormCivilDefenseNOCSchemaType } from 'src/types/forms/formCivilDefenseNOC';
 import { useCategoryStore } from 'src/store/useCategories';
+import SignatureSection from '../../extraction/signature-section';
 
 export function FormCivilDefenseNOCTemplateView({ data }: { data: FormCivilDefenseNOCSchemaType }) {
   const { categories, fetchCategories } = useCategoryStore();
@@ -215,6 +216,7 @@ export function FormCivilDefenseNOCTemplateView({ data }: { data: FormCivilDefen
             {/* Section 2 */}
             {renderFileList}
             {renderConditions}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>

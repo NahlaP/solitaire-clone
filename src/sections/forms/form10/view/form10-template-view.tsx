@@ -30,6 +30,7 @@ import jsPDF from 'jspdf';
 
 import { IForm10 } from 'src/types/forms/form10';
 import { useCategoryStore } from 'src/store/useCategories';
+import SignatureSection from '../../extraction/signature-section';
 
 function formatDate(dateString?: string) {
   if (!dateString) return '';
@@ -351,6 +352,7 @@ export function Form10TemplateView({ data }: { data: IForm10 }) {
             {renderLease}
             {/* Section 2: Drawing Submittal Checklist */}
             {renderSubmittalChecklist1}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>

@@ -23,13 +23,14 @@ import { toast } from 'sonner';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import { IForm06 } from 'src/types/forms/form06';
-import { 
+import {
   getDrawingChecklist,
   getCommonDrawingsChecklist,
   getFBCafeUnitsChecklist,
-  getRoofAccessChecklist, 
+  getRoofAccessChecklist,
 } from './form06-checklist-data';
 import { useCategoryStore } from 'src/store/useCategories';
+import SignatureSection from '../../extraction/signature-section';
 
 export function Form06Template2View({ data }: { data: IForm06 }) {
   const { categories, fetchCategories } = useCategoryStore();
@@ -38,9 +39,8 @@ export function Form06Template2View({ data }: { data: IForm06 }) {
     if (categories.length === 0) fetchCategories();
   }, [categories, fetchCategories]);
 
-  
-  const category = categories.find(cat => cat.id === data.categoryId);
-  const subcategory = categories.find(cat => cat.id === data.subcategoryId);
+  const category = categories.find((cat) => cat.id === data.categoryId);
+  const subcategory = categories.find((cat) => cat.id === data.subcategoryId);
 
   const categoryName = data.categoryName || category?.name || '';
   const subcategoryName = data.subcategoryName || subcategory?.name || '';
@@ -89,7 +89,6 @@ export function Form06Template2View({ data }: { data: IForm06 }) {
   const commonDrawingsChecklist = getCommonDrawingsChecklist(data);
   const fbCafeUnitsChecklist = getFBCafeUnitsChecklist(data);
   const roofAccessChecklist = getRoofAccessChecklist(data);
-
 
   const renderHeader = (
     <Box sx={{ mb: 4, textAlign: 'center' }}>
@@ -258,8 +257,6 @@ export function Form06Template2View({ data }: { data: IForm06 }) {
     </Box>
   );
 
-
-
   return (
     <>
       <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page1">
@@ -282,11 +279,12 @@ export function Form06Template2View({ data }: { data: IForm06 }) {
         {/* Header */}
         <Paper sx={{ p: 4 }}>
           <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
-          
+
           {/* Main Form Content */}
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
             {/* Section 3 */}
             {renderSubmittalChecklist2}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>

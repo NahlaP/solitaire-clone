@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { IAddSignature, ISignatureUrls } from './signature';
 
 export interface IUpload {
   field: string;
@@ -58,6 +59,8 @@ export interface IBaseForm {
   userName: string; // e.g., "John Doe
   uploads: IUpload[]; // Array of file objects
   reviewerUploads?: IUpload[]; // Array of file objects
+  signatures?: IAddSignature[];
+  // signatureUrls?: ISignatureUrls[];
 }
 
 export const BaseFormSchema = z.object({
@@ -65,7 +68,7 @@ export const BaseFormSchema = z.object({
   formId: z.number().int().positive('Form ID must be a positive integer'), // Must be a positive integer
   unitNumber: z.string().min(1, 'Unit Number is required'), // Must be a non-empty string
   shopName: z.string().min(1, 'Shop Name is required'), // Must be a non-empty string
-  //zone: z.string().min(1, 'Zone is required'),
+  zone: z.string().min(1, 'Zone is required').optional(),
   floor: z.string().min(1, 'Floor is required'), // Must be a non-empty string
   deliveryId: z.string().optional(), // Optional string
   deliveryFirstName: z.string().optional(), // Optional string
@@ -121,6 +124,18 @@ export const BaseFormSchema = z.object({
       })
     )
     .optional(), // Optional array of file objects
+  signatures: z
+    .array(
+      z.object({
+        userId: z.string().min(1, 'User ID is required'), // Must be a non-empty string
+        name: z.string().min(1, 'Name is required'), // Must be a non-empty string
+        dateSigned: z.string().datetime({ offset: true }), // Must be a valid ISO date string
+        field: z.string().min(1, 'Field is required'), // Must be a non-empty string
+        downloadLoadUrl: z.string().url('Invalid URL').optional(), // Optional valid URL
+        id: z.string().min(1, 'ID is required').optional(), // Must be a non-empty string
+      })
+    )
+    .optional(), // Optional array of signatures
   reviewerComments: z.string().optional(), // Optional string for reviewer comments
   createdAt: z.string().optional(), // Optional ISO date string
 });

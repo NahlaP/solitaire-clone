@@ -36,7 +36,7 @@ export type IForm12 = IBaseForm & {
 };
 
 // prettier-ignore
-const mustBeTrue = zod.boolean().refine(value => value === true, {message: 'This checkbox must be true'});
+const mustBeTrue = zod.boolean().optional();
 
 // prettier-ignore
 export const Form12Schema = BaseFormSchema.merge(zod.object({

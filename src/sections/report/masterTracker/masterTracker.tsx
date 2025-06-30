@@ -24,6 +24,7 @@ import Typography from '@mui/material/Typography';
 import { Iconify } from 'src/components/iconify';
 import { FlatTrackerData, TrackerData } from 'src/types/tracker';
 import { s } from '@fullcalendar/core/internal-common';
+import * as XLSX from 'xlsx';
 
 // Add these styled components at the top level
 const Level1Header = styled(TableCell)({
@@ -916,7 +917,257 @@ export default function MasterTrackerReport({ data }: { data: TrackerData }) {
     }));
   }, [data]);
 
-  //const flexProps = { flex: '1 1 auto', display: 'flex', flexDirection: 'column' };
+  const handleExportExcel = () => {
+    // Helper function to convert hex to ARGB format that works in all Excel versions
+    const hexToARGB = (hex: string) => {
+      // Add alpha channel (FF) and remove # if present
+      return 'FF' + hex.replace('#', '');
+    };
+
+    // Create arrays for each header row
+    const headerLevel1: any[] = [];
+    const headerLevel2: any[] = [];
+    const headerLevel3: any[] = [];
+    const merges: XLSX.Range[] = [];
+
+    let colIndex = 0;
+
+    // Process Level 1 headers (main groups)
+    columnGroups.forEach((col) => {
+      if ('columns' in col) {
+        const colSpan = getLeafColumns(col.columns).length;
+        const shouldSpanTwoRows = !hasSubHeaders(col);
+        const startCol = colIndex;
+
+        // Add header cell
+        headerLevel1.push({
+          v: col.label,
+          s: {
+            fill: {
+              patternType: 'solid', // Add this line
+              fgColor: { rgb: hexToARGB(col.backgroundColor) },
+            },
+            font: { bold: true, sz: 14 },
+            alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+            border: {
+              top: { style: 'thin' },
+              left: { style: 'thin' },
+              bottom: { style: 'thin' },
+              right: { style: 'thin' },
+            },
+          },
+        });
+
+        // Add merge for this cell spanning multiple columns
+        if (colSpan > 1) {
+          merges.push({
+            s: { r: 0, c: startCol },
+            e: { r: 0, c: startCol + colSpan - 1 },
+          });
+        }
+
+        // If no sub-headers, merge two rows vertically
+        if (shouldSpanTwoRows) {
+          merges.push({
+            s: { r: 0, c: startCol },
+            e: { r: 1, c: startCol + colSpan - 1 },
+          });
+        }
+
+        // Fill empty cells in level 1 for this span
+        for (let i = 1; i < colSpan; i++) {
+          headerLevel1.push(null);
+        }
+
+        // Process Level 2 headers
+        let level2ColIndex = colIndex;
+        if (!shouldSpanTwoRows) {
+          col.columns.forEach((subCol) => {
+            if ('columns' in subCol) {
+              const subColSpan = getLeafColumns(subCol.columns).length;
+              const startSubCol = level2ColIndex;
+
+              // Add sub-header cell
+              headerLevel2.push({
+                v: subCol.label,
+                s: {
+                  fill: {
+                    patternType: 'solid', // Add this line
+                    fgColor: { rgb: hexToARGB(subCol.backgroundColor) },
+                  },
+                  font: { bold: true, color: { rgb: 'FFFFFFFF' }, sz: 12 },
+                  alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+                  border: {
+                    top: { style: 'thin' },
+                    left: { style: 'thin' },
+                    bottom: { style: 'thin' },
+                    right: { style: 'thin' },
+                  },
+                },
+              });
+
+              // Add merge for this cell spanning multiple columns
+              if (subColSpan > 1) {
+                merges.push({
+                  s: { r: 1, c: startSubCol },
+                  e: { r: 1, c: startSubCol + subColSpan - 1 },
+                });
+              }
+
+              // Fill empty cells in level 2 for this span
+              for (let i = 1; i < subColSpan; i++) {
+                headerLevel2.push(null);
+              }
+
+              // Process Level 3 headers (leaf columns)
+              subCol.columns.forEach((leafCol) => {
+                headerLevel3.push({
+                  v: leafCol.label,
+                  s: {
+                    fill: {
+                      patternType: 'solid', // Add this line
+                      fgColor: { rgb: hexToARGB(leafCol.backgroundColor || '#FFCB99') },
+                    },
+                    font: { bold: true, sz: 11 },
+                    alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+                    border: {
+                      top: { style: 'thin' },
+                      left: { style: 'thin' },
+                      bottom: { style: 'thin' },
+                      right: { style: 'thin' },
+                    },
+                  },
+                });
+              });
+
+              level2ColIndex += subColSpan;
+            } else {
+              // For direct columns in level 2
+              headerLevel2.push({
+                v: subCol.label,
+                s: {
+                  fill: {
+                    fgColor: {
+                      rgb: hexToARGB(subCol.backgroundColor || '#FFCB99'),
+                    },
+                  },
+                  font: { bold: true, sz: 11 },
+                  alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+                  border: {
+                    top: { style: 'thin' },
+                    left: { style: 'thin' },
+                    bottom: { style: 'thin' },
+                    right: { style: 'thin' },
+                  },
+                },
+              });
+
+              // Add level 3 empty placeholder to maintain alignment
+              headerLevel3.push({
+                v: subCol.label,
+                s: {
+                  fill: {
+                    fgColor: { rgb: (subCol.backgroundColor || '#FFCB99').replace('#', '') },
+                  },
+                  font: { bold: true, sz: 11 },
+                  alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+                  border: {
+                    top: { style: 'thin' },
+                    left: { style: 'thin' },
+                    bottom: { style: 'thin' },
+                    right: { style: 'thin' },
+                  },
+                },
+              });
+
+              // Merge from level 2 to level 3 for this cell
+              merges.push({
+                s: { r: 1, c: level2ColIndex },
+                e: { r: 2, c: level2ColIndex },
+              });
+
+              level2ColIndex++;
+            }
+          });
+        } else {
+          // For level 1 headers that span two rows, add empty placeholders in level 2
+          for (let i = 0; i < colSpan; i++) {
+            headerLevel2.push(null);
+
+            // Add level 3 header directly for these columns
+            const leafCol = getLeafColumns([col])[i];
+            headerLevel3.push({
+              v: leafCol.label,
+              s: {
+                fill: { fgColor: { rgb: (leafCol.backgroundColor || '#FFCB99').replace('#', '') } },
+                font: { bold: true, sz: 11 },
+                alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+                border: {
+                  top: { style: 'thin' },
+                  left: { style: 'thin' },
+                  bottom: { style: 'thin' },
+                  right: { style: 'thin' },
+                },
+              },
+            });
+          }
+        }
+
+        colIndex += colSpan;
+      }
+    });
+
+    // Fill in any missing level 2 and 3 headers with null
+    // This ensures alignment with level 1
+    while (headerLevel2.length < headerLevel1.length) {
+      headerLevel2.push(null);
+    }
+    while (headerLevel3.length < headerLevel1.length) {
+      headerLevel3.push(null);
+    }
+
+    // Format data rows with styling
+    const styledDataRows = tableRows.map((row) => {
+      return leafColumns.map((col) => ({
+        v: row[col.id],
+        s: {
+          border: {
+            top: { style: 'thin' },
+            left: { style: 'thin' },
+            bottom: { style: 'thin' },
+            right: { style: 'thin' },
+          },
+          alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+          fill:
+            row[col.id] !== undefined && row[col.id] !== ''
+              ? { patternType: 'solid', fgColor: { rgb: 'FFFDE7' } } // Add patternType here
+              : { patternType: 'solid', fgColor: { rgb: 'FFFFFF' } }, // And here
+        },
+      }));
+    });
+
+    // Combine all rows
+    const allRows = [headerLevel1, headerLevel2, headerLevel3, ...styledDataRows];
+
+    // Create worksheet
+    const ws = XLSX.utils.aoa_to_sheet(allRows);
+
+    // Apply all the merges
+    ws['!merges'] = merges;
+
+    // Set column widths to match table
+    const colWidths = leafColumns.map((col) => ({
+      wch: col.minWidth ? Math.floor(col.minWidth / 7) : 15, // rough estimate of character width
+    }));
+    ws['!cols'] = colWidths;
+
+    // Create workbook and add worksheet
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'MasterTracker');
+
+    // Write file
+    XLSX.writeFile(wb, 'MasterTracker.xlsx');
+  };
 
   return (
     <DashboardContent maxWidth="xl">
@@ -1088,6 +1339,14 @@ export default function MasterTrackerReport({ data }: { data: TrackerData }) {
           onRowsPerPageChange={handleChangeRowsPerPage}
         />
       </Paper>
+      <Button
+        variant="contained"
+        startIcon={<Iconify icon="eva:download-outline" />}
+        onClick={handleExportExcel}
+        sx={{ mt: 2 }}
+      >
+        Export to Excel
+      </Button>
     </DashboardContent>
   );
 }

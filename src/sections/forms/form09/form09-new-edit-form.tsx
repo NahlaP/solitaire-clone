@@ -33,6 +33,9 @@ import { isFieldEditable } from 'src/utils/isFieldEditable';
 import { editData, saveData, setBaseData } from 'src/lib/api';
 import CommentStatusModal from '../confirmation-modal/coment-status-modal';
 import DisplayStatus from '../confirmation-modal/display-status';
+import SignatureCard from 'src/components/signature/singature-card';
+import Signature from 'src/components/signature/signature';
+import { uuidv4 } from 'src/utils/uuidv4';
 
 type Props = {
   currentForm09?: IForm09;
@@ -53,6 +56,7 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
     isEditor,
     statusId: currentForm09?.statusId,
   });
+  const [signatureModal, setSignatureModal] = useState(false);
 
   const methods = useForm<Form09SchemaType>({
     resolver: zodResolver(Form09Schema),
@@ -156,10 +160,23 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
         };
 
         if (!currentForm09) {
-          const serverResponse = await saveData({
-            ...data,
-            statusId: 1,
-          });
+          const serverResponse = await saveData(
+            {
+              ...data,
+              statusId: 1,
+            },
+            [],
+            [],
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
+          );
 
           response = serverResponse;
         }
@@ -172,7 +189,18 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
               ...data,
               statusId: 1,
             },
-            user?.PK || ''
+            user?.PK || '',
+            [],
+            [],
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           response = serverResponse;
@@ -211,6 +239,7 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
       {
         ...currentForm09,
         statusId: 0,
+        signatures: [],
       },
       user?.PK || ''
     );
@@ -427,11 +456,14 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
               Save as draft
             </LoadingButton>
             <LoadingButton
-              type="submit"
+              type="button"
               variant="contained"
               size="large"
               loading={isSubmitting}
               disabled={!isEditable || isSubmitting}
+              onClick={() => {
+                setSignatureModal(true);
+              }}
             >
               {!currentForm09 ? 'Submit' : 'Save changes'}
             </LoadingButton>
@@ -474,6 +506,16 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
             categoryList={categories}
           />
           {renderPMRChecklist}
+          <SignatureCard signatures={currentForm09?.signatures || []} />
+          <Signature
+            noChild
+            isOpen={signatureModal}
+            formMode
+            onOpenChange={setSignatureModal}
+            submitAction={() => {
+              onSubmit();
+            }}
+          />
           {renderActions}
         </Stack>
       </Form>
@@ -482,6 +524,7 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
         open={reviewModalOpen}
         onClose={() => setReviewModalOpen(false)}
         formNumber={15}
+        data={currentForm09}
       />
     </>
   );

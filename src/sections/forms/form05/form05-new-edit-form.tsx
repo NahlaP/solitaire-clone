@@ -36,6 +36,9 @@ import { cu } from '@fullcalendar/core/internal-common';
 import { form } from 'src/theme/core/components/form';
 import CommentStatusModal from '../confirmation-modal/coment-status-modal';
 import DisplayStatus from '../confirmation-modal/display-status';
+import SignatureCard from 'src/components/signature/singature-card';
+import Signature from 'src/components/signature/signature';
+import { uuidv4 } from 'src/utils/uuidv4';
 // import { type IForm05, Form05Schema, type Form05SchemaType } from 'src/types/forms/form05';
 
 const FILES = ['/assets/GF09/drawings/TORYARCH.pdf'];
@@ -65,6 +68,7 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
   });
   const [files, setFiles] = useState<File[]>([]);
   const [toDelete, setToDelete] = useState<string[]>([]);
+  const [signatureModal, setSignatureModal] = useState(false);
 
   const methods = useForm<Form05SchemaType>({
     resolver: zodResolver(Form05Schema),
@@ -218,7 +222,17 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
             files.map((file) => ({
               field: 'conceptDesign',
               file,
-            }))
+            })),
+            [],
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           setFiles([]);
@@ -242,7 +256,16 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
               field: 'conceptDesign',
               file,
             })),
-            toDelete
+            toDelete,
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           setFiles([]);
@@ -283,6 +306,7 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
       9,
       {
         ...currentForm05,
+        signatures: [],
         statusId: 0,
       },
       user?.PK || ''
@@ -1061,11 +1085,14 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
               Save as draft
             </LoadingButton>
             <LoadingButton
-              type="submit"
+              type="button"
               variant="contained"
               size="large"
               loading={isSubmitting}
               disabled={!isEditable || isSubmitting}
+              onClick={() => {
+                setSignatureModal(true);
+              }}
             >
               {!currentForm05 ? 'Submit' : 'Save changes'}
             </LoadingButton>
@@ -1112,6 +1139,16 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
           {renderSubmittalChecklistA}
           {/* {renderTARRequest} */}
           {/* {renderRDDComments} */}
+          <SignatureCard signatures={currentForm05?.signatures || []} />
+          <Signature
+            noChild
+            isOpen={signatureModal}
+            formMode
+            onOpenChange={setSignatureModal}
+            submitAction={() => {
+              onSubmit();
+            }}
+          />
           {renderActions}
         </Stack>
       </Form>
@@ -1120,6 +1157,7 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
         onClose={() => setReviewModalOpen(false)}
         formNumber={9}
         unitId={unitNo || ''}
+        data={currentForm05}
       />
     </>
   );

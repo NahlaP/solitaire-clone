@@ -10,6 +10,7 @@ import jsPDF from 'jspdf';
 
 import { IForm09A } from 'src/types/forms/form09A';
 import { useCategoryStore } from 'src/store/useCategories';
+import SignatureSection from '../../extraction/signature-section';
 
 export function Form09ATemplateView({ data }: { data: IForm09A }) {
   const { categories, fetchCategories } = useCategoryStore();
@@ -187,6 +188,7 @@ export function Form09ATemplateView({ data }: { data: IForm09A }) {
             {renderLease}
             {/* Section 2 */}
             {renderNOC}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>

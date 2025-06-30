@@ -24,6 +24,7 @@ import jsPDF from 'jspdf';
 
 import { IForm03 } from 'src/types/forms/form03';
 import { useCategoryStore } from 'src/store/useCategories';
+import SignatureSection from '../../extraction/signature-section';
 
 export function Form03Template2View({ data }: { data: IForm03 }) {
   const { categories, fetchCategories } = useCategoryStore();
@@ -285,6 +286,7 @@ export function Form03Template2View({ data }: { data: IForm03 }) {
             {renderLease}
             {/* Section 2 */}
             {renderMilestone1}
+            {/* <SignatureSection signatures={data.signatures || []} /> */}
           </Box>
         </Paper>
       </Box>

@@ -33,6 +33,7 @@ import {
   getLPGChecklist,
 } from './form12-checklist-data';
 import { useCategoryStore } from 'src/store/useCategories';
+import SignatureSection from '../../extraction/signature-section';
 
 export function Form12TemplateView({ data }: { data: IForm12 }) {
   const { categories, fetchCategories } = useCategoryStore();
@@ -333,6 +334,7 @@ export function Form12TemplateView({ data }: { data: IForm12 }) {
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
             {/* Section 3 */}
             {renderSubmittalChecklist2}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>

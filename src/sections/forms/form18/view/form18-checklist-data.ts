@@ -1,7 +1,7 @@
 import { type Form18SchemaType } from 'src/types/forms/form18';
 
 interface ChecklistItem {
-  checked: boolean;
+  checked?: boolean;
   label: string;
   comments?: string;
 }
@@ -9,15 +9,15 @@ interface ChecklistItem {
 export function getLocalAuthorityApprovals1(data: Form18SchemaType): ChecklistItem[] {
   return [
     {
-      checked: data.formFields.civilDefenseFLSDrawingApproval,
+      checked: data.formFields.civilDefenseFLSDrawingApproval || false,
       label: 'Civil Defense FLS drawing Approval',
     },
     {
-      checked: data.formFields.civilDefenseCompletionCertificate,
+      checked: data.formFields.civilDefenseCompletionCertificate || false,
       label: 'Civil Defense Completion Certificate',
     },
     {
-      checked: data.formFields.civilothers,
+      checked: data.formFields.civilothers || false,
       label: 'OTHERS: (Shisha, CID, CB,Health Dept, etc.)',
     },
   ];

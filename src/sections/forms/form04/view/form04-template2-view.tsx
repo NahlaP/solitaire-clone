@@ -26,6 +26,7 @@ import jsPDF from 'jspdf';
 import { IForm04 } from 'src/types/forms/form04';
 import { getChecklistItems, getRequiredChecklist } from './form04-checklist-data';
 import { useCategoryStore } from 'src/store/useCategories';
+import SignatureSection from '../../extraction/signature-section';
 
 export function Form04Template2View({ data }: { data: IForm04 }) {
   const { categories, fetchCategories } = useCategoryStore();
@@ -214,6 +215,7 @@ export function Form04Template2View({ data }: { data: IForm04 }) {
             {renderLease}
             {/* Section 2 */}
             {renderSubmittalChecklist1}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>

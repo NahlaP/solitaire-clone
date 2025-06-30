@@ -51,6 +51,9 @@ import { FORMFLOW } from 'src/types/forms/form-names';
 import { isFieldEditable } from 'src/utils/isFieldEditable';
 import { useCategoryStore } from 'src/store/useCategories';
 import { editData, saveData, setBaseData } from 'src/lib/api';
+import SignatureCard from 'src/components/signature/singature-card';
+import Signature from 'src/components/signature/signature';
+import { uuidv4 } from 'src/utils/uuidv4';
 
 const columns: GridColDef[] = [
   {
@@ -176,6 +179,7 @@ export default function FormAuthorityCompletionCertificatesNewEditForm({
     isEditor,
     statusId: currentFormAuthorityCompletionCertificates?.statusId,
   });
+  const [signatureModal, setSignatureModal] = useState(false);
 
   const methods = useForm({
     resolver: zodResolver(formAuthorityCompletionCertificatesSchema),
@@ -351,7 +355,16 @@ export default function FormAuthorityCompletionCertificatesNewEditForm({
               field: item.id || '',
               file: item.fileReference as File,
             })),
-            toDelete
+            toDelete,
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           response = serverResponse;
@@ -382,7 +395,16 @@ export default function FormAuthorityCompletionCertificatesNewEditForm({
               field: item.id || '',
               file: item.fileReference as File,
             })),
-            toDelete
+            toDelete,
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           response = serverResponse;
@@ -422,6 +444,7 @@ export default function FormAuthorityCompletionCertificatesNewEditForm({
       {
         ...currentFormAuthorityCompletionCertificates,
         statusId: 0,
+        signatures: [],
       },
       user?.PK || ''
     );
@@ -621,11 +644,14 @@ export default function FormAuthorityCompletionCertificatesNewEditForm({
               Save as draft
             </LoadingButton>
             <LoadingButton
-              type="submit"
+              type="button"
               variant="contained"
               size="large"
               loading={isSubmitting}
               disabled={!isEditable || isSubmitting}
+              onClick={() => {
+                setSignatureModal(true);
+              }}
             >
               {!currentFormAuthorityCompletionCertificates ? 'Submit' : 'Save changes'}
             </LoadingButton>
@@ -657,6 +683,16 @@ export default function FormAuthorityCompletionCertificatesNewEditForm({
           <Divider sx={{ borderStyle: 'dashed' }} />
           {renderDataGrid}
         </Card>
+        <SignatureCard signatures={currentFormAuthorityCompletionCertificates?.signatures || []} />
+        <Signature
+          noChild
+          isOpen={signatureModal}
+          formMode
+          onOpenChange={setSignatureModal}
+          submitAction={() => {
+            onSubmit();
+          }}
+        />
         {renderActions}
       </Form>
       <ConfirmDialog

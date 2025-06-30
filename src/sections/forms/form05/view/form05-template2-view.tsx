@@ -34,6 +34,7 @@ import {
   getDrawingSubmittalChecklist,
 } from './form05-checklist-data';
 import { useCategoryStore } from 'src/store/useCategories';
+import SignatureSection from '../../extraction/signature-section';
 
 export function Form05Template2View({ data }: { data: IForm05 }) {
   const { categories, fetchCategories } = useCategoryStore();
@@ -526,6 +527,7 @@ export function Form05Template2View({ data }: { data: IForm05 }) {
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
             {/* Section 3 */}
             {renderSubmittalChecklist4}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>

@@ -10,6 +10,7 @@ import jsPDF from 'jspdf';
 
 import { type Form19SchemaType } from 'src/types/forms/form19';
 import { useCategoryStore } from 'src/store/useCategories';
+import SignatureSection from '../../extraction/signature-section';
 
 export function Form19TemplateView({ data }: { data: Form19SchemaType }) {
   const { categories, fetchCategories } = useCategoryStore();
@@ -314,6 +315,7 @@ export function Form19TemplateView({ data }: { data: Form19SchemaType }) {
             {/* Section 3 */}
             {renderPermissionToTradeTenant}
             {renderPermissionToTradeLanlordNOC}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>

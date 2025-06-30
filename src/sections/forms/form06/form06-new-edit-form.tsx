@@ -36,6 +36,10 @@ import FileViwer from 'src/components/file-viewer/file-viewer';
 import CommentStatusModal from '../confirmation-modal/coment-status-modal';
 import ShowComment from '../confirmation-modal/show-comment';
 import DisplayStatus from '../confirmation-modal/display-status';
+import SignatureCard from 'src/components/signature/singature-card';
+import Signature from 'src/components/signature/signature';
+import { uuidv4 } from 'src/utils/uuidv4';
+import { s } from '@fullcalendar/core/internal-common';
 
 type Props = {
   currentForm06?: IForm06;
@@ -63,6 +67,7 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
   });
   const [files, setFiles] = useState<File[]>([]);
   const [toDelete, setToDelete] = useState<string[]>([]);
+  const [signatureModal, setSignatureModal] = useState(false);
 
   const methods = useForm<Form06SchemaType>({
     resolver: zodResolver(Form06Schema),
@@ -215,7 +220,17 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
             files.map((file) => ({
               field: 'conceptDesign',
               file,
-            }))
+            })),
+            [],
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           setFiles([]);
@@ -239,7 +254,16 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
               field: 'conceptDesign',
               file,
             })),
-            toDelete
+            toDelete,
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           setFiles([]);
@@ -281,6 +305,7 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
       {
         ...currentForm06,
         statusId: 0,
+        signatures: [],
       },
       user?.PK || ''
     );
@@ -645,11 +670,14 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
               Save as draft
             </LoadingButton>
             <LoadingButton
-              type="submit"
+              type="button"
               variant="contained"
               size="large"
               loading={isSubmitting}
               disabled={!isEditable || isSubmitting}
+              onClick={() => {
+                setSignatureModal(true);
+              }}
             >
               {!currentForm06 ? 'Submit' : 'Save changes'}
             </LoadingButton>
@@ -694,6 +722,16 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
           />
           {renderSubmittalChecklist}
           {renderFileUpload}
+          <SignatureCard signatures={currentForm06?.signatures || []} />
+          <Signature
+            noChild
+            isOpen={signatureModal}
+            formMode
+            onOpenChange={setSignatureModal}
+            submitAction={() => {
+              onSubmit();
+            }}
+          />
           {renderActions}
         </Stack>
       </Form>
@@ -702,6 +740,7 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
         onClose={() => setReviewModalOpen(false)}
         unitId={unitNo || ''}
         formNumber={10}
+        data={currentForm06}
       />
     </>
   );

@@ -24,6 +24,7 @@ import jsPDF from 'jspdf';
 
 import { type IForm15 } from 'src/types/forms/form15';
 import { useCategoryStore } from 'src/store/useCategories';
+import SignatureSection from '../../extraction/signature-section';
 
 export function Form15TemplateView({ data }: { data: IForm15 }) {
   const { categories, fetchCategories } = useCategoryStore();
@@ -181,6 +182,7 @@ export function Form15TemplateView({ data }: { data: IForm15 }) {
             {renderLease}
             {/* Section 2 */}
             {renderMaterialList}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>

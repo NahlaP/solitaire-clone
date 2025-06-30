@@ -1,7 +1,7 @@
-import { Alert, AlertTitle, IconButton, Typography, Stack } from "@mui/material";
-import { STATUSNAMES } from "src/types/forms/form-names";
-import { Iconify } from "src/components/iconify";
-import { useEffect } from "react";
+import { Alert, AlertTitle, IconButton, Typography, Stack } from '@mui/material';
+import { STATUSNAMES } from 'src/types/forms/form-names';
+import { Iconify } from 'src/components/iconify';
+import { useEffect } from 'react';
 
 interface DisplayStatusProps {
   message: string;
@@ -9,29 +9,24 @@ interface DisplayStatusProps {
   upload?: { fileName: string; downloadUrl: string };
 }
 
-const statusColor = (statusId: number): "success" | "info" | "warning" | "error" => {
-  if (statusId === 2) return "success";
-  if (statusId > 2) return "error";
-  return "info";
+const statusColor = (statusId: number): 'success' | 'info' | 'warning' | 'error' => {
+  if (statusId === 2) return 'success';
+  if (statusId > 2) return 'error';
+  return 'info';
 };
 
 const DisplayStatus: React.FC<DisplayStatusProps> = ({ message, statusId, upload }) => {
-
-
   if (statusId === 0 || statusId === 1) return null;
 
   return (
-    <Alert
-      severity={statusColor(statusId)}
-      sx={{ width: "100%" }}
-    >
+    <Alert severity={statusColor(statusId)} sx={{ width: '100%' }}>
       <AlertTitle>
-        {STATUSNAMES[statusId as unknown as keyof typeof STATUSNAMES] || "Status"}
+        {STATUSNAMES[statusId as unknown as keyof typeof STATUSNAMES] || 'Status'}
       </AlertTitle>
       <Typography variant="body2" sx={{ mb: upload ? 0.5 : 0 }}>
         {message}
       </Typography>
-      {(upload && statusId !== 2) && (
+      {upload && (
         <Stack direction="row" alignItems="center" spacing={1} sx={{ mt: 0.5 }}>
           <Typography variant="caption" color="text.secondary">
             {upload.fileName}

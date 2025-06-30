@@ -37,7 +37,13 @@ import { cu } from '@fullcalendar/core/internal-common';
 import { ClipPath } from '@react-pdf/renderer';
 import CommentStatusModal from '../confirmation-modal/coment-status-modal';
 import DisplayStatus from '../confirmation-modal/display-status';
+<<<<<<< HEAD
 import { checklistItems, requiredChecklist } from './view/form04-checklist-data';
+=======
+import SignatureCard from 'src/components/signature/singature-card';
+import Signature from 'src/components/signature/signature';
+import { uuidv4 } from 'src/utils/uuidv4';
+>>>>>>> d9896eff4cf36968be9fdb4a1cac59479de88c4a
 
 type Props = {
   currentForm04?: IForm04;
@@ -71,6 +77,7 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
   });
 
   const [files, setFiles] = useState<File[]>([]);
+  const [signatureModal, setSignatureModal] = useState(false);
 
   const router = useRouter();
 
@@ -214,7 +221,17 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
             files.map((file) => ({
               field: 'conceptDesign',
               file,
-            }))
+            })),
+            [],
+            [
+              {
+                id: uuidv4(),
+                userId: user?.PK || '',
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           response = serverResponse;
@@ -234,7 +251,16 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
               field: 'conceptDesign',
               file,
             })),
-            toRemove
+            toRemove,
+            [
+              {
+                id: uuidv4(),
+                userId: user?.PK || '',
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           response = serverResponse;
@@ -276,6 +302,7 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
       {
         ...currentForm04,
         statusId: 0,
+        signatures: [],
       },
       user?.PK || ''
     );
@@ -492,11 +519,14 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
               Save as draft
             </LoadingButton>
             <LoadingButton
-              type="submit"
+              type="button"
               variant="contained"
               size="large"
               loading={isSubmitting}
               disabled={!isEditable || isSubmitting}
+              onClick={() => {
+                setSignatureModal(true);
+              }}
             >
               {!currentForm04 ? 'Submit' : 'Save changes'}
             </LoadingButton>
@@ -547,6 +577,16 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
           {renderSubmittalChecklist}
           {/* {renderTARRequest} */}
           {/* {renderRDDComments} */}
+          <SignatureCard signatures={currentForm04?.signatures || []} />
+          <Signature
+            noChild
+            isOpen={signatureModal}
+            formMode
+            onOpenChange={setSignatureModal}
+            submitAction={() => {
+              onSubmit();
+            }}
+          />
           {renderActions}
         </Stack>
       </Form>
@@ -555,6 +595,7 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
         onClose={() => setReviewModalOpen(false)}
         unitId={unitNo || ''}
         formNumber={7}
+        data={currentForm04}
       />
     </>
   );

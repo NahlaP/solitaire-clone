@@ -24,6 +24,7 @@ import jsPDF from 'jspdf';
 
 import { FormAuthorityCompletionCertificatesSchemaType } from 'src/types/forms/formAuthorityCompletionCertificates';
 import { useCategoryStore } from 'src/store/useCategories';
+import SignatureSection from '../../extraction/signature-section';
 
 export function FormAuthorityCompletionCertificatesTemplateView({
   data,
@@ -185,6 +186,7 @@ export function FormAuthorityCompletionCertificatesTemplateView({
             {renderLease}
             {/* Section 2 */}
             {renderMaterialList}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>

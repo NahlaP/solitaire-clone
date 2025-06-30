@@ -9,6 +9,7 @@ import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 
 import { IForm02B } from 'src/types/forms/form02B';
+import SignatureSection from '../../extraction/signature-section';
 import { useCategoryStore } from 'src/store/useCategories';
 
 export function Form02bTemplate2View({ data }: { data: IForm02B }) {
@@ -224,6 +225,7 @@ export function Form02bTemplate2View({ data }: { data: IForm02B }) {
             {renderTARContactDetails}
             {/* Section 3 */}
             {renderTenantResponsibility}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>

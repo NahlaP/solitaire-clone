@@ -46,6 +46,9 @@ import { useCategoryStore } from 'src/store/useCategories';
 import awsAxios from 'src/utils/aws-axios';
 import { POSTPTLFAPI } from 'src/types/ptlf';
 import { useAuthContext } from 'src/auth/hooks';
+import SignatureCard from 'src/components/signature/singature-card';
+import Signature from 'src/components/signature/signature';
+import { uuidv4 } from 'src/utils/uuidv4';
 
 type Props = {
   currentFormMaterialSample?: IFormKOMInvite;
@@ -61,6 +64,7 @@ export default function FormKOMInviteNewEditForm({ currentFormMaterialSample, un
   const [cc, setCC] = useState<string[]>([]);
   const [bcc, setBCC] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
+  const [signatureModal, setSignatureModal] = useState(false);
 
   const isEditor = persmission.reviser.some((role) => user?.role.includes(role));
 
@@ -194,15 +198,28 @@ export default function FormKOMInviteNewEditForm({ currentFormMaterialSample, un
           //   statusId: 2,
           //   createdByName: `${user?.firstName} ${user?.lastName}`,
           // });
-          const responseData = await saveData({
-            ...data,
-            formFields: {
-              ...data.formFields,
-              from: user?.email,
+          const responseData = await saveData(
+            {
+              ...data,
+              formFields: {
+                ...data.formFields,
+                from: user?.email,
+              },
+              statusId: 1,
+              createdByName: `${user?.firstName} ${user?.lastName}`,
             },
-            statusId: 1,
-            createdByName: `${user?.firstName} ${user?.lastName}`,
-          });
+            [],
+            [],
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
+          );
 
           response = responseData;
         } else {
@@ -218,7 +235,18 @@ export default function FormKOMInviteNewEditForm({ currentFormMaterialSample, un
               statusId: 1,
               updatedByName: `${user?.firstName} ${user?.lastName}`,
             },
-            user?.PK || ''
+            user?.PK || '',
+            [],
+            [],
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           response = responseData;
@@ -401,7 +429,15 @@ export default function FormKOMInviteNewEditForm({ currentFormMaterialSample, un
           </LoadingButton>
         )} */}
         {!isApproved && isEditor && !isSubmitted && (
-          <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting}>
+          <LoadingButton
+            type="button"
+            variant="contained"
+            size="large"
+            loading={isSubmitting}
+            onClick={() => {
+              setSignatureModal(true);
+            }}
+          >
             {!currentFormMaterialSample ? 'Submit' : 'Save changes'}
           </LoadingButton>
         )}
@@ -425,6 +461,16 @@ export default function FormKOMInviteNewEditForm({ currentFormMaterialSample, un
         {renderEmailHeader}
         {renderMeetingDetails}
         {renderComment}
+        <SignatureCard signatures={currentFormMaterialSample?.signatures || []} />
+        <Signature
+          noChild
+          isOpen={signatureModal}
+          formMode
+          onOpenChange={setSignatureModal}
+          submitAction={() => {
+            onSubmit();
+          }}
+        />
         {renderActions}
       </Stack>
     </Form>
