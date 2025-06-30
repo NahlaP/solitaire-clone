@@ -25,11 +25,14 @@ import jsPDF from 'jspdf';
 import { IForm11 } from 'src/types/forms/form11';
 import {
   getGeneralChecklist,
-  getPowerAndLightingChecklist,
-  getFireAlarmChecklist,
+  getPowerAndLightingChecklist1,
+  getPowerAndLightingChecklist2,
+  getFireAlarmChecklist1,
+  getFireAlarmChecklist2,
   getCommunicationsChecklist,
   getFireFightingSystemChecklist,
-  getHvacChecklist,
+  getHvacChecklist1,
+  getHvacChecklist2,
   getWaterSupplyChecklist,
   getTestingCertificatesChecklist,
 } from './form11-checklist-data';
@@ -54,8 +57,10 @@ export function Form11TemplateView({ data }: { data: IForm11 }) {
     const page2 = document.getElementById('page2');
     const page3 = document.getElementById('page3');
     const page4 = document.getElementById('page4');
+    const page5 = document.getElementById('page5');
+    const page6 = document.getElementById('page6');
 
-    if (!page1 || !page2 || !page3 || !page4) {
+    if (!page1 || !page2 || !page3 || !page4 || !page5 || !page6) {
       toast.error('Unable to find one or more sections to generate the PDF.');
       return;
     }
@@ -84,6 +89,8 @@ export function Form11TemplateView({ data }: { data: IForm11 }) {
       await renderPageToPDF(page2, false);
       await renderPageToPDF(page3, false);
       await renderPageToPDF(page4, false);
+      await renderPageToPDF(page5, false);
+      await renderPageToPDF(page6, false);
 
       pdf.save('download.pdf');
       toast.success('PDF downloaded successfully!');
@@ -94,11 +101,14 @@ export function Form11TemplateView({ data }: { data: IForm11 }) {
   };
 
   const generalChecklist = getGeneralChecklist(data);
-  const powerAndLightingChecklist = getPowerAndLightingChecklist(data);
-  const fireAlarmChecklist = getFireAlarmChecklist(data);
+  const powerAndLightingChecklist1 = getPowerAndLightingChecklist1(data);
+  const powerAndLightingChecklist2 = getPowerAndLightingChecklist2(data);
+  const fireAlarmChecklist1 = getFireAlarmChecklist1(data);
+  const fireAlarmChecklist2 = getFireAlarmChecklist2(data);
   const communicationsChecklist = getCommunicationsChecklist(data);
   const fireFightingSystemChecklist = getFireFightingSystemChecklist(data);
-  const hvacChecklist = getHvacChecklist(data);
+  const hvacChecklist1 = getHvacChecklist1(data);
+  const hvacChecklist2 = getHvacChecklist2(data);
   const waterSupplyChecklist = getWaterSupplyChecklist(data);
   const testingCertificatesChecklist = getTestingCertificatesChecklist(data);
 
@@ -161,7 +171,7 @@ export function Form11TemplateView({ data }: { data: IForm11 }) {
     </Box>
   );
 
-  const renderSubmittalChecklist1 = (
+  const renderGeneralChecklist = (
     <Box sx={{ p: 2 }}>
       <Typography variant="h6" fontWeight="bold" gutterBottom>
         CHECKLIST
@@ -203,12 +213,18 @@ export function Form11TemplateView({ data }: { data: IForm11 }) {
             </ListItem>
           ))}
         </List>
+      </Stack>
+    </Box>
+  );
 
+  const renderPowerAndLightingChecklist1 = (
+    <Box sx={{ p: 2 }}>
+      <Stack spacing={2}>
         <Typography variant="subtitle1" color="text.secondary">
           Power, Lighting & Emergency Lighting
         </Typography>
         <List>
-          {powerAndLightingChecklist.map((item, idx) => (
+          {powerAndLightingChecklist1.map((item, idx) => (
             <ListItem key={idx} disableGutters sx={{ py: 1 }}>
               <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
                 <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
@@ -243,14 +259,11 @@ export function Form11TemplateView({ data }: { data: IForm11 }) {
     </Box>
   );
 
-  const renderSubmittalChecklist2 = (
+  const renderPowerAndLightingChecklist2 = (
     <Box sx={{ p: 2 }}>
       <Stack spacing={2}>
-        <Typography variant="subtitle1" color="text.secondary">
-          Fire Alarm
-        </Typography>
         <List>
-          {fireAlarmChecklist.map((item, idx) => (
+          {powerAndLightingChecklist2.map((item, idx) => (
             <ListItem key={idx} disableGutters sx={{ py: 1 }}>
               <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
                 <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
@@ -281,7 +294,94 @@ export function Form11TemplateView({ data }: { data: IForm11 }) {
             </ListItem>
           ))}
         </List>
+      </Stack>
+    </Box>
+  );
 
+  const renderFireAlarmChecklist1 = (
+    <Box sx={{ p: 2 }}>
+      <Stack spacing={2}>
+        <Typography variant="subtitle1" color="text.secondary">
+          Fire Alarm
+        </Typography>
+        <List>
+          {fireAlarmChecklist1.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                  <Box
+                    sx={{
+                      mt: 1,
+                      px: 1.5,
+                      py: 1,
+                      borderRadius: 1,
+                      bgcolor: '#ffff',
+                      color: 'text.secondary',
+                      fontSize: 14,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      minHeight: 32,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {item.comment || <span style={{ color: '#aaa' }}>No comment</span>}
+                  </Box>
+                </Box>
+              </Box>
+            </ListItem>
+          ))}
+        </List>
+      </Stack>
+    </Box>
+  );
+
+  const renderFireAlarmChecklist2 = (
+    <Box sx={{ p: 2 }}>
+      <Stack spacing={2}>
+        <List>
+          {fireAlarmChecklist2.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                  <Box
+                    sx={{
+                      mt: 1,
+                      px: 1.5,
+                      py: 1,
+                      borderRadius: 1,
+                      bgcolor: '#ffff',
+                      color: 'text.secondary',
+                      fontSize: 14,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      minHeight: 32,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {item.comment || <span style={{ color: '#aaa' }}>No comment</span>}
+                  </Box>
+                </Box>
+              </Box>
+            </ListItem>
+          ))}
+        </List>
+      </Stack>
+    </Box>
+  );
+
+  const renderCommunicationsChecklist = (
+    <Box sx={{ p: 2 }}>
+      <Stack spacing={2}>
         <Typography variant="subtitle1" color="text.secondary">
           CCTV, BGM, Telephone, Data & WIFI
         </Typography>
@@ -321,7 +421,7 @@ export function Form11TemplateView({ data }: { data: IForm11 }) {
     </Box>
   );
 
-  const renderSubmittalChecklist3 = (
+  const renderFireFightingSystemChecklist = (
     <Box sx={{ p: 2 }}>
       <Stack spacing={2}>
         <Typography variant="subtitle1" color="text.secondary">
@@ -359,12 +459,18 @@ export function Form11TemplateView({ data }: { data: IForm11 }) {
             </ListItem>
           ))}
         </List>
+      </Stack>
+    </Box>
+  );
 
+  const renderHvacChecklist1 = (
+    <Box sx={{ p: 2 }}>
+      <Stack spacing={2}>
         <Typography variant="subtitle1" color="text.secondary">
           HVAC
         </Typography>
         <List>
-          {hvacChecklist.map((item, idx) => (
+          {hvacChecklist1.map((item, idx) => (
             <ListItem key={idx} disableGutters sx={{ py: 1 }}>
               <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
                 <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
@@ -399,7 +505,46 @@ export function Form11TemplateView({ data }: { data: IForm11 }) {
     </Box>
   );
 
-  const renderSubmittalChecklist4 = (
+  const renderHvacChecklist2 = (
+    <Box sx={{ p: 2 }}>
+      <Stack spacing={2}>
+        <List>
+          {hvacChecklist2.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                  <Box
+                    sx={{
+                      mt: 1,
+                      px: 1.5,
+                      py: 1,
+                      borderRadius: 1,
+                      bgcolor: '#ffff',
+                      color: 'text.secondary',
+                      fontSize: 14,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      minHeight: 32,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {item.comment || <span style={{ color: '#aaa' }}>No comment</span>}
+                  </Box>
+                </Box>
+              </Box>
+            </ListItem>
+          ))}
+        </List>
+      </Stack>
+    </Box>
+  );
+
+  const renderWaterSupplyChecklist = (
     <Box sx={{ p: 2 }}>
       <Stack spacing={2}>
         <Typography variant="subtitle1" color="text.secondary">
@@ -437,7 +582,13 @@ export function Form11TemplateView({ data }: { data: IForm11 }) {
             </ListItem>
           ))}
         </List>
+      </Stack>
+    </Box>
+  );
 
+  const renderTestingCertificatesChecklist = (
+    <Box sx={{ p: 2 }}>
+      <Stack spacing={2}>
         <Typography variant="subtitle1" color="text.secondary">
           Testing Certificates
         </Typography>
@@ -486,11 +637,12 @@ export function Form11TemplateView({ data }: { data: IForm11 }) {
           {renderHeader}
 
           {/* Main Form Content */}
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mb: 5 }}>
             {/* Section 1: Tenancy Location */}
             {renderLease}
             {/* Section 2 */}
-            {renderSubmittalChecklist1}
+            {renderGeneralChecklist}
+            {renderPowerAndLightingChecklist1}
           </Box>
         </Paper>
       </Box>
@@ -501,9 +653,10 @@ export function Form11TemplateView({ data }: { data: IForm11 }) {
           <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
 
           {/* Main Form Content */}
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mb: 5 }}>
             {/* Section 3 */}
-            {renderSubmittalChecklist2}
+            {renderPowerAndLightingChecklist2}
+            {renderFireAlarmChecklist1}
           </Box>
         </Paper>
       </Box>
@@ -514,9 +667,10 @@ export function Form11TemplateView({ data }: { data: IForm11 }) {
           <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
 
           {/* Main Form Content */}
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mb: 5 }}>
             {/* Section 4 */}
-            {renderSubmittalChecklist3}
+            {renderFireAlarmChecklist2}
+            {renderCommunicationsChecklist}
           </Box>
         </Paper>
       </Box>
@@ -527,9 +681,37 @@ export function Form11TemplateView({ data }: { data: IForm11 }) {
           <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
 
           {/* Main Form Content */}
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mb: 5 }}>
             {/* Section 4 */}
-            {renderSubmittalChecklist4}
+            {renderFireFightingSystemChecklist}
+            {renderHvacChecklist1}
+          </Box>
+        </Paper>
+      </Box>
+
+      <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page5">
+        {/* Header */}
+        <Paper sx={{ p: 4 }}>
+          <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
+
+          {/* Main Form Content */}
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mb: 5 }}>
+            {/* Section 4 */}
+            {renderHvacChecklist2}
+            {renderWaterSupplyChecklist}
+            {renderTestingCertificatesChecklist}
+          </Box>
+        </Paper>
+      </Box>
+
+      <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page6">
+        {/* Header */}
+        <Paper sx={{ p: 4 }}>
+          <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
+
+          {/* Main Form Content */}
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mb: 5 }}>
+            {/* Section 4 */}
             <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>

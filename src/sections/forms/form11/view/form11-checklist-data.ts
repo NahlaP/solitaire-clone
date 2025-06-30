@@ -39,7 +39,7 @@ export function getGeneralChecklist(data: IForm11): ChecklistItem[] {
   ];
 }
 
-export function getPowerAndLightingChecklist(data: IForm11): ChecklistItem[] {
+export function getPowerAndLightingChecklist1(data: IForm11): ChecklistItem[] {
   return [
     {
       checked: data.formFields.powerAndLightingChecklist1,
@@ -63,6 +63,11 @@ export function getPowerAndLightingChecklist(data: IForm11): ChecklistItem[] {
         '4. Containment & cabling to power points, lighting, EM light - EMT conduits with flexible mettalic conduits (if applicable)',
       comment: data.formFields.powerAndLightingComments4,
     },
+  ];
+}
+
+export function getPowerAndLightingChecklist2(data: IForm11): ChecklistItem[] {
+  return [
     {
       checked: data.formFields.powerAndLightingChecklist5,
       label: '5. Isolator provided for FCU/AHU/FAHU/Equipment',
@@ -124,7 +129,7 @@ export function getPowerAndLightingChecklist(data: IForm11): ChecklistItem[] {
   ];
 }
 
-export function getFireAlarmChecklist(data: IForm11): ChecklistItem[] {
+export function getFireAlarmChecklist1(data: IForm11): ChecklistItem[] {
   return [
     {
       checked: data.formFields.fireAlarmChecklist1,
@@ -147,6 +152,11 @@ export function getFireAlarmChecklist(data: IForm11): ChecklistItem[] {
       label: '4. BGU/Flasher/ Hooter - Acceptable Location/Installation - Entrance & Exits',
       comment: data.formFields.fireAlarmComments4,
     },
+  ];
+}
+
+export function getFireAlarmChecklist2(data: IForm11): ChecklistItem[] {
+  return [
     {
       checked: data.formFields.fireAlarmChecklist5,
       label: '5. FACP location shall be near to the Exit / Entrance',
@@ -267,7 +277,7 @@ export function getFireFightingSystemChecklist(data: IForm11): ChecklistItem[] {
   ];
 }
 
-export function getHvacChecklist(data: IForm11): ChecklistItem[] {
+export function getHvacChecklist1(data: IForm11): ChecklistItem[] {
   return [
     {
       checked: data.formFields.hvacChecklist1,
@@ -317,6 +327,11 @@ export function getHvacChecklist(data: IForm11): ChecklistItem[] {
         '9. Chilled water piping pressure tested at 14 bar, flushing and chemical dosing completed',
       comment: data.formFields.hvacComments9,
     },
+  ];
+}
+
+export function getHvacChecklist2(data: IForm11): ChecklistItem[] {
+  return [
     {
       checked: data.formFields.hvacChecklist10,
       label:
