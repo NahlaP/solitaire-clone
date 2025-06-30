@@ -6,7 +6,7 @@ interface ChecklistItem {
   comment?: string;
 }
 
-export function getCivilChecklist(data: IForm08): ChecklistItem[] {
+export function getCivilChecklist1(data: IForm08): ChecklistItem[] {
   return [
     {
       checked: data.formFields.civilChecklist1,
@@ -59,6 +59,11 @@ export function getCivilChecklist(data: IForm08): ChecklistItem[] {
       label: '10. Service Lift',
       comment: data.formFields.civilComments10,
     },
+  ];
+}
+
+export function getCivilChecklist2(data: IForm08): ChecklistItem[] {
+  return [
     {
       checked: data.formFields.civilChecklist11,
       label: '11. BOH Service Door and Ironmongery Installed',

@@ -23,19 +23,18 @@ import { toast } from 'sonner';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import { IForm11 } from 'src/types/forms/form11';
-{
-  /*import {
-  getGeneralArrangementLayout,
-  getServiceCounterDesignDetails,
-  getInteriorFinishes,
-  getffeIndoorsFurnitureSchedule,
-  getshopfrontWindowDisplayDesignControlZone,
-  getShopfrontSignageDesign,
-  getInterfacingDetails,
-  getDrawingSubmittalChecklist,
-} from './form05-checklist-data'; */
-}
+import {
+  getGeneralChecklist,
+  getPowerAndLightingChecklist,
+  getFireAlarmChecklist,
+  getCommunicationsChecklist,
+  getFireFightingSystemChecklist,
+  getHvacChecklist,
+  getWaterSupplyChecklist,
+  getTestingCertificatesChecklist,
+} from './form11-checklist-data';
 import { useCategoryStore } from 'src/store/useCategories';
+import SignatureSection from '../../extraction/signature-section';
 
 export function Form11TemplateView({ data }: { data: IForm11 }) {
   const { categories, fetchCategories } = useCategoryStore();
@@ -94,7 +93,14 @@ export function Form11TemplateView({ data }: { data: IForm11 }) {
     }
   };
 
-  // const generalArrangementLayout = getGeneralArrangementLayout(data);
+  const generalChecklist = getGeneralChecklist(data);
+  const powerAndLightingChecklist = getPowerAndLightingChecklist(data);
+  const fireAlarmChecklist = getFireAlarmChecklist(data);
+  const communicationsChecklist = getCommunicationsChecklist(data);
+  const fireFightingSystemChecklist = getFireFightingSystemChecklist(data);
+  const hvacChecklist = getHvacChecklist(data);
+  const waterSupplyChecklist = getWaterSupplyChecklist(data);
+  const testingCertificatesChecklist = getTestingCertificatesChecklist(data);
 
   const renderHeader = (
     <Box sx={{ mb: 4, textAlign: 'center' }}>
@@ -155,19 +161,18 @@ export function Form11TemplateView({ data }: { data: IForm11 }) {
     </Box>
   );
 
-  {
-    /* const renderSubmittalChecklist1 = (
+  const renderSubmittalChecklist1 = (
     <Box sx={{ p: 2 }}>
       <Typography variant="h6" fontWeight="bold" gutterBottom>
-        DRAWING SUBMITTAL CHECKLIST
+        CHECKLIST
       </Typography>
       <Divider sx={{ my: 2 }} />
       <Stack spacing={2}>
         <Typography variant="subtitle1" color="text.secondary">
-          1. General Arrangement/Layout
+          General
         </Typography>
         <List>
-          {generalArrangementLayout.map((item, idx) => (
+          {generalChecklist.map((item, idx) => (
             <ListItem key={idx} disableGutters sx={{ py: 1 }}>
               <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
                 <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
@@ -200,10 +205,10 @@ export function Form11TemplateView({ data }: { data: IForm11 }) {
         </List>
 
         <Typography variant="subtitle1" color="text.secondary">
-          2. Service Counter design & detail
+          Power, Lighting & Emergency Lighting
         </Typography>
         <List>
-          {serviceCounterDesignDetails.map((item, idx) => (
+          {powerAndLightingChecklist.map((item, idx) => (
             <ListItem key={idx} disableGutters sx={{ py: 1 }}>
               <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
                 <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
@@ -236,8 +241,241 @@ export function Form11TemplateView({ data }: { data: IForm11 }) {
         </List>
       </Stack>
     </Box>
-  ); */
-  }
+  );
+
+  const renderSubmittalChecklist2 = (
+    <Box sx={{ p: 2 }}>
+      <Stack spacing={2}>
+        <Typography variant="subtitle1" color="text.secondary">
+          Fire Alarm
+        </Typography>
+        <List>
+          {fireAlarmChecklist.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                  <Box
+                    sx={{
+                      mt: 1,
+                      px: 1.5,
+                      py: 1,
+                      borderRadius: 1,
+                      bgcolor: '#ffff',
+                      color: 'text.secondary',
+                      fontSize: 14,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      minHeight: 32,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {item.comment || <span style={{ color: '#aaa' }}>No comment</span>}
+                  </Box>
+                </Box>
+              </Box>
+            </ListItem>
+          ))}
+        </List>
+
+        <Typography variant="subtitle1" color="text.secondary">
+          CCTV, BGM, Telephone, Data & WIFI
+        </Typography>
+        <List>
+          {communicationsChecklist.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                  <Box
+                    sx={{
+                      mt: 1,
+                      px: 1.5,
+                      py: 1,
+                      borderRadius: 1,
+                      bgcolor: '#ffff',
+                      color: 'text.secondary',
+                      fontSize: 14,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      minHeight: 32,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {item.comment || <span style={{ color: '#aaa' }}>No comment</span>}
+                  </Box>
+                </Box>
+              </Box>
+            </ListItem>
+          ))}
+        </List>
+      </Stack>
+    </Box>
+  );
+
+  const renderSubmittalChecklist3 = (
+    <Box sx={{ p: 2 }}>
+      <Stack spacing={2}>
+        <Typography variant="subtitle1" color="text.secondary">
+          Fire Fighting
+        </Typography>
+        <List>
+          {fireFightingSystemChecklist.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                  <Box
+                    sx={{
+                      mt: 1,
+                      px: 1.5,
+                      py: 1,
+                      borderRadius: 1,
+                      bgcolor: '#ffff',
+                      color: 'text.secondary',
+                      fontSize: 14,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      minHeight: 32,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {item.comment || <span style={{ color: '#aaa' }}>No comment</span>}
+                  </Box>
+                </Box>
+              </Box>
+            </ListItem>
+          ))}
+        </List>
+
+        <Typography variant="subtitle1" color="text.secondary">
+          HVAC
+        </Typography>
+        <List>
+          {hvacChecklist.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                  <Box
+                    sx={{
+                      mt: 1,
+                      px: 1.5,
+                      py: 1,
+                      borderRadius: 1,
+                      bgcolor: '#ffff',
+                      color: 'text.secondary',
+                      fontSize: 14,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      minHeight: 32,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {item.comment || <span style={{ color: '#aaa' }}>No comment</span>}
+                  </Box>
+                </Box>
+              </Box>
+            </ListItem>
+          ))}
+        </List>
+      </Stack>
+    </Box>
+  );
+
+  const renderSubmittalChecklist4 = (
+    <Box sx={{ p: 2 }}>
+      <Stack spacing={2}>
+        <Typography variant="subtitle1" color="text.secondary">
+          Water Supply
+        </Typography>
+        <List>
+          {waterSupplyChecklist.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                  <Box
+                    sx={{
+                      mt: 1,
+                      px: 1.5,
+                      py: 1,
+                      borderRadius: 1,
+                      bgcolor: '#ffff',
+                      color: 'text.secondary',
+                      fontSize: 14,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      minHeight: 32,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {item.comment || <span style={{ color: '#aaa' }}>No comment</span>}
+                  </Box>
+                </Box>
+              </Box>
+            </ListItem>
+          ))}
+        </List>
+
+        <Typography variant="subtitle1" color="text.secondary">
+          Testing Certificates
+        </Typography>
+        <List>
+          {testingCertificatesChecklist.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                  <Box
+                    sx={{
+                      mt: 1,
+                      px: 1.5,
+                      py: 1,
+                      borderRadius: 1,
+                      bgcolor: '#ffff',
+                      color: 'text.secondary',
+                      fontSize: 14,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      minHeight: 32,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {item.comment || <span style={{ color: '#aaa' }}>No comment</span>}
+                  </Box>
+                </Box>
+              </Box>
+            </ListItem>
+          ))}
+        </List>
+      </Stack>
+    </Box>
+  );
 
   return (
     <>
@@ -251,7 +489,8 @@ export function Form11TemplateView({ data }: { data: IForm11 }) {
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
             {/* Section 1: Tenancy Location */}
             {renderLease}
-            {/* Section 2: Drawing Submittal Checklist */}
+            {/* Section 2 */}
+            {renderSubmittalChecklist1}
           </Box>
         </Paper>
       </Box>
@@ -264,6 +503,34 @@ export function Form11TemplateView({ data }: { data: IForm11 }) {
           {/* Main Form Content */}
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
             {/* Section 3 */}
+            {renderSubmittalChecklist2}
+          </Box>
+        </Paper>
+      </Box>
+
+      <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page3">
+        {/* Header */}
+        <Paper sx={{ p: 4 }}>
+          <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
+
+          {/* Main Form Content */}
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
+            {/* Section 4 */}
+            {renderSubmittalChecklist3}
+          </Box>
+        </Paper>
+      </Box>
+
+      <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page4">
+        {/* Header */}
+        <Paper sx={{ p: 4 }}>
+          <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
+
+          {/* Main Form Content */}
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
+            {/* Section 4 */}
+            {renderSubmittalChecklist4}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>

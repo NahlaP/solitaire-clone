@@ -62,11 +62,13 @@ function LegendItem({
   count,
   color,
   onClick,
+  chipSx,
 }: {
   label: string;
   count: number;
   color: 'default' | 'info' | 'warning' | 'success';
   onClick: () => void;
+  chipSx?: object;
 }) {
   return (
     <Chip
@@ -99,6 +101,7 @@ function LegendItem({
           alignItems: 'center',
           gap: 1,
         },
+        ...chipSx,
       }}
     />
   );
@@ -135,12 +138,11 @@ export default function TicketList({ currentUserRole, canCreateOverride, tab }: 
 
             setTickets(
               response.map((ticket) => {
-               
                 return {
                   id: ticket.PK,
                   status: ticket.status,
                   type: ticket.category as TicketType,
-                  dateSubmitted: ticket.GSI1SK ? ticket.GSI1SK : ticket.GSI2SK ? ticket.GSI2SK : "", 
+                  dateSubmitted: ticket.GSI1SK ? ticket.GSI1SK : ticket.GSI2SK ? ticket.GSI2SK : '',
                   subject: ticket.subject,
                 };
               })
@@ -170,7 +172,7 @@ export default function TicketList({ currentUserRole, canCreateOverride, tab }: 
       if (index !== -1) {
         return prevTickets.map((t) => (t.id === updatedTicket.id ? updatedTicket : t));
       }
-      return [updatedTicket,...prevTickets];
+      return [updatedTicket, ...prevTickets];
     });
 
     addEditTicket.onFalse();
@@ -277,13 +279,24 @@ export default function TicketList({ currentUserRole, canCreateOverride, tab }: 
       minWidth: 140,
       renderCell: (params) => {
         const status = params.value;
-        let color: 'default' | 'info' | 'warning' | 'success' | 'error' = 'default';
+        let chipProps = {};
+        // let color: 'default' | 'info' | 'warning' | 'success' | 'error' = 'default';
 
-        if (status === 'Open') color = 'info';
-        else if (status === 'In-Progress') color = 'warning';
-        else if (status === 'Closed') color = 'success';
+        if (status === 'Open') {
+          chipProps = {
+            sx: { bgcolor: '#f4a58d', color: '#fff' },
+          };
+        } else if (status === 'In-Progress') {
+          chipProps = {
+            sx: { bgcolor: '#f8d7cd', color: '#fff' },
+          };
+        } else if (status === 'Closed') {
+          chipProps = {
+            sx: { bgcolor: '#ade597', color: '#fff' },
+          };
+        }
 
-        return <Chip label={status} color={color} size="small" />;
+        return <Chip label={status} size="small" {...chipProps} />;
       },
     },
     // {
@@ -411,18 +424,21 @@ export default function TicketList({ currentUserRole, canCreateOverride, tab }: 
           count={tickets.filter((t) => t.status === 'Open').length}
           color="info"
           onClick={() => setStatusFilter('Open')}
+          chipSx={{ bgcolor: '#f4a58d', color: '#fff', borderColor: '#f4a58d' }}
         />
         <LegendItem
           label="In-Progress"
           count={tickets.filter((t) => t.status === 'In-Progress').length}
           color="warning"
           onClick={() => setStatusFilter('In-Progress')}
+          chipSx={{ bgcolor: '#f8d7cd', color: '#fff', borderColor: '#f8d7cd' }}
         />
         <LegendItem
           label="Closed"
           count={tickets.filter((t) => t.status === 'Closed').length}
           color="success"
           onClick={() => setStatusFilter('Closed')}
+          chipSx={{ bgcolor: '#ade597', color: '#fff', borderColor: '#ade597' }}
         />
       </Stack>
 

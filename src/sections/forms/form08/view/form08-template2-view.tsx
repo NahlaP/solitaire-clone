@@ -24,7 +24,8 @@ import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import { IForm08 } from 'src/types/forms/form08';
 import {
-  getCivilChecklist,
+  getCivilChecklist1,
+  getCivilChecklist2,
   getFireSafetyChecklist,
   getMechanicalChecklist,
   getElectricalChecklist,
@@ -32,6 +33,7 @@ import {
   getOthersChecklist,
 } from './form08-checklist-data';
 import { useCategoryStore } from 'src/store/useCategories';
+import SignatureSection from '../../extraction/signature-section';
 
 export function Form08Template2View({ data }: { data: IForm08 }) {
   const { categories, fetchCategories } = useCategoryStore();
@@ -90,7 +92,8 @@ export function Form08Template2View({ data }: { data: IForm08 }) {
     }
   };
 
-  const civilChecklist = getCivilChecklist(data);
+  const civilChecklist1 = getCivilChecklist1(data);
+  const civilChecklist2 = getCivilChecklist2(data);
   const fireSafetyChecklist = getFireSafetyChecklist(data);
   const mechanicalChecklist = getMechanicalChecklist(data);
   const electricalChecklist = getElectricalChecklist(data);
@@ -167,7 +170,46 @@ export function Form08Template2View({ data }: { data: IForm08 }) {
           Civil
         </Typography>
         <List>
-          {civilChecklist.map((item, idx) => (
+          {civilChecklist1.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                  <Box
+                    sx={{
+                      mt: 1,
+                      px: 1.5,
+                      py: 1,
+                      borderRadius: 1,
+                      bgcolor: '#ffff',
+                      color: 'text.secondary',
+                      fontSize: 14,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      minHeight: 32,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {item.comment || <span style={{ color: '#aaa' }}>No comment</span>}
+                  </Box>
+                </Box>
+              </Box>
+            </ListItem>
+          ))}
+        </List>
+      </Stack>
+    </Box>
+  );
+
+  const renderSubmittalChecklist2 = (
+    <Box sx={{ p: 2 }}>
+      <Stack spacing={2}>
+        <List>
+          {civilChecklist2.map((item, idx) => (
             <ListItem key={idx} disableGutters sx={{ py: 1 }}>
               <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
                 <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
@@ -238,7 +280,7 @@ export function Form08Template2View({ data }: { data: IForm08 }) {
     </Box>
   );
 
-  const renderSubmittalChecklist2 = (
+  const renderSubmittalChecklist3 = (
     <Box sx={{ p: 2 }}>
       <Stack spacing={2}>
         <Typography variant="subtitle1" color="text.secondary">
@@ -316,7 +358,7 @@ export function Form08Template2View({ data }: { data: IForm08 }) {
     </Box>
   );
 
-  const renderSubmittalChecklist3 = (
+  const renderSubmittalChecklist4 = (
     <Box sx={{ p: 2 }}>
       <Stack spacing={2}>
         <Typography variant="subtitle1" color="text.secondary">
@@ -425,7 +467,7 @@ export function Form08Template2View({ data }: { data: IForm08 }) {
         </Paper>
       </Box>
 
-      <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page2">
+      <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page3">
         {/* Header */}
         <Paper sx={{ p: 4 }}>
           <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
@@ -434,6 +476,20 @@ export function Form08Template2View({ data }: { data: IForm08 }) {
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
             {/* Section 3 */}
             {renderSubmittalChecklist3}
+          </Box>
+        </Paper>
+      </Box>
+
+      <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page4">
+        {/* Header */}
+        <Paper sx={{ p: 4 }}>
+          <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
+
+          {/* Main Form Content */}
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
+            {/* Section 3 */}
+            {renderSubmittalChecklist4}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>

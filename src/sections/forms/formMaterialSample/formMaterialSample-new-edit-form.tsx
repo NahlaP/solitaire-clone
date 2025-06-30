@@ -52,6 +52,10 @@ import { dataGrid } from 'src/theme/core/components/mui-x-data-grid';
 import CommentStatusModal from '../confirmation-modal/coment-status-modal';
 import ShowComment from '../confirmation-modal/show-comment';
 import DisplayStatus from '../confirmation-modal/display-status';
+import SignatureCard from 'src/components/signature/singature-card';
+import Signature from 'src/components/signature/signature';
+import { sign } from 'crypto';
+import { uuidv4 } from 'src/utils/uuidv4';
 
 // const MATERIAL_LIST_MOCK = [
 //   {
@@ -218,6 +222,7 @@ export default function FormMaterialSampleNewEditForm({
     isEditor,
     statusId: currentFormMaterialSample?.statusId,
   });
+  const [signatureModal, setSignatureModal] = useState(false);
 
   const methods = useForm<MaterialSampleFormSchemaType>({
     resolver: zodResolver(MaterialSampleFormSchema),
@@ -394,7 +399,16 @@ export default function FormMaterialSampleNewEditForm({
               field: item.id || '',
               file: item.photoReference as File,
             })),
-            toDelete
+            toDelete,
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           response = serverResponse;
@@ -425,7 +439,16 @@ export default function FormMaterialSampleNewEditForm({
               field: item.id || '',
               file: item.photoReference as File,
             })),
-            toDelete
+            toDelete,
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           response = serverResponse;
@@ -464,6 +487,7 @@ export default function FormMaterialSampleNewEditForm({
       {
         ...currentFormMaterialSample,
         statusId: 0,
+        signatures: [],
       },
       user?.PK || ''
     );
@@ -611,7 +635,7 @@ export default function FormMaterialSampleNewEditForm({
                   )}
                   <GridToolbarColumnsButton />
                   <GridToolbarFilterButton />
-                  <GridToolbarExport />
+                  {/* <GridToolbarExport /> */}
                 </Stack>
               </Stack>
             </GridToolbarContainer>
@@ -666,11 +690,14 @@ export default function FormMaterialSampleNewEditForm({
               Save as draft
             </LoadingButton>
             <LoadingButton
-              type="submit"
+              type="button"
               variant="contained"
               size="large"
               loading={isSubmitting}
               disabled={!isEditable || isSubmitting}
+              onClick={() => {
+                setSignatureModal(true);
+              }}
             >
               {!currentFormMaterialSample ? 'Submit' : 'Save changes'}
             </LoadingButton>
@@ -706,12 +733,22 @@ export default function FormMaterialSampleNewEditForm({
         }
       />
       <Form methods={methods} onSubmit={onSubmit}>
-        <Card sx={{ mt: 3 }}>
+        <Card sx={{ my: 3 }}>
           <CardHeader title="Unit Details" subheader={isMobile && 'Material Samples List'} />
           {renderUnitDetails}
           <Divider sx={{ borderStyle: 'dashed' }} />
           {renderDataGrid}
         </Card>
+        <SignatureCard signatures={currentFormMaterialSample?.signatures || []} />
+        <Signature
+          noChild
+          isOpen={signatureModal}
+          formMode
+          onOpenChange={setSignatureModal}
+          submitAction={() => {
+            onSubmit();
+          }}
+        />
         {renderActions}
       </Form>
       <CommentStatusModal
@@ -719,6 +756,7 @@ export default function FormMaterialSampleNewEditForm({
         onClose={() => setReviewModalOpen(false)}
         unitId={unitNo || ''}
         formNumber={11}
+        data={currentFormMaterialSample}
       />
       <ConfirmDialog
         title="Delete"

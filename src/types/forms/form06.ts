@@ -1,7 +1,6 @@
 import { z as zod } from 'zod';
 import { BaseFormSchema, IBaseForm } from '../base';
 
-
 export type IForm06 = IBaseForm & {
   formFields: {
     checklist1: boolean;
@@ -45,51 +44,53 @@ export type IForm06 = IBaseForm & {
     checklist39: boolean;
     checklist40: boolean;
   };
-}
+};
 
-export const Form06Schema = BaseFormSchema.merge(zod.object({
-  formFields: zod.object({
-    checklist1: zod.boolean(),
-    checklist2: zod.boolean(),
-    checklist3: zod.boolean(),
-    checklist4: zod.boolean(),
-    checklist5: zod.boolean(),
-    checklist6: zod.boolean(),
-    checklist7: zod.boolean(),
-    checklist8: zod.boolean(),
-    checklist9: zod.boolean(),
-    checklist10: zod.boolean(),
-    checklist11: zod.boolean(),
-    checklist12: zod.boolean(),
-    checklist13: zod.boolean(),
-    checklist14: zod.boolean(),
-    checklist15: zod.boolean(),
-    checklist16: zod.boolean(),
-    checklist17: zod.boolean(),
-    checklist18: zod.boolean(),
-    checklist19: zod.boolean(),
-    checklist20: zod.boolean(),
-    checklist21: zod.boolean(),
-    checklist22: zod.boolean(),
-    checklist23: zod.boolean(),
-    checklist24: zod.boolean(),
-    checklist25: zod.boolean(),
-    checklist26: zod.boolean(),
-    checklist27: zod.boolean(),
-    checklist28: zod.boolean(),
-    checklist29: zod.boolean(),
-    checklist30: zod.boolean(),
-    checklist31: zod.boolean(),
-    checklist32: zod.boolean(),
-    checklist33: zod.boolean(),
-    checklist34: zod.boolean(),
-    checklist35: zod.boolean(),
-    checklist36: zod.boolean(),
-    checklist37: zod.boolean(),
-    checklist38: zod.boolean(),
-    checklist39: zod.boolean(),
-    checklist40: zod.boolean(),
+export const Form06Schema = BaseFormSchema.merge(
+  zod.object({
+    formFields: zod.object({
+      checklist1: zod.boolean().optional(),
+      checklist2: zod.boolean().optional(),
+      checklist3: zod.boolean().optional(),
+      checklist4: zod.boolean().optional(),
+      checklist5: zod.boolean().optional(),
+      checklist6: zod.boolean().optional(),
+      checklist7: zod.boolean().optional(),
+      checklist8: zod.boolean().optional(),
+      checklist9: zod.boolean().optional(),
+      checklist10: zod.boolean().optional(),
+      checklist11: zod.boolean().optional(),
+      checklist12: zod.boolean().optional(),
+      checklist13: zod.boolean().optional(),
+      checklist14: zod.boolean().optional(),
+      checklist15: zod.boolean().optional(),
+      checklist16: zod.boolean().optional(),
+      checklist17: zod.boolean().optional(),
+      checklist18: zod.boolean().optional(),
+      checklist19: zod.boolean().optional(),
+      checklist20: zod.boolean().optional(),
+      checklist21: zod.boolean().optional(),
+      checklist22: zod.boolean().optional(),
+      checklist23: zod.boolean().optional(),
+      checklist24: zod.boolean().optional(),
+      checklist25: zod.boolean().optional(),
+      checklist26: zod.boolean().optional(),
+      checklist27: zod.boolean().optional(),
+      checklist28: zod.boolean().optional(),
+      checklist29: zod.boolean().optional(),
+      checklist30: zod.boolean().optional(),
+      checklist31: zod.boolean().optional(),
+      checklist32: zod.boolean().optional(),
+      checklist33: zod.boolean().optional(),
+      checklist34: zod.boolean().optional(),
+      checklist35: zod.boolean().optional(),
+      checklist36: zod.boolean().optional(),
+      checklist37: zod.boolean().optional(),
+      checklist38: zod.boolean().optional(),
+      checklist39: zod.boolean().optional(),
+      checklist40: zod.boolean().optional(),
+    }),
   })
-}));
+);
 
 export type Form06SchemaType = zod.infer<typeof Form06Schema>;

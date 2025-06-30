@@ -20,7 +20,8 @@ declare module '@mui/material/styles' {
 
 // ----------------------------------------------------------------------
 // TODO: use Aptos font as default as per PD
-export const defaultFont = 'Public Sans';
+// export const defaultFont = 'Public Sans';
+export const defaultFont = 'Aptos';
 
 export const primaryFont = setFont(defaultFont);
 
@@ -73,7 +74,7 @@ export const typography: TypographyOptions = {
     fontWeight: 600,
     lineHeight: 28 / 18,
     fontSize: pxToRem(17),
-    ...responsiveFontSizes({ xs: 16,  sm: 18, md: 18, lg: 18 }),
+    ...responsiveFontSizes({ xs: 16, sm: 18, md: 18, lg: 18 }),
   },
   subtitle1: {
     fontWeight: 600,
@@ -88,12 +89,12 @@ export const typography: TypographyOptions = {
   body1: {
     lineHeight: 1.5,
     fontSize: pxToRem(16),
-    ...responsiveFontSizes({ xs:14, md: 16 }),
+    ...responsiveFontSizes({ xs: 14, md: 16 }),
   },
   body2: {
     lineHeight: 22 / 14,
     fontSize: pxToRem(14),
-    ...responsiveFontSizes({ xs:14, md: 14 }),
+    ...responsiveFontSizes({ xs: 14, md: 14 }),
   },
   caption: {
     lineHeight: 1.5,
@@ -111,5 +112,5 @@ export const typography: TypographyOptions = {
     fontSize: pxToRem(14),
     textTransform: 'unset',
     ...responsiveFontSizes({ xs: 12, md: 14 }),
-  }
+  },
 };

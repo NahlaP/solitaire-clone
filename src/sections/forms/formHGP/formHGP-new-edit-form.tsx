@@ -16,7 +16,7 @@ import LoadingButton from '@mui/lab/LoadingButton';
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter } from 'src/routes/hooks';
+import { useRouter, usePathname } from 'src/routes/hooks';
 
 // components
 import { toast } from 'src/components/snackbar';
@@ -30,6 +30,9 @@ import FileViwer from 'src/components/file-viewer/file-viewer';
 import { editData, saveData, setBaseData } from 'src/lib/api';
 import { useCategoryStore } from 'src/store/useCategories';
 import CommentStatusModal from '../confirmation-modal/coment-status-modal';
+import SignatureCard from 'src/components/signature/singature-card';
+import Signature from 'src/components/signature/signature';
+import { uuidv4 } from 'src/utils/uuidv4';
 
 const FILES = [];
 
@@ -55,6 +58,7 @@ export default function FormHGPNewEditForm({ currentFormHGP, unitNo }: Props) {
   });
   const [files, setFiles] = useState<File[]>([]);
   const [toDelete, setToDelete] = useState<string[]>([]);
+  const [signatureModal, setSignatureModal] = useState(false);
 
   const methods = useForm<FormHGPSchemaType>({
     resolver: zodResolver(FormHGPSchema),
@@ -62,6 +66,8 @@ export default function FormHGPNewEditForm({ currentFormHGP, unitNo }: Props) {
   });
 
   const router = useRouter();
+
+  const pathName = usePathname();
 
   const {
     reset,
@@ -205,7 +211,17 @@ export default function FormHGPNewEditForm({ currentFormHGP, unitNo }: Props) {
             files.map((file) => ({
               field: 'conceptDesign',
               file,
-            }))
+            })),
+            [],
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           setFiles([]);
@@ -227,7 +243,16 @@ export default function FormHGPNewEditForm({ currentFormHGP, unitNo }: Props) {
               field: 'conceptDesign',
               file,
             })),
-            toDelete
+            toDelete,
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           setFiles([]);
@@ -269,6 +294,7 @@ export default function FormHGPNewEditForm({ currentFormHGP, unitNo }: Props) {
       {
         ...currentFormHGP,
         statusId: 0,
+        signatures: [],
       },
       user?.PK || ''
     );
@@ -309,7 +335,7 @@ export default function FormHGPNewEditForm({ currentFormHGP, unitNo }: Props) {
 
   const renderHoardingGraphics = (
     <Card>
-      <CardHeader title="Hoarding Graphics Design" sx={{ mb: 3 }} />
+      <CardHeader title="HOARDING GRAPHICS DESIGN" sx={{ mb: 3 }} />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Stack spacing={1.5}>
@@ -409,15 +435,28 @@ export default function FormHGPNewEditForm({ currentFormHGP, unitNo }: Props) {
               Save as draft
             </LoadingButton>
             <LoadingButton
-              type="submit"
+              type="button"
               variant="contained"
               size="large"
               loading={isSubmitting}
               disabled={!isEditable || isSubmitting}
+              onClick={() => {
+                setSignatureModal(true);
+              }}
             >
               {!currentFormHGP ? 'Submit' : 'Save changes'}
             </LoadingButton>
           </>
+        )}
+        {isApproved && (
+          <LoadingButton
+            size="large"
+            variant="contained"
+            color="primary"
+            onClick={() => router.push(`${pathName}/extract`)}
+          >
+            Extract
+          </LoadingButton>
         )}
       </Stack>
     </Box>
@@ -435,6 +474,16 @@ export default function FormHGPNewEditForm({ currentFormHGP, unitNo }: Props) {
           />
           {renderHoardingGraphics}
           {/* {renderRDDComments} */}
+          <SignatureCard signatures={currentFormHGP?.signatures || []} />
+          <Signature
+            noChild
+            isOpen={signatureModal}
+            formMode
+            onOpenChange={setSignatureModal}
+            submitAction={() => {
+              onSubmit();
+            }}
+          />
           {renderActions}
         </Stack>
       </Form>
@@ -443,6 +492,7 @@ export default function FormHGPNewEditForm({ currentFormHGP, unitNo }: Props) {
         onClose={() => setReviewModalOpen(false)}
         unitId={unitNo || ''}
         formNumber={13}
+        data={currentFormHGP}
       />
     </>
   );

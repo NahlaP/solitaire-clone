@@ -37,6 +37,10 @@ import { cu } from '@fullcalendar/core/internal-common';
 import { ClipPath } from '@react-pdf/renderer';
 import CommentStatusModal from '../confirmation-modal/coment-status-modal';
 import DisplayStatus from '../confirmation-modal/display-status';
+import { checklistItems, requiredChecklist } from './view/form04-checklist-data';
+import SignatureCard from 'src/components/signature/singature-card';
+import Signature from 'src/components/signature/signature';
+import { uuidv4 } from 'src/utils/uuidv4';
 
 type Props = {
   currentForm04?: IForm04;
@@ -70,6 +74,7 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
   });
 
   const [files, setFiles] = useState<File[]>([]);
+  const [signatureModal, setSignatureModal] = useState(false);
 
   const router = useRouter();
 
@@ -213,7 +218,17 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
             files.map((file) => ({
               field: 'conceptDesign',
               file,
-            }))
+            })),
+            [],
+            [
+              {
+                id: uuidv4(),
+                userId: user?.PK || '',
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           response = serverResponse;
@@ -233,7 +248,16 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
               field: 'conceptDesign',
               file,
             })),
-            toRemove
+            toRemove,
+            [
+              {
+                id: uuidv4(),
+                userId: user?.PK || '',
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           response = serverResponse;
@@ -275,6 +299,7 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
       {
         ...currentForm04,
         statusId: 0,
+        signatures: [],
       },
       user?.PK || ''
     );
@@ -357,59 +382,14 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
           Standard Format Required
         </Typography>
 
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.checklist1"
-          label="1 Set of all drawings (hard copy) on A3 size & 1 soft copy in PDF"
-        />
-
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.checklist2"
-          label="All Drawings are fully dimensioned (metric)"
-        />
-
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.checklist3"
-          label="All Drawings are fully referenced in English"
-        />
-
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.checklist4"
-          label="Line shops and restaurants use: 1/50 scale"
-        />
-
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.checklist5"
-          label="Anchors and mini-majors : 1/100 scale"
-        />
-
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.checklist6"
-          label="Materials are clearly referenced on drawings"
-        />
-
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.checklist7"
-          label="Names of materials manufactures to be included"
-        />
-
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.checklist8"
-          label="Photos of actual materials sample to be included"
-        />
-
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.checklist9"
-          label="Others - please indicate here:"
-        />
+        {checklistItems.map((item, idx) => (
+          <Field.Checkbox
+            key={item.name}
+            disabled={!isEditable}
+            name={item.name}
+            label={item.label}
+          />
+        ))}
 
         <Field.Text
           name="formFields.others"
@@ -425,68 +405,15 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
           Checklist of Required Submission
         </Typography>
 
-        <Field.Checkbox
-          disabled={!isEditable}
-          required
-          name="formFields.checklist10"
-          label="Furniture layout plan with merchandising & services"
-        />
-
-        <Field.Checkbox
-          disabled={!isEditable}
-          required
-          name="formFields.checklist11"
-          label="Flooring Plan"
-        />
-
-        <Field.Checkbox
-          disabled={!isEditable}
-          required
-          name="formFields.checklist12"
-          label="Reflected Ceiling Plan with lighting and AC Diffuser layout"
-        />
-
-        <Field.Checkbox
-          disabled={!isEditable}
-          required
-          name="formFields.checklist13"
-          label="Interior section elevation (at least 2)"
-        />
-
-        <Field.Checkbox
-          disabled={!isEditable}
-          required
-          name="formFields.checklist14"
-          label="Shopfront elevation with SIGNAGE"
-        />
-
-        <Field.Checkbox
-          disabled={!isEditable}
-          required
-          name="formFields.checklist15"
-          label="Shopfront section (at least 1 through entrance and 1 through window display)"
-        />
-
-        <Field.Checkbox
-          disabled={!isEditable}
-          required
-          name="formFields.checklist16"
-          label="Photos of previous shops or anything that helps explain the concept"
-        />
-
-        <Field.Checkbox
-          disabled={!isEditable}
-          required
-          name="formFields.checklist17"
-          label="3D rendered perspective of Shopfront with Signage minimum 3 views"
-        />
-
-        <Field.Checkbox
-          disabled={!isEditable}
-          required
-          name="formFields.checklist18"
-          label="3D Interior rendered perspectives with minimum 3 views"
-        />
+        {requiredChecklist.map((item) => (
+          <Field.Checkbox
+            key={item.name}
+            disabled={!isEditable}
+            required
+            name={item.name}
+            label={item.label}
+          />
+        ))}
       </Stack>
     </Card>
   );
@@ -589,11 +516,14 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
               Save as draft
             </LoadingButton>
             <LoadingButton
-              type="submit"
+              type="button"
               variant="contained"
               size="large"
               loading={isSubmitting}
               disabled={!isEditable || isSubmitting}
+              onClick={() => {
+                setSignatureModal(true);
+              }}
             >
               {!currentForm04 ? 'Submit' : 'Save changes'}
             </LoadingButton>
@@ -644,6 +574,16 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
           {renderSubmittalChecklist}
           {/* {renderTARRequest} */}
           {/* {renderRDDComments} */}
+          <SignatureCard signatures={currentForm04?.signatures || []} />
+          <Signature
+            noChild
+            isOpen={signatureModal}
+            formMode
+            onOpenChange={setSignatureModal}
+            submitAction={() => {
+              onSubmit();
+            }}
+          />
           {renderActions}
         </Stack>
       </Form>
@@ -652,6 +592,7 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
         onClose={() => setReviewModalOpen(false)}
         unitId={unitNo || ''}
         formNumber={7}
+        data={currentForm04}
       />
     </>
   );

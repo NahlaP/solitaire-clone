@@ -10,6 +10,7 @@ import jsPDF from 'jspdf';
 
 import { IForm09A } from 'src/types/forms/form09A';
 import { useCategoryStore } from 'src/store/useCategories';
+import SignatureSection from '../../extraction/signature-section';
 
 export function Form09ATemplateView({ data }: { data: IForm09A }) {
   const { categories, fetchCategories } = useCategoryStore();
@@ -26,9 +27,8 @@ export function Form09ATemplateView({ data }: { data: IForm09A }) {
 
   const downloadPDF = async () => {
     const page1 = document.getElementById('page1');
-    const page2 = document.getElementById('page2');
 
-    if (!page1 || !page2) {
+    if (!page1) {
       toast.error('Unable to find one or more sections to generate the PDF.');
       return;
     }
@@ -54,7 +54,6 @@ export function Form09ATemplateView({ data }: { data: IForm09A }) {
       };
 
       await renderPageToPDF(page1, true);
-      await renderPageToPDF(page2, false);
 
       pdf.save('download.pdf');
       toast.success('PDF downloaded successfully!');
@@ -160,7 +159,7 @@ export function Form09ATemplateView({ data }: { data: IForm09A }) {
           Requesting for your Acknowledgement and NOC for tenant`s fit-out work to proceed.
         </Typography>
 
-        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+        {/*<Typography variant="body2" sx={{ color: 'text.secondary' }}>
           Sincerely,
         </Typography>
 
@@ -170,6 +169,7 @@ export function Form09ATemplateView({ data }: { data: IForm09A }) {
             Shop Name
           </Typography>
         </Grid>
+        */}
       </Stack>
     </Box>
   );
@@ -188,6 +188,7 @@ export function Form09ATemplateView({ data }: { data: IForm09A }) {
             {renderLease}
             {/* Section 2 */}
             {renderNOC}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>

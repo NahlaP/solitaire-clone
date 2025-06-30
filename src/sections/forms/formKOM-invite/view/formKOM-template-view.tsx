@@ -24,6 +24,7 @@ import jsPDF from 'jspdf';
 
 import { IFormKOMInvite } from 'src/types/forms/formKOM-invite';
 import { useCategoryStore } from 'src/store/useCategories';
+import SignatureSection from '../../extraction/signature-section';
 
 export function FormKOMTemplateView({ data }: { data: IFormKOMInvite }) {
   const { categories, fetchCategories } = useCategoryStore();
@@ -38,20 +39,34 @@ export function FormKOMTemplateView({ data }: { data: IFormKOMInvite }) {
   const categoryName = data.categoryName || category?.name || '';
   const subcategoryName = data.subcategoryName || subcategory?.name || '';
 
+  const waitForImages = (container: HTMLElement) => {
+    const images = Array.from(container.getElementsByTagName('img'));
+    return Promise.all(
+      images.map((img) =>
+        img.complete
+          ? Promise.resolve()
+          : new Promise((resolve) => {
+              img.onload = img.onerror = resolve;
+            })
+      )
+    );
+  };
+
   const downloadPDF = async () => {
     const page1 = document.getElementById('page1');
-    const page2 = document.getElementById('page2');
+    // const page2 = document.getElementById('page2');
 
-    if (!page1 || !page2) {
+    if (!page1) {
       toast.error('Unable to find one or more sections to generate the PDF.');
       return;
     }
 
+    await waitForImages(page1);
     try {
       const pdf = new jsPDF('p', 'mm', 'a4');
 
       const renderPageToPDF = async (element: HTMLElement, isFirstPage: boolean) => {
-        const canvas = await html2canvas(element, { scale: 2 });
+        const canvas = await html2canvas(element, { scale: 2, useCORS: true });
         const imgData = canvas.toDataURL('image/png');
 
         const pdfWidth = pdf.internal.pageSize.getWidth();
@@ -68,7 +83,7 @@ export function FormKOMTemplateView({ data }: { data: IFormKOMInvite }) {
       };
 
       await renderPageToPDF(page1, true);
-      await renderPageToPDF(page2, false);
+      // await renderPageToPDF(page2, false);
 
       pdf.save('download.pdf');
       toast.success('PDF downloaded successfully!');
@@ -81,7 +96,7 @@ export function FormKOMTemplateView({ data }: { data: IFormKOMInvite }) {
   const renderHeader = (
     <Box sx={{ mb: 4, textAlign: 'center' }}>
       <Typography variant="h4" fontWeight="bold" gutterBottom>
-        KOM INVITE
+        KICK-OFF MEETING INVITE
       </Typography>
     </Box>
   );
@@ -212,6 +227,7 @@ export function FormKOMTemplateView({ data }: { data: IFormKOMInvite }) {
             {/* Section 2 */}
             {renderMeetingDetails}
             {renderComments}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>

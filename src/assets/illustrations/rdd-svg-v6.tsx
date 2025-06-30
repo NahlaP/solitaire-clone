@@ -25,7 +25,9 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
 
   const colorCode = React.useCallback((statusId: number, locked?: boolean): string => {
     // INACCESIBLE YET
-    if (locked) return '#858585';
+    if (locked) return '#e5e4dc';
+
+    if (statusId === 1) return '#f8d7cd';
 
     // APPROVED
     if (statusId === 2) return '#ade597';
@@ -34,10 +36,10 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
     if (statusId === 3 || statusId === 4) return '#e86f6f';
 
     // UNDER REVIEW
-    if (statusId === 5 || statusId === 0) return '#e1da7c';
+    if (statusId === 5) return '#f8d7cd';
 
     // EDITABLE
-    return 'rgba(214, 214, 212, 0.5)';
+    return '#fff';
   }, []);
 
   // TODO - Move this outside of this component

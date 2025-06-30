@@ -1,6 +1,6 @@
-import { getFormInformation } from "src/lib/api";
-import { FormKOMInviteEditView } from "src/sections/forms/formKOM-invite/view/formKOM-invite-edit-view";
-
+import { getFormInformation } from 'src/lib/api';
+import { NotFoundView } from 'src/sections/error';
+import { FormKOMInviteEditView } from 'src/sections/forms/formKOM-invite/view/formKOM-invite-edit-view';
 
 export const metadata = {
   title: 'KOM Invite | Tory Burch',
@@ -15,7 +15,9 @@ export default async function FormKOMInviteEditPage({ params }: Props) {
 
   const data = await getFormInformation(id, 3);
 
-  console.log("Form KOM Invite Edit Page Data: ", data);
+  console.log('Form KOM Invite Edit Page Data: ', data);
 
-  return <FormKOMInviteEditView unitId={id} data={data}  />;
+  if (!data) return <NotFoundView hideLayout />;
+
+  return <FormKOMInviteEditView unitId={id} data={data} />;
 }

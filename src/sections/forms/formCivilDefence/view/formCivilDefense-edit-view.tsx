@@ -10,12 +10,12 @@ import DATA from '@units/GF-09/FORMCIVNOC.json';
 
 import FormCivilDefenseNewEditForm from '../formCivilDefence-new-edit-form';
 import useIsMobile from 'src/hooks/use-mobile';
-import { IFormHGI } from 'src/types/forms/formHGI';
+import { IFormCivilDefenseNOC } from 'src/types/forms/formCivilDefenseNOC';
 import Chip from 'src/components/custom-chip/Chips';
 
 type Props = {
   unitId: string;
-  data: IFormHGI;
+  data: IFormCivilDefenseNOC;
 };
 
 export function FormCivilDefenseEditView({ unitId, data }: Props) {
@@ -43,7 +43,7 @@ export function FormCivilDefenseEditView({ unitId, data }: Props) {
         />
       </div>
       <div style={{ marginTop: '16px' }}>
-        <FormCivilDefenseNewEditForm unitNo={unitId} currentFormHGI={data} />
+        <FormCivilDefenseNewEditForm unitNo={unitId} currentFormCivilDefenseNOC={data} />
       </div>
     </DashboardContent>
   );

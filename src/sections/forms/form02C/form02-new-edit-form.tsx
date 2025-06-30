@@ -28,6 +28,8 @@ import { IForm02C, Form02CSchema, Form02CSchemaType } from 'src/types/forms/form
 import DisplayStatus from '../confirmation-modal/display-status';
 import { cu } from '@fullcalendar/core/internal-common';
 import FileViwer from 'src/components/file-viewer/file-viewer';
+import SignatureCard from 'src/components/signature/singature-card';
+import { uuidv4 } from 'src/utils/uuidv4';
 
 type Props = {
   currentForm02?: IForm02C;
@@ -55,6 +57,7 @@ export default function Form02CNewEditForm({ unitId, currentForm02 }: Props) {
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [toDelete, setToDelete] = useState<string[]>([]);
   const [files, setFiles] = useState<File[]>([]);
+  const [signatureModal, setSignatureModal] = useState(false);
 
   const defaultValues = useMemo(() => (currentForm02 ? currentForm02 : undefined), [currentForm02]);
 
@@ -190,7 +193,17 @@ export default function Form02CNewEditForm({ unitId, currentForm02 }: Props) {
             files.map((file) => ({
               field: 'files',
               file,
-            }))
+            })),
+            [],
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           response = serverResponse;
@@ -209,7 +222,16 @@ export default function Form02CNewEditForm({ unitId, currentForm02 }: Props) {
               field: 'files',
               file,
             })),
-            toDelete
+            toDelete,
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           response = serverResponse;
@@ -251,6 +273,7 @@ export default function Form02CNewEditForm({ unitId, currentForm02 }: Props) {
       {
         ...currentForm02,
         statusId: 0,
+        signatures: [],
       },
       user?.PK || ''
     );
@@ -479,11 +502,14 @@ export default function Form02CNewEditForm({ unitId, currentForm02 }: Props) {
               Save as draft
             </LoadingButton>
             <LoadingButton
-              type="submit"
+              type="button"
               variant="contained"
               size="large"
               loading={isSubmitting}
               disabled={!isEditable || isSubmitting}
+              onClick={() => {
+                setSignatureModal(true);
+              }}
             >
               {!currentForm02 ? 'Submit' : 'Save changes'}
             </LoadingButton>
@@ -535,6 +561,16 @@ export default function Form02CNewEditForm({ unitId, currentForm02 }: Props) {
           {/* {renderDesigner} */}
           {renderContractor}
           {renderStatement}
+          <SignatureCard signatures={currentForm02?.signatures || []} />
+          <Signature
+            noChild
+            isOpen={signatureModal}
+            formMode
+            onOpenChange={setSignatureModal}
+            submitAction={() => {
+              onSubmit();
+            }}
+          />
           {renderActions}
         </Stack>
       </Form>
@@ -543,6 +579,7 @@ export default function Form02CNewEditForm({ unitId, currentForm02 }: Props) {
         onClose={() => setReviewModalOpen(false)}
         unitId={unitId || ''}
         formNumber={12}
+        data={currentForm02}
       />
       {/* <ShowComment
       comment={currentForm02?.reviewerComments}

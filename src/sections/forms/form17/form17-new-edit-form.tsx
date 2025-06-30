@@ -48,6 +48,9 @@ import { editData, saveData, setBaseData } from 'src/lib/api';
 import NewItemDialog from '../form16/form16-new-item-dialog';
 import DisplayStatus from '../confirmation-modal/display-status';
 import CommentStatusModal from '../confirmation-modal/coment-status-modal';
+import SignatureCard from 'src/components/signature/singature-card';
+import Signature from 'src/components/signature/signature';
+import { uuidv4 } from 'src/utils/uuidv4';
 
 const SNAG_LIST_MOCK = [
   {
@@ -178,6 +181,7 @@ export default function Form17NewEditForm({ currentForm17, unitNo }: Props) {
     isEditor,
     statusId: currentForm17?.statusId,
   });
+  const [signatureModal, setSignatureModal] = useState(false);
 
   const methods = useForm({
     resolver: zodResolver(Form16Schema),
@@ -354,7 +358,16 @@ export default function Form17NewEditForm({ currentForm17, unitNo }: Props) {
               field: item.id || '',
               file: item.fileReference as File,
             })),
-            toDelete
+            toDelete,
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           response = serverResponse;
@@ -385,7 +398,16 @@ export default function Form17NewEditForm({ currentForm17, unitNo }: Props) {
               field: item.id || '',
               file: item.fileReference as File,
             })),
-            toDelete
+            toDelete,
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           response = serverResponse;
@@ -424,6 +446,7 @@ export default function Form17NewEditForm({ currentForm17, unitNo }: Props) {
       27,
       {
         ...currentForm17,
+        signatures: [],
         statusId: 0,
       },
       user?.PK || ''
@@ -571,7 +594,7 @@ export default function Form17NewEditForm({ currentForm17, unitNo }: Props) {
                   )}
                   <GridToolbarColumnsButton />
                   <GridToolbarFilterButton />
-                  <GridToolbarExport />
+                  {/* <GridToolbarExport /> */}
                 </Stack>
               </Stack>
             </GridToolbarContainer>
@@ -726,11 +749,14 @@ export default function Form17NewEditForm({ currentForm17, unitNo }: Props) {
               Save as draft
             </LoadingButton>
             <LoadingButton
-              type="submit"
+              type="button"
               variant="contained"
               size="large"
               loading={isSubmitting}
               disabled={!isEditable || isSubmitting}
+              onClick={() => {
+                setSignatureModal(true);
+              }}
             >
               {!currentForm17 ? 'Submit' : 'Save changes'}
             </LoadingButton>
@@ -778,6 +804,16 @@ export default function Form17NewEditForm({ currentForm17, unitNo }: Props) {
             {renderDataGrid}
           </Card>
           {/* {renderApproval} */}
+          <SignatureCard signatures={currentForm17?.signatures || []} />
+          <Signature
+            noChild
+            isOpen={signatureModal}
+            formMode
+            onOpenChange={setSignatureModal}
+            submitAction={() => {
+              onSubmit();
+            }}
+          />
           {renderActions}
         </Box>
       </Form>
@@ -801,6 +837,7 @@ export default function Form17NewEditForm({ currentForm17, unitNo }: Props) {
         onClose={() => setReviewModalOpen(false)}
         formNumber={27}
         unitId={unitNo || ''}
+        data={currentForm17}
       />
       <NewItemDialog
         open={addEditSnagList.value}

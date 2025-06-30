@@ -23,13 +23,15 @@ import { toast } from 'sonner';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import { IForm06 } from 'src/types/forms/form06';
-import { 
+import {
   getDrawingChecklist,
-  getCommonDrawingsChecklist,
+  getCommonDrawingsChecklist1,
+  getCommonDrawingsChecklist2,
   getFBCafeUnitsChecklist,
-  getRoofAccessChecklist, 
+  getRoofAccessChecklist,
 } from './form06-checklist-data';
 import { useCategoryStore } from 'src/store/useCategories';
+import SignatureSection from '../../extraction/signature-section';
 
 export function Form06Template2View({ data }: { data: IForm06 }) {
   const { categories, fetchCategories } = useCategoryStore();
@@ -38,9 +40,8 @@ export function Form06Template2View({ data }: { data: IForm06 }) {
     if (categories.length === 0) fetchCategories();
   }, [categories, fetchCategories]);
 
-  
-  const category = categories.find(cat => cat.id === data.categoryId);
-  const subcategory = categories.find(cat => cat.id === data.subcategoryId);
+  const category = categories.find((cat) => cat.id === data.categoryId);
+  const subcategory = categories.find((cat) => cat.id === data.subcategoryId);
 
   const categoryName = data.categoryName || category?.name || '';
   const subcategoryName = data.subcategoryName || subcategory?.name || '';
@@ -86,10 +87,10 @@ export function Form06Template2View({ data }: { data: IForm06 }) {
   };
 
   const drawingChecklist = getDrawingChecklist(data);
-  const commonDrawingsChecklist = getCommonDrawingsChecklist(data);
+  const commonDrawingsChecklist1 = getCommonDrawingsChecklist1(data);
+  const commonDrawingsChecklist2 = getCommonDrawingsChecklist2(data);
   const fbCafeUnitsChecklist = getFBCafeUnitsChecklist(data);
   const roofAccessChecklist = getRoofAccessChecklist(data);
-
 
   const renderHeader = (
     <Box sx={{ mb: 4, textAlign: 'center' }}>
@@ -199,7 +200,7 @@ export function Form06Template2View({ data }: { data: IForm06 }) {
           Common drawings required for all unit
         </Typography>
         <List>
-          {commonDrawingsChecklist.map((item, idx) => (
+          {commonDrawingsChecklist1.map((item, idx) => (
             <ListItem key={idx} disableGutters sx={{ py: 1 }}>
               <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
                 <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
@@ -219,6 +220,21 @@ export function Form06Template2View({ data }: { data: IForm06 }) {
   const renderSubmittalChecklist2 = (
     <Box sx={{ p: 2 }}>
       <Stack spacing={2}>
+        <List>
+          {commonDrawingsChecklist2.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                </Box>
+              </Box>
+            </ListItem>
+          ))}
+        </List>
+
         <Typography variant="subtitle1" color="text.secondary">
           For F&B/Café Units (in addition to above)
         </Typography>
@@ -258,8 +274,6 @@ export function Form06Template2View({ data }: { data: IForm06 }) {
     </Box>
   );
 
-
-
   return (
     <>
       <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page1">
@@ -282,11 +296,12 @@ export function Form06Template2View({ data }: { data: IForm06 }) {
         {/* Header */}
         <Paper sx={{ p: 4 }}>
           <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
-          
+
           {/* Main Form Content */}
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
             {/* Section 3 */}
             {renderSubmittalChecklist2}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>

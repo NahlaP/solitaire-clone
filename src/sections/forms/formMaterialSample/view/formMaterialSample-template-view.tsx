@@ -24,9 +24,13 @@ import jsPDF from 'jspdf';
 
 import { IMaterialSample } from 'src/types/forms/formMaterialSample';
 import { useCategoryStore } from 'src/store/useCategories';
+import SignatureSection from '../../extraction/signature-section';
+import Image from 'next/image';
+import findImage from 'src/utils/find-file';
 
 export function FormMaterialSampleTemplateView({ data }: { data: IMaterialSample }) {
   const { categories, fetchCategories } = useCategoryStore();
+  console.log(data);
 
   React.useEffect(() => {
     if (categories.length === 0) fetchCategories();
@@ -40,9 +44,9 @@ export function FormMaterialSampleTemplateView({ data }: { data: IMaterialSample
 
   const downloadPDF = async () => {
     const page1 = document.getElementById('page1');
-    const page2 = document.getElementById('page2');
+    // const page2 = document.getElementById('page2');
 
-    if (!page1 || !page2) {
+    if (!page1) {
       toast.error('Unable to find one or more sections to generate the PDF.');
       return;
     }
@@ -68,7 +72,7 @@ export function FormMaterialSampleTemplateView({ data }: { data: IMaterialSample
       };
 
       await renderPageToPDF(page1, true);
-      await renderPageToPDF(page2, false);
+      // await renderPageToPDF(page2, false);
 
       pdf.save('download.pdf');
       toast.success('PDF downloaded successfully!');
@@ -158,15 +162,21 @@ export function FormMaterialSampleTemplateView({ data }: { data: IMaterialSample
             <TableRow key={item.id || idx}>
               <TableCell>
                 {item.photoReference && (
-                  <img
-                    src={
-                      typeof item.photoReference === 'string'
-                        ? item.photoReference
-                        : URL.createObjectURL(item.photoReference)
-                    }
-                    alt="Material Sample"
-                    style={{ maxWidth: 100, maxHeight: 100 }}
-                  />
+                  <div
+                    style={{ width: 100, height: 100, overflow: 'hidden', position: 'relative' }}
+                  >
+                    <Image
+                      src={
+                        typeof item.photoReference === 'string'
+                          ? findImage(item.photoReference, data.uploads || [])
+                          : URL.createObjectURL(item.photoReference)
+                      }
+                      alt="Material Sample"
+                      fill
+                      style={{ objectFit: 'cover' }}
+                      loading="lazy"
+                    />
+                  </div>
                 )}
               </TableCell>
               <TableCell>{item.materialName}</TableCell>
@@ -193,6 +203,7 @@ export function FormMaterialSampleTemplateView({ data }: { data: IMaterialSample
             {renderLease}
             {/* Section 2 */}
             {renderMaterialList}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>

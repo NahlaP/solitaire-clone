@@ -160,6 +160,7 @@ export default function AdminPtlf() {
                 ...prevValues,
                 unitNumber: response.unitNumber,
                 floor: response.floor,
+                zone: response.zone,
                 designerId: response.designerId,
                 designerFirstName: response.designerFirstName,
                 designerLastName: response.designerLastName,

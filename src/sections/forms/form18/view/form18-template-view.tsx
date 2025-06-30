@@ -22,22 +22,21 @@ import { Logo } from 'src/components/logo';
 import { toast } from 'sonner';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
-import { Form18Schema, type Form18SchemaType } from 'src/types/forms/form18';
-{
-  /* import {
-  getGeneralArrangementLayout,
-  getServiceCounterDesignDetails,
-  getInteriorFinishes,
-  getffeIndoorsFurnitureSchedule,
-  getshopfrontWindowDisplayDesignControlZone,
-  getShopfrontSignageDesign,
-  getInterfacingDetails,
-  getDrawingSubmittalChecklist,
-} from './form05-checklist-data'; */
-}
-import { useCategoryStore } from 'src/store/useCategories';
+import { type Form18SchemaType } from 'src/types/forms/form18';
+import {
+  getLocalAuthorityApprovals1,
+  getLocalAuthorityApprovals2,
+  getLocalAuthorityApprovals3,
+  getTestAndCertificates1,
+  getTestAndCertificates2,
+  getArchAndMep,
+  getOthers,
+} from './form18-checklist-data';
 
-export function Form18Template2View({ data }: { data: Form18SchemaType }) {
+import { useCategoryStore } from 'src/store/useCategories';
+import SignatureSection from '../../extraction/signature-section';
+
+export function Form18TemplateView({ data }: { data: Form18SchemaType }) {
   const { categories, fetchCategories } = useCategoryStore();
 
   React.useEffect(() => {
@@ -54,9 +53,8 @@ export function Form18Template2View({ data }: { data: Form18SchemaType }) {
     const page1 = document.getElementById('page1');
     const page2 = document.getElementById('page2');
     const page3 = document.getElementById('page3');
-    const page4 = document.getElementById('page4');
 
-    if (!page1 || !page2 || !page3 || !page4) {
+    if (!page1 || !page2 || !page3) {
       toast.error('Unable to find one or more sections to generate the PDF.');
       return;
     }
@@ -84,7 +82,6 @@ export function Form18Template2View({ data }: { data: Form18SchemaType }) {
       await renderPageToPDF(page1, true);
       await renderPageToPDF(page2, false);
       await renderPageToPDF(page3, false);
-      await renderPageToPDF(page4, false);
 
       pdf.save('download.pdf');
       toast.success('PDF downloaded successfully!');
@@ -94,9 +91,13 @@ export function Form18Template2View({ data }: { data: Form18SchemaType }) {
     }
   };
 
-  {
-    /* const generalArrangementLayout = getGeneralArrangementLayout(data); */
-  }
+  const localAuthorityApprovals1 = getLocalAuthorityApprovals1(data);
+  const localAuthorityApprovals2 = getLocalAuthorityApprovals2(data);
+  const localAuthorityApprovals3 = getLocalAuthorityApprovals3(data);
+  const testAndCertificates1 = getTestAndCertificates1(data);
+  const testAndCertificates2 = getTestAndCertificates2(data);
+  const archAndMep = getArchAndMep(data);
+  const others = getOthers(data);
 
   const renderHeader = (
     <Box sx={{ mb: 4, textAlign: 'center' }}>
@@ -139,7 +140,7 @@ export function Form18Template2View({ data }: { data: Form18SchemaType }) {
           <Typography variant="subtitle2" color="text.secondary">
             Unit Zone
           </Typography>
-          {/* <Typography>{data.zone}</Typography> */}
+          {/*<Typography>{data.zone}</Typography>*/}
         </Grid>
         <Grid item xs={12} md={6}>
           <Typography variant="subtitle2" color="text.secondary">
@@ -157,55 +158,82 @@ export function Form18Template2View({ data }: { data: Form18SchemaType }) {
     </Box>
   );
 
-  {
-    /*const renderSubmittalChecklist1 = (
+  const renderSubmittalChecklist1 = (
     <Box sx={{ p: 2 }}>
       <Typography variant="h6" fontWeight="bold" gutterBottom>
-        DRAWING SUBMITTAL CHECKLIST
+        LOCAL AUTHORITY APPROVALS
       </Typography>
       <Divider sx={{ my: 2 }} />
       <Stack spacing={2}>
-        <Typography variant="subtitle1" color="text.secondary">
-          1. General Arrangement/Layout
-        </Typography>
-        <List>
-          {generalArrangementLayout.map((item, idx) => (
-            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
-              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
-                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
-                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-                  <Typography variant="subtitle2" color="text.secondary">
-                    {item.label}
-                  </Typography>
-                  <Box
-                    sx={{
-                      mt: 1,
-                      px: 1.5,
-                      py: 1,
-                      borderRadius: 1,
-                      bgcolor: '#ffff',
-                      color: 'text.secondary',
-                      fontSize: 14,
-                      border: '1px solid',
-                      borderColor: 'divider',
-                      minHeight: 32,
-                      display: 'flex',
-                      alignItems: 'center',
-                    }}
-                  >
-                    {item.comment || <span style={{ color: '#aaa' }}>No comment</span>}
-                  </Box>
-                </Box>
-              </Box>
-            </ListItem>
+        <Box
+          columnGap={2}
+          rowGap={3}
+          display="grid"
+          gridTemplateColumns={{
+            xs: 'repeat(1, 1fr)',
+            md: 'repeat(2, 1fr)',
+          }}
+        >
+          {localAuthorityApprovals1.map((item, idx) => (
+            <Stack direction="row" alignItems="center" spacing={1} key={idx}>
+              <Checkbox checked={!!item.checked} disabled />
+              <Typography variant="body2">{item.label}</Typography>
+            </Stack>
           ))}
-        </List>
+        </Box>
 
-        <Typography variant="subtitle1" color="text.secondary">
-          2. Service Counter design & detail
-        </Typography>
+        <TextField value={data.formFields.statusAndComments1} multiline rows={1} disabled />
+
+        <Box
+          columnGap={2}
+          rowGap={3}
+          display="grid"
+          gridTemplateColumns={{
+            xs: 'repeat(1, 1fr)',
+            md: 'repeat(2, 1fr)',
+          }}
+        >
+          {localAuthorityApprovals2.map((item, idx) => (
+            <Stack direction="row" alignItems="center" spacing={1} key={idx}>
+              <Checkbox checked={!!item.checked} disabled />
+              <Typography variant="body2">{item.label}</Typography>
+            </Stack>
+          ))}
+        </Box>
+
+        <TextField value={data.formFields.statusAndComments2} multiline rows={1} disabled />
+
+        <Box
+          columnGap={2}
+          rowGap={3}
+          display="grid"
+          gridTemplateColumns={{
+            xs: 'repeat(1, 1fr)',
+            md: 'repeat(2, 1fr)',
+          }}
+        >
+          {localAuthorityApprovals3.map((item, idx) => (
+            <Stack direction="row" alignItems="center" spacing={1} key={idx}>
+              <Checkbox checked={!!item.checked} disabled />
+              <Typography variant="body2">{item.label}</Typography>
+            </Stack>
+          ))}
+        </Box>
+
+        <TextField value={data.formFields.statusAndComments3} multiline rows={1} disabled />
+      </Stack>
+    </Box>
+  );
+
+  const renderTestAndCertificates1 = (
+    <Box sx={{ p: 2 }}>
+      <Typography variant="h6" fontWeight="bold" gutterBottom>
+        TEST REPORT, TESTING & COMMISIONING and CERTIFICATES
+      </Typography>
+      <Divider sx={{ my: 2 }} />
+      <Stack spacing={2}>
         <List>
-          {serviceCounterDesignDetails.map((item, idx) => (
+          {testAndCertificates1.map((item, idx) => (
             <ListItem key={idx} disableGutters sx={{ py: 1 }}>
               <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
                 <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
@@ -229,7 +257,7 @@ export function Form18Template2View({ data }: { data: Form18SchemaType }) {
                       alignItems: 'center',
                     }}
                   >
-                    {item.comment || <span style={{ color: '#aaa' }}>No comment</span>}
+                    {item.comments || <span style={{ color: '#aaa' }}>No comment</span>}
                   </Box>
                 </Box>
               </Box>
@@ -238,8 +266,132 @@ export function Form18Template2View({ data }: { data: Form18SchemaType }) {
         </List>
       </Stack>
     </Box>
-  ); */
-  }
+  );
+
+  const renderTestAndCertificates2 = (
+    <Box sx={{ p: 2 }}>
+      <Stack spacing={2}>
+        <List>
+          {testAndCertificates2.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                  <Box
+                    sx={{
+                      mt: 1,
+                      px: 1.5,
+                      py: 1,
+                      borderRadius: 1,
+                      bgcolor: '#ffff',
+                      color: 'text.secondary',
+                      fontSize: 14,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      minHeight: 32,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {item.comments || <span style={{ color: '#aaa' }}>No comment</span>}
+                  </Box>
+                </Box>
+              </Box>
+            </ListItem>
+          ))}
+        </List>
+      </Stack>
+    </Box>
+  );
+
+  const renderArchAndMep = (
+    <Box sx={{ p: 2 }}>
+      <Typography variant="h6" fontWeight="bold" gutterBottom>
+        TEST REPORT, TESTING & COMMISIONING and CERTIFICATES
+      </Typography>
+      <Divider sx={{ my: 2 }} />
+      <Stack spacing={2}>
+        <List>
+          {archAndMep.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                  <Box
+                    sx={{
+                      mt: 1,
+                      px: 1.5,
+                      py: 1,
+                      borderRadius: 1,
+                      bgcolor: '#ffff',
+                      color: 'text.secondary',
+                      fontSize: 14,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      minHeight: 32,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {item.comments || <span style={{ color: '#aaa' }}>No comment</span>}
+                  </Box>
+                </Box>
+              </Box>
+            </ListItem>
+          ))}
+        </List>
+      </Stack>
+    </Box>
+  );
+
+  const renderOthers = (
+    <Box sx={{ p: 2 }}>
+      <Typography variant="h6" fontWeight="bold" gutterBottom>
+        OTHERS
+      </Typography>
+      <Divider sx={{ my: 2 }} />
+      <Stack spacing={2}>
+        <List>
+          {others.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                  <Box
+                    sx={{
+                      mt: 1,
+                      px: 1.5,
+                      py: 1,
+                      borderRadius: 1,
+                      bgcolor: '#ffff',
+                      color: 'text.secondary',
+                      fontSize: 14,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      minHeight: 32,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {item.comments || <span style={{ color: '#aaa' }}>No comment</span>}
+                  </Box>
+                </Box>
+              </Box>
+            </ListItem>
+          ))}
+        </List>
+      </Stack>
+    </Box>
+  );
 
   return (
     <>
@@ -254,7 +406,8 @@ export function Form18Template2View({ data }: { data: Form18SchemaType }) {
             {/* Section 1: Tenancy Location */}
             {renderLease}
             {/* Section 2: Drawing Submittal Checklist */}
-            {/*renderSubmittalChecklist1*/}
+            {renderSubmittalChecklist1}
+            {renderTestAndCertificates1}
           </Box>
         </Paper>
       </Box>
@@ -267,6 +420,22 @@ export function Form18Template2View({ data }: { data: Form18SchemaType }) {
           {/* Main Form Content */}
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
             {/* Section 3 */}
+            {renderTestAndCertificates2}
+          </Box>
+        </Paper>
+      </Box>
+
+      <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page3">
+        {/* Header */}
+        <Paper sx={{ p: 4 }}>
+          <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
+
+          {/* Main Form Content */}
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
+            {/* Section 3 */}
+            {renderArchAndMep}
+            {renderOthers}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>

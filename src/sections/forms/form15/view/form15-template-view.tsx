@@ -24,6 +24,7 @@ import jsPDF from 'jspdf';
 
 import { type IForm15 } from 'src/types/forms/form15';
 import { useCategoryStore } from 'src/store/useCategories';
+import SignatureSection from '../../extraction/signature-section';
 
 export function Form15TemplateView({ data }: { data: IForm15 }) {
   const { categories, fetchCategories } = useCategoryStore();
@@ -40,9 +41,9 @@ export function Form15TemplateView({ data }: { data: IForm15 }) {
 
   const downloadPDF = async () => {
     const page1 = document.getElementById('page1');
-    const page2 = document.getElementById('page2');
+    // const page2 = document.getElementById('page2');
 
-    if (!page1 || !page2) {
+    if (!page1) {
       toast.error('Unable to find one or more sections to generate the PDF.');
       return;
     }
@@ -68,7 +69,7 @@ export function Form15TemplateView({ data }: { data: IForm15 }) {
       };
 
       await renderPageToPDF(page1, true);
-      await renderPageToPDF(page2, false);
+      // await renderPageToPDF(page2, false);
 
       pdf.save('download.pdf');
       toast.success('PDF downloaded successfully!');
@@ -181,6 +182,7 @@ export function Form15TemplateView({ data }: { data: IForm15 }) {
             {renderLease}
             {/* Section 2 */}
             {renderMaterialList}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>
