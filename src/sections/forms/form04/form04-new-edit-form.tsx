@@ -37,13 +37,10 @@ import { cu } from '@fullcalendar/core/internal-common';
 import { ClipPath } from '@react-pdf/renderer';
 import CommentStatusModal from '../confirmation-modal/coment-status-modal';
 import DisplayStatus from '../confirmation-modal/display-status';
-<<<<<<< HEAD
 import { checklistItems, requiredChecklist } from './view/form04-checklist-data';
-=======
 import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import { uuidv4 } from 'src/utils/uuidv4';
->>>>>>> d9896eff4cf36968be9fdb4a1cac59479de88c4a
 
 type Props = {
   currentForm04?: IForm04;
