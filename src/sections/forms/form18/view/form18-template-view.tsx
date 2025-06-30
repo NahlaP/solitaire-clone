@@ -27,7 +27,8 @@ import {
   getLocalAuthorityApprovals1,
   getLocalAuthorityApprovals2,
   getLocalAuthorityApprovals3,
-  getTestAndCertificates,
+  getTestAndCertificates1,
+  getTestAndCertificates2,
   getArchAndMep,
   getOthers,
 } from './form18-checklist-data';
@@ -51,8 +52,9 @@ export function Form18TemplateView({ data }: { data: Form18SchemaType }) {
   const downloadPDF = async () => {
     const page1 = document.getElementById('page1');
     const page2 = document.getElementById('page2');
+    const page3 = document.getElementById('page3');
 
-    if (!page1 || !page2) {
+    if (!page1 || !page2 || !page3) {
       toast.error('Unable to find one or more sections to generate the PDF.');
       return;
     }
@@ -79,6 +81,7 @@ export function Form18TemplateView({ data }: { data: Form18SchemaType }) {
 
       await renderPageToPDF(page1, true);
       await renderPageToPDF(page2, false);
+      await renderPageToPDF(page3, false);
 
       pdf.save('download.pdf');
       toast.success('PDF downloaded successfully!');
@@ -91,7 +94,8 @@ export function Form18TemplateView({ data }: { data: Form18SchemaType }) {
   const localAuthorityApprovals1 = getLocalAuthorityApprovals1(data);
   const localAuthorityApprovals2 = getLocalAuthorityApprovals2(data);
   const localAuthorityApprovals3 = getLocalAuthorityApprovals3(data);
-  const testAndCertificates = getTestAndCertificates(data);
+  const testAndCertificates1 = getTestAndCertificates1(data);
+  const testAndCertificates2 = getTestAndCertificates2(data);
   const archAndMep = getArchAndMep(data);
   const others = getOthers(data);
 
@@ -221,7 +225,7 @@ export function Form18TemplateView({ data }: { data: Form18SchemaType }) {
     </Box>
   );
 
-  const renderTestAndCertificates = (
+  const renderTestAndCertificates1 = (
     <Box sx={{ p: 2 }}>
       <Typography variant="h6" fontWeight="bold" gutterBottom>
         TEST REPORT, TESTING & COMMISIONING and CERTIFICATES
@@ -229,7 +233,46 @@ export function Form18TemplateView({ data }: { data: Form18SchemaType }) {
       <Divider sx={{ my: 2 }} />
       <Stack spacing={2}>
         <List>
-          {testAndCertificates.map((item, idx) => (
+          {testAndCertificates1.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                  <Box
+                    sx={{
+                      mt: 1,
+                      px: 1.5,
+                      py: 1,
+                      borderRadius: 1,
+                      bgcolor: '#ffff',
+                      color: 'text.secondary',
+                      fontSize: 14,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      minHeight: 32,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {item.comments || <span style={{ color: '#aaa' }}>No comment</span>}
+                  </Box>
+                </Box>
+              </Box>
+            </ListItem>
+          ))}
+        </List>
+      </Stack>
+    </Box>
+  );
+
+  const renderTestAndCertificates2 = (
+    <Box sx={{ p: 2 }}>
+      <Stack spacing={2}>
+        <List>
+          {testAndCertificates2.map((item, idx) => (
             <ListItem key={idx} disableGutters sx={{ py: 1 }}>
               <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
                 <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
@@ -364,12 +407,25 @@ export function Form18TemplateView({ data }: { data: Form18SchemaType }) {
             {renderLease}
             {/* Section 2: Drawing Submittal Checklist */}
             {renderSubmittalChecklist1}
-            {renderTestAndCertificates}
+            {renderTestAndCertificates1}
           </Box>
         </Paper>
       </Box>
 
       <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page2">
+        {/* Header */}
+        <Paper sx={{ p: 4 }}>
+          <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
+
+          {/* Main Form Content */}
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
+            {/* Section 3 */}
+            {renderTestAndCertificates2}
+          </Box>
+        </Paper>
+      </Box>
+
+      <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page3">
         {/* Header */}
         <Paper sx={{ p: 4 }}>
           <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />

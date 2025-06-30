@@ -49,7 +49,7 @@ export function getLocalAuthorityApprovals3(data: Form18SchemaType): ChecklistIt
   ];
 }
 
-export function getTestAndCertificates(data: Form18SchemaType): ChecklistItem[] {
+export function getTestAndCertificates1(data: Form18SchemaType): ChecklistItem[] {
   return [
     {
       checked: data.formFields.testReportChecklist1,
@@ -73,6 +73,11 @@ export function getTestAndCertificates(data: Form18SchemaType): ChecklistItem[] 
         'Form 12 - Cold Water Supply acitvation report, Tenant&s Water & Drainage Undertaking Letter with Chlorination water quality report from approved service provider (FB Units)',
       comments: data.formFields.testReportComment4,
     },
+  ];
+}
+
+export function getTestAndCertificates2(data: Form18SchemaType): ChecklistItem[] {
+  return [
     {
       checked: data.formFields.testReportChecklist5,
       label:

@@ -41,7 +41,7 @@ export function getServiceCounterDesignDetails(data: IForm05): ChecklistItem[] {
   ];
 }
 
-export function getInteriorFinishes(data: IForm05): ChecklistItem[] {
+export function getInteriorFinishes1(data: IForm05): ChecklistItem[] {
   return [
     {
       checked: data.formFields.checklist6,
@@ -61,6 +61,11 @@ export function getInteriorFinishes(data: IForm05): ChecklistItem[] {
         'any built in wall units/features- full details, top and base fixing details, lighting',
       comment: data.formFields.comments8,
     },
+  ];
+}
+
+export function getInteriorFinishes2(data: IForm05): ChecklistItem[] {
+  return [
     {
       checked: data.formFields.checklist9,
       label:

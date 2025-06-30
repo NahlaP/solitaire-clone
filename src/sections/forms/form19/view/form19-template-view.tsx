@@ -27,9 +27,9 @@ export function Form19TemplateView({ data }: { data: Form19SchemaType }) {
 
   const downloadPDF = async () => {
     const page1 = document.getElementById('page1');
-    //const page2 = document.getElementById('page2');
+    const page2 = document.getElementById('page2');
 
-    if (!page1) {
+    if (!page1 || !page2) {
       toast.error('Unable to find one or more sections to generate the PDF.');
       return;
     }
@@ -55,7 +55,7 @@ export function Form19TemplateView({ data }: { data: Form19SchemaType }) {
       };
 
       await renderPageToPDF(page1, true);
-      // await renderPageToPDF(page2, false);
+      await renderPageToPDF(page2, false);
 
       pdf.save('download.pdf');
       toast.success('PDF downloaded successfully!');
@@ -200,7 +200,7 @@ export function Form19TemplateView({ data }: { data: Form19SchemaType }) {
     </Box>
   );
 
-  const renderPermissionToTradeLanlordNOC = (
+  const renderPermissionToTradeLanlordNOC1 = (
     <Box sx={{ p: 2 }}>
       <Typography variant="h6" fontWeight="bold" gutterBottom>
         PERMISSION TO TRADE-LANDLORD NOC
@@ -241,9 +241,11 @@ export function Form19TemplateView({ data }: { data: Form19SchemaType }) {
           <Typography>{data.formFields.facilitiesManagementApprovalDate}</Typography>
         </Grid>
       </Grid>
+    </Box>
+  );
 
-      <Divider sx={{ borderStyle: 'dashed', mt: 4, mb: 2 }} />
-
+  const renderPermissionToTradeLanlordNOC2 = (
+    <Box sx={{ p: 2 }}>
       <Grid container spacing={3} sx={{ mt: 1 }}>
         <Grid item xs={12} md={6}>
           <Typography variant="subtitle2" color="text.secondary">
@@ -314,7 +316,20 @@ export function Form19TemplateView({ data }: { data: Form19SchemaType }) {
             {renderpenaltyStatement}
             {/* Section 3 */}
             {renderPermissionToTradeTenant}
-            {renderPermissionToTradeLanlordNOC}
+            {renderPermissionToTradeLanlordNOC1}
+          </Box>
+        </Paper>
+      </Box>
+
+      <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page2">
+        {/* Header */}
+        <Paper sx={{ p: 4 }}>
+          <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
+
+          {/* Main Form Content */}
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
+            {/* Section 3 */}
+            {renderPermissionToTradeLanlordNOC2}
             <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>

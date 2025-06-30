@@ -25,7 +25,8 @@ import jsPDF from 'jspdf';
 import { IForm06 } from 'src/types/forms/form06';
 import {
   getDrawingChecklist,
-  getCommonDrawingsChecklist,
+  getCommonDrawingsChecklist1,
+  getCommonDrawingsChecklist2,
   getFBCafeUnitsChecklist,
   getRoofAccessChecklist,
 } from './form06-checklist-data';
@@ -86,7 +87,8 @@ export function Form06Template2View({ data }: { data: IForm06 }) {
   };
 
   const drawingChecklist = getDrawingChecklist(data);
-  const commonDrawingsChecklist = getCommonDrawingsChecklist(data);
+  const commonDrawingsChecklist1 = getCommonDrawingsChecklist1(data);
+  const commonDrawingsChecklist2 = getCommonDrawingsChecklist2(data);
   const fbCafeUnitsChecklist = getFBCafeUnitsChecklist(data);
   const roofAccessChecklist = getRoofAccessChecklist(data);
 
@@ -198,7 +200,7 @@ export function Form06Template2View({ data }: { data: IForm06 }) {
           Common drawings required for all unit
         </Typography>
         <List>
-          {commonDrawingsChecklist.map((item, idx) => (
+          {commonDrawingsChecklist1.map((item, idx) => (
             <ListItem key={idx} disableGutters sx={{ py: 1 }}>
               <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
                 <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
@@ -218,6 +220,21 @@ export function Form06Template2View({ data }: { data: IForm06 }) {
   const renderSubmittalChecklist2 = (
     <Box sx={{ p: 2 }}>
       <Stack spacing={2}>
+        <List>
+          {commonDrawingsChecklist2.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                </Box>
+              </Box>
+            </ListItem>
+          ))}
+        </List>
+
         <Typography variant="subtitle1" color="text.secondary">
           For F&B/Café Units (in addition to above)
         </Typography>

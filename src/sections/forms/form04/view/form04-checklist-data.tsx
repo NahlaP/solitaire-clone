@@ -70,7 +70,7 @@ export function getChecklistItems(data: IForm04): ChecklistItem[] {
   ];
 }
 
-export function getRequiredChecklist(data: IForm04): ChecklistItem[] {
+export function getRequiredChecklist1(data: IForm04): ChecklistItem[] {
   return [
     {
       checked: data.formFields.checklist10,
@@ -83,6 +83,11 @@ export function getRequiredChecklist(data: IForm04): ChecklistItem[] {
     },
     { checked: data.formFields.checklist13, label: 'Interior section elevation (at least 2)' },
     { checked: data.formFields.checklist14, label: 'Shopfront elevation with SIGNAGE' },
+  ];
+}
+
+export function getRequiredChecklist2(data: IForm04): ChecklistItem[] {
+  return [
     {
       checked: data.formFields.checklist15,
       label: 'Shopfront section (at least 1 through entrance and 1 through window display)',

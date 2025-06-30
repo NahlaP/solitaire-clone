@@ -26,7 +26,8 @@ import { IForm05 } from 'src/types/forms/form05-combined';
 import {
   getGeneralArrangementLayout,
   getServiceCounterDesignDetails,
-  getInteriorFinishes,
+  getInteriorFinishes1,
+  getInteriorFinishes2,
   getffeIndoorsFurnitureSchedule,
   getshopfrontWindowDisplayDesignControlZone,
   getShopfrontSignageDesign,
@@ -54,8 +55,9 @@ export function Form05Template2View({ data }: { data: IForm05 }) {
     const page2 = document.getElementById('page2');
     const page3 = document.getElementById('page3');
     const page4 = document.getElementById('page4');
+    const page5 = document.getElementById('page5');
 
-    if (!page1 || !page2 || !page3 || !page4) {
+    if (!page1 || !page2 || !page3 || !page4 || !page5) {
       toast.error('Unable to find one or more sections to generate the PDF.');
       return;
     }
@@ -84,6 +86,7 @@ export function Form05Template2View({ data }: { data: IForm05 }) {
       await renderPageToPDF(page2, false);
       await renderPageToPDF(page3, false);
       await renderPageToPDF(page4, false);
+      await renderPageToPDF(page5, false);
 
       pdf.save('download.pdf');
       toast.success('PDF downloaded successfully!');
@@ -95,7 +98,8 @@ export function Form05Template2View({ data }: { data: IForm05 }) {
 
   const generalArrangementLayout = getGeneralArrangementLayout(data);
   const serviceCounterDesignDetails = getServiceCounterDesignDetails(data);
-  const interiorFinishes = getInteriorFinishes(data);
+  const interiorFinishes1 = getInteriorFinishes1(data);
+  const interiorFinishes2 = getInteriorFinishes2(data);
   const ffeIndoorsFurnitureSchedule = getffeIndoorsFurnitureSchedule(data);
   const shopfrontWindowDisplayDesignControlZone = getshopfrontWindowDisplayDesignControlZone(data);
   const shopfrontSignageDesign = getShopfrontSignageDesign(data);
@@ -250,7 +254,46 @@ export function Form05Template2View({ data }: { data: IForm05 }) {
           3. Interior Finishes
         </Typography>
         <List>
-          {interiorFinishes.map((item, idx) => (
+          {interiorFinishes1.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                  <Box
+                    sx={{
+                      mt: 1,
+                      px: 1.5,
+                      py: 1,
+                      borderRadius: 1,
+                      bgcolor: '#ffff',
+                      color: 'text.secondary',
+                      fontSize: 14,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      minHeight: 32,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {item.comment || <span style={{ color: '#aaa' }}>No comment</span>}
+                  </Box>
+                </Box>
+              </Box>
+            </ListItem>
+          ))}
+        </List>
+      </Stack>
+    </Box>
+  );
+
+  const renderSubmittalChecklist3 = (
+    <Box sx={{ p: 2 }}>
+      <Stack spacing={2}>
+        <List>
+          {interiorFinishes2.map((item, idx) => (
             <ListItem key={idx} disableGutters sx={{ py: 1 }}>
               <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
                 <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
@@ -321,7 +364,7 @@ export function Form05Template2View({ data }: { data: IForm05 }) {
     </Box>
   );
 
-  const renderSubmittalChecklist3 = (
+  const renderSubmittalChecklist4 = (
     <Box sx={{ p: 2 }}>
       <Stack spacing={2}>
         <Typography variant="subtitle1" color="text.secondary">
@@ -359,7 +402,6 @@ export function Form05Template2View({ data }: { data: IForm05 }) {
             </ListItem>
           ))}
         </List>
-
         <Typography variant="subtitle1" color="text.secondary">
           6. Signage (4 types)-Shopfront signage design (English&Arabic, Logo) with:
         </Typography>
@@ -395,7 +437,13 @@ export function Form05Template2View({ data }: { data: IForm05 }) {
             </ListItem>
           ))}
         </List>
+      </Stack>
+    </Box>
+  );
 
+  const renderSubmittalChecklist5 = (
+    <Box sx={{ p: 2 }}>
+      <Stack spacing={2}>
         <Typography variant="subtitle1" color="text.secondary">
           7. Interfacing Details
         </Typography>
@@ -435,7 +483,7 @@ export function Form05Template2View({ data }: { data: IForm05 }) {
     </Box>
   );
 
-  const renderSubmittalChecklist4 = (
+  const renderSubmittalChecklist6 = (
     <Box sx={{ p: 2 }}>
       <Typography variant="h6" fontWeight="bold" gutterBottom>
         DRAWING SUBMITTAL CHECKLIST
@@ -488,6 +536,7 @@ export function Form05Template2View({ data }: { data: IForm05 }) {
             {renderLease}
             {/* Section 2: Drawing Submittal Checklist */}
             {renderSubmittalChecklist1}
+            {renderSubmittalChecklist2}
           </Box>
         </Paper>
       </Box>
@@ -500,7 +549,7 @@ export function Form05Template2View({ data }: { data: IForm05 }) {
           {/* Main Form Content */}
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
             {/* Section 3 */}
-            {renderSubmittalChecklist2}
+            {renderSubmittalChecklist3}
           </Box>
         </Paper>
       </Box>
@@ -513,7 +562,7 @@ export function Form05Template2View({ data }: { data: IForm05 }) {
           {/* Main Form Content */}
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
             {/* Section 3 */}
-            {renderSubmittalChecklist3}
+            {renderSubmittalChecklist4}
           </Box>
         </Paper>
       </Box>
@@ -526,7 +575,20 @@ export function Form05Template2View({ data }: { data: IForm05 }) {
           {/* Main Form Content */}
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
             {/* Section 3 */}
-            {renderSubmittalChecklist4}
+            {renderSubmittalChecklist5}
+          </Box>
+        </Paper>
+      </Box>
+
+      <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page5">
+        {/* Header */}
+        <Paper sx={{ p: 4 }}>
+          <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
+
+          {/* Main Form Content */}
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
+            {/* Section 3 */}
+            {renderSubmittalChecklist6}
             <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>

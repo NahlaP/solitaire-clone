@@ -24,7 +24,11 @@ import { toast } from 'sonner';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import { IForm04 } from 'src/types/forms/form04';
-import { getChecklistItems, getRequiredChecklist } from './form04-checklist-data';
+import {
+  getChecklistItems,
+  getRequiredChecklist1,
+  getRequiredChecklist2,
+} from './form04-checklist-data';
 import { useCategoryStore } from 'src/store/useCategories';
 import SignatureSection from '../../extraction/signature-section';
 
@@ -43,8 +47,9 @@ export function Form04Template2View({ data }: { data: IForm04 }) {
 
   const downloadPDF = async () => {
     const page1 = document.getElementById('page1');
+    const page2 = document.getElementById('page2');
 
-    if (!page1) {
+    if (!page1 || !page2) {
       toast.error('Unable to find one or more sections to generate the PDF.');
       return;
     }
@@ -70,6 +75,7 @@ export function Form04Template2View({ data }: { data: IForm04 }) {
       };
 
       await renderPageToPDF(page1, true);
+      await renderPageToPDF(page2, false);
 
       pdf.save('download.pdf');
       toast.success('PDF downloaded successfully!');
@@ -80,7 +86,8 @@ export function Form04Template2View({ data }: { data: IForm04 }) {
   };
 
   const checklistItems = getChecklistItems(data);
-  const requiredChecklist = getRequiredChecklist(data);
+  const requiredChecklist1 = getRequiredChecklist1(data);
+  const requiredChecklist2 = getRequiredChecklist2(data);
 
   const renderHeader = (
     <Box sx={{ mb: 4, textAlign: 'center' }}>
@@ -184,7 +191,28 @@ export function Form04Template2View({ data }: { data: IForm04 }) {
           Checklist of Required Submission
         </Typography>
         <List>
-          {requiredChecklist.map((item, idx) => (
+          {requiredChecklist1.map((item, idx) => (
+            <ListItem key={idx} disableGutters sx={{ py: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                </Box>
+              </Box>
+            </ListItem>
+          ))}
+        </List>
+      </Stack>
+    </Box>
+  );
+
+  const renderSubmittalChecklist2 = (
+    <Box sx={{ p: 2 }}>
+      <Stack spacing={2}>
+        <List>
+          {requiredChecklist2.map((item, idx) => (
             <ListItem key={idx} disableGutters sx={{ py: 1 }}>
               <Box sx={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
                 <Checkbox checked={item.checked} disabled sx={{ p: 0, mr: 1, mt: '2px' }} />
@@ -215,6 +243,19 @@ export function Form04Template2View({ data }: { data: IForm04 }) {
             {renderLease}
             {/* Section 2 */}
             {renderSubmittalChecklist1}
+          </Box>
+        </Paper>
+      </Box>
+
+      <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page2">
+        {/* Header */}
+        <Paper sx={{ p: 4 }}>
+          <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
+
+          {/* Main Form Content */}
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
+            {/* Section 3 */}
+            {renderSubmittalChecklist2}
             <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
