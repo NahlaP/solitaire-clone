@@ -6,18 +6,18 @@ import {
   Card,
   Divider,
   Input,
-  Link,
   Popover,
   Stack,
-  TextField,
   Select,
   MenuItem,
   FormControl,
   InputLabel,
   CardHeader,
+  Typography,
+  Skeleton,
 } from '@mui/material';
 import { GridFilterAltIcon } from '@mui/x-data-grid';
-import { useRouter } from 'next/navigation';
+import { useRouter } from 'src/routes/hooks';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { useAuthContext } from 'src/auth/hooks';
@@ -25,31 +25,19 @@ import { Scrollbar } from 'src/components/scrollbar';
 import { IUnitForm } from 'src/types/official/unit';
 import awsAxios from 'src/utils/aws-axios';
 
-const UNITS = [
-  { unit: 'GF#09', shop: 'Tory Burch' },
-  { unit: 'GF#23', shop: 'VALENTINO' },
-  { unit: 'GF#07', shop: 'NIKE' },
-  { unit: 'GF#12', shop: 'Adidas' },
-  { unit: 'GF#15', shop: 'Puma' },
-  { unit: 'GF#18', shop: 'Reebok' },
-  { unit: 'GF#21', shop: 'Under Armour' },
-  { unit: 'GF#24', shop: 'New Balance' },
-  { unit: 'GF#27', shop: 'Asics' },
-  { unit: 'GF#30', shop: 'Converse' },
-  { unit: 'GF#33', shop: 'Skechers' },
-  { unit: 'GF#36', shop: 'Fila' },
-  { unit: 'GF#39', shop: 'Brooks' },
-  { unit: 'GF#42', shop: 'Saucony' },
-  { unit: 'GF#45', shop: 'Mizuno' },
-];
+// Floor order for sorting
+const FLOOR_ORDER = ['Ground Floor', 'First Floor', 'Second Floor', 'GF', '1F', '2F'];
 
 export interface UnitType {
   id: string;
   unit: string;
   shop: string;
+  estimatedTradeDate?: string;
+  floor?: string;
 }
 
 function toPascalCase(str: string) {
+  if (!str) return '';
   return str.replace(/\w\S*/g, (txt) => txt.charAt(0).toUpperCase() + txt.slice(1).toLowerCase());
 }
 
@@ -64,20 +52,28 @@ function getUnitNumber(unit: string) {
   return match ? parseInt(match[1], 10) : NaN;
 }
 
-const FLOOR_ORDER = ['GF', '1F', '2F'];
+// Helper to normalize floor names
+function normalizeFloor(floor: string): string {
+  if (!floor) return '';
+  const lowerFloor = floor.toLowerCase();
+  if (lowerFloor.includes('ground') || lowerFloor === 'gf') return 'Ground Floor';
+  if (lowerFloor.includes('first') || lowerFloor === '1f') return 'First Floor';
+  if (lowerFloor.includes('second') || lowerFloor === '2f') return 'Second Floor';
+  return floor;
+}
 
 function customFloorSort(a: UnitType, b: UnitType) {
-  const aPrefix = getFloorPrefix(a.unit);
-  const bPrefix = getFloorPrefix(b.unit);
-  const aIdx = FLOOR_ORDER.indexOf(aPrefix);
-  const bIdx = FLOOR_ORDER.indexOf(bPrefix);
+  const aFloor = normalizeFloor(a.floor || getFloorPrefix(a.unit));
+  const bFloor = normalizeFloor(b.floor || getFloorPrefix(b.unit));
+  const aIdx = FLOOR_ORDER.indexOf(aFloor);
+  const bIdx = FLOOR_ORDER.indexOf(bFloor);
+  
   if (aIdx !== -1 && bIdx !== -1) {
     if (aIdx !== bIdx) return aIdx - bIdx;
-    // Same floor, compare unit numbers numerically
+    // Same floor, compare unit numbers
     const aNum = getUnitNumber(a.unit);
     const bNum = getUnitNumber(b.unit);
     if (!isNaN(aNum) && !isNaN(bNum)) return aNum - bNum;
-    // Fallback to string comparison if numbers are not found
     return a.unit.localeCompare(b.unit);
   }
   if (aIdx !== -1) return -1;
@@ -85,58 +81,58 @@ function customFloorSort(a: UnitType, b: UnitType) {
   return a.unit.localeCompare(b.unit);
 }
 
+// Sorting functions for different criteria
+function sortByShopName(a: UnitType, b: UnitType) {
+  return (a.shop || '').localeCompare(b.shop || '');
+}
+
+function sortByUnitNumber(a: UnitType, b: UnitType) {
+  return a.unit.localeCompare(b.unit);
+}
+
+function sortByEstimatedTradeDate(a: UnitType, b: UnitType) {
+  if (!a.estimatedTradeDate && !b.estimatedTradeDate) return 0;
+  if (!a.estimatedTradeDate) return 1;
+  if (!b.estimatedTradeDate) return -1;
+  return new Date(a.estimatedTradeDate).getTime() - new Date(b.estimatedTradeDate).getTime();
+}
+
 export default function UnitList() {
   const router = useRouter();
   const [initialList, setInitialList] = useState<UnitType[]>([]);
   const [list, setList] = useState<UnitType[]>([]);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [filter, setFilter] = useState({ unit: '', shop: '' });
-  const [sortOrder, setSortOrder] = useState<'alphabetical' | 'reverse'>('alphabetical');
-  const { user } = useAuthContext();
+  const [filter] = useState({ unit: '', shop: '' });
+  const [sortOrder, setSortOrder] = useState<'floor' | 'shopName' | 'unitNumber' | 'estimatedTradeDate'>('floor');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+  const { } = useAuthContext();
 
-  // on mounth fetch unit list depending on user role
   const fetchUnitList = async () => {
+    setLoading(true);
+    setError(null);
     try {
-      // TODO - test rest of the roles (DESIGNER, TAR, DELIVERY)
-      // if (user?.role === "SMT" || user?.role === "CAR") {
       const { data } = await awsAxios.get('/forms/units');
-
       const response = data as IUnitForm[];
-
-      {
-        /* setList(
-        response.map((item) => ({
-          id: item.PK,
-          unit: item.unitNumber,
-          shop: item.shopName,
-        }))
-      );
-      setInitialList(
-        response.map((item) => ({
-          id: item.PK,
-          unit: item.unitNumber,
-          shop: item.shopName,
-        }))
-      );
-      // }
-    } catch (error) {
-      toast.error('Error fetching unit list');
-    }
-  };*/
-      }
 
       const mapped = response.map((item) => ({
         id: item.PK,
         unit: item.unitNumber,
         shop: item.shopName,
+        estimatedTradeDate: item.estimatedTradeDate,
+        floor: item.floor,
       }));
+      
       // Apply custom floor sort for default
       mapped.sort(customFloorSort);
       setList(mapped);
       setInitialList(mapped);
-      // }
     } catch (error) {
+      console.error('Error fetching unit list:', error);
       toast.error('Error fetching unit list');
+      setError(error as Error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -144,7 +140,7 @@ export default function UnitList() {
     fetchUnitList();
   }, []);
 
-  const inpuListener = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const inputListener = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     if (value === '') {
       setList(initialList);
@@ -173,10 +169,21 @@ export default function UnitList() {
         item.shop.toLowerCase().includes(filter.shop.toLowerCase())
     );
 
-    if (sortOrder === 'alphabetical') {
-      filtered = filtered.sort((a, b) => a.shop.localeCompare(b.shop));
-    } else if (sortOrder === 'reverse') {
-      filtered = filtered.sort((a, b) => b.shop.localeCompare(a.shop));
+    // Apply sorting based on selected order
+    switch (sortOrder) {
+      case 'shopName':
+        filtered = filtered.sort(sortByShopName);
+        break;
+      case 'unitNumber':
+        filtered = filtered.sort(sortByUnitNumber);
+        break;
+      case 'estimatedTradeDate':
+        filtered = filtered.sort(sortByEstimatedTradeDate);
+        break;
+      case 'floor':
+      default:
+        filtered = filtered.sort(customFloorSort);
+        break;
     }
 
     setList(filtered);
@@ -186,11 +193,60 @@ export default function UnitList() {
   const open = Boolean(anchorEl);
   const id = open ? 'filter-popover' : undefined;
 
+  // Loading state
+  if (loading) {
+    return (
+      <Card sx={{ height: '100%', minHeight: 500 }}>
+        <CardHeader title="Unit List" />
+        <Box sx={{ p: 3 }}>
+          <Skeleton variant="rectangular" height={40} sx={{ mb: 2 }} />
+          {[...Array(5)].map((_, index) => (
+            <Skeleton key={index} height={60} sx={{ mb: 1 }} />
+          ))}
+        </Box>
+      </Card>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <Card sx={{ height: '100%', minHeight: 500 }}>
+        <CardHeader title="Unit List" />
+        <Box sx={{ p: 3, textAlign: 'center' }}>
+          <Typography color="error" gutterBottom>
+            Failed to load units
+          </Typography>
+          <Button onClick={fetchUnitList} variant="contained">
+            Retry
+          </Button>
+        </Box>
+      </Card>
+    );
+  }
+
+  // Empty state
+  if (list.length === 0 && !loading) {
+    return (
+      <Card sx={{ height: '100%', minHeight: 500 }}>
+        <CardHeader title="Unit List" />
+        <Box position="relative">
+          <Input onChange={inputListener} placeholder="Search Units" fullWidth sx={{ py: 1, px: 2 }} />
+        </Box>
+        <Box sx={{ p: 3, textAlign: 'center' }}>
+          <Typography color="text.secondary">
+            No units found
+          </Typography>
+        </Box>
+      </Card>
+    );
+  }
+
   return (
     <Card sx={{ height: '100%', minHeight: 500, display: 'flex', flexDirection: 'column' }}>
       <CardHeader title="Unit List" />
       <Box position="relative">
-        <Input onChange={inpuListener} placeholder="Search Units" fullWidth sx={{ py: 1, px: 2 }} />
+        <Input onChange={inputListener} placeholder="Search Units" fullWidth sx={{ py: 1, px: 2 }} />
         <Box
           component="button"
           type="button"
@@ -232,10 +288,12 @@ export default function UnitList() {
                 <InputLabel sx={{ bgcolor: 'white' }}>Sort Order</InputLabel>
                 <Select
                   value={sortOrder}
-                  onChange={(e) => setSortOrder(e.target.value as 'alphabetical' | 'reverse')}
+                  onChange={(e) => setSortOrder(e.target.value as 'floor' | 'shopName' | 'unitNumber' | 'estimatedTradeDate')}
                 >
-                  <MenuItem value="alphabetical">Ascending</MenuItem>
-                  <MenuItem value="reverse">Descending</MenuItem>
+                  <MenuItem value="floor">By Floor</MenuItem>
+                  <MenuItem value="shopName">By Shop Name</MenuItem>
+                  <MenuItem value="unitNumber">By Unit Number</MenuItem>
+                  <MenuItem value="estimatedTradeDate">By Trade Date</MenuItem>
                 </Select>
               </FormControl>
               <Button variant="contained" color="primary" onClick={applyFilter}>
@@ -250,7 +308,7 @@ export default function UnitList() {
           divider={<Divider sx={{ borderStyle: 'dashed' }} />}
           sx={{ overflowY: 'auto', height: '100%' }}
         >
-          {list.map((item, index) => (
+          {list.map((item) => (
             <Box
               key={item.unit}
               sx={{
@@ -262,9 +320,9 @@ export default function UnitList() {
               }}
               onClick={() => router.push(`/unit/${encodeURIComponent(item.id)}`)}
             >
-              <Link color="inherit" sx={{ cursor: 'pointer', pr: 1, fontSize: '14px' }}>
+              <Typography variant="body2" sx={{ fontSize: '14px' }}>
                 {item.unit} {toPascalCase(item.shop)}
-              </Link>
+              </Typography>
             </Box>
           ))}
         </Stack>
