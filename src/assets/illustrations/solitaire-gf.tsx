@@ -1,5 +1,77 @@
 import * as React from 'react';
-const GroundFloor = () => (
+import { Tooltip } from '@mui/material';
+import { useRouter } from 'src/routes/hooks';
+
+interface UnitData {
+  id: string;
+  unit: string;
+  shop: string;
+  estimatedTradeDate?: string;
+  floor?: string;
+}
+
+interface GroundFloorProps {
+  highlightedUnit?: string | null;
+  unitData?: Record<string, UnitData>;
+}
+
+const GroundFloor: React.FC<GroundFloorProps> = ({ highlightedUnit, unitData = {} }) => {
+  const router = useRouter();
+  // Helper function to determine if a unit should be highlighted
+  const isHighlighted = (unitId: string) => {
+    return highlightedUnit && unitId.toLowerCase() === highlightedUnit.toLowerCase();
+  };
+
+  // Helper function to get highlight styles
+  const getHighlightStyles = (unitId: string) => {
+    if (isHighlighted(unitId)) {
+      return {
+        fill: 'rgb(255, 200, 0)',
+        fillOpacity: 0.8,
+        stroke: 'rgb(255, 150, 0)',
+        strokeWidth: 3,
+        filter: 'drop-shadow(0 0 10px rgba(255, 200, 0, 0.8))',
+      };
+    }
+    return {};
+  };
+
+  // Helper function to get tooltip title
+  const getTooltipTitle = (unitId: string) => {
+    const unit = unitData[unitId];
+    if (unit && unit.shop) {
+      return unit.shop;
+    }
+    return unitId; // Fallback to unit ID if no shop name
+  };
+
+  // Helper function to handle unit click
+  const handleUnitClick = (unitId: string) => {
+    const unit = unitData[unitId];
+    if (unit && unit.id) {
+      router.push(`/unit/${encodeURIComponent(unit.id)}`);
+    }
+  };
+
+  // Helper function to render a unit with tooltip and click handler
+  const renderUnitWithTooltip = (unitId: string, children: React.ReactNode) => {
+    // Clone the child element and add onClick handler
+    const childElement = React.cloneElement(children as React.ReactElement, {
+      onClick: () => handleUnitClick(unitId),
+      style: {
+        ...(children as React.ReactElement).props.style,
+        cursor: 'pointer',
+      },
+    });
+
+    return (
+      <Tooltip title={getTooltipTitle(unitId)} placement="top" arrow>
+        {childElement}
+      </Tooltip>
+    );
+  };
+
+  return (
   <svg
     width="100%"
     height="100%"
@@ -789,17 +861,20 @@ const GroundFloor = () => (
           }}
         />
       </g>
-      <g id="GF01" transform="matrix(0.12,0,0,0.12,0,370.04)">
-        <path
-          d="M1168,2344L1270,2344L1270,2333L1309,2333L1309,2344L1348,2344L1348,2320L1504,2320L1504,1589L1246,1589L1246,1892L1168,1892L1168,2344"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 7,
-          }}
-        />
-      </g>
+      {renderUnitWithTooltip('GF-01', 
+        <g id="GF-01" transform="matrix(0.12,0,0,0.12,0,370.04)">
+          <path
+            d="M1168,2344L1270,2344L1270,2333L1309,2333L1309,2344L1348,2344L1348,2320L1504,2320L1504,1589L1246,1589L1246,1892L1168,1892L1168,2344"
+            style={{
+              fill: isHighlighted('GF-01') ? 'rgb(255, 200, 0)' : 'none',
+              fillRule: 'nonzero',
+              stroke: isHighlighted('GF-01') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('GF-01') ? 9 : 7,
+              ...getHighlightStyles('GF-01'),
+            }}
+          />
+        </g>
+      )}
       <g transform="matrix(0.12,0,0,0.12,0,378.08)">
         <path
           d="M3473,2341L3473,2320L3542,2320L3542,2341L3570,2341L3570,2065L3591,2065L3591,2084L3828,2084L3826,1599L3831,1569L3570,1525L3386,1525L3386,1558L3390,1558L3390,1597L3387,1597L3387,2234L3428,2234L3428,2341L3473,2341"
@@ -1405,17 +1480,20 @@ const GroundFloor = () => (
           }}
         />
       </g>
-      <g id="GF03" transform="matrix(0.12,0,0,0.12,0,276.44)">
-        <path
-          d="M543,2549L543,2510L553,2510L553,2444L532,2444L532,2164L1029,2164L1028,2366L988,2366L988,2413L898,2413L898,2549L543,2549"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 7,
-          }}
-        />
-      </g>
+      {renderUnitWithTooltip('GF-03',
+        <g id="GF03" transform="matrix(0.12,0,0,0.12,0,276.44)">
+          <path
+            d="M543,2549L543,2510L553,2510L553,2444L532,2444L532,2164L1029,2164L1028,2366L988,2366L988,2413L898,2413L898,2549L543,2549"
+            style={{
+              fill: isHighlighted('GF-03') ? 'rgb(255, 200, 0)' : 'none',
+              fillRule: 'nonzero',
+              stroke: isHighlighted('GF-03') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('GF-03') ? 9 : 7,
+              transition: 'all 0.3s ease',
+            }}
+          />
+        </g>
+      )}
     </g>
     <g transform="matrix(0.12,0,0,0.12,0,-430.48)">
       <g id="_1A_Leaseline2">
@@ -1578,17 +1656,20 @@ const GroundFloor = () => (
       </g>
     </g>
     <g id="_1A_Leaseline4">
-      <g id="GF19" transform="matrix(0.12,0,0,0.12,0,-378.04)">
-        <path
-          d="M3023,5473L3312,5473L3312,5277L3303,5277L3303,5255L3312,5255L3312,4694L2984,4694L2984,5473L2984,5459L3023,5459L3023,5473"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 7,
-          }}
-        />
-      </g>
+      {renderUnitWithTooltip('GF-19',
+        <g id="GF19" transform="matrix(0.12,0,0,0.12,0,-378.04)">
+          <path
+            d="M3023,5473L3312,5473L3312,5277L3303,5277L3303,5255L3312,5255L3312,4694L2984,4694L2984,5473L2984,5459L3023,5459L3023,5473"
+            style={{
+              fill: isHighlighted('GF-19') ? 'rgb(255, 200, 0)' : 'none',
+              fillRule: 'nonzero',
+              stroke: isHighlighted('GF-19') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('GF-19') ? 9 : 7,
+              transition: 'all 0.3s ease',
+            }}
+          />
+        </g>
+      )}
       <g id="GF20" transform="matrix(0.12,0,0,0.12,0,-430.48)">
         <path
           d="M3312,5910L3828,5909L3828,5295L4002,5295L4002,5218L3974,5218L3974,5152L3991,5152L3991,5113L4002,5113L4002,4769L4008,4769L4008,4715L3929,4694L3312,4694L3312,5692L3328,5692L3328,5720L3312,5720L3312,5910"
@@ -4174,5 +4255,7 @@ const GroundFloor = () => (
       </text>
     </g>
   </svg>
-);
+  );
+};
+
 export default GroundFloor;

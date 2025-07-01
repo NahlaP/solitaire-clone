@@ -1,5 +1,77 @@
 import * as React from 'react';
-const FirstFloor = () => (
+import { Tooltip } from '@mui/material';
+import { useRouter } from 'src/routes/hooks';
+
+interface UnitData {
+  id: string;
+  unit: string;
+  shop: string;
+  estimatedTradeDate?: string;
+  floor?: string;
+}
+
+interface FirstFloorProps {
+  highlightedUnit?: string | null;
+  unitData?: Record<string, UnitData>;
+}
+
+const FirstFloor: React.FC<FirstFloorProps> = ({ highlightedUnit, unitData = {} }) => {
+  const router = useRouter();
+  // Helper function to determine if a unit should be highlighted
+  const isHighlighted = (unitId: string) => {
+    return highlightedUnit && unitId.toLowerCase() === highlightedUnit.toLowerCase();
+  };
+
+  // Helper function to get highlight styles
+  const getHighlightStyles = (unitId: string) => {
+    if (isHighlighted(unitId)) {
+      return {
+        fill: 'rgb(255, 200, 0)',
+        fillOpacity: 0.8,
+        stroke: 'rgb(255, 150, 0)',
+        strokeWidth: 3,
+        filter: 'drop-shadow(0 0 10px rgba(255, 200, 0, 0.8))',
+      };
+    }
+    return {};
+  };
+
+  // Helper function to get tooltip title
+  const getTooltipTitle = (unitId: string) => {
+    const unit = unitData[unitId];
+    if (unit && unit.shop) {
+      return unit.shop;
+    }
+    return unitId; // Fallback to unit ID if no shop name
+  };
+
+  // Helper function to handle unit click
+  const handleUnitClick = (unitId: string) => {
+    const unit = unitData[unitId];
+    if (unit && unit.id) {
+      router.push(`/unit/${encodeURIComponent(unit.id)}`);
+    }
+  };
+
+  // Helper function to render a unit with tooltip and click handler
+  const renderUnitWithTooltip = (unitId: string, children: React.ReactNode) => {
+    // Clone the child element and add onClick handler
+    const childElement = React.cloneElement(children as React.ReactElement, {
+      onClick: () => handleUnitClick(unitId),
+      style: {
+        ...(children as React.ReactElement).props.style,
+        cursor: 'pointer',
+      },
+    });
+
+    return (
+      <Tooltip title={getTooltipTitle(unitId)} placement="top" arrow>
+        {childElement}
+      </Tooltip>
+    );
+  };
+
+  return (
   <svg
     width="100%"
     height="100%"
@@ -3807,5 +3879,7 @@ const FirstFloor = () => (
       </text>
     </g>
   </svg>
-);
+  );
+};
+
 export default FirstFloor;

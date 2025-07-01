@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Box, Card, CardHeader, Tabs, Tab, IconButton } from '@mui/material';
 import { TransformWrapper, TransformComponent, ReactZoomPanPinchState } from 'react-zoom-pan-pinch';
 import Add from '@mui/icons-material/Add';
@@ -9,6 +9,7 @@ import RestartAlt from '@mui/icons-material/RestartAlt';
 
 import { useTabs } from 'src/hooks/use-tabs';
 import { varAlpha } from 'src/theme/styles';
+import { useFloorPlanContext } from './floor-plan-context';
 
 //import GroundFloor from 'src/assets/illustrations/ground-floor';
 import GroundFloor from 'src/assets/illustrations/solitaire-gf';
@@ -24,13 +25,19 @@ type ZoomControlsProps = {
 };
 
 export default function FloorPlan() {
-  const tabs = useTabs('gf');
+  const { selectedTab, setSelectedTab, highlightedUnit, unitData } = useFloorPlanContext();
+  const tabs = useTabs(selectedTab);
   const [transformState, setTransformState] = useState<ReactZoomPanPinchState>({
     scale: 1,
     positionX: 0,
     positionY: 0,
     previousScale: 1,
   });
+
+  // Update tabs when selectedTab changes from context
+  React.useEffect(() => {
+    tabs.setValue(selectedTab);
+  }, [selectedTab, tabs]);
 
   const TAB_OPTIONS = [
     { value: 'gf', label: 'Ground Floor' },
@@ -59,7 +66,7 @@ export default function FloorPlan() {
     return Math.max(0, Math.min(100 - viewportHeight, centerOffsetY - viewportHeight / 2));
   };
 
-  const renderMinimap = (FloorComponent: React.FC) => {
+  const renderMinimap = (FloorComponent: React.FC<{ highlightedUnit?: string | null; unitData?: Record<string, any> }>) => {
     if (transformState.scale <= 1) return null;
 
     return (
@@ -88,7 +95,7 @@ export default function FloorPlan() {
             pointerEvents: 'none',
           }}
         >
-          <FloorComponent />
+          <FloorComponent highlightedUnit={highlightedUnit} unitData={unitData} />
         </Box>
         
         {/* Viewport indicator */}
@@ -206,6 +213,7 @@ export default function FloorPlan() {
             value={tabs.value}
             onChange={(e, value) => {
               tabs.onChange(e, value);
+              setSelectedTab(value);
               // Reset transform state when switching tabs
               setTransformState({
                 scale: 1,
@@ -242,7 +250,7 @@ export default function FloorPlan() {
                 maxScale={4}
                 centerOnInit
                 wheel={{ wheelDisabled: false }}
-                onTransformed={(_, state) => setTransformState(state)}
+                onTransformed={(_, state) => setTransformState((prev) => ({ ...state, previousScale: prev.scale }))}
               >
                 {({ zoomIn, zoomOut, resetTransform, ...rest }) => (
                   <Box sx={{ width: '100%', height: '100%', position: 'relative' }}>
@@ -250,7 +258,7 @@ export default function FloorPlan() {
                       wrapperStyle={svgWrapperStyle}
                       contentStyle={svgWrapperStyle}
                     >
-                      <GroundFloor />
+                      <GroundFloor highlightedUnit={highlightedUnit} unitData={unitData} />
                     </TransformComponent>
                     {renderControls({ zoomIn, zoomOut, resetTransform })}
                     {renderMinimap(GroundFloor)}
@@ -265,7 +273,7 @@ export default function FloorPlan() {
                 maxScale={4}
                 centerOnInit
                 wheel={{ wheelDisabled: false }}
-                onTransformed={(_, state) => setTransformState(state)}
+                onTransformed={(_, state) => setTransformState((prev) => ({ ...state, previousScale: prev.scale }))}
               >
                 {({ zoomIn, zoomOut, resetTransform, ...rest }) => (
                   <Box sx={{ width: '100%', height: '100%', position: 'relative' }}>
@@ -273,7 +281,7 @@ export default function FloorPlan() {
                       wrapperStyle={svgWrapperStyle}
                       contentStyle={svgWrapperStyle}
                     >
-                      <FirstFloor />
+                      <FirstFloor highlightedUnit={highlightedUnit} unitData={unitData} />
                     </TransformComponent>
                     {renderControls({ zoomIn, zoomOut, resetTransform })}
                     {renderMinimap(FirstFloor)}
@@ -288,7 +296,7 @@ export default function FloorPlan() {
                 maxScale={4}
                 centerOnInit
                 wheel={{ wheelDisabled: false }}
-                onTransformed={(_, state) => setTransformState(state)}
+                onTransformed={(_, state) => setTransformState((prev) => ({ ...state, previousScale: prev.scale }))}
               >
                 {({ zoomIn, zoomOut, resetTransform, ...rest }) => (
                   <Box sx={{ width: '100%', height: '100%', position: 'relative' }}>
@@ -296,7 +304,7 @@ export default function FloorPlan() {
                       wrapperStyle={svgWrapperStyle}
                       contentStyle={svgWrapperStyle}
                     >
-                      <SecondFloor />
+                      <SecondFloor highlightedUnit={highlightedUnit} unitData={unitData} />
                     </TransformComponent>
                     {renderControls({ zoomIn, zoomOut, resetTransform })}
                     {renderMinimap(SecondFloor)}

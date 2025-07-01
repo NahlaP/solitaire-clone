@@ -14,6 +14,7 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
 import UnitList from '../unit-list';
 import FloorPlan from '../floor-plan';
+import { FloorPlanProvider } from '../floor-plan-context';
 
 // ----------------------------------------------------------------------
 
@@ -32,16 +33,17 @@ export function MainDashboardView() {
         sx={{ mb: { xs: 3, md: 5 } }}
       /> */}
 
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-        <Grid container spacing={3} disableEqualOverflow>
-          <Grid xs={12} md={3} lg={2.5}>
-            <UnitList />
-          </Grid>
+      <FloorPlanProvider>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+          <Grid container spacing={3} disableEqualOverflow>
+            <Grid xs={12} md={3} lg={2.5}>
+              <UnitList />
+            </Grid>
 
-          <Grid xs={12} md={9} lg={9.5}>
-            <FloorPlan />
+            <Grid xs={12} md={9} lg={9.5}>
+              <FloorPlan />
+            </Grid>
           </Grid>
-        </Grid>
 
         {user?.role === 'SMT' && (
           <Box display="flex" justifyContent="flex-end">
@@ -54,8 +56,9 @@ export function MainDashboardView() {
               Add PTLF
             </Button>
           </Box>
-        )}
-      </Box>
+          )}
+        </Box>
+      </FloorPlanProvider>
     </DashboardContent>
   );
 }

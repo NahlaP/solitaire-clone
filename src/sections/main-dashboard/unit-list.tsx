@@ -24,6 +24,7 @@ import { useAuthContext } from 'src/auth/hooks';
 import { Scrollbar } from 'src/components/scrollbar';
 import { IUnitForm } from 'src/types/official/unit';
 import awsAxios from 'src/utils/aws-axios';
+import { useFloorPlanContext } from './floor-plan-context';
 
 // Floor order for sorting
 const FLOOR_ORDER = ['Ground Floor', 'First Floor', 'Second Floor', 'GF', '1F', '2F'];
@@ -60,6 +61,15 @@ function normalizeFloor(floor: string): string {
   if (lowerFloor.includes('first') || lowerFloor === '1f') return 'First Floor';
   if (lowerFloor.includes('second') || lowerFloor === '2f') return 'Second Floor';
   return floor;
+}
+
+// Helper to get tab value from floor
+function getTabFromFloor(floor: string): string {
+  const normalizedFloor = normalizeFloor(floor);
+  if (normalizedFloor === 'Ground Floor') return 'gf';
+  if (normalizedFloor === 'First Floor') return '1f';
+  if (normalizedFloor === 'Second Floor') return '2f';
+  return 'gf'; // default
 }
 
 function customFloorSort(a: UnitType, b: UnitType) {
@@ -107,6 +117,7 @@ export default function UnitList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const { } = useAuthContext();
+  const { setSelectedTab, setHighlightedUnit, setUnitData } = useFloorPlanContext();
 
   const fetchUnitList = async () => {
     setLoading(true);
@@ -122,6 +133,13 @@ export default function UnitList() {
         estimatedTradeDate: item.estimatedTradeDate,
         floor: item.floor,
       }));
+      
+      // Create a unit data map for context
+      const unitDataMap = mapped.reduce((acc, item) => {
+        acc[item.unit] = item;
+        return acc;
+      }, {} as Record<string, typeof mapped[0]>);
+      setUnitData(unitDataMap);
       
       // Apply custom floor sort for default
       mapped.sort(customFloorSort);
@@ -317,8 +335,20 @@ export default function UnitList() {
                 py: 1.5,
                 display: 'flex',
                 cursor: 'pointer',
+                transition: 'background-color 0.2s',
+                '&:hover': {
+                  bgcolor: 'action.hover',
+                },
               }}
               onClick={() => router.push(`/unit/${encodeURIComponent(item.id)}`)}
+              onMouseEnter={() => {
+                const floor = item.floor || getFloorPrefix(item.unit);
+                setSelectedTab(getTabFromFloor(floor));
+                setHighlightedUnit(item.unit);
+              }}
+              onMouseLeave={() => {
+                setHighlightedUnit(null);
+              }}
             >
               <Typography variant="body2" sx={{ fontSize: '14px' }}>
                 {item.unit} {toPascalCase(item.shop)}
