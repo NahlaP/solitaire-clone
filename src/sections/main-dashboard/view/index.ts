@@ -1,0 +1,1 @@
+export { MainDashboardView } from './main-dashboard-view';
