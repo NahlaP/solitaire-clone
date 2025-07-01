@@ -6,7 +6,7 @@ interface ChecklistItem {
   comment?: string;
 }
 
-export function getFireAlarmsSystemChecklist(data: IForm14): ChecklistItem[] {
+export function getFireAlarmsSystemChecklist1(data: IForm14): ChecklistItem[] {
   return [
     {
       checked: data.formFields.fireAlarmSystemChecklist1,
@@ -59,6 +59,11 @@ export function getFireAlarmsSystemChecklist(data: IForm14): ChecklistItem[] {
       label: '5.5. LPG Gas Panel',
       comment: data.formFields.fireAlarmSystemComments10,
     },
+  ];
+}
+
+export function getFireAlarmsSystemChecklist2(data: IForm14): ChecklistItem[] {
+  return [
     {
       checked: data.formFields.fireAlarmSystemChecklist11,
       label: '5.6. Zone Control Valve',
@@ -124,7 +129,7 @@ export function getFireAlarmsSystemChecklist(data: IForm14): ChecklistItem[] {
   ];
 }
 
-export function getFireFightingSystemChecklist(data: IForm14): ChecklistItem[] {
+export function getFireFightingSystemChecklist1(data: IForm14): ChecklistItem[] {
   return [
     {
       checked: data.formFields.fireFightingSystemChecklist1,
@@ -143,6 +148,11 @@ export function getFireFightingSystemChecklist(data: IForm14): ChecklistItem[] {
       label: '3. Fire extinguishers are installed as per drawing (C02 and dry powder)',
       comment: data.formFields.fireFightingSystemComments3,
     },
+  ];
+}
+
+export function getFireFightingSystemChecklist2(data: IForm14): ChecklistItem[] {
+  return [
     {
       checked: data.formFields.fireFightingSystemChecklist4,
       label: '4. Fire blankets are provided as per requirements',

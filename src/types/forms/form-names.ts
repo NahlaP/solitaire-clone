@@ -228,6 +228,13 @@ export const FORMFLOW: Record<
     reviser: ['DELIVERY', 'LEAD'],
     link: (unitId: string, edit: boolean) => `/forms/formHGR/${unitId}/${edit ? 'edit' : 'create'}`,
   },
+  '32': {
+    title: 'DEFAULT NOTICE',
+    submitter: ['LEAD', 'DESIGNER'],
+    reviser: ['LEAD', 'DESIGNER'],
+    reviewer: ['TAR'],
+    link: (unitId: string, edit: boolean) => `/forms/form13/${unitId}/${edit ? 'edit' : 'create'}`,
+  },
 } as const;
 
 export const STATUSNAMES = {

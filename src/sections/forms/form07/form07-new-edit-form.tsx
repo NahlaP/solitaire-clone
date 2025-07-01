@@ -612,6 +612,16 @@ export default function Form07NewEditForm({ currentForm07, unitNo }: Props) {
             </LoadingButton>
           </>
         )}
+        {isApproved && (
+          <LoadingButton
+            size="large"
+            variant="contained"
+            color="primary"
+            onClick={() => router.push(`${pathName}/extract`)}
+          >
+            Extract
+          </LoadingButton>
+        )}
       </Stack>
     </Box>
   );

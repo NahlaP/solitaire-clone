@@ -62,9 +62,9 @@ export function Form10TemplateView({ data }: { data: IForm10 }) {
 
   const downloadPDF = async () => {
     const page1 = document.getElementById('page1');
-    // const page2 = document.getElementById('page2');
+    const page2 = document.getElementById('page2');
 
-    if (!page1) {
+    if (!page1 || !page2) {
       toast.error('Unable to find one or more sections to generate the PDF.');
       return;
     }
@@ -90,7 +90,7 @@ export function Form10TemplateView({ data }: { data: IForm10 }) {
       };
 
       await renderPageToPDF(page1, true);
-      //await renderPageToPDF(page2, false);
+      await renderPageToPDF(page2, false);
 
       pdf.save('download.pdf');
       toast.success('PDF downloaded successfully!');
@@ -159,7 +159,7 @@ export function Form10TemplateView({ data }: { data: IForm10 }) {
     </Box>
   );
 
-  const checklistItems: {
+  const checklistItems1: {
     key: keyof typeof data.formFields;
     label: string;
     request: keyof typeof data.formFields;
@@ -230,13 +230,15 @@ export function Form10TemplateView({ data }: { data: IForm10 }) {
       inspection: 'checklist9inspection',
       status: 'checklist9status',
     },
-    {
-      key: 'checklist10',
-      label: 'Fire alarm test inspection with CD consultant/agency',
-      request: 'checklist10request',
-      inspection: 'checklist10inspection',
-      status: 'checklist10status',
-    },
+  ];
+
+  const checklistItems2: {
+    key: keyof typeof data.formFields;
+    label: string;
+    request: keyof typeof data.formFields;
+    inspection: keyof typeof data.formFields;
+    status: keyof typeof data.formFields;
+  }[] = [
     {
       key: 'checklist11',
       label: 'DB- Cold/Megger test inspection',
@@ -307,7 +309,52 @@ export function Form10TemplateView({ data }: { data: IForm10 }) {
             </TableRow>
           </TableHead>
           <TableBody>
-            {checklistItems.map((item) => (
+            {checklistItems1.map((item) => (
+              <TableRow key={item.key}>
+                <TableCell sx={{ verticalAlign: 'top', textAlign: 'center', width: 48 }}>
+                  <Checkbox checked={Boolean(data.formFields[item.key])} disabled />
+                </TableCell>
+                <TableCell sx={{ verticalAlign: 'top' }}>
+                  <Typography
+                    variant="subtitle1"
+                    color="text.secondary"
+                    sx={{ wordBreak: 'break-word', whiteSpace: 'pre-line' }}
+                  >
+                    {item.label}
+                  </Typography>
+                </TableCell>
+                <TableCell>
+                  <Typography>{formatDate(data.formFields[item.request] as string)}</Typography>
+                </TableCell>
+                <TableCell>
+                  <Typography>{formatDate(data.formFields[item.inspection] as string)}</Typography>
+                </TableCell>
+                <TableCell>
+                  <Typography>{upperCaseFirst(data.formFields[item.status] as string)}</Typography>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Stack>
+    </Box>
+  );
+
+  const renderSubmittalChecklist2 = (
+    <Box sx={{ p: 2 }}>
+      <Stack spacing={2}>
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableCell></TableCell>
+              <TableCell>Inspection Item</TableCell>
+              <TableCell>Requested Date</TableCell>
+              <TableCell>Inspection Date</TableCell>
+              <TableCell>Status</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {checklistItems2.map((item) => (
               <TableRow key={item.key}>
                 <TableCell sx={{ verticalAlign: 'top', textAlign: 'center', width: 48 }}>
                   <Checkbox checked={Boolean(data.formFields[item.key])} disabled />
@@ -352,22 +399,20 @@ export function Form10TemplateView({ data }: { data: IForm10 }) {
             {renderLease}
             {/* Section 2: Drawing Submittal Checklist */}
             {renderSubmittalChecklist1}
-            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>
 
-      {/* <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page2">
-        
+      <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page2">
         <Paper sx={{ p: 4 }}>
           <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
 
-          
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
-            
+            {renderSubmittalChecklist2}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
-      </Box> */}
+      </Box>
 
       <Button
         variant="contained"
