@@ -1,6 +1,10 @@
 'use client';
 
-import { Box, Card, CardHeader, Tabs, Tab } from '@mui/material';
+import { Box, Card, CardHeader, Tabs, Tab, IconButton } from '@mui/material';
+import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
+import Add from '@mui/icons-material/Add';
+import Remove from '@mui/icons-material/Remove';
+import RestartAlt from '@mui/icons-material/RestartAlt';
 
 import { useTabs } from 'src/hooks/use-tabs';
 import { varAlpha } from 'src/theme/styles';
@@ -12,6 +16,12 @@ import FirstFloor from 'src/assets/illustrations/solitaire-1f';
 //import SecondFloor from 'src/assets/illustrations/second-floor';
 import SecondFloor from 'src/assets/illustrations/solitaire-2f';
 
+type ZoomControlsProps = {
+  zoomIn: () => void;
+  zoomOut: () => void;
+  resetTransform: () => void;
+};
+
 export default function FloorPlan() {
   const tabs = useTabs('gf');
 
@@ -21,20 +31,81 @@ export default function FloorPlan() {
     { value: '2f', label: 'Second Floor' },
   ];
 
+  const renderControls = ({ zoomIn, zoomOut, resetTransform }: ZoomControlsProps) => (
+    <Box 
+      sx={{ 
+        position: 'absolute', 
+        right: 16, 
+        bottom: 16, 
+        zIndex: 1000,
+        display: 'flex',
+        gap: 1,
+        bgcolor: 'background.paper',
+        borderRadius: 1,
+        boxShadow: 2,
+        p: 0.5,
+      }}
+    >
+      <IconButton 
+        onClick={() => zoomIn()} 
+        size="small"
+        sx={{ 
+          bgcolor: 'background.default',
+          '&:hover': { bgcolor: 'action.hover' }
+        }}
+      >
+        <Add />
+      </IconButton>
+      <IconButton 
+        onClick={() => zoomOut()} 
+        size="small"
+        sx={{ 
+          bgcolor: 'background.default',
+          '&:hover': { bgcolor: 'action.hover' }
+        }}
+      >
+        <Remove />
+      </IconButton>
+      <IconButton 
+        onClick={() => resetTransform()} 
+        size="small"
+        sx={{ 
+          bgcolor: 'background.default',
+          '&:hover': { bgcolor: 'action.hover' }
+        }}
+      >
+        <RestartAlt />
+      </IconButton>
+    </Box>
+  );
+
+  const svgWrapperStyle = {
+    width: '100%',
+    height: '100%',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    '& svg': {
+      width: '100%',
+      height: '100%',
+      maxWidth: '100%',
+      maxHeight: '100%',
+      objectFit: 'contain',
+    },
+  };
+
   return (
-    <Box display="flex" flexDirection="column" gap={3} sx={{ height: 500 }}>
-      <Card>
-        <CardHeader title="Tenants Fit-Out Progress Status" />
-        <Card
-          sx={{
-            p: 1,
-            flex: 1,
-            display: 'flex',
-            flexDirection: 'column',
-            flexShrink: 0,
-            height: '100%',
-          }}
-        >
+    <Card sx={{ height: '100%', minHeight: 600, display: 'flex', flexDirection: 'column' }}>
+      <CardHeader title="Tenants Fit-Out Progress Status" />
+      <Box
+        sx={{
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          minHeight: 0,
+          p: 2,
+        }}
+      >
           <Tabs
             value={tabs.value}
             onChange={tabs.onChange}
@@ -51,76 +122,79 @@ export default function FloorPlan() {
           <Box
             sx={{
               flex: 1,
-              overflow: 'hidden',
               minHeight: 0,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              position: 'relative',
+              overflow: 'auto',
             }}
           >
             {tabs.value === 'gf' && (
-              <Box
-                sx={{
-                  width: '100%',
-                  height: '100%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  '& svg': {
-                    maxWidth: '100%',
-                    maxHeight: '100%',
-                    width: 'auto',
-                    height: 'auto',
-                    objectFit: 'contain',
-                  },
-                }}
+              <TransformWrapper
+                initialScale={1}
+                minScale={0.5}
+                maxScale={4}
+                centerOnInit
+                wheel={{ wheelDisabled: false }}
               >
-                <GroundFloor />
-              </Box>
+                {({ zoomIn, zoomOut, resetTransform, ...rest }) => (
+                  <Box sx={{ width: '100%', height: '100%', position: 'relative' }}>
+                    <TransformComponent
+                      wrapperStyle={svgWrapperStyle}
+                      contentStyle={svgWrapperStyle}
+                    >
+                      <GroundFloor />
+                    </TransformComponent>
+                    {renderControls({ zoomIn, zoomOut, resetTransform })}
+                  </Box>
+                )}
+              </TransformWrapper>
             )}
             {tabs.value === '1f' && (
-              <Box
-                sx={{
-                  width: '100%',
-                  height: '100%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  '& svg': {
-                    maxWidth: '100%',
-                    maxHeight: '100%',
-                    width: 'auto',
-                    height: 'auto',
-                    objectFit: 'contain',
-                  },
-                }}
+              <TransformWrapper
+                initialScale={1}
+                minScale={0.5}
+                maxScale={4}
+                centerOnInit
+                wheel={{ wheelDisabled: false }}
               >
-                <FirstFloor />
-              </Box>
+                {({ zoomIn, zoomOut, resetTransform, ...rest }) => (
+                  <Box sx={{ width: '100%', height: '100%', position: 'relative' }}>
+                    <TransformComponent
+                      wrapperStyle={svgWrapperStyle}
+                      contentStyle={svgWrapperStyle}
+                    >
+                      <FirstFloor />
+                    </TransformComponent>
+                    {renderControls({ zoomIn, zoomOut, resetTransform })}
+                  </Box>
+                )}
+              </TransformWrapper>
             )}
             {tabs.value === '2f' && (
-              <Box
-                sx={{
-                  width: '100%',
-                  height: '100%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  '& svg': {
-                    maxWidth: '100%',
-                    maxHeight: '100%',
-                    width: 'auto',
-                    height: 'auto',
-                    objectFit: 'contain',
-                  },
-                }}
+              <TransformWrapper
+                initialScale={1}
+                minScale={0.5}
+                maxScale={4}
+                centerOnInit
+                wheel={{ wheelDisabled: false }}
               >
-                <SecondFloor />
-              </Box>
+                {({ zoomIn, zoomOut, resetTransform, ...rest }) => (
+                  <Box sx={{ width: '100%', height: '100%', position: 'relative' }}>
+                    <TransformComponent
+                      wrapperStyle={svgWrapperStyle}
+                      contentStyle={svgWrapperStyle}
+                    >
+                      <SecondFloor />
+                    </TransformComponent>
+                    {renderControls({ zoomIn, zoomOut, resetTransform })}
+                  </Box>
+                )}
+              </TransformWrapper>
             )}
           </Box>
-        </Card>
-      </Card>
-    </Box>
+      </Box>
+    </Card>
   );
 }

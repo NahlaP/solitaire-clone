@@ -187,7 +187,7 @@ export default function UnitList() {
   const id = open ? 'filter-popover' : undefined;
 
   return (
-    <Card sx={{ height: 500, display: 'flex', flexDirection: 'column' }}>
+    <Card sx={{ height: '100%', minHeight: 500, display: 'flex', flexDirection: 'column' }}>
       <CardHeader title="Unit List" />
       <Box position="relative">
         <Input onChange={inpuListener} placeholder="Search Units" fullWidth sx={{ py: 1, px: 2 }} />
