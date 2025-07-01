@@ -1,7 +1,8 @@
 'use client';
 
+import { useState } from 'react';
 import { Box, Card, CardHeader, Tabs, Tab, IconButton } from '@mui/material';
-import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
+import { TransformWrapper, TransformComponent, ReactZoomPanPinchState } from 'react-zoom-pan-pinch';
 import Add from '@mui/icons-material/Add';
 import Remove from '@mui/icons-material/Remove';
 import RestartAlt from '@mui/icons-material/RestartAlt';
@@ -24,12 +25,107 @@ type ZoomControlsProps = {
 
 export default function FloorPlan() {
   const tabs = useTabs('gf');
+  const [transformState, setTransformState] = useState<ReactZoomPanPinchState>({
+    scale: 1,
+    positionX: 0,
+    positionY: 0,
+    previousScale: 1,
+  });
 
   const TAB_OPTIONS = [
     { value: 'gf', label: 'Ground Floor' },
     { value: '1f', label: 'First Floor' },
     { value: '2f', label: 'Second Floor' },
   ];
+
+  // Helper functions for minimap viewport calculations
+  const calculateViewportWidth = (state: ReactZoomPanPinchState) => {
+    return Math.min(100, 100 / state.scale);
+  };
+
+  const calculateViewportHeight = (state: ReactZoomPanPinchState) => {
+    return Math.min(100, 100 / state.scale);
+  };
+
+  const calculateViewportLeft = (state: ReactZoomPanPinchState) => {
+    const viewportWidth = calculateViewportWidth(state);
+    const centerOffsetX = 50 - (state.positionX / state.scale / 10);
+    return Math.max(0, Math.min(100 - viewportWidth, centerOffsetX - viewportWidth / 2));
+  };
+
+  const calculateViewportTop = (state: ReactZoomPanPinchState) => {
+    const viewportHeight = calculateViewportHeight(state);
+    const centerOffsetY = 50 - (state.positionY / state.scale / 10);
+    return Math.max(0, Math.min(100 - viewportHeight, centerOffsetY - viewportHeight / 2));
+  };
+
+  const renderMinimap = (FloorComponent: React.FC) => {
+    if (transformState.scale <= 1) return null;
+
+    return (
+      <Box
+        sx={{
+          position: 'absolute',
+          top: 16,
+          left: 16,
+          width: 150,
+          height: 100,
+          bgcolor: 'background.paper',
+          border: 1,
+          borderColor: 'divider',
+          borderRadius: 1,
+          overflow: 'hidden',
+          boxShadow: 2,
+          zIndex: 1000,
+        }}
+      >
+        <Box
+          sx={{
+            width: '100%',
+            height: '100%',
+            position: 'relative',
+            opacity: 0.6,
+            pointerEvents: 'none',
+          }}
+        >
+          <FloorComponent />
+        </Box>
+        
+        {/* Viewport indicator */}
+        <Box
+          sx={{
+            position: 'absolute',
+            border: '2px solid',
+            borderColor: 'primary.main',
+            bgcolor: 'primary.main',
+            opacity: 0.3,
+            left: `${calculateViewportLeft(transformState)}%`,
+            top: `${calculateViewportTop(transformState)}%`,
+            width: `${calculateViewportWidth(transformState)}%`,
+            height: `${calculateViewportHeight(transformState)}%`,
+            transition: 'all 0.1s ease-out',
+            pointerEvents: 'none',
+          }}
+        />
+        
+        {/* Zoom level indicator */}
+        <Box
+          sx={{
+            position: 'absolute',
+            bottom: 2,
+            right: 2,
+            bgcolor: 'background.paper',
+            px: 0.5,
+            borderRadius: 0.5,
+            fontSize: '10px',
+            fontWeight: 'bold',
+          }}
+        >
+          {Math.round(transformState.scale * 100)}%
+        </Box>
+      </Box>
+    );
+  };
 
   const renderControls = ({ zoomIn, zoomOut, resetTransform }: ZoomControlsProps) => (
     <Box 
@@ -108,7 +204,16 @@ export default function FloorPlan() {
       >
           <Tabs
             value={tabs.value}
-            onChange={tabs.onChange}
+            onChange={(e, value) => {
+              tabs.onChange(e, value);
+              // Reset transform state when switching tabs
+              setTransformState({
+                scale: 1,
+                positionX: 0,
+                positionY: 0,
+                previousScale: 1,
+              });
+            }}
             sx={{
               px: 3,
               boxShadow: (theme) =>
@@ -137,6 +242,7 @@ export default function FloorPlan() {
                 maxScale={4}
                 centerOnInit
                 wheel={{ wheelDisabled: false }}
+                onTransformed={(_, state) => setTransformState(state)}
               >
                 {({ zoomIn, zoomOut, resetTransform, ...rest }) => (
                   <Box sx={{ width: '100%', height: '100%', position: 'relative' }}>
@@ -147,6 +253,7 @@ export default function FloorPlan() {
                       <GroundFloor />
                     </TransformComponent>
                     {renderControls({ zoomIn, zoomOut, resetTransform })}
+                    {renderMinimap(GroundFloor)}
                   </Box>
                 )}
               </TransformWrapper>
@@ -158,6 +265,7 @@ export default function FloorPlan() {
                 maxScale={4}
                 centerOnInit
                 wheel={{ wheelDisabled: false }}
+                onTransformed={(_, state) => setTransformState(state)}
               >
                 {({ zoomIn, zoomOut, resetTransform, ...rest }) => (
                   <Box sx={{ width: '100%', height: '100%', position: 'relative' }}>
@@ -168,6 +276,7 @@ export default function FloorPlan() {
                       <FirstFloor />
                     </TransformComponent>
                     {renderControls({ zoomIn, zoomOut, resetTransform })}
+                    {renderMinimap(FirstFloor)}
                   </Box>
                 )}
               </TransformWrapper>
@@ -179,6 +288,7 @@ export default function FloorPlan() {
                 maxScale={4}
                 centerOnInit
                 wheel={{ wheelDisabled: false }}
+                onTransformed={(_, state) => setTransformState(state)}
               >
                 {({ zoomIn, zoomOut, resetTransform, ...rest }) => (
                   <Box sx={{ width: '100%', height: '100%', position: 'relative' }}>
@@ -189,6 +299,7 @@ export default function FloorPlan() {
                       <SecondFloor />
                     </TransformComponent>
                     {renderControls({ zoomIn, zoomOut, resetTransform })}
+                    {renderMinimap(SecondFloor)}
                   </Box>
                 )}
               </TransformWrapper>
