@@ -23,7 +23,7 @@ import {
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter } from 'src/routes/hooks';
+import { useRouter, usePathname } from 'src/routes/hooks';
 
 import { useBoolean } from 'src/hooks/use-boolean';
 
@@ -52,6 +52,9 @@ import { isFieldEditable } from 'src/utils/isFieldEditable';
 import { editData, saveData, setBaseData } from 'src/lib/api';
 import CommentStatusModal from '../confirmation-modal/coment-status-modal';
 import DisplayStatus from '../confirmation-modal/display-status';
+import SignatureCard from 'src/components/signature/singature-card';
+import Signature from 'src/components/signature/signature';
+import { uuidv4 } from 'src/utils/uuidv4';
 
 const columns: GridColDef[] = [
   {
@@ -167,6 +170,7 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
     isEditor,
     statusId: currentForm16?.statusId,
   });
+  const [signatureModal, setSignatureModal] = useState(false);
 
   const methods = useForm({
     resolver: zodResolver(Form16Schema),
@@ -207,6 +211,8 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
   }, [categories]);
 
   const router = useRouter();
+
+  const pathName = usePathname();
 
   const saveAsDraft = async () => {
     const data = values;
@@ -340,7 +346,16 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
               field: item.id || '',
               file: item.fileReference as File,
             })),
-            toDelete
+            toDelete,
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           response = serverResponse;
@@ -371,7 +386,16 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
               field: item.id || '',
               file: item.fileReference as File,
             })),
-            toDelete
+            toDelete,
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           response = serverResponse;
@@ -411,6 +435,7 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
       {
         ...currentForm16,
         statusId: 0,
+        signatures: [],
       },
       user?.PK || ''
     );
@@ -555,7 +580,7 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
                   )}
                   <GridToolbarColumnsButton />
                   <GridToolbarFilterButton />
-                  <GridToolbarExport />
+                  {/* <GridToolbarExport /> */}
                 </Stack>
               </Stack>
             </GridToolbarContainer>
@@ -709,15 +734,28 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
               Save as draft
             </LoadingButton>
             <LoadingButton
-              type="submit"
+              type="button"
               variant="contained"
               size="large"
               loading={isSubmitting}
               disabled={!isEditable || isSubmitting}
+              onClick={() => {
+                setSignatureModal(true);
+              }}
             >
               {!currentForm16 ? 'Submit' : 'Save changes'}
             </LoadingButton>
           </>
+        )}
+        {isApproved && (
+          <LoadingButton
+            size="large"
+            variant="contained"
+            color="primary"
+            onClick={() => router.push(`${pathName}/extract`)}
+          >
+            Extract
+          </LoadingButton>
         )}
       </Stack>
     </Box>
@@ -751,6 +789,16 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
             {renderDataGrid}
           </Card>
           {/* {renderApproval} */}
+          <SignatureCard signatures={currentForm16?.signatures || []} />
+          <Signature
+            noChild
+            isOpen={signatureModal}
+            formMode
+            onOpenChange={setSignatureModal}
+            submitAction={() => {
+              onSubmit();
+            }}
+          />
           {renderActions}
         </Box>
       </Form>
@@ -774,6 +822,7 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
         onClose={() => setReviewModalOpen(false)}
         formNumber={26}
         unitId={unitNo || ''}
+        data={currentForm16}
       />
       <NewItemDialog
         open={addEditSnagList.value}

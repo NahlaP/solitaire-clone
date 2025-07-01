@@ -62,8 +62,6 @@ export function Form01TemplateView({ data }: { data: IPostPtlf }) {
     <Paper variant="outlined">
       <CardHeader title="TENANCY LOCATION" subheader="Development and Unit Information" />
 
-      <Divider sx={{ mt: 2 }} />
-
       <Stack spacing={3} sx={{ p: 3 }}>
         <Grid item xs={12} sm={6} sx={{ mb: 2 }}>
           <Typography fontWeight="bold">Development</Typography>

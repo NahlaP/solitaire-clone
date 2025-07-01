@@ -23,9 +23,13 @@ interface Props {
 const SvgComponent: React.FC<Props> = ({ forms, id }) => {
   const router = useRouter();
 
+  console.log('forms', forms);
+
   const colorCode = React.useCallback((statusId: number, locked?: boolean): string => {
     // INACCESIBLE YET
-    if (locked) return '#858585';
+    if (locked) return '#e5e4dc';
+
+    if (statusId === 1) return '#f8d7cd';
 
     // APPROVED
     if (statusId === 2) return '#ade597';
@@ -34,10 +38,10 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
     if (statusId === 3 || statusId === 4) return '#e86f6f';
 
     // UNDER REVIEW
-    if (statusId === 5 || statusId === 0) return '#e1da7c';
+    if (statusId === 5) return '#f8d7cd';
 
     // EDITABLE
-    return 'rgba(214, 214, 212, 0.5)';
+    return '#fff';
   }, []);
 
   // TODO - Move this outside of this component
@@ -214,12 +218,17 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
             </g>
           </g>
         </g>
-        <g id="P5.F32" transform="matrix(0.99842,0,0,1,2431.03,602.053)">
+        <g
+          id="P5.F32"
+          transform="matrix(0.99842,0,0,1,2431.03,602.053)"
+          onClick={redirectToForm}
+          style={{ cursor: 'pointer' }}
+        >
           <g id="P5.F32.box" transform="matrix(0.807476,0,0,1.4353,-587.053,288.171)">
             <path
               d="M229.589,51.401L229.589,101.565C229.589,103.103 227.366,104.352 224.627,104.352L23.685,104.352C20.946,104.352 18.723,103.103 18.723,101.565L18.723,51.401C18.723,49.863 20.946,48.614 23.685,48.614L224.627,48.614C227.366,48.614 229.589,49.863 229.589,51.401Z"
               style={{
-                fill: 'rgb(229,228,220)',
+                fill: colorCode(formStatuses['32']?.statusId || 0, !formStatuses['32'].isActive),
               }}
             />
             <g transform="matrix(1.24039,-0,-0,0.696717,-2437.24,-620.234)">
@@ -264,14 +273,11 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                     fill: 'rgb(57,58,57)',
                   }}
                 >
-                  {'S'}
-                  <tspan
-                    x="116.295px 121.105px 126.97px 132.278px "
-                    y="133.659px 133.659px 133.659px 133.659px "
-                  >
-                    {'TATU'}
-                  </tspan>
-                  {'S'}
+                  {
+                    STATUSNAMES[
+                      (formStatuses['32'].statusId?.toString() || '7') as keyof typeof STATUSNAMES
+                    ]
+                  }
                 </text>
               </g>
             </g>
@@ -1373,12 +1379,17 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
             </g>
           </g>
         </g>
-        <g id="P4.F32" transform="matrix(0.99842,0,0,1,1686.03,602.053)">
+        <g
+          id="P4.F32"
+          transform="matrix(0.99842,0,0,1,1686.03,602.053)"
+          onClick={redirectToForm}
+          style={{ cursor: 'pointer' }}
+        >
           <g id="P4.F32.box" transform="matrix(0.807476,0,0,1.4353,-41.1907,288.171)">
             <path
               d="M229.589,51.401L229.589,101.565C229.589,103.103 227.366,104.352 224.627,104.352L23.685,104.352C20.946,104.352 18.723,103.103 18.723,101.565L18.723,51.401C18.723,49.863 20.946,48.614 23.685,48.614L224.627,48.614C227.366,48.614 229.589,49.863 229.589,51.401Z"
               style={{
-                fill: 'rgb(229,228,220)',
+                fill: colorCode(formStatuses['32']?.statusId || 0, !formStatuses['32'].isActive),
               }}
             />
             <g transform="matrix(1.24039,-0,-0,0.696717,-2089.93,-620.234)">
@@ -1423,14 +1434,11 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                     fill: 'rgb(57,58,57)',
                   }}
                 >
-                  {'S'}
-                  <tspan
-                    x="116.295px 121.105px 126.97px 132.278px "
-                    y="133.659px 133.659px 133.659px 133.659px "
-                  >
-                    {'TATU'}
-                  </tspan>
-                  {'S'}
+                  {
+                    STATUSNAMES[
+                      (formStatuses['32'].statusId?.toString() || '7') as keyof typeof STATUSNAMES
+                    ]
+                  }
                 </text>
               </g>
             </g>

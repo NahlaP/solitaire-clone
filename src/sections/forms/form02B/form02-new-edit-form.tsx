@@ -28,7 +28,7 @@ import { useCategoryStore } from 'src/store/useCategories';
 import { editData, saveData, setBaseData } from 'src/lib/api';
 import awsAxios from 'src/utils/aws-axios';
 import { POSTPTLFAPI } from 'src/types/ptlf';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { Form02ASchema, Form02ASchemaType } from 'src/types/forms/form02A';
 import { useAuthContext } from 'src/auth/hooks';
 import { FORMFLOW } from 'src/types/forms/form-names';
@@ -40,6 +40,8 @@ import { isFieldEditable } from 'src/utils/isFieldEditable';
 import { Form02BSchema, Form02BSchemaType, IForm02B } from 'src/types/forms/form02B';
 import DisplayStatus from '../confirmation-modal/display-status';
 import FileViwer from 'src/components/file-viewer/file-viewer';
+import SignatureCard from 'src/components/signature/singature-card';
+import { uuidv4 } from 'src/utils/uuidv4';
 
 type Props = {
   currentForm02?: IForm02B;
@@ -50,6 +52,7 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
   const permissions = FORMFLOW['6'];
 
   const router = useRouter();
+  const pathName = usePathname();
 
   const { categories } = useCategoryStore();
   const { user } = useAuthContext();
@@ -66,6 +69,7 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [toDelete, setToDelete] = useState<string[]>([]);
   const [files, setFiles] = useState<File[]>([]);
+  const [signatureModal, setSignatureModal] = useState<boolean>(false);
 
   const defaultValues = useMemo(() => (currentForm02 ? currentForm02 : undefined), [currentForm02]);
 
@@ -211,7 +215,17 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
             files.map((file) => ({
               field: 'fileItems',
               file: file,
-            }))
+            })),
+            [],
+            [
+              {
+                userId: user?.PK || '',
+                name: `${user?.firstName} ${user?.lastName}`,
+                dateSigned: new Date().toISOString(),
+                field: `Submitter (${user?.role})`,
+                id: uuidv4(),
+              },
+            ]
           );
 
           response = serverResponse;
@@ -231,7 +245,16 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
               field: 'fileItems',
               file: file,
             })),
-            toDelete
+            toDelete,
+            [
+              {
+                userId: user?.PK || '',
+                name: `${user?.firstName} ${user?.lastName}`,
+                dateSigned: new Date().toISOString(),
+                field: `Submitter (${user?.role})`,
+                id: uuidv4(),
+              },
+            ]
           );
 
           response = serverResponse;
@@ -259,7 +282,7 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
       }
     },
     (err) => {
-      console.log(err);
+      console.log('MISSING FIELDS', err);
       toast.error('Missing required fields');
     }
   );
@@ -271,6 +294,7 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
       6,
       {
         ...currentForm02,
+        signatures: [],
         statusId: 0,
       },
       user?.PK || ''
@@ -516,15 +540,39 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
               Save as draft
             </LoadingButton>
             <LoadingButton
-              type="submit"
+              type="button"
+              // type="submit"
               variant="contained"
               size="large"
               loading={isSubmitting}
               disabled={!isEditable || isSubmitting}
+              onClick={() => {
+                // check if form is valid
+
+                // if (!methods.formState.isValid) {
+                //   // show error message
+                //   // console log missing fields
+
+                //   toast.error('Please fill all required fields');
+
+                //   return;
+                // }
+                setSignatureModal(true);
+              }}
             >
               {!currentForm02 ? 'Submit' : 'Save changes'}
             </LoadingButton>
           </>
+        )}
+        {isApproved && (
+          <LoadingButton
+            size="large"
+            variant="contained"
+            color="primary"
+            onClick={() => router.push(`${pathName}/extract`)}
+          >
+            Extract
+          </LoadingButton>
         )}
       </Stack>
     </Box>
@@ -562,6 +610,16 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
           {renderDesigner}
           {/* {renderContractor} */}
           {renderStatement}
+          <SignatureCard signatures={currentForm02?.signatures || []} />
+          <Signature
+            noChild
+            isOpen={signatureModal}
+            formMode
+            onOpenChange={setSignatureModal}
+            submitAction={() => {
+              onSubmit();
+            }}
+          />
           {renderActions}
         </Stack>
       </Form>
@@ -570,6 +628,7 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
         onClose={() => setReviewModalOpen(false)}
         unitId={unitId || ''}
         formNumber={6}
+        data={currentForm02}
       />
       {/* <ShowComment
       comment={currentForm02?.reviewerComments}

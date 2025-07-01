@@ -1,7 +1,22 @@
-"use client";
+'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Box, Button, Card, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography, FormControl, InputLabel, Select, MenuItem } from '@mui/material';
+import {
+  Box,
+  Button,
+  Card,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Stack,
+  TextField,
+  Typography,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+} from '@mui/material';
 import {
   DataGrid,
   GridColDef,
@@ -23,7 +38,7 @@ export interface User {
   firstName: string;
   lastName: string;
   email: string;
-  role: "SMT" | "CAR" | "LEAD" | "DELIVERY" | "DESIGNER" | "TAR" | "LEASING" | "MEP";
+  role: 'SMT' | 'CAR' | 'LEAD' | 'DELIVERY' | 'DESIGNER' | 'TAR' | 'LEASING' | 'MEP';
 }
 
 export default function UserList() {
@@ -36,7 +51,6 @@ export default function UserList() {
 
   // fetch user list
   useEffect(() => {
-
     const fetchUsers = async () => {
       try {
         const { data } = await awsAxios.get(USERAPI);
@@ -54,34 +68,34 @@ export default function UserList() {
             }))
           );
         }
-
       } catch (err) {
         toast.error('Error fetching users');
       }
-    }
+    };
 
     fetchUsers();
   }, []);
 
-  const handleDelete = async () => { 
+  const handleDelete = async () => {
     try {
-      const { data } = await awsAxios.delete(`${USERAPI}/${selectedRowIds[0] ? encodeURIComponent(selectedRowIds[0]) : ''}`, {
-        data: {
-          // TODO - Add userId to delete
-          userId: ""
+      const { data } = await awsAxios.delete(
+        `${USERAPI}/${selectedRowIds[0] ? encodeURIComponent(selectedRowIds[0]) : ''}`,
+        {
+          data: {
+            // TODO - Add userId to delete
+            userId: '',
+          },
         }
-      });
+      );
 
-      if ("error" in data) {
+      if ('error' in data) {
         toast.error(data.error);
       } else {
-
         setUsers(users.filter((user) => !selectedRowIds.includes(user.id)));
         toast.success('User deleted successfully');
       }
-
-    } catch (err ) {
-      toast.error('Error deleting users'); 
+    } catch (err) {
+      toast.error('Error deleting users');
     } finally {
       setSelectedRowIds([]);
       setConfirmDeleteOpen(false);
@@ -169,16 +183,12 @@ export default function UserList() {
       >
         <Typography variant="h6">User List</Typography>
         <Stack direction="row" spacing={1}>
-          <Button
-            size="small"
-            startIcon={<Iconify icon="mingcute:add-line" />}
-            onClick={handleAdd}
-          >
+          <Button size="small" startIcon={<Iconify icon="mingcute:add-line" />} onClick={handleAdd}>
             Add
           </Button>
           <GridToolbarColumnsButton />
           <GridToolbarFilterButton />
-          <GridToolbarExport />
+          {/* <GridToolbarExport /> */}
         </Stack>
       </Stack>
     </GridToolbarContainer>
@@ -208,7 +218,11 @@ export default function UserList() {
             Are you sure you want to delete <strong>{selectedRowIds.length}</strong> items?
           </>
         }
-        action={<Button color="error" onClick={handleDelete}>Delete</Button>}
+        action={
+          <Button color="error" onClick={handleDelete}>
+            Delete
+          </Button>
+        }
       />
       <UserDialog
         open={dialogOpen}

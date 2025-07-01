@@ -43,10 +43,12 @@ export default function MainDashboardView({
   tasks,
   formStatuses,
   id,
+  milestoneData,
 }: {
   data: IPostPtlf;
   tasks: PtlfDashboard['tasksWidget']['tasks'];
   formStatuses: PtlfDashboard['rddFlowWidget'];
+  milestoneData?: PtlfDashboard['milestoneWidget'];
   id: string;
 }) {
   const router = useRouter();
@@ -218,7 +220,7 @@ export default function MainDashboardView({
           </Grid> */}
 
           <Grid xs={12}>
-            <MilestoneWidget />
+            <MilestoneWidget dates={milestoneData} />
           </Grid>
 
           <Grid xs={12} ref={processRef}>

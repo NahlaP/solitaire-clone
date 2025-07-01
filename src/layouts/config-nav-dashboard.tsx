@@ -42,8 +42,17 @@ const ICONS = {
   analytics: icon('ic-analytics'),
   dashboard: icon('ic-dashboard'),
   parameter: icon('ic-parameter'),
-  masterTracker: icon('ic-masterTracker'),
-  notes: icon('ic-notes'),
+  rddMasterTracker: icon('ic-rddMasterTracker'),
+  rddNotes: icon('ic-rddNotes'),
+  rddTicket: icon('ic-rddTicket'),
+  rddSetup_option1: icon('ic-rddSetup-option1'),
+  rddSetup_option2: icon('ic-rddSetup-option2'),
+  rddUser: icon('ic-rddUser'),
+  rddCompanies: icon('ic-rddCompanies'),
+  rddFileManagement: icon('ic-rddFileManagement'),
+  rddFileManagement2: icon('ic-rddFileManagement2'),
+  rddFileManagement3: icon('ic-rddFileManagement3'),
+  rddUnits: icon('ic-rddUnits'),
 };
 
 // ----------------------------------------------------------------------
@@ -56,16 +65,16 @@ export const navData = [
     subheader: 'Overview',
     items: [
       { title: 'Dashboard', path: paths.dashboard.root, icon: ICONS.home },
-      { title: 'Master Tracker', path: '/report/masterTracker', icon: ICONS.masterTracker },
+      { title: 'Master Tracker', path: '/report/masterTracker', icon: ICONS.rddMasterTracker },
       {
         title: 'Notes',
         path: paths.dashboard.notes.root,
-        icon: ICONS.blog,
+        icon: ICONS.rddNotes,
       },
       {
         title: 'Tickets',
         path: paths.dashboard.tickets.root,
-        icon: ICONS.file,
+        icon: ICONS.rddTicket,
       },
     ],
   },
@@ -132,7 +141,7 @@ export const navData = [
       {
         title: 'Units',
         path: paths.dashboard.units.root,
-        icon: ICONS.banking,
+        icon: ICONS.rddUnits,
       },
       // {
       //   title: 'Tenants',
@@ -142,12 +151,12 @@ export const navData = [
       {
         title: 'Users',
         path: paths.dashboard.user.root,
-        icon: ICONS.user,
+        icon: ICONS.rddUser,
       },
       {
         title: 'Companies',
         path: paths.dashboard.company.root,
-        icon: ICONS.job,
+        icon: ICONS.rddCompanies,
       },
       {
         title: 'Categories',
@@ -157,7 +166,7 @@ export const navData = [
       {
         title: 'File Management',
         path: paths.dashboard.files.root,
-        icon: ICONS.file,
+        icon: ICONS.rddFileManagement3,
       },
     ],
   },
@@ -170,7 +179,7 @@ export const navData = [
       {
         title: 'Client Setup',
         path: paths.dashboard.clientSetup.root,
-        icon: ICONS.job,
+        icon: ICONS.rddSetup_option1,
       },
     ],
   },

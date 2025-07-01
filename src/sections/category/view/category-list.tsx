@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import React, { useEffect, useState } from 'react';
 import { Box, Button, Card, Stack, Typography } from '@mui/material';
@@ -68,13 +68,15 @@ export default function CategoryList() {
 
   const handleDelete = async () => {
     try {
-      
-      const { data } = await awsAxios.delete(`${CATEGORYAPI}/${selectedRowIds[0] ? encodeURIComponent(selectedRowIds[0]):""}`, {
-        data: {
-          // TODO - ADD user ID
-          userId: ""
+      const { data } = await awsAxios.delete(
+        `${CATEGORYAPI}/${selectedRowIds[0] ? encodeURIComponent(selectedRowIds[0]) : ''}`,
+        {
+          data: {
+            // TODO - ADD user ID
+            userId: '',
+          },
         }
-      });
+      );
 
       if (data.error) {
         toast.error(data.error);
@@ -85,11 +87,9 @@ export default function CategoryList() {
 
       setSelectedRowIds([]);
       setConfirmDeleteOpen(false);
-
     } catch (error) {
-      toast.error("Error deleting category");
+      toast.error('Error deleting category');
     }
-    
   };
 
   const handleEdit = (id: string) => {
@@ -177,11 +177,7 @@ export default function CategoryList() {
       >
         <Typography variant="h6">Category List</Typography>
         <Stack direction="row" spacing={1}>
-          <Button
-            size="small"
-            startIcon={<Iconify icon="mingcute:add-line" />}
-            onClick={handleAdd}
-          >
+          <Button size="small" startIcon={<Iconify icon="mingcute:add-line" />} onClick={handleAdd}>
             Add
           </Button>
           {/* {!!selectedRowIds.length && (
@@ -196,7 +192,7 @@ export default function CategoryList() {
           )} */}
           <GridToolbarColumnsButton />
           <GridToolbarFilterButton />
-          <GridToolbarExport />
+          {/* <GridToolbarExport /> */}
         </Stack>
       </Stack>
     </GridToolbarContainer>
@@ -226,7 +222,11 @@ export default function CategoryList() {
             Are you sure you want to delete <strong>{selectedRowIds.length}</strong> items?
           </>
         }
-        action={<Button color="error" onClick={handleDelete}>Delete</Button>}
+        action={
+          <Button color="error" onClick={handleDelete}>
+            Delete
+          </Button>
+        }
       />
       <CategoryDialog
         open={dialogOpen}

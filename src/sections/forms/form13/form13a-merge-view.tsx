@@ -11,9 +11,7 @@ import InputAdornment from '@mui/material/InputAdornment';
 // components
 import { Field } from 'src/components/hook-form';
 
-
-export default function Form13AMergeEditForm() {
-
+export default function Form13AMergeEditForm({ isEditable }: { isEditable: boolean }) {
   const renderLease = (
     <Card>
       <CardHeader
@@ -21,7 +19,6 @@ export default function Form13AMergeEditForm() {
         subheader="Contractor's Information"
         sx={{ mb: 3 }}
       />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Box
@@ -33,15 +30,23 @@ export default function Form13AMergeEditForm() {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="contractorCompanyName" label="Contractor's Company Name" disabled />
-          <Field.Text name="unitDetails.unitNumber" label="Unit Number" disabled />
-          <Field.Text name="siteInChargeName" label="Name of Site In-Charge" disabled />
-          <Field.Text name="unitDetails.floor" label="Location" disabled />
-          <Field.Text name="mobileNumber" label="Mobile No." disabled />
-          <Field.Text name="tenantDetails.shop" label="Shop Name" disabled />
-          <Field.Text name="fields.scopeOfWork" label="Scope of Work" disabled />
-          <Field.Text name="permitNumber" label="Permit No." disabled />
-          <Field.DatePicker name="Date" label="Date" />
+          <Field.Text
+            disabled={!isEditable}
+            name="contractorCompanyName"
+            label="Contractor's Company Name"
+          />
+          <Field.Text disabled={!isEditable} name="unitDetails.unitNumber" label="Unit Number" />
+          <Field.Text
+            disabled={!isEditable}
+            name="siteInChargeName"
+            label="Name of Site In-Charge"
+          />
+          <Field.Text disabled={!isEditable} name="unitDetails.floor" label="Location" />
+          <Field.Text disabled={!isEditable} name="mobileNumber" label="Mobile No." />
+          <Field.Text disabled={!isEditable} name="tenantDetails.shop" label="Shop Name" />
+          <Field.Text disabled={!isEditable} name="formFields.scopeOfWork" label="Scope of Work" />
+          <Field.Text disabled={!isEditable} name="permitNumber" label="Permit No." />
+          <Field.DatePicker disabled={!isEditable} name="Date" label="Date" />
         </Box>
       </Stack>
     </Card>
@@ -50,18 +55,19 @@ export default function Form13AMergeEditForm() {
   const renderConnectionChecklist = (
     <Card>
       <CardHeader title="Type of Violations" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Field.Checkbox
-          name="fields.warningChecklist1"
+          disabled={!isEditable}
+          name="formFields.warningChecklist1"
           label="You have been observed to have committed the following violation(s) on the date and
                 time stated above and are expected to rectify it by ________ to avoid penalties. SAR
                 __________"
         />
 
         <Field.Checkbox
-          name="fields.warningChecklist2"
+          disabled={!isEditable}
+          name="formFields.warningChecklist2"
           label="Penalty will be imposed for the violation(s) committed as highlighted below:"
         />
 
@@ -72,7 +78,8 @@ export default function Form13AMergeEditForm() {
         </Typography>
 
         <Field.Checkbox
-          name="fields.violationChecklist2"
+          disabled={!isEditable}
+          name="formFields.violationChecklist2"
           label="Unsafe Scaffolding / working at height / falling from height hazard"
         />
 
@@ -86,7 +93,8 @@ export default function Form13AMergeEditForm() {
           }}
         >
           <Field.Text
-            name="fields.penalty2"
+            disabled={!isEditable}
+            name="formFields.penalty2"
             label="Penalty"
             placeholder="0.00"
             type="number"
@@ -104,7 +112,8 @@ export default function Form13AMergeEditForm() {
         </Box>
 
         <Field.Checkbox
-          name="fields.violationChecklist3"
+          disabled={!isEditable}
+          name="formFields.violationChecklist3"
           label="Failure to wear appropriate Personal Protective Equipment (PPE)"
         />
 
@@ -118,7 +127,8 @@ export default function Form13AMergeEditForm() {
           }}
         >
           <Field.Text
-            name="fields.penalty3"
+            disabled={!isEditable}
+            name="formFields.penalty3"
             label="Penalty"
             placeholder="0.00"
             type="number"
@@ -136,7 +146,8 @@ export default function Form13AMergeEditForm() {
         </Box>
 
         <Field.Checkbox
-          name="fields.violationChecklist4"
+          disabled={!isEditable}
+          name="formFields.violationChecklist4"
           label="Unsafe electrical works (poor electrical cable management)"
         />
 
@@ -150,36 +161,8 @@ export default function Form13AMergeEditForm() {
           }}
         >
           <Field.Text
-            name="fields.penalty4"
-            label="Penalty"
-            placeholder="0.00"
-            type="number"
-            InputLabelProps={{ shrink: true }}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Box component="span" sx={{ color: 'text.disabled' }}>
-                    AED
-                  </Box>
-                </InputAdornment>
-              ),
-            }}
-          />
-        </Box>
-
-        <Field.Checkbox name="fields.violationChecklist5" label="Smoking at restricted areas" />
-
-        <Box
-          columnGap={2}
-          rowGap={3}
-          display="grid"
-          gridTemplateColumns={{
-            xs: 'repeat(1, 1fr)',
-            md: 'repeat(5, 1fr)',
-          }}
-        >
-          <Field.Text
-            name="fields.penalty5"
+            disabled={!isEditable}
+            name="formFields.penalty4"
             label="Penalty"
             placeholder="0.00"
             type="number"
@@ -197,7 +180,42 @@ export default function Form13AMergeEditForm() {
         </Box>
 
         <Field.Checkbox
-          name="fields.violationChecklist6"
+          disabled={!isEditable}
+          name="formFields.violationChecklist5"
+          label="Smoking at restricted areas"
+        />
+
+        <Box
+          columnGap={2}
+          rowGap={3}
+          display="grid"
+          gridTemplateColumns={{
+            xs: 'repeat(1, 1fr)',
+            md: 'repeat(5, 1fr)',
+          }}
+        >
+          <Field.Text
+            disabled={!isEditable}
+            name="formFields.penalty5"
+            label="Penalty"
+            placeholder="0.00"
+            type="number"
+            InputLabelProps={{ shrink: true }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Box component="span" sx={{ color: 'text.disabled' }}>
+                    AED
+                  </Box>
+                </InputAdornment>
+              ),
+            }}
+          />
+        </Box>
+
+        <Field.Checkbox
+          disabled={!isEditable}
+          name="formFields.violationChecklist6"
           label="Failure to ensure fire safety controls during hot work"
         />
 
@@ -211,7 +229,8 @@ export default function Form13AMergeEditForm() {
           }}
         >
           <Field.Text
-            name="fields.penalty6"
+            disabled={!isEditable}
+            name="formFields.penalty6"
             label="Penalty"
             placeholder="0.00"
             type="number"
@@ -229,7 +248,8 @@ export default function Form13AMergeEditForm() {
         </Box>
 
         <Field.Checkbox
-          name="fields.violationChecklist7"
+          disabled={!isEditable}
+          name="formFields.violationChecklist7"
           label="Failure to protect the area / use of substandard barriers / traffic violation"
         />
 
@@ -243,7 +263,8 @@ export default function Form13AMergeEditForm() {
           }}
         >
           <Field.Text
-            name="fields.penalty7"
+            disabled={!isEditable}
+            name="formFields.penalty7"
             label="Penalty"
             placeholder="0.00"
             type="number"
@@ -261,7 +282,8 @@ export default function Form13AMergeEditForm() {
         </Box>
 
         <Field.Checkbox
-          name="fields.violationChecklist8"
+          disabled={!isEditable}
+          name="formFields.violationChecklist8"
           label="Failure to provide supervision (by the main contractor)"
         />
 
@@ -275,7 +297,8 @@ export default function Form13AMergeEditForm() {
           }}
         >
           <Field.Text
-            name="fields.penalty8"
+            disabled={!isEditable}
+            name="formFields.penalty8"
             label="Penalty"
             placeholder="0.00"
             type="number"
@@ -293,7 +316,8 @@ export default function Form13AMergeEditForm() {
         </Box>
 
         <Field.Checkbox
-          name="fields.violationChecklist9"
+          disabled={!isEditable}
+          name="formFields.violationChecklist9"
           label="Failure to provide firefighting equipment /extinguishers expired / obstruct access"
         />
 
@@ -307,7 +331,8 @@ export default function Form13AMergeEditForm() {
           }}
         >
           <Field.Text
-            name="fields.penalty9"
+            disabled={!isEditable}
+            name="formFields.penalty9"
             label="Penalty"
             placeholder="0.00"
             type="number"
@@ -325,7 +350,8 @@ export default function Form13AMergeEditForm() {
         </Box>
 
         <Field.Checkbox
-          name="fields.violationChecklist10"
+          disabled={!isEditable}
+          name="formFields.violationChecklist10"
           label="Incident due to unsafe condition and act"
         />
 
@@ -339,7 +365,8 @@ export default function Form13AMergeEditForm() {
           }}
         >
           <Field.Text
-            name="fields.penalty10"
+            disabled={!isEditable}
+            name="formFields.penalty10"
             label="Penalty"
             placeholder="0.00"
             type="number"
@@ -357,7 +384,8 @@ export default function Form13AMergeEditForm() {
         </Box>
 
         <Field.Checkbox
-          name="fields.violationChecklist11"
+          disabled={!isEditable}
+          name="formFields.violationChecklist11"
           label="Working without work permit (Hot Work Permit) / pass / certificate"
         />
 
@@ -371,7 +399,8 @@ export default function Form13AMergeEditForm() {
           }}
         >
           <Field.Text
-            name="fields.penalty11"
+            disabled={!isEditable}
+            name="formFields.penalty11"
             label="Penalty"
             placeholder="0.00"
             type="number"
@@ -389,7 +418,8 @@ export default function Form13AMergeEditForm() {
         </Box>
 
         <Field.Checkbox
-          name="fields.violationChecklist12"
+          disabled={!isEditable}
+          name="formFields.violationChecklist12"
           label="Use of unsafe equipment i.e. ladder, hand tools, MEWP, etc."
         />
 
@@ -403,7 +433,8 @@ export default function Form13AMergeEditForm() {
           }}
         >
           <Field.Text
-            name="fields.penalty12"
+            disabled={!isEditable}
+            name="formFields.penalty12"
             label="Penalty"
             placeholder="0.00"
             type="number"
@@ -421,7 +452,8 @@ export default function Form13AMergeEditForm() {
         </Box>
 
         <Field.Checkbox
-          name="fields.violationChecklist13"
+          disabled={!isEditable}
+          name="formFields.violationChecklist13"
           label="Failure to display permits / safety signage / warning notice, etc (DB)"
         />
 
@@ -435,7 +467,8 @@ export default function Form13AMergeEditForm() {
           }}
         >
           <Field.Text
-            name="fields.penalty13"
+            disabled={!isEditable}
+            name="formFields.penalty13"
             label="Penalty"
             placeholder="0.00"
             type="number"
@@ -453,7 +486,8 @@ export default function Form13AMergeEditForm() {
         </Box>
 
         <Field.Checkbox
-          name="fields.violationChecklist14"
+          disabled={!isEditable}
+          name="formFields.violationChecklist14"
           label="Horseplay, fighting, misuse of facilities, theft, use of alcohol / drugs, etc"
         />
 
@@ -467,7 +501,8 @@ export default function Form13AMergeEditForm() {
           }}
         >
           <Field.Text
-            name="fields.penalty14"
+            disabled={!isEditable}
+            name="formFields.penalty14"
             label="Penalty"
             placeholder="0.00"
             type="number"
@@ -485,7 +520,8 @@ export default function Form13AMergeEditForm() {
         </Box>
 
         <Field.Checkbox
-          name="fields.violationChecklist15"
+          disabled={!isEditable}
+          name="formFields.violationChecklist15"
           label="Failure to provide adequate protection causing damages to mall properties"
         />
 
@@ -499,7 +535,8 @@ export default function Form13AMergeEditForm() {
           }}
         >
           <Field.Text
-            name="fields.penalty15"
+            disabled={!isEditable}
+            name="formFields.penalty15"
             label="Penalty"
             placeholder="0.00"
             type="number"
@@ -517,7 +554,8 @@ export default function Form13AMergeEditForm() {
         </Box>
 
         <Field.Checkbox
-          name="fields.violationChecklist16"
+          disabled={!isEditable}
+          name="formFields.violationChecklist16"
           label="Unauthorized work which resulted in environmental issue i.e. noise, dust, odor, etc."
         />
 
@@ -531,7 +569,8 @@ export default function Form13AMergeEditForm() {
           }}
         >
           <Field.Text
-            name="fields.penalty16"
+            disabled={!isEditable}
+            name="formFields.penalty16"
             label="Penalty"
             placeholder="0.00"
             type="number"
@@ -549,7 +588,8 @@ export default function Form13AMergeEditForm() {
         </Box>
 
         <Field.Checkbox
-          name="fields.violationChecklist17"
+          disabled={!isEditable}
+          name="formFields.violationChecklist17"
           label="Operation of equipment i.e. forklift, buggy, etc. without license or training certificate"
         />
 
@@ -563,7 +603,8 @@ export default function Form13AMergeEditForm() {
           }}
         >
           <Field.Text
-            name="fields.penalty17"
+            disabled={!isEditable}
+            name="formFields.penalty17"
             label="Penalty"
             placeholder="0.00"
             type="number"
@@ -581,7 +622,8 @@ export default function Form13AMergeEditForm() {
         </Box>
 
         <Field.Checkbox
-          name="fields.violationChecklist18"
+          disabled={!isEditable}
+          name="formFields.violationChecklist18"
           label="Others - refer to remarks below:"
         />
 
@@ -595,7 +637,8 @@ export default function Form13AMergeEditForm() {
           }}
         >
           <Field.Text
-            name="fields.penalty18"
+            disabled={!isEditable}
+            name="formFields.penalty18"
             label="Penalty"
             placeholder="0.00"
             type="number"
@@ -618,10 +661,13 @@ export default function Form13AMergeEditForm() {
   const renderRemarks = (
     <Card>
       <CardHeader title="Remarks" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
-        <Field.Editor name="notes" sx={{ color: 'text.secondary', textAlign: 'justify' }} />
+        <Field.Editor
+          name="formFields.notes"
+          sx={{ color: 'text.secondary', textAlign: 'justify' }}
+          readOnly={!isEditable}
+        />
 
         <Box
           columnGap={2}
@@ -632,11 +678,24 @@ export default function Form13AMergeEditForm() {
             md: 'repeat(4, 1fr)',
           }}
         >
-          <Field.Checkbox name="fields.penaltyChecklist1" label="First Warning" />
-          <Field.Checkbox name="fields.penaltyChecklist2" label="Second Warning" />
-          <Field.Checkbox name="fields.penaltyChecklist3" label="Final Warning" />
           <Field.Checkbox
-            name="fields.penaltyChecklist4"
+            disabled={!isEditable}
+            name="formFields.penaltyChecklist1"
+            label="First Warning"
+          />
+          <Field.Checkbox
+            disabled={!isEditable}
+            name="formFields.penaltyChecklist2"
+            label="Second Warning"
+          />
+          <Field.Checkbox
+            disabled={!isEditable}
+            name="formFields.penaltyChecklist3"
+            label="Final Warning"
+          />
+          <Field.Checkbox
+            disabled={!isEditable}
+            name="formFields.penaltyChecklist4"
             label={
               <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
                 Penalty
@@ -651,7 +710,6 @@ export default function Form13AMergeEditForm() {
   const renderSignatories = (
     <Card>
       <CardHeader title="Conforme" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Box
@@ -663,42 +721,55 @@ export default function Form13AMergeEditForm() {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="fields.hseOfficer" label="HSE Officer" />
-
-          <Field.DatePicker name="fields.hseOfficerConfirmationDate" label="Confirmation Date" />
-        </Box>
-
-        <Divider sx={{ borderStyle: 'dashed' }} />
-
-        <Box
-          columnGap={2}
-          rowGap={3}
-          display="grid"
-          gridTemplateColumns={{
-            xs: 'repeat(1, 1fr)',
-            md: 'repeat(2, 1fr)',
-          }}
-        >
-          <Field.Text name="fields.hseManager" label="HSE Manager" />
-
-          <Field.DatePicker name="fields.hseManagerConfirmationDate" label="Confirmation Date" />
-        </Box>
-
-        <Divider sx={{ borderStyle: 'dashed' }} />
-
-        <Box
-          columnGap={2}
-          rowGap={3}
-          display="grid"
-          gridTemplateColumns={{
-            xs: 'repeat(1, 1fr)',
-            md: 'repeat(2, 1fr)',
-          }}
-        >
-          <Field.Text name="fields.concernedDepartment" label="Concerned Department" />
+          <Field.Text disabled={!isEditable} name="formFields.hseOfficer" label="HSE Officer" />
 
           <Field.DatePicker
-            name="fields.concernedDepartmentConfirmationDate"
+            disabled={!isEditable}
+            name="formFields.hseOfficerConfirmationDate"
+            label="Confirmation Date"
+          />
+        </Box>
+
+        <Divider sx={{ borderStyle: 'dashed' }} />
+
+        <Box
+          columnGap={2}
+          rowGap={3}
+          display="grid"
+          gridTemplateColumns={{
+            xs: 'repeat(1, 1fr)',
+            md: 'repeat(2, 1fr)',
+          }}
+        >
+          <Field.Text disabled={!isEditable} name="formFields.hseManager" label="HSE Manager" />
+
+          <Field.DatePicker
+            disabled={!isEditable}
+            name="formFields.hseManagerConfirmationDate"
+            label="Confirmation Date"
+          />
+        </Box>
+
+        <Divider sx={{ borderStyle: 'dashed' }} />
+
+        <Box
+          columnGap={2}
+          rowGap={3}
+          display="grid"
+          gridTemplateColumns={{
+            xs: 'repeat(1, 1fr)',
+            md: 'repeat(2, 1fr)',
+          }}
+        >
+          <Field.Text
+            disabled={!isEditable}
+            name="formFields.concernedDepartment"
+            label="Concerned Department"
+          />
+
+          <Field.DatePicker
+            disabled={!isEditable}
+            name="formFields.concernedDepartmentConfirmationDate"
             label="Confirmation Date"
           />
         </Box>

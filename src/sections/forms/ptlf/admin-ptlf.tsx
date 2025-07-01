@@ -160,6 +160,7 @@ export default function AdminPtlf() {
                 ...prevValues,
                 unitNumber: response.unitNumber,
                 floor: response.floor,
+                zone: response.zone,
                 designerId: response.designerId,
                 designerFirstName: response.designerFirstName,
                 designerLastName: response.designerLastName,
@@ -332,14 +333,10 @@ export default function AdminPtlf() {
                 {company.name}
               </MenuItem>
             ))}
+          <MenuItem value="N/A">N/A</MenuItem>
         </Field.Select>
 
-        <Field.Select
-          name="companyId"
-          label="Company"
-          placeholder="Select Parent Company"
-          // onChange={setCompanyName}
-        >
+        <Field.Select name="companyId" label="Company" placeholder="Select Parent Company">
           {companies
             .filter((item) => !item.isParentCompany)
             .map((company) => (

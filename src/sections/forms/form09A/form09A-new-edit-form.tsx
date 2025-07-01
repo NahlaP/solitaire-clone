@@ -13,7 +13,7 @@ import LoadingButton from '@mui/lab/LoadingButton';
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter } from 'src/routes/hooks';
+import { useRouter, usePathname } from 'src/routes/hooks';
 
 // components
 import { toast } from 'src/components/snackbar';
@@ -33,6 +33,9 @@ import { editData, saveData, setBaseData } from 'src/lib/api';
 import FileViwer from 'src/components/file-viewer/file-viewer';
 import StatusField from '../fields/status-field';
 import CommentStatusModal from '../confirmation-modal/coment-status-modal';
+import SignatureCard from 'src/components/signature/singature-card';
+import Signature from 'src/components/signature/signature';
+import { uuidv4 } from 'src/utils/uuidv4';
 
 type Props = {
   currentForm09A?: IForm09A;
@@ -53,6 +56,7 @@ export default function Form09ANewEditForm({ currentForm09A, unitNo }: Props) {
     isEditor,
     statusId: currentForm09A?.statusId,
   });
+  const [signatureModal, setSignatureModal] = useState(false);
 
   const [files, setFiles] = useState<File[]>([]);
   const [toDelete, setToDelete] = useState<string[]>([]);
@@ -74,6 +78,8 @@ export default function Form09ANewEditForm({ currentForm09A, unitNo }: Props) {
   const values = watch();
 
   const router = useRouter();
+
+  const pathName = usePathname();
 
   // if edit then fetch the ptlf to insert base data
   useEffect(() => {
@@ -191,7 +197,17 @@ export default function Form09ANewEditForm({ currentForm09A, unitNo }: Props) {
             files.map((file) => ({
               field: 'files',
               file,
-            }))
+            })),
+            [],
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           response = serverResponse;
@@ -210,7 +226,16 @@ export default function Form09ANewEditForm({ currentForm09A, unitNo }: Props) {
               field: 'files',
               file,
             })),
-            toDelete
+            toDelete,
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           response = serverResponse;
@@ -252,6 +277,7 @@ export default function Form09ANewEditForm({ currentForm09A, unitNo }: Props) {
       {
         ...currentForm09A,
         statusId: 0,
+        signatures: [],
       },
       user?.PK || ''
     );
@@ -434,15 +460,28 @@ export default function Form09ANewEditForm({ currentForm09A, unitNo }: Props) {
               Save as draft
             </LoadingButton>
             <LoadingButton
-              type="submit"
+              type="button"
               variant="contained"
               size="large"
               loading={isSubmitting}
               disabled={!isEditable || isSubmitting}
+              onClick={() => {
+                setSignatureModal(true);
+              }}
             >
               {!currentForm09A ? 'Submit' : 'Save changes'}
             </LoadingButton>
           </>
+        )}
+        {isApproved && (
+          <LoadingButton
+            size="large"
+            variant="contained"
+            color="primary"
+            onClick={() => router.push(`${pathName}/extract`)}
+          >
+            Extract
+          </LoadingButton>
         )}
       </Stack>
     </Box>
@@ -460,7 +499,17 @@ export default function Form09ANewEditForm({ currentForm09A, unitNo }: Props) {
           />
           {renderNOC}
           {renderUploadFile}
-          {renderAcknowledgement}
+          {/* {renderAcknowledgement} */}
+          <SignatureCard signatures={currentForm09A?.signatures || []} />
+          <Signature
+            noChild
+            isOpen={signatureModal}
+            formMode
+            onOpenChange={setSignatureModal}
+            submitAction={() => {
+              onSubmit();
+            }}
+          />
           {renderActions}
         </Stack>
       </Form>
@@ -469,6 +518,7 @@ export default function Form09ANewEditForm({ currentForm09A, unitNo }: Props) {
         onClose={() => setReviewModalOpen(false)}
         unitId={unitNo || ''}
         formNumber={17}
+        data={currentForm09A}
       />
     </>
   );

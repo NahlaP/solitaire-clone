@@ -49,6 +49,42 @@ export interface UnitType {
   shop: string;
 }
 
+function toPascalCase(str: string) {
+  return str.replace(/\w\S*/g, (txt) => txt.charAt(0).toUpperCase() + txt.slice(1).toLowerCase());
+}
+
+function getFloorPrefix(unit: string) {
+  const match = unit.match(/^(GF|\dF)/i);
+  return match ? match[0].toUpperCase() : unit;
+}
+
+function getUnitNumber(unit: string) {
+  // Extracts the number after the #, e.g., 'GF#09' => 9
+  const match = unit.match(/#(\d+)/);
+  return match ? parseInt(match[1], 10) : NaN;
+}
+
+const FLOOR_ORDER = ['GF', '1F', '2F'];
+
+function customFloorSort(a: UnitType, b: UnitType) {
+  const aPrefix = getFloorPrefix(a.unit);
+  const bPrefix = getFloorPrefix(b.unit);
+  const aIdx = FLOOR_ORDER.indexOf(aPrefix);
+  const bIdx = FLOOR_ORDER.indexOf(bPrefix);
+  if (aIdx !== -1 && bIdx !== -1) {
+    if (aIdx !== bIdx) return aIdx - bIdx;
+    // Same floor, compare unit numbers numerically
+    const aNum = getUnitNumber(a.unit);
+    const bNum = getUnitNumber(b.unit);
+    if (!isNaN(aNum) && !isNaN(bNum)) return aNum - bNum;
+    // Fallback to string comparison if numbers are not found
+    return a.unit.localeCompare(b.unit);
+  }
+  if (aIdx !== -1) return -1;
+  if (bIdx !== -1) return 1;
+  return a.unit.localeCompare(b.unit);
+}
+
 export default function UnitList() {
   const router = useRouter();
   const [initialList, setInitialList] = useState<UnitType[]>([]);
@@ -67,7 +103,8 @@ export default function UnitList() {
 
       const response = data as IUnitForm[];
 
-      setList(
+      {
+        /* setList(
         response.map((item) => ({
           id: item.PK,
           unit: item.unitNumber,
@@ -81,6 +118,22 @@ export default function UnitList() {
           shop: item.shopName,
         }))
       );
+      // }
+    } catch (error) {
+      toast.error('Error fetching unit list');
+    }
+  };*/
+      }
+
+      const mapped = response.map((item) => ({
+        id: item.PK,
+        unit: item.unitNumber,
+        shop: item.shopName,
+      }));
+      // Apply custom floor sort for default
+      mapped.sort(customFloorSort);
+      setList(mapped);
+      setInitialList(mapped);
       // }
     } catch (error) {
       toast.error('Error fetching unit list');
@@ -209,11 +262,8 @@ export default function UnitList() {
               }}
               onClick={() => router.push(`/unit/${encodeURIComponent(item.id)}`)}
             >
-              <Link
-                color="inherit"
-                sx={{ cursor: 'pointer', pr: 1, fontSize: '14px', textTransform: 'uppercase' }}
-              >
-                {item.shop} ({item.unit})
+              <Link color="inherit" sx={{ cursor: 'pointer', pr: 1, fontSize: '14px' }}>
+                {item.unit} {toPascalCase(item.shop)}
               </Link>
             </Box>
           ))}

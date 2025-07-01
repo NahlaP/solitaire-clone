@@ -24,7 +24,7 @@ import InputAdornment from '@mui/material/InputAdornment';
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter } from 'src/routes/hooks';
+import { useRouter, usePathname } from 'src/routes/hooks';
 
 import { useBoolean } from 'src/hooks/use-boolean';
 
@@ -50,6 +50,9 @@ import { useAuthContext } from 'src/auth/hooks';
 import { FORMFLOW } from 'src/types/forms/form-names';
 import { isFieldEditable } from 'src/utils/isFieldEditable';
 import { editData, saveData, setBaseData } from 'src/lib/api';
+import SignatureCard from 'src/components/signature/singature-card';
+import Signature from 'src/components/signature/signature';
+import { uuidv4 } from 'src/utils/uuidv4';
 
 const MERCHANDISE_LIST_MOCK = [
   {
@@ -213,6 +216,7 @@ export default function FormTenantMerchandiseNewEditForm({
     isEditor,
     statusId: currentFormTenantMerchandise?.statusId,
   });
+  const [signatureModal, setSignatureModal] = useState(false);
 
   const methods = useForm({
     resolver: zodResolver(TenantMerchandiseSchema),
@@ -253,6 +257,8 @@ export default function FormTenantMerchandiseNewEditForm({
   }, [categories]);
 
   const router = useRouter();
+
+  const pathName = usePathname();
 
   const saveAsDraft = async () => {
     const data = values;
@@ -386,7 +392,16 @@ export default function FormTenantMerchandiseNewEditForm({
               field: item.id || '',
               file: item.fileReference as File,
             })),
-            toDelete
+            toDelete,
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           response = serverResponse;
@@ -417,7 +432,16 @@ export default function FormTenantMerchandiseNewEditForm({
               field: item.id || '',
               file: item.fileReference as File,
             })),
-            toDelete
+            toDelete,
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           response = serverResponse;
@@ -457,6 +481,7 @@ export default function FormTenantMerchandiseNewEditForm({
       {
         ...currentFormTenantMerchandise,
         statusId: 0,
+        signatures: [],
       },
       user?.PK || ''
     );
@@ -605,7 +630,7 @@ export default function FormTenantMerchandiseNewEditForm({
                   )}
                   <GridToolbarColumnsButton />
                   <GridToolbarFilterButton />
-                  <GridToolbarExport />
+                  {/* <GridToolbarExport /> */}
                 </Stack>
               </Stack>
             </GridToolbarContainer>
@@ -670,6 +695,16 @@ export default function FormTenantMerchandiseNewEditForm({
             </LoadingButton>
           </>
         )}
+        {isApproved && (
+          <LoadingButton
+            size="large"
+            variant="contained"
+            color="primary"
+            onClick={() => router.push(`${pathName}/extract`)}
+          >
+            Extract
+          </LoadingButton>
+        )}
       </Stack>
     </Box>
   );
@@ -683,6 +718,16 @@ export default function FormTenantMerchandiseNewEditForm({
           <Divider sx={{ borderStyle: 'dashed' }} />
           {renderDataGrid}
         </Card>
+        <SignatureCard signatures={currentFormTenantMerchandise?.signatures || []} />
+        <Signature
+          noChild
+          isOpen={signatureModal}
+          formMode
+          onOpenChange={setSignatureModal}
+          submitAction={() => {
+            onSubmit();
+          }}
+        />
         {renderActions}
       </Form>
       <ConfirmDialog

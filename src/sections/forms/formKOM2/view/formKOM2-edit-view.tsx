@@ -33,7 +33,7 @@ export function FormKOM2EditView({ unitId, data }: Props) {
         }}
       >
         <CustomBreadcrumbs
-          heading={isMobile ? '' : 'MOM | Tory Burch'}
+          heading={isMobile ? '' : 'MOM '}
           links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'MOM' }]}
           sx={{ mb: { xs: 3, md: 3 } }}
           action={data.statusId === 2 && <Chip />}

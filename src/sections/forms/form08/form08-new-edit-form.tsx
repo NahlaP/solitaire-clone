@@ -15,7 +15,7 @@ import LoadingButton from '@mui/lab/LoadingButton';
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter } from 'src/routes/hooks';
+import { useRouter, usePathname } from 'src/routes/hooks';
 
 // components
 import { toast } from 'src/components/snackbar';
@@ -33,6 +33,9 @@ import { FORMFLOW } from 'src/types/forms/form-names';
 import { isFieldEditable } from 'src/utils/isFieldEditable';
 import DisplayStatus from '../confirmation-modal/display-status';
 import CommentStatusModal from '../confirmation-modal/coment-status-modal';
+import SignatureCard from 'src/components/signature/singature-card';
+import Signature from 'src/components/signature/signature';
+import { uuidv4 } from 'src/utils/uuidv4';
 
 type Props = {
   currentForm08?: IForm08;
@@ -55,6 +58,7 @@ export default function Form08NewEditForm({ currentForm08, unitNo }: Props) {
     isEditor,
     statusId: currentForm08?.statusId,
   });
+  const [signatureModal, setSignatureModal] = useState(false);
 
   const methods = useForm<Form08SchemaType>({
     resolver: zodResolver(Form08Schema),
@@ -74,9 +78,10 @@ export default function Form08NewEditForm({ currentForm08, unitNo }: Props) {
 
   const router = useRouter();
 
+  const pathName = usePathname();
+
   // if edit then fetch the ptlf to insert base data
   useEffect(() => {
-    
     if (categories.length > 0) {
       const fetchData = async () => {
         if (!currentForm08) {
@@ -157,10 +162,23 @@ export default function Form08NewEditForm({ currentForm08, unitNo }: Props) {
         };
 
         if (!currentForm08) {
-          const serverResponse = await saveData({
-            ...data,
-            statusId: 1,
-          });
+          const serverResponse = await saveData(
+            {
+              ...data,
+              statusId: 1,
+            },
+            [],
+            [],
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
+          );
 
           response = serverResponse;
         }
@@ -173,7 +191,18 @@ export default function Form08NewEditForm({ currentForm08, unitNo }: Props) {
               ...data,
               statusId: 1,
             },
-            user?.PK || ''
+            user?.PK || '',
+            [],
+            [],
+            [
+              {
+                id: uuidv4(),
+                name: `${user?.firstName} ${user?.lastName}`,
+                field: `Submitter (${user?.role})`,
+                userId: user?.PK || '',
+                dateSigned: new Date().toISOString(),
+              },
+            ]
           );
 
           response = serverResponse;
@@ -212,6 +241,7 @@ export default function Form08NewEditForm({ currentForm08, unitNo }: Props) {
       {
         ...currentForm08,
         statusId: 0,
+        signatures: [],
       },
       user?.PK || ''
     );
@@ -1000,15 +1030,28 @@ export default function Form08NewEditForm({ currentForm08, unitNo }: Props) {
               Save as draft
             </LoadingButton>
             <LoadingButton
-              type="submit"
+              type="button"
               variant="contained"
               size="large"
               loading={isSubmitting}
               disabled={!isEditable || isSubmitting}
+              onClick={() => {
+                setSignatureModal(true);
+              }}
             >
               {!currentForm08 ? 'Submit' : 'Save changes'}
             </LoadingButton>
           </>
+        )}
+        {isApproved && (
+          <LoadingButton
+            size="large"
+            variant="contained"
+            color="primary"
+            onClick={() => router.push(`${pathName}/extract`)}
+          >
+            Extract
+          </LoadingButton>
         )}
       </Stack>
     </Box>
@@ -1039,6 +1082,16 @@ export default function Form08NewEditForm({ currentForm08, unitNo }: Props) {
           {renderHandoverChecklist}
           {/* TODO - Needs confirmation */}
           {/* {renderConfirmation} */}
+          <SignatureCard signatures={currentForm08?.signatures || []} />
+          <Signature
+            noChild
+            isOpen={signatureModal}
+            formMode
+            onOpenChange={setSignatureModal}
+            submitAction={() => {
+              onSubmit();
+            }}
+          />
           {renderActions}
         </Stack>
       </Form>
@@ -1047,6 +1100,7 @@ export default function Form08NewEditForm({ currentForm08, unitNo }: Props) {
         onClose={() => setReviewModalOpen(false)}
         formNumber={16}
         unitId={unitNo || ''}
+        data={currentForm08}
       />
     </>
   );
