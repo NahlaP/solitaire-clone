@@ -263,7 +263,6 @@ export default function Form13NewEditForm({ currentForm13, unitNo }: Props) {
         subheader="As per the terms of your lease, you must take immediate action to correct the default described below. Failure to do so within the time period indicated herein, corrective action on behalf of the Landlord will be taken and all costs associated will be payable by the tenant."
         sx={{ mb: 3 }}
       />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
@@ -500,7 +499,6 @@ export default function Form13NewEditForm({ currentForm13, unitNo }: Props) {
   const renderReInspection = (
     <Card>
       <CardHeader title="Re-Inspection" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Box
@@ -549,7 +547,6 @@ export default function Form13NewEditForm({ currentForm13, unitNo }: Props) {
   const renderDefaultNoticeStatus = (
     <Card>
       <CardHeader title="Default Notice Status" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Box

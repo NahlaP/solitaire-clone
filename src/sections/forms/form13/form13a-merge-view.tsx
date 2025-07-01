@@ -19,7 +19,6 @@ export default function Form13AMergeEditForm({ isEditable }: { isEditable: boole
         subheader="Contractor's Information"
         sx={{ mb: 3 }}
       />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Box
@@ -56,7 +55,6 @@ export default function Form13AMergeEditForm({ isEditable }: { isEditable: boole
   const renderConnectionChecklist = (
     <Card>
       <CardHeader title="Type of Violations" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Field.Checkbox
@@ -663,7 +661,6 @@ export default function Form13AMergeEditForm({ isEditable }: { isEditable: boole
   const renderRemarks = (
     <Card>
       <CardHeader title="Remarks" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Field.Editor
@@ -713,7 +710,6 @@ export default function Form13AMergeEditForm({ isEditable }: { isEditable: boole
   const renderSignatories = (
     <Card>
       <CardHeader title="Conforme" sx={{ mb: 3 }} />
-      <Divider />
 
       <Stack spacing={3} sx={{ p: 3 }}>
         <Box
