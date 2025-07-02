@@ -33,6 +33,7 @@ import CommentStatusModal from '../confirmation-modal/coment-status-modal';
 import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import { uuidv4 } from 'src/utils/uuidv4';
+import SubmittedAlert from '../submitted-alert/submitted-alert';
 
 const FILES = [];
 
@@ -466,6 +467,11 @@ export default function FormHGPNewEditForm({ currentFormHGP, unitNo }: Props) {
     <>
       <Form methods={methods} onSubmit={onSubmit}>
         <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
+          <SubmittedAlert
+            statusId={currentFormHGP?.statusId || 0}
+            formNumber={6}
+            isEditor={isEditor}
+          />
           <FormInformation
             isApproved
             nonPtlf

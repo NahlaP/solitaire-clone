@@ -56,6 +56,7 @@ import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import { sign } from 'crypto';
 import { uuidv4 } from 'src/utils/uuidv4';
+import SubmittedAlert from '../submitted-alert/submitted-alert';
 
 // const MATERIAL_LIST_MOCK = [
 //   {
@@ -731,6 +732,11 @@ export default function FormMaterialSampleNewEditForm({
               }
             : undefined
         }
+      />
+      <SubmittedAlert
+        statusId={currentFormMaterialSample?.statusId || 0}
+        formNumber={11}
+        isEditor={isEditor}
       />
       <Form methods={methods} onSubmit={onSubmit}>
         <Card sx={{ my: 3 }}>

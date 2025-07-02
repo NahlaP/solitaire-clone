@@ -41,6 +41,7 @@ import { checklistItems, requiredChecklist } from './view/form04-checklist-data'
 import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import { uuidv4 } from 'src/utils/uuidv4';
+import SubmittedAlert from '../submitted-alert/submitted-alert';
 
 type Props = {
   currentForm04?: IForm04;
@@ -560,6 +561,11 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
                   }
                 : undefined
             }
+          />
+          <SubmittedAlert
+            statusId={currentForm04?.statusId || 0}
+            formNumber={7}
+            isEditor={isEditor}
           />
           {/* {errorCard(currentForm04?.formFields.rddComments || "", currentForm04?.version === 1 ? "/assets/GF09/drawings/TORYDESIGN.pdf":"")} */}
           <FormInformation

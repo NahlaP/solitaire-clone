@@ -35,6 +35,7 @@ import DisplayStatus from '../confirmation-modal/display-status';
 import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import { uuidv4 } from 'src/utils/uuidv4';
+import SubmittedAlert from '../submitted-alert/submitted-alert';
 
 type Props = {
   currentFormHGI?: IFormHGI;
@@ -422,6 +423,11 @@ export default function FormHGINewEditForm({ currentFormHGI, unitNo }: Props) {
                   }
                 : undefined
             }
+          />
+          <SubmittedAlert
+            statusId={currentFormHGI?.statusId || 0}
+            formNumber={18}
+            isEditor={isEditor}
           />
           <FormInformation nonPtlf isApproved categoryList={categories} />
           {renderHoardingGraphics}

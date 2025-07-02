@@ -52,6 +52,7 @@ import { editData, saveData, setBaseData } from 'src/lib/api';
 import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import { uuidv4 } from 'src/utils/uuidv4';
+import SubmittedAlert from '../submitted-alert/submitted-alert';
 
 const columns: GridColDef<civilDefenseDrawingListItemType>[] = [
   {
@@ -672,6 +673,13 @@ export default function FormCivilDefenseDrawingNewEditForm({
 
   return (
     <>
+      <Box mb={4}>
+        <SubmittedAlert
+          statusId={currentFormCivilDefenseDrawing?.statusId || 0}
+          formNumber={14}
+          isEditor={isEditor}
+        />
+      </Box>
       <Form methods={methods} onSubmit={onSubmit}>
         <Card>
           <CardHeader

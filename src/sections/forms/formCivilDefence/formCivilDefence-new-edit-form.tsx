@@ -38,6 +38,7 @@ import FileViwer from 'src/components/file-viewer/file-viewer';
 import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import { uuidv4 } from 'src/utils/uuidv4';
+import SubmittedAlert from '../submitted-alert/submitted-alert';
 
 type Props = {
   currentFormCivilDefenseNOC?: IFormCivilDefenseNOC;
@@ -454,6 +455,11 @@ export default function FormCivilDefenseNewEditForm({ currentFormCivilDefenseNOC
                   }
                 : undefined
             }
+          />
+          <SubmittedAlert
+            statusId={currentFormCivilDefenseNOC?.statusId || 0}
+            formNumber={20}
+            isEditor={isEditor}
           />
           <FormInformation nonPtlf isApproved categoryList={categories} />
           {renderCivilDefenseNOC}

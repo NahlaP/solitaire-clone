@@ -42,6 +42,7 @@ import DisplayStatus from '../confirmation-modal/display-status';
 import FileViwer from 'src/components/file-viewer/file-viewer';
 import SignatureCard from 'src/components/signature/singature-card';
 import { uuidv4 } from 'src/utils/uuidv4';
+import SubmittedAlert from '../submitted-alert/submitted-alert';
 
 type Props = {
   currentForm02?: IForm02B;
@@ -599,6 +600,11 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
                   }
                 : undefined
             }
+          />
+          <SubmittedAlert
+            statusId={currentForm02?.statusId || 0}
+            formNumber={6}
+            isEditor={isEditor}
           />
           <FormInformation
             nonPtlf

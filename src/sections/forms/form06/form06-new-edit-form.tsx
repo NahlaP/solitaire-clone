@@ -40,6 +40,7 @@ import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import { uuidv4 } from 'src/utils/uuidv4';
 import { s } from '@fullcalendar/core/internal-common';
+import SubmittedAlert from '../submitted-alert/submitted-alert';
 
 type Props = {
   currentForm06?: IForm06;
@@ -713,6 +714,11 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
                   }
                 : undefined
             }
+          />
+          <SubmittedAlert
+            statusId={currentForm06?.statusId || 0}
+            formNumber={10}
+            isEditor={isEditor}
           />
           <FormInformation
             isApproved

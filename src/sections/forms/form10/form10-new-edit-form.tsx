@@ -36,6 +36,7 @@ import CommentStatusModal from '../confirmation-modal/coment-status-modal';
 import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import { uuidv4 } from 'src/utils/uuidv4';
+import SubmittedAlert from '../submitted-alert/submitted-alert';
 
 type Props = {
   currentForm10?: IForm10;
@@ -847,6 +848,11 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
                   }
                 : undefined
             }
+          />
+          <SubmittedAlert
+            statusId={currentForm10?.statusId || 0}
+            formNumber={formId}
+            isEditor={isEditor}
           />
           <FormInformation
             isApproved

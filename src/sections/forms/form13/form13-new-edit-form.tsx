@@ -34,6 +34,7 @@ import { uuidv4 } from 'src/utils/uuidv4';
 import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import DisplayStatus from '../confirmation-modal/display-status';
+import SubmittedAlert from '../submitted-alert/submitted-alert';
 
 type Props = {
   currentForm13?: IForm13;
@@ -671,6 +672,11 @@ export default function Form13NewEditForm({ currentForm13, unitNo }: Props) {
                   }
                 : undefined
             }
+          />
+          <SubmittedAlert
+            statusId={currentForm13?.statusId || 0}
+            formNumber={32}
+            isEditor={isEditor}
           />
           <FormInformation
             nonPtlf

@@ -55,6 +55,7 @@ import DisplayStatus from '../confirmation-modal/display-status';
 import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import { uuidv4 } from 'src/utils/uuidv4';
+import SubmittedAlert from '../submitted-alert/submitted-alert';
 
 const columns: GridColDef[] = [
   {
@@ -776,6 +777,11 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
                   }
                 : undefined
             }
+          />
+          <SubmittedAlert
+            statusId={currentForm16?.statusId || 0}
+            formNumber={26}
+            isEditor={isEditor}
           />
           <Card>
             <CardHeader

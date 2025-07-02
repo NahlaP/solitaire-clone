@@ -51,6 +51,7 @@ import CommentStatusModal from '../confirmation-modal/coment-status-modal';
 import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import { uuidv4 } from 'src/utils/uuidv4';
+import SubmittedAlert from '../submitted-alert/submitted-alert';
 
 const SNAG_LIST_MOCK = [
   {
@@ -791,6 +792,11 @@ export default function Form17NewEditForm({ currentForm17, unitNo }: Props) {
                   }
                 : undefined
             }
+          />
+          <SubmittedAlert
+            statusId={currentForm17?.statusId || 0}
+            formNumber={27}
+            isEditor={isEditor}
           />
           <Card>
             <CardHeader
