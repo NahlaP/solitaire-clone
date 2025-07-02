@@ -16,8 +16,8 @@ export function FormKOM2CreateView({ unitId }: Props) {
   return (
     <DashboardContent>
       <CustomBreadcrumbs
-        heading="FORM KOM - KICK-OFF MEETING"
-        links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'New Form KOM' }]}
+        heading="MINUTES OF MEETING"
+        links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'New MOM' }]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />
 

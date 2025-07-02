@@ -31,11 +31,10 @@ export function TenantMerchandiseEditView({ unitId, data }: Props) {
         }}
       >
         <CustomBreadcrumbs
-          heading={isMobile ? '' : 'Tenant Merchandise List'}
+          heading={isMobile ? 'TENANT MERCHANDISE LIST' : 'TENANT MERCHANDISE LIST'}
           links={[
             { name: 'Dashboard', href: paths.dashboard.root },
-            { name: 'Tenant Merchandise', href: paths.dashboard.tickets.root },
-            { name: 'List' },
+            { name: 'Tenant Merchandise' },
           ]}
           sx={{ mb: { xs: 3, md: 3 } }}
           action={data.statusId === 2 && <Chip />}

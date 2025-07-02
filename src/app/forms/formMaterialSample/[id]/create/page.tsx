@@ -1,8 +1,13 @@
+import { getFormInformation } from 'src/lib/api';
 import { MaterialSampleCreateView } from 'src/sections/forms/formMaterialSample/view';
 
-export const metadata = {
-  title: 'Create Form Material',
-};
+export async function generateMetadata({ params }: { params: { id: string } }) {
+  const data = await getFormInformation(params.id, 11);
+  const shopName = data?.shopName || 'Shop';
+  return {
+    title: `New Material Sample | ${shopName}`,
+  };
+}
 
 type Props = {
   params: { id: string };

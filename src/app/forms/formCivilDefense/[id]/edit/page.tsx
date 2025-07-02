@@ -4,9 +4,13 @@ import FormCivilDefenseNewEditForm from 'src/sections/forms/formCivilDefence/for
 import { FormCivilDefenseCreateView } from 'src/sections/forms/formCivilDefence/view';
 import { FormCivilDefenseEditView } from 'src/sections/forms/formCivilDefence/view/formCivilDefense-edit-view';
 
-export const metadata = {
-  title: 'Civil Form NOC',
-};
+export async function generateMetadata({ params }: { params: { id: string } }) {
+  const data = await getFormInformation(params.id, 20);
+  const shopName = data?.shopName || 'Shop';
+  return {
+    title: `Civil Defense NOC | ${shopName}`,
+  };
+}
 
 type Props = {
   params: { id: string };

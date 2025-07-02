@@ -30,11 +30,10 @@ export function FormKOMInviteEditView({ unitId, data }: Props) {
         }}
       >
         <CustomBreadcrumbs
-          heading={isMobile ? '' : 'KOM Invite'}
+          heading={isMobile ? '' : 'KICK-OFF MEETING INVITE'}
           links={[
             { name: 'Dashboard', href: paths.dashboard.root },
-            { name: 'KOM Invite', href: paths.dashboard.tickets.root },
-            { name: 'List' },
+            { name: 'Kick-Off Meeting Invite' },
           ]}
           sx={{ mb: { xs: 3, md: 3 } }}
         />

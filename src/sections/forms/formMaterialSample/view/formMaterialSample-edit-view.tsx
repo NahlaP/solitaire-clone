@@ -14,27 +14,19 @@ import Chip from 'src/components/custom-chip/Chips';
 
 type Props = {
   unitId: string;
-  data: IMaterialSample
+  data: IMaterialSample;
 };
 
 export function MaterialSampleEditView({ unitId, data }: Props) {
-
   const isMobile = useIsMobile();
 
   return (
     <DashboardContent>
       <CustomBreadcrumbs
-        heading={
-          isMobile ?
-          "":
-          "Material Samples List"}
-        links={[
-          { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'Material Samples', href: paths.dashboard.tickets.root },
-          { name: 'List' },
-        ]}
+        heading={isMobile ? 'MATERIAL SAMPLES' : 'MATERIAL SAMPLES LIST'}
+        links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'Material Samples' }]}
         sx={{ mb: { xs: 3, md: 5 } }}
-        action={data.statusId === 2 && <Chip type={"success"} message={"APPROVED"} />}
+        action={data.statusId === 2 && <Chip type={'success'} message={'APPROVED'} />}
       />
 
       <FormMaterialSampleNewEditForm unitNo={unitId} currentFormMaterialSample={data} />

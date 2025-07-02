@@ -16,10 +16,10 @@ export function FormCivilDefenseCreateView({ unitId }: Props) {
   return (
     <DashboardContent>
       <CustomBreadcrumbs
-        heading="Civil Defense Form NOC"
+        heading="CIVIL DEFENSE FORM NOC"
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'Civil Defense Form NOC' },
+          { name: 'New Civil Defense NOC' },
         ]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />

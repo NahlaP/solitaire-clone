@@ -16,11 +16,10 @@ export function TenantMerchandiseCreateView({ unitId }: Props) {
   return (
     <DashboardContent>
       <CustomBreadcrumbs
-        heading="Tenant Merchandise List"
+        heading="TENANT MERCHANDISE LIST"
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'Tenant Merchandise', href: paths.dashboard.tickets.root },
-          { name: 'List' },
+          { name: 'New Tenant Merchandise' },
         ]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />

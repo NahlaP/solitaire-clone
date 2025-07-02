@@ -33,7 +33,7 @@ export function Form01EditView({ unitId, currentForm01 }: Props) {
       >
         <CustomBreadcrumbs
           heading={isMobile ? 'FORM 01' : 'FORM 01 - PROPOSAL TO LEASE FORM'}
-          links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'New Form 01' }]}
+          links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'Form 01' }]}
           sx={{ mb: { xs: 3, md: 3 } }}
           action={currentForm01?.statusId === 2 && <Chip />}
         />

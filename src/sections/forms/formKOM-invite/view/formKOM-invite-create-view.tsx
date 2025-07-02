@@ -15,11 +15,10 @@ export function FormKOMInviteCreateView({ unitId }: Props) {
   return (
     <DashboardContent>
       <CustomBreadcrumbs
-        heading="Kick-Off Meeting Invite"
+        heading="KICK-OFF MEETING INVITE"
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'Kick-Off Meeting Invite', href: paths.dashboard.tickets.root },
-          { name: 'List' },
+          { name: 'New Kick-Off Meeting Invite' },
         ]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />

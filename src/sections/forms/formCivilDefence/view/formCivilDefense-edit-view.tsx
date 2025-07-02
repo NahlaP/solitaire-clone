@@ -33,11 +33,8 @@ export function FormCivilDefenseEditView({ unitId, data }: Props) {
         }}
       >
         <CustomBreadcrumbs
-          heading={isMobile ? '' : 'Civil Defense Form NOC'}
-          links={[
-            { name: 'Dashboard', href: paths.dashboard.root },
-            { name: 'Civil Defense Form NOC' },
-          ]}
+          heading={isMobile ? 'CIVIL DEFENSE NOC' : 'CIVIL DEFENSE NOC'}
+          links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'Civil Defense NOC' }]}
           sx={{ mb: { xs: 3, md: 3 } }}
           action={data.statusId === 2 && <Chip />}
         />
