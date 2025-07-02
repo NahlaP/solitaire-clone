@@ -22,8 +22,8 @@ export interface IPostPtlf extends IBaseForm {
     conceptDesignComment: string;
     detailedDesignDate: string;
     detailedDesignComment: string;
-    notifiedBy: string;
-    dateContacted: string;
+    notifiedBy?: string;
+    dateContacted?: string;
     // leasing admin section
     leasingAdminName: string;
     dateIssued: string;
@@ -59,14 +59,14 @@ export const PostPtlfSchema = BaseFormSchema.merge(
       detailedDesignDate: z.string().min(1, 'Detailed Design Date is required'), // Non-empty string
       detailedDesignComment: z.string().optional(), // Optional string
       dateIssued: z.string().min(1, 'Date Issued is required'), // Non-empty string
-      notifiedBy: z.string().min(1, 'Notified By is required'), // Non-empty string
-      dateContacted: z.string().min(1, 'Date Contacted is required'), // Non-empty string
+      notifiedBy: z.string().optional(), // Non-empty string
+      dateContacted: z.string().optional(), // Non-empty string
       contactPerson1: z.string().min(1, 'Contact Person 1 is required'), // Non-empty string
       tenantComments: z.string().optional(), // Optional string
       leasingAdminName: z.string().min(1, 'Leasing Admin Name is required'), // Non-empty string
       approvedLeasingName: z.string().min(1, 'Approved Leasing Name is required'), // Non-empty string
       fitOutPeriodDays: z.number().min(1, 'Fit Out Period Days is required'), // Non-empty string
-      Term: z.number().min(1, 'Term is required'), // Non-empty string
+      Term: z.string().min(1, 'Term is required'), // Non-empty string
       contactPersons1Designation: z.string().min(1, 'Contact Person 1 Designation is required'), // Non-empty string
       contactPersons1Email: z
         .string()

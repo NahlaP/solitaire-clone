@@ -23,8 +23,6 @@ interface Props {
 const SvgComponent: React.FC<Props> = ({ forms, id }) => {
   const router = useRouter();
 
-  console.log('forms', forms);
-
   const colorCode = React.useCallback((statusId: number, locked?: boolean): string => {
     // INACCESIBLE YET
     if (locked) return '#e5e4dc';

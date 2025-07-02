@@ -29,6 +29,8 @@ import { IUnit, UNITAPI } from 'src/types/official/unit';
 import { t } from 'i18next';
 import { useCategoryStore } from 'src/store/useCategories';
 import { useCompaniesStore } from 'src/store/useCompanies';
+import { getFormInformation } from 'src/lib/api';
+import { IFormKOMInvite } from 'src/types/forms/formKOM-invite';
 
 type Props = {
   currentForm01?: IPostPtlf;
@@ -62,8 +64,23 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
     reset,
     watch,
     handleSubmit,
+    setValue,
     formState: { isSubmitting },
   } = methods;
+
+  // check if kom invite has been sent
+  useEffect(() => {
+    if (currentForm01) {
+      getFormInformation(unitId, 3).then((data) => {
+        if (data) {
+          const formKOMInvite = data as IFormKOMInvite;
+
+          setValue('formFields.notifiedBy', formKOMInvite.createdByName || '');
+          setValue('formFields.dateContacted', formKOMInvite.formFields.meetingTime || '');
+        }
+      });
+    }
+  }, []);
 
   const handleSaveAsDraft = handleSubmit(async (data) => {
     loadingSave.onTrue();
@@ -527,7 +544,12 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
       />
 
       <Stack spacing={3} sx={{ p: 3 }}>
-        <Field.Text name="formFields.notifiedBy" label="Notified By" disabled={isApproved} />
+        <Field.Text
+          name="formFields.notifiedBy"
+          label="Notified By"
+          disabled={isApproved}
+          key={Math.random().toString()}
+        />
         <Field.DatePicker
           name="formFields.dateContacted"
           label="Date Contacted"

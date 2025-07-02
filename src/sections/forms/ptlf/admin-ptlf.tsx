@@ -417,7 +417,7 @@ export default function AdminPtlf() {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="formFields.Term" type="number" label="Term" />
+          <Field.Text name="formFields.Term" label="Term" />
           <Field.Text
             name="formFields.fitOutPeriodDays"
             label="Fit Out Period (Days)"
@@ -536,7 +536,7 @@ export default function AdminPtlf() {
             {renderKeyDates}
             {/* {renderNotes} */}
             {renderNotificationToReleaseUnitDrawings}
-            {renderNotifyKickOff}
+            {/* {renderNotifyKickOff} */}
             {renderActions}
           </Stack>
         </Form>
