@@ -1,8 +1,13 @@
+import { getFormInformation } from 'src/lib/api';
 import { FormHGRCreateView } from 'src/sections/forms/formHGR/view';
 
-export const metadata = {
-  title: 'Create Hoarding Graphivcs and Payment',
-};
+export async function generateMetadata({ params }: { params: { id: string } }) {
+  const data = await getFormInformation(params.id, 31);
+  const shopName = data?.shopName || 'Shop';
+  return {
+    title: `New Hoarding Graphics Removal | ${shopName}`,
+  };
+}
 
 type Props = {
   params: { id: string };

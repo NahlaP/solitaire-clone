@@ -14,20 +14,15 @@ type Props = {
 };
 
 export function MaterialSampleCreateView({ unitId }: Props) {
-
   const isMobile = useIsMobile();
 
   return (
     <DashboardContent>
       <CustomBreadcrumbs
-        heading={
-          isMobile ?
-          "":
-          "Material Samples List"}
+        heading={isMobile ? 'MATERIAL SAMPLES' : 'MATERIAL SAMPLES LIST'}
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'Material Samples', href: paths.dashboard.tickets.root },
-          { name: 'List' },
+          { name: 'New Material Samples' },
         ]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />

@@ -68,7 +68,7 @@ export function Form02bTemplate2View({ data }: { data: IForm02B }) {
   const renderHeader = (
     <Box sx={{ mb: 4, textAlign: 'center' }}>
       <Typography variant="h4" fontWeight="bold" gutterBottom>
-        FORM 02B - TAR-DESIGNER NOMINATION
+        FORM 02B - TAR-DESIGNER APPOINTMENT APPROVAL
       </Typography>
     </Box>
   );

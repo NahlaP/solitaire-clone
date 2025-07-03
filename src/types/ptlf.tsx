@@ -66,7 +66,7 @@ export const PostPtlfSchema = BaseFormSchema.merge(
       leasingAdminName: z.string().min(1, 'Leasing Admin Name is required'), // Non-empty string
       approvedLeasingName: z.string().min(1, 'Approved Leasing Name is required'), // Non-empty string
       fitOutPeriodDays: z.number().min(1, 'Fit Out Period Days is required'), // Non-empty string
-      Term: z.number().min(1, 'Term is required'), // Non-empty string
+      Term: z.string().min(1, 'Term is required'), // Non-empty string
       contactPersons1Designation: z.string().min(1, 'Contact Person 1 Designation is required'), // Non-empty string
       contactPersons1Email: z
         .string()
