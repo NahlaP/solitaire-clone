@@ -6,7 +6,7 @@ export async function generateMetadata({ params }: { params: { id: string } }) {
   const data = await getFormInformation(params.id, 5);
   const shopName = data?.shopName || 'Shop';
   return {
-    title: `Minutes of Meeting | ${shopName}`,
+    title: `Kick-Off Acknowledgement | ${shopName}`,
   };
 }
 

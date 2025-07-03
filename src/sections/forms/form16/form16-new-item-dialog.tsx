@@ -41,29 +41,31 @@ export default function NewItemDialog({ open, onClose, onEditCreate, newId, curr
     formState: { isSubmitting },
   } = methods;
 
-  const onSumbit = handleSubmit((data) => {
-    onEditCreate({
-      ...data,
-      id: uuidv4(),
-    });
-    onClose();
-    reset();
-  }, (err) => {
-    console.log(err);
-    toast.error("Missing field or file.");
-  });
+  const onSumbit = handleSubmit(
+    (data) => {
+      onEditCreate({
+        ...data,
+        id: uuidv4(),
+      });
+      onClose();
+      reset();
+    },
+    (err) => {
+      console.log(err);
+      toast.error('Missing field or file.');
+    }
+  );
 
   return (
-      <Dialog fullWidth maxWidth="sm" open={open} onClose={onClose}>
-
-    <Form methods={methods} onSubmit={onSumbit}>
+    <Dialog fullWidth maxWidth="sm" open={open} onClose={onClose}>
+      <Form methods={methods} onSubmit={onSumbit}>
         <DialogTitle> {currentItem ? 'Edit Snag Item' : 'Add New Snag Item'}</DialogTitle>
         <DialogContent dividers>
-          <Stack spacing={3}>
+          <Stack spacing={3} pt={1}>
             <Field.Text name="itemDescription" label="Item Description" multiline rows={2} />
             <Stack spacing={1.5}>
               <Typography variant="subtitle2">Photo Reference</Typography>
-           
+
               <Controller
                 name="fileReference"
                 control={methods.control}
@@ -72,8 +74,8 @@ export default function NewItemDialog({ open, onClose, onEditCreate, newId, curr
                     type="file"
                     fullWidth
                     sx={{ mb: 3 }}
-                    inputProps={{ accept: "*" }}
-                    onChange={e => {
+                    inputProps={{ accept: '*' }}
+                    onChange={(e) => {
                       const input = e.target as HTMLInputElement;
                       const file = input.files?.[0] || null;
                       field.onChange(file);
@@ -82,10 +84,7 @@ export default function NewItemDialog({ open, onClose, onEditCreate, newId, curr
                 )}
               />
               {/* <Field.Autocomplete name="status" options={['NEW', 'APPROVED']} /> */}
-              <Field.Select
-                name="status"
-                label="Status"
-              >
+              <Field.Select name="status" label="Status">
                 <MenuItem value="NEW">New</MenuItem>
                 <MenuItem value="APPROVED">Approved</MenuItem>
                 <MenuItem value="REJECTED">Rejected</MenuItem>
@@ -101,7 +100,7 @@ export default function NewItemDialog({ open, onClose, onEditCreate, newId, curr
             {currentItem ? 'Save' : 'Add'}
           </LoadingButton>
         </DialogActions>
-    </Form>
-      </Dialog>
+      </Form>
+    </Dialog>
   );
 }

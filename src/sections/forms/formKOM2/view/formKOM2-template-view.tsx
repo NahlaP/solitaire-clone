@@ -83,7 +83,7 @@ export function FormKOM2TemplateView({ data }: { data: IFormKOM2 }) {
   const renderHeader = (
     <Box sx={{ mb: 4, textAlign: 'center' }}>
       <Typography variant="h4" fontWeight="bold" gutterBottom>
-        MINUTES OF MEETING
+        KICK-OFF ACKNOWLEDGEMENT
       </Typography>
     </Box>
   );

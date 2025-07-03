@@ -14,7 +14,11 @@ import DialogActions from '@mui/material/DialogActions';
 // components
 import { Form, Field } from 'src/components/hook-form';
 
-import { TenantMerchandiseItem, TenantMerchandiseItemSchema, type merchandiseListItem } from 'src/types/forms/formTenantMerchandise';
+import {
+  TenantMerchandiseItem,
+  TenantMerchandiseItemSchema,
+  type merchandiseListItem,
+} from 'src/types/forms/formTenantMerchandise';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { uuidv4 } from 'src/utils/uuidv4';
 import { toast } from 'sonner';
@@ -36,7 +40,7 @@ export default function NewMerchandiseDialog({
   currentItem,
 }: Props) {
   const methods = useForm<TenantMerchandiseItem>({
-    resolver: zodResolver(TenantMerchandiseItemSchema)
+    resolver: zodResolver(TenantMerchandiseItemSchema),
   });
 
   const {
@@ -46,63 +50,62 @@ export default function NewMerchandiseDialog({
     formState: { isSubmitting },
   } = methods;
 
-  const onSubmit = handleSubmit((data) => {
-    onEditCreate({
-      ...data,
-      id: uuidv4()
-    });
-    reset();
-    onClose();
-  }, ()  => {
-    console.log("Missing field or file.");
-    toast.error("Missing field or file.");
-  })
-
+  const onSubmit = handleSubmit(
+    (data) => {
+      onEditCreate({
+        ...data,
+        id: uuidv4(),
+      });
+      reset();
+      onClose();
+    },
+    () => {
+      console.log('Missing field or file.');
+      toast.error('Missing field or file.');
+    }
+  );
 
   return (
-      <Dialog fullWidth maxWidth="sm" open={open} onClose={onClose}>
-    <Form methods={methods} onSubmit={onSubmit}>
+    <Dialog fullWidth maxWidth="sm" open={open} onClose={onClose}>
+      <Form methods={methods} onSubmit={onSubmit}>
         <DialogTitle>
           {' '}
           {currentItem ? 'Edit Merchandise Item' : 'Add New Merchandise Item'}
         </DialogTitle>
         <DialogContent dividers>
-          <Stack spacing={3}>
+          <Stack spacing={3} pt={1}>
+            <Field.Text name="merchandiseName" label="Merchandise Name" multiline rows={1} />
             <Field.Text
-              name="merchandiseName"
-              label="Merchandise Name"
+              name="merchandiseDescription"
+              label="Merchandise Details"
               multiline
-              rows={1}
+              rows={4}
             />
-            <Field.Text name="merchandiseDescription" label="Merchandise Details" multiline rows={4} />
             <Stack spacing={1.5}>
               <Typography variant="subtitle2">Photo Reference</Typography>
               <Controller
-                  name="fileReference"
-                  control={methods.control}
-                  render={({ field }) => (
-                    <Input
-                      type="file"
-                      fullWidth
-                      sx={{ mb: 3 }}
-                      inputProps={{ accept: "*" }}
-                      onChange={e => {
-                        const input = e.target as HTMLInputElement;
-                        const file = input.files?.[0] || null;
-                        field.onChange(file);
-                      }}
-                    />
-                  )}
-                />
-                {/* <Field.Autocomplete name="status" options={['NEW', 'APPROVED']} /> */}
-                <Field.Select
-                  name="status"
-                  label="Status"
-                >
-                  <MenuItem value="NEW">New</MenuItem>
-                  <MenuItem value="APPROVED">Approved</MenuItem>
-                  <MenuItem value="REJECTED">Rejected</MenuItem>
-                </Field.Select>
+                name="fileReference"
+                control={methods.control}
+                render={({ field }) => (
+                  <Input
+                    type="file"
+                    fullWidth
+                    sx={{ mb: 3 }}
+                    inputProps={{ accept: '*' }}
+                    onChange={(e) => {
+                      const input = e.target as HTMLInputElement;
+                      const file = input.files?.[0] || null;
+                      field.onChange(file);
+                    }}
+                  />
+                )}
+              />
+              {/* <Field.Autocomplete name="status" options={['NEW', 'APPROVED']} /> */}
+              <Field.Select name="status" label="Status">
+                <MenuItem value="NEW">New</MenuItem>
+                <MenuItem value="APPROVED">Approved</MenuItem>
+                <MenuItem value="REJECTED">Rejected</MenuItem>
+              </Field.Select>
               {/* <Field.Autocomplete name="status" options={['OPEN', 'CLOSED']} /> */}
             </Stack>
           </Stack>
@@ -115,7 +118,7 @@ export default function NewMerchandiseDialog({
             {currentItem ? 'Save' : 'Add'}
           </LoadingButton>
         </DialogActions>
-        </Form>
-      </Dialog>
+      </Form>
+    </Dialog>
   );
 }
