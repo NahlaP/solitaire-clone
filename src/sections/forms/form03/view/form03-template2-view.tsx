@@ -41,9 +41,9 @@ export function Form03Template2View({ data }: { data: IForm03 }) {
 
   const downloadPDF = async () => {
     const page1 = document.getElementById('page1');
-    // const page2 = document.getElementById('page2');
+    const page2 = document.getElementById('page2');
 
-    if (!page1) {
+    if (!page1 || !page2) {
       toast.error('Unable to find one or more sections to generate the PDF.');
       return;
     }
@@ -69,7 +69,7 @@ export function Form03Template2View({ data }: { data: IForm03 }) {
       };
 
       await renderPageToPDF(page1, true);
-      // await renderPageToPDF(page2, false);
+      await renderPageToPDF(page2, false);
 
       pdf.save('download.pdf');
       toast.success('PDF downloaded successfully!');
@@ -232,6 +232,22 @@ export function Form03Template2View({ data }: { data: IForm03 }) {
             <TableCell>-</TableCell>
             <TableCell>{data.formFields.siteMobilizationNOCDate}</TableCell>
           </TableRow>
+        </TableBody>
+      </Table>
+    </Box>
+  );
+
+  const renderMilestone2 = (
+    <Box sx={{ p: 2 }}>
+      <Table>
+        <TableHead>
+          <TableRow>
+            <TableCell>Milestone</TableCell>
+            <TableCell>Days</TableCell>
+            <TableCell>Date</TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
           <TableRow>
             <TableCell>16. Ceiling Closure</TableCell>
             <TableCell>-</TableCell>
@@ -286,7 +302,20 @@ export function Form03Template2View({ data }: { data: IForm03 }) {
             {renderLease}
             {/* Section 2 */}
             {renderMilestone1}
-            {/* <SignatureSection signatures={data.signatures || []} /> */}
+          </Box>
+        </Paper>
+      </Box>
+
+      <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page2">
+        {/* Header */}
+        <Paper sx={{ p: 4 }}>
+          <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
+
+          {/* Main Form Content */}
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
+            {/* Section 3 */}
+            {renderMilestone2}
+            <SignatureSection signatures={data.signatures || []} />
           </Box>
         </Paper>
       </Box>

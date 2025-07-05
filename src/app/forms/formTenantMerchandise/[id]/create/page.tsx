@@ -1,8 +1,13 @@
+import { getFormInformation } from 'src/lib/api';
 import { TenantMerchandiseCreateView } from 'src/sections/forms/formTenantMerchandise/view';
 
-export const metadata = {
-  title: 'Create Form Tenant Merchandise',
-};
+export async function generateMetadata({ params }: { params: { id: string } }) {
+  const data = await getFormInformation(params.id, 29);
+  const shopName = data?.shopName || 'Shop';
+  return {
+    title: `New Tenant Merchandise | ${shopName}`,
+  };
+}
 
 type Props = {
   params: { id: string };
