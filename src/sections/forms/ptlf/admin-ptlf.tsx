@@ -255,6 +255,12 @@ export default function AdminPtlf() {
 
   const onSubmit = handleSubmit(
     async (form) => {
+      // Check if overrideProcessFlow is true
+      if (form.overrideProcessFlow) {
+        toast.success('Override: Skipping next process.');
+        // logic to be added here
+        return;
+      }
       const findCar = userList.find((user) => user.role === 'CAR');
 
       if (!findCar) {
@@ -516,6 +522,8 @@ export default function AdminPtlf() {
   const renderActions = (
     <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="row" justifyContent="flex-end" flexWrap="wrap">
+        {/* Override Process Flow Checkbox */}
+        <Field.Checkbox name="overrideProcessFlow" label="Offline Submission" sx={{ mb: 2 }} />
         <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting}>
           Submit
         </LoadingButton>

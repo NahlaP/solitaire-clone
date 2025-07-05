@@ -37,6 +37,7 @@ export interface IPostPtlf extends IBaseForm {
     fitOutPeriodDays: number;
     Term: string;
   };
+  overrideProcessFlow?: boolean; // Optional boolean for offline submission
 }
 
 export const PostPtlfSchema = BaseFormSchema.merge(
@@ -74,6 +75,7 @@ export const PostPtlfSchema = BaseFormSchema.merge(
         .min(1, 'Contact Person 1 Email is required'), // Non-empty string with email validation
       contactPersons1Number: z.string().min(1, 'Contact Person 1 Number is required'), // Non-empty string
     }),
+    overrideProcessFlow: z.boolean().optional(), // Optional boolean for offline submission
   })
 );
 
