@@ -1,20 +1,23 @@
-import { getFormInformation } from "src/lib/api";
-import { NotFoundView } from "src/sections/error";
-import { Form08EditView } from "src/sections/forms/form08/view/form08-edit-view";
+import { getFormInformation } from 'src/lib/api';
+import { NotFoundView } from 'src/sections/error';
+import { Form08EditView } from 'src/sections/forms/form08/view/form08-edit-view';
 
-export const metadata = {
-    title: 'Edit Form 08'
+export async function generateMetadata({ params }: { params: { id: string } }) {
+  const data = await getFormInformation(params.id, 16);
+  const shopName = data?.shopName || 'Shop';
+  return {
+    title: `Form 08 | ${shopName}`,
   };
-  
-  type Props = {
-    params: {id: string};
-  };
-  
-  export default async  function Page( { params:{id} }: Props ){
+}
 
-    const data = await getFormInformation(id, 16);
+type Props = {
+  params: { id: string };
+};
 
-    if (!data) return <NotFoundView hideLayout />
+export default async function Page({ params: { id } }: Props) {
+  const data = await getFormInformation(id, 16);
 
-    return <Form08EditView unitId={id} data={data} />;
-  }
+  if (!data) return <NotFoundView hideLayout />;
+
+  return <Form08EditView unitId={id} data={data} />;
+}

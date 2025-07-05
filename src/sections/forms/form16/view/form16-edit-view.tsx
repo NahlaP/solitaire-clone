@@ -33,7 +33,7 @@ export function Form16EditView({ unitId, data }: Props) {
       >
         <CustomBreadcrumbs
           heading={isMobile ? 'FORM 16' : 'FORM 16 - ARCHITECTURAL FINAL SNAG LIST'}
-          links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'New Form 16' }]}
+          links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'Form 16' }]}
           sx={{ mb: { xs: 3, md: 3 } }}
           action={data.statusId === 2 && <Chip />}
         />

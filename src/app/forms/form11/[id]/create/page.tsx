@@ -1,15 +1,19 @@
-import { Form11CreateView } from "src/sections/forms/form11/view";
+import { getFormInformation } from 'src/lib/api';
+import { Form11CreateView } from 'src/sections/forms/form11/view';
 
+export async function generateMetadata({ params }: { params: { id: string } }) {
+  const data = await getFormInformation(params.id, 21);
+  const shopName = data?.shopName || 'Shop';
+  return {
+    title: `New Form 11 | ${shopName}`,
+  };
+}
 
-export const metadata = {
-    title: 'Create Form 11'
-  };
-  
-  type Props = {
-    params: {id: string};
-  };
-  
-  export default function Form11CreatePage( { params }: Props ){
-     const { id } = params;
-     return <Form11CreateView unitId={id} />;
-  }
+type Props = {
+  params: { id: string };
+};
+
+export default function Form11CreatePage({ params }: Props) {
+  const { id } = params;
+  return <Form11CreateView unitId={id} />;
+}

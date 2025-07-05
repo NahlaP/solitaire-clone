@@ -1,14 +1,19 @@
-import { Form02ACreateView } from "src/sections/forms/form02A/view";
+import { getFormInformation } from 'src/lib/api';
+import { Form02ACreateView } from 'src/sections/forms/form02A/view';
 
-export const metadata = {
-  title: 'Create Form 02'
-};
+export async function generateMetadata({ params }: { params: { id: string } }) {
+  const data = await getFormInformation(params.id, 4);
+  const shopName = data?.shopName || 'Shop';
+  return {
+    title: `New Form 02A | ${shopName}`,
+  };
+}
 
 type Props = {
-  params: {id: string};
+  params: { id: string };
 };
 
-export default function Form02ACreatePage( { params }: Props ){
-   const { id } = params;
-   return <Form02ACreateView unitId={id} />;
+export default function Form02ACreatePage({ params }: Props) {
+  const { id } = params;
+  return <Form02ACreateView unitId={id} />;
 }

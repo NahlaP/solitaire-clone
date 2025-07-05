@@ -33,10 +33,10 @@ export function FormHGIEditView({ unitId, data }: Props) {
         }}
       >
         <CustomBreadcrumbs
-          heading={isMobile ? '' : 'HOARDING GRAPHICS INSTALLATION'}
+          heading={isMobile ? 'HOARDING GRAPHICS INSTALLATION' : 'HOARDING GRAPHICS INSTALLATION'}
           links={[
             { name: 'Dashboard', href: paths.dashboard.root },
-            { name: 'Form Hoarding Graphics Installation' },
+            { name: 'Hoarding Graphics Installation' },
           ]}
           sx={{ mb: { xs: 3, md: 3 } }}
           action={data.statusId === 2 && <Chip />}

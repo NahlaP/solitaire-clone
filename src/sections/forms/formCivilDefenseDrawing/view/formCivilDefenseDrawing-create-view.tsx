@@ -6,7 +6,7 @@ import { DashboardContent } from 'src/layouts/dashboard';
 
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
-import DATA from "@units/GF-09/CIVDEFDRAWING.json";
+import DATA from '@units/GF-09/CIVDEFDRAWING.json';
 
 import FormCivilDefenseDrawingNewEditForm from 'src/sections/forms/formCivilDefenseDrawing/formCivilDefenseDrawing-new-edit-form';
 import useIsMobile from 'src/hooks/use-mobile';
@@ -18,21 +18,24 @@ type Props = {
 };
 
 export function CivilDefenseDrawingCreateView({ unitId }: Props) {
-
   const isMobile = useIsMobile();
 
   return (
     <DashboardContent>
-      <div style={{ position: 'sticky', top: '64px', zIndex: 1, backgroundColor: 'rgba(255,255,255)', backdropFilter: 'blur(2px)' }}>
+      <div
+        style={{
+          position: 'sticky',
+          top: '64px',
+          zIndex: 1,
+          backgroundColor: 'rgba(255,255,255)',
+          backdropFilter: 'blur(2px)',
+        }}
+      >
         <CustomBreadcrumbs
-          heading={
-            isMobile ?
-            "":
-            "Civil Defense Drawing Document List"}
+          heading={isMobile ? 'CIVIL DEFENSE DRAWING' : 'CIVIL DEFENSE DRAWING DOCUMENT LIST'}
           links={[
             { name: 'Dashboard', href: paths.dashboard.root },
-            { name: 'Civil Defense Drawing', href: paths.dashboard.tickets.root },
-            { name: 'List' },
+            { name: 'New Civil Defense Drawing' },
           ]}
           sx={{ mb: { xs: 3, md: 3 } }}
         />

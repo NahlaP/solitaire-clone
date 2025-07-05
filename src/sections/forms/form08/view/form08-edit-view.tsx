@@ -35,7 +35,7 @@ export function Form08EditView({ unitId, data }: Props) {
       >
         <CustomBreadcrumbs
           heading={isMobile ? 'FORM 08' : 'FORM 08 - UNIT HANDOVER CHECKLIST RECORD'}
-          links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'New Form 08' }]}
+          links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'Form 08' }]}
           sx={{ mb: { xs: 3, md: 5 } }}
           action={data.statusId === 2 && <Chip />}
         />

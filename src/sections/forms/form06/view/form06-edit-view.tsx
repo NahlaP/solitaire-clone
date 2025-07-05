@@ -62,7 +62,7 @@ export function Form06EditView({ unitId, data }: Props) {
       >
         <CustomBreadcrumbs
           heading={isMobile ? 'FORM 06' : 'FORM 06 - MEP DETAIL DESIGN SUBMISSION LIST'}
-          links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'New Form 06' }]}
+          links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'Form 06' }]}
           sx={{ mb: { xs: 3, md: 5 } }}
           action={
             data.statusId === 2 && <Chip type={'success'} message={currentForm06.recordStatus} />

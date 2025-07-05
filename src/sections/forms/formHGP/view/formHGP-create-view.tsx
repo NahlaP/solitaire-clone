@@ -19,7 +19,7 @@ export function FormHGPCreateView({ unitId }: Props) {
         heading="HOARDING GRAPHICS AND PAYMENT"
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'New Form Hoarding Graphics' },
+          { name: 'New Hoarding Graphics and Payment' },
         ]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />
