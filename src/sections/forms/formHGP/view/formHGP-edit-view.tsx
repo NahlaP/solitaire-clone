@@ -31,10 +31,10 @@ export function FormHGPEditView({ unitId, data }: Props) {
         }}
       >
         <CustomBreadcrumbs
-          heading={isMobile ? '' : 'HOARDING GRAPHICS AND PAYMENT'}
+          heading={isMobile ? 'HOARDING GRAPHICS AND PAYMENT' : 'HOARDING GRAPHICS AND PAYMENT'}
           links={[
             { name: 'Dashboard', href: paths.dashboard.root },
-            { name: 'Form Hoarding Graphics' },
+            { name: 'Hoarding Graphics and Payment' },
           ]}
           sx={{ mb: { xs: 3, md: 3 } }}
           action={data.statusId === 2 && <Chip type="success" />}

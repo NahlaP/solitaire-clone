@@ -34,7 +34,7 @@ export function Form18EditView({ unitId, data }: Props) {
       >
         <CustomBreadcrumbs
           heading={isMobile ? 'FORM 18' : 'FORM 18 - CLOSE-OUT DOCUMENTS LIST'}
-          links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'New Form 18' }]}
+          links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'Form 18' }]}
           sx={{ mb: { xs: 3, md: 3 } }}
           action={data.statusId === 2 && <Chip />}
         />

@@ -70,7 +70,7 @@ export function Form04EditView({ unitId, data }: Props) {
       >
         <CustomBreadcrumbs
           heading={isMobile ? 'FORM 04' : 'FORM 04 - CONCEPT DESIGN SUBMISSION LIST'}
-          links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'New Form 04' }]}
+          links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'Form 04' }]}
           sx={{ mb: { xs: 0, md: 2 } }}
           action={
             data.statusId === 2 && (

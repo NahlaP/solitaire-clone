@@ -34,7 +34,7 @@ export function Form19EditView({ unitId, data }: Props) {
       >
         <CustomBreadcrumbs
           heading={isMobile ? 'FORM 19' : 'FORM 19 - PERMISSION TO TRADE'}
-          links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'New Form 19' }]}
+          links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'Form 19' }]}
           sx={{ mb: { xs: 3, md: 3 } }}
           action={data.statusId === 2 && <Chip />}
         />

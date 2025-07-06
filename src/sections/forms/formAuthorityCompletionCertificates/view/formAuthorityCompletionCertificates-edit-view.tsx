@@ -34,11 +34,14 @@ export function AuthorityCompletionCertificatesEditView({ unitId, data }: Props)
         }}
       >
         <CustomBreadcrumbs
-          heading={isMobile ? '' : 'Authority Completion Certificates Document List'}
+          heading={
+            isMobile
+              ? 'AUTHORITY COMPLETION CERTIFICATES'
+              : 'AUTHORITY COMPLETION CERTIFICATES DOCUMENT LIST'
+          }
           links={[
             { name: 'Dashboard', href: paths.dashboard.root },
-            { name: 'Authority Completion Certificates', href: paths.dashboard.tickets.root },
-            { name: 'List' },
+            { name: 'Authority Completion Certificates' },
           ]}
           sx={{ mb: { xs: 3, md: 3 } }}
           action={data.statusId === 2 && <Chip />}
