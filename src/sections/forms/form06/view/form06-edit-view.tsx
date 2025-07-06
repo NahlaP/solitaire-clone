@@ -18,23 +18,6 @@ import VersionList, { IVersionList } from 'src/components/version-list/version-l
 import useIsMobile from 'src/hooks/use-mobile';
 import { IForm06 } from 'src/types/forms/form06';
 
-const versions: IVersionList[] = [
-  {
-    version: 'RR1',
-    submitted: '01/15/2022',
-    reviewed: '01/16/2021',
-    status: 'REJECTED',
-    link: '/forms/form06/GF09/edit?version=1',
-  },
-  {
-    version: 'AWC',
-    submitted: '03/10/2022',
-    reviewed: '01/16/2021',
-    status: 'APPROVED',
-    link: '/forms/form06/GF09/edit',
-  },
-];
-
 type Props = {
   unitId: string;
   data: IForm06;

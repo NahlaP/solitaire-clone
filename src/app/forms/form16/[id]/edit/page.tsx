@@ -1,20 +1,38 @@
-import { getFormInformation } from "src/lib/api";
-import { NotFoundView } from "src/sections/error";
-import { Form16EditView } from "src/sections/forms/form16/view/form16-edit-view";
+import { getFormInformation } from 'src/lib/api';
+import { NotFoundView } from 'src/sections/error';
+import { Form16EditView } from 'src/sections/forms/form16/view/form16-edit-view';
+import { IBaseForm } from 'src/types/base';
+import { baseURL } from 'src/utils/aws-axios';
 
 export const metadata = {
-    title: 'Form 16 | Tory Burch'
-  };
-  
-  type Props = {
-    params: {id: string};
-  };
-  
-  export default async function Page( { params }: Props ){
+  title: 'Form 16 | Tory Burch',
+};
 
-    const data = await getFormInformation(params.id, 26);
+type Props = {
+  params: { id: string };
+  searchParams?: { [key: string]: string | string[] | undefined };
+};
 
-    if (!data) return <NotFoundView hideLayout />
+export default async function Page({ params, searchParams }: Props) {
+  let data: any;
 
-    return <Form16EditView unitId={params.id} data={data} />;
+  if (searchParams?.version) {
+    const res = await fetch(`${baseURL}/forms/unit/${params.id}/form/${26}/details`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      cache: 'no-cache',
+    });
+
+    const response = (await res.json()) as IBaseForm[];
+
+    data = response.find((item) => item.version === parseInt(searchParams.version as string));
+  } else {
+    data = await getFormInformation(params.id, 26);
   }
+
+  if (!data) return <NotFoundView hideLayout />;
+
+  return <Form16EditView unitId={params.id} data={data} />;
+}

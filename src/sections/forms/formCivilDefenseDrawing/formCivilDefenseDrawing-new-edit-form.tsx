@@ -24,7 +24,7 @@ import InputAdornment from '@mui/material/InputAdornment';
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter, usePathname } from 'src/routes/hooks';
+import { useRouter, usePathname, useSearchParams } from 'src/routes/hooks';
 
 import { useBoolean } from 'src/hooks/use-boolean';
 
@@ -53,6 +53,7 @@ import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import { uuidv4 } from 'src/utils/uuidv4';
 import SubmittedAlert from '../submitted-alert/submitted-alert';
+import VersionList from 'src/components/version-list/version-list';
 
 const columns: GridColDef<civilDefenseDrawingListItemType>[] = [
   {
@@ -160,6 +161,7 @@ export default function FormCivilDefenseDrawingNewEditForm({
   currentFormCivilDefenseDrawing,
   unitNo,
 }: Props) {
+  const params = useSearchParams();
   const { categories } = useCategoryStore();
   const isMobile = useIsMobile();
   const confirmDeleteRows = useBoolean();
@@ -178,6 +180,7 @@ export default function FormCivilDefenseDrawingNewEditForm({
   const isEditable = isFieldEditable({
     isEditor,
     statusId: currentFormCivilDefenseDrawing?.statusId,
+    isPreviousVersion: params.get('version') ? true : false,
   });
   const [signatureModal, setSignatureModal] = useState(false);
 
@@ -673,6 +676,7 @@ export default function FormCivilDefenseDrawingNewEditForm({
 
   return (
     <>
+      {currentFormCivilDefenseDrawing && <VersionList unitId={unitNo || ''} formNumber={14} />}
       <Box mb={4}>
         <SubmittedAlert
           statusId={currentFormCivilDefenseDrawing?.statusId || 0}

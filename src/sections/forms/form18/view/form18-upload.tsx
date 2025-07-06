@@ -1,6 +1,6 @@
-import { Box, Button, Input, Stack, Typography } from '@mui/material';
+import { Box, Input, Stack, Typography } from '@mui/material';
 import { Iconify } from 'src/components/iconify';
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { IUpload } from 'src/types/base';
 
 interface Props {
@@ -13,11 +13,13 @@ interface Props {
 
 const Form18UploadBox: React.FC<Props> = ({ onFileChange, disabled, label, onRemove, value }) => {
   const inputRef = useRef<HTMLInputElement>(null);
+  const [markedForDelete, setMarkedForDelete] = useState(false);
 
   const handleRemove = () => {
     if (inputRef.current) {
       inputRef.current.value = '';
     }
+    setMarkedForDelete(true);
     if (onRemove) onRemove();
   };
 
@@ -34,55 +36,62 @@ const Form18UploadBox: React.FC<Props> = ({ onFileChange, disabled, label, onRem
           {label}
         </Typography>
       )}
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-        }}
-      >
-        <Input
-          type="file"
-          onChange={onFileChange}
-          disabled={disabled}
-          fullWidth
-          sx={{ flexGrow: 1 }}
-          inputRef={inputRef}
-        />
-        {onRemove && (
-          <Box
-            component="button"
-            type="button"
-            onClick={handleRemove}
-            sx={{
-              ml: 1,
-              background: 'none',
-              border: 'none',
-              p: 0,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              color: 'error.main',
-            }}
-          >
-            <Iconify icon={'mdi:trash'} width={20} height={20} />
-          </Box>
-        )}
-      </Box>
+      {!disabled && (
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+          }}
+        >
+          <Input
+            type="file"
+            onChange={onFileChange}
+            disabled={disabled}
+            fullWidth
+            sx={{ flexGrow: 1 }}
+            inputRef={inputRef}
+          />
+          {onRemove && (
+            <Box
+              component="button"
+              type="button"
+              onClick={handleRemove}
+              sx={{
+                ml: 1,
+                background: 'none',
+                border: 'none',
+                p: 0,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                color: 'error.main',
+              }}
+            >
+              <Iconify icon={'mdi:trash'} width={20} height={20} />
+            </Box>
+          )}
+        </Box>
+      )}
       {value && (
-        <Box>
-          <Typography variant="caption" color="textSecondary">
+        <Box
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+          }}
+        >
+          <Typography
+            variant="caption"
+            color="textSecondary"
+            sx={markedForDelete ? { textDecoration: 'line-through', color: 'error.main' } : {}}
+          >
             {value.fileName}
           </Typography>
-          <Button
-            variant="outlined"
-            size="small"
-            sx={{ ml: 1, minWidth: 0, px: 1 }}
+          <Iconify
+            icon="mdi:download"
             onClick={handleDownload}
-            disabled={disabled}
-            startIcon={<Iconify icon="mdi:download" width={18} height={18} />}
-          >
-            Download
-          </Button>
+            style={{ cursor: 'pointer' }}
+          />
         </Box>
       )}
     </Stack>

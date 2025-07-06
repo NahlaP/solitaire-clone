@@ -24,7 +24,7 @@ import InputAdornment from '@mui/material/InputAdornment';
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter, usePathname } from 'src/routes/hooks';
+import { useRouter, usePathname, useSearchParams } from 'src/routes/hooks';
 
 import { useBoolean } from 'src/hooks/use-boolean';
 
@@ -53,6 +53,7 @@ import { editData, saveData, setBaseData } from 'src/lib/api';
 import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import { uuidv4 } from 'src/utils/uuidv4';
+import VersionList from 'src/components/version-list/version-list';
 
 const MERCHANDISE_LIST_MOCK = [
   {
@@ -201,6 +202,7 @@ export default function FormTenantMerchandiseNewEditForm({
   const confirmDeleteRows = useBoolean();
   const addEditMerchandiseList = useBoolean();
   const [selectedRowIds, setSelectedRowIds] = useState<GridRowSelectionModel>([]);
+  const params = useSearchParams();
 
   const { categories } = useCategoryStore();
   const [loading, setLoading] = useState(false);
@@ -215,6 +217,7 @@ export default function FormTenantMerchandiseNewEditForm({
   const isEditable = isFieldEditable({
     isEditor,
     statusId: currentFormTenantMerchandise?.statusId,
+    isPreviousVersion: params.get('version') ? true : false,
   });
   const [signatureModal, setSignatureModal] = useState(false);
 
@@ -711,6 +714,7 @@ export default function FormTenantMerchandiseNewEditForm({
 
   return (
     <>
+      {currentFormTenantMerchandise && <VersionList formNumber={29} unitId={unitNo || ''} />}
       <Form methods={methods} onSubmit={onSubmit}>
         <Card>
           <CardHeader title="Unit Details" subheader={isMobile && 'Tenant Merchandise List'} />

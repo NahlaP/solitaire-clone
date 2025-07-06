@@ -14,7 +14,7 @@ type Props = {
 };
 
 export default async function Page({ params: { id }, searchParams }: Props) {
-  let data: any = await getFormInformation(id, 6);
+  let data: any;
 
   if (searchParams?.version) {
     const res = await fetch(`${baseURL}/forms/unit/${id}/form/${6}/details`, {
