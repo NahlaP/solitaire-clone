@@ -41,6 +41,24 @@ type Props = {
   unitNo?: string;
 };
 
+export const FORM18_UPLOAD_KEYS = [
+  'testReportChecklist11Upload',
+  'testReportChecklist12Upload',
+  'testReportChecklist13Upload',
+  'testReportChecklist14Upload',
+  'testReportChecklist15Upload',
+  'testReportChecklist16Upload',
+  'testReportChecklist17Upload',
+  'testReportChecklist18Upload',
+  'testReportChecklist19Upload',
+  'othersChecklist1Upload',
+  'othersChecklist2Upload',
+  'othersChecklist3Upload',
+  'othersChecklist4Upload',
+  'othersChecklist5Upload',
+  'othersChecklist6Upload',
+];
+
 export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
   const defaultValues = useMemo(() => currentForm18, [currentForm18]);
 
@@ -101,6 +119,19 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
       fetchData();
     }
   }, [categories]);
+
+  const getUploadKeys = () => {
+    return FORM18_UPLOAD_KEYS.reduce(
+      (acc, key) => {
+        const fileValue = (values.formFields as Record<string, unknown>)?.[key];
+        if (fileValue) {
+          acc[key] = fileValue;
+        }
+        return acc;
+      },
+      {} as Record<string, unknown>
+    );
+  };
 
   const saveAsDraft = async () => {
     const data = values;
@@ -502,7 +533,7 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
           name="formFields.testReportChecklist11"
           label="Electrical Live Test Report by mall approved 3rd party Agency"
         />
-        <Form18UploadBox
+        {/* <Form18UploadBox
           // label="Electrical Live Test Report"
           onFileChange={(event) => {
             const file = event.target.files?.[0];
@@ -511,7 +542,7 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
             }
           }}
           onRemove={() => setValue('formFields.testReportChecklist11Upload', '')}
-        />
+        /> */}
         <Field.Text
           disabled={!isEditable}
           name="formFields.testReportComment11"
