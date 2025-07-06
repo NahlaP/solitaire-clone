@@ -41,6 +41,7 @@ import Signature from 'src/components/signature/signature';
 import { uuidv4 } from 'src/utils/uuidv4';
 import { s } from '@fullcalendar/core/internal-common';
 import SubmittedAlert from '../submitted-alert/submitted-alert';
+import VersionList from 'src/components/version-list/version-list';
 
 type Props = {
   currentForm06?: IForm06;
@@ -700,6 +701,7 @@ export default function Form06NewEditForm({ currentForm06, unitNo }: Props) {
 
   return (
     <>
+      {currentForm06 && <VersionList unitId={unitNo ?? ''} formNumber={10} />}
       <Form methods={methods} onSubmit={onSubmit}>
         <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
           {/* {errorCard(currentForm06?.formFields.rddComments || "")} */}

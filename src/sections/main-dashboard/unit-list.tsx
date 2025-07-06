@@ -97,39 +97,26 @@ export default function UnitList() {
   // on mounth fetch unit list depending on user role
   const fetchUnitList = async () => {
     try {
-      // TODO - test rest of the roles (DESIGNER, TAR, DELIVERY)
-      // if (user?.role === "SMT" || user?.role === "CAR") {
+      const userId = encodeURIComponent(user?.PK || '');
+      const unitListUrl =
+        user?.role === 'TAR'
+          ? `/forms/tar-units/${userId}`
+          : user?.role === 'DESIGNER'
+            ? `/forms/designer-units/${userId}`
+            : user?.role === 'DELIVERY'
+              ? `/forms/delivery-units/${userId}`
+              : '/forms/units';
+
       const { data } = await awsAxios.get('/forms/units');
 
       const response = data as IUnitForm[];
-
-      {
-        /* setList(
-        response.map((item) => ({
-          id: item.PK,
-          unit: item.unitNumber,
-          shop: item.shopName,
-        }))
-      );
-      setInitialList(
-        response.map((item) => ({
-          id: item.PK,
-          unit: item.unitNumber,
-          shop: item.shopName,
-        }))
-      );
-      // }
-    } catch (error) {
-      toast.error('Error fetching unit list');
-    }
-  };*/
-      }
 
       const mapped = response.map((item) => ({
         id: item.PK,
         unit: item.unitNumber,
         shop: item.shopName,
       }));
+
       // Apply custom floor sort for default
       mapped.sort(customFloorSort);
       setList(mapped);

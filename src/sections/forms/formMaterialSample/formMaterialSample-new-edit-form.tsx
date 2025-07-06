@@ -57,6 +57,7 @@ import Signature from 'src/components/signature/signature';
 import { sign } from 'crypto';
 import { uuidv4 } from 'src/utils/uuidv4';
 import SubmittedAlert from '../submitted-alert/submitted-alert';
+import VersionList from 'src/components/version-list/version-list';
 
 // const MATERIAL_LIST_MOCK = [
 //   {
@@ -720,6 +721,7 @@ export default function FormMaterialSampleNewEditForm({
 
   return (
     <>
+      {currentFormMaterialSample && <VersionList unitId={unitNo || ''} formNumber={11} />}
       <DisplayStatus
         statusId={currentFormMaterialSample?.statusId || 0}
         message={currentFormMaterialSample?.reviewerComments || ''}

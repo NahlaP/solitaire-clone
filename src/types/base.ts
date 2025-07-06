@@ -61,6 +61,7 @@ export interface IBaseForm {
   reviewerUploads?: IUpload[]; // Array of file objects
   signatures?: IAddSignature[];
   // signatureUrls?: ISignatureUrls[];
+  version?: number; // e.g., 1
 }
 
 export const BaseFormSchema = z.object({

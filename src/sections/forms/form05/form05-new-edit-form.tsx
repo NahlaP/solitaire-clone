@@ -40,6 +40,7 @@ import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import { uuidv4 } from 'src/utils/uuidv4';
 import SubmittedAlert from '../submitted-alert/submitted-alert';
+import VersionList from 'src/components/version-list/version-list';
 // import { type IForm05, Form05Schema, type Form05SchemaType } from 'src/types/forms/form05';
 
 const FILES = ['/assets/GF09/drawings/TORYARCH.pdf'];
@@ -1115,6 +1116,7 @@ export default function Form05NewEditForm({ currentForm05, unitNo }: Props) {
 
   return (
     <>
+      {currentForm05 && <VersionList unitId={unitNo || ''} formNumber={9} />}
       <Form methods={methods} onSubmit={onSubmit}>
         <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
           <DisplayStatus

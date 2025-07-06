@@ -34,6 +34,7 @@ import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import { uuidv4 } from 'src/utils/uuidv4';
 import SubmittedAlert from '../submitted-alert/submitted-alert';
+import Form18UploadBox from './view/form18-upload';
 
 type Props = {
   currentForm18?: Form18SchemaType;
@@ -500,6 +501,16 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
           disabled={!isEditable}
           name="formFields.testReportChecklist11"
           label="Electrical Live Test Report by mall approved 3rd party Agency"
+        />
+        <Form18UploadBox
+          // label="Electrical Live Test Report"
+          onFileChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) {
+              setValue('formFields.testReportChecklist11Upload', file);
+            }
+          }}
+          onRemove={() => setValue('formFields.testReportChecklist11Upload', '')}
         />
         <Field.Text
           disabled={!isEditable}
