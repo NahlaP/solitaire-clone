@@ -117,7 +117,7 @@ export default function UnitList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const { } = useAuthContext();
-  const { setSelectedTab, setHighlightedUnit, setUnitData } = useFloorPlanContext();
+  const { selectedTab, setSelectedTab, setHighlightedUnit, setUnitData } = useFloorPlanContext();
 
   const fetchUnitList = async () => {
     setLoading(true);
@@ -143,8 +143,22 @@ export default function UnitList() {
       
       // Apply custom floor sort for default
       mapped.sort(customFloorSort);
-      setList(mapped);
       setInitialList(mapped);
+      
+      // Set initial tab based on available floors (Ground Floor has priority)
+      const availableFloors = [...new Set(mapped.map(item => normalizeFloor(item.floor || getFloorPrefix(item.unit))))];
+      if (availableFloors.includes('Ground Floor')) {
+        setSelectedTab('gf');
+      } else if (availableFloors.includes('First Floor')) {
+        setSelectedTab('1f');
+      } else if (availableFloors.includes('Second Floor')) {
+        setSelectedTab('2f');
+      } else {
+        setSelectedTab('gf');
+      }
+      
+      // Initially filter by the determined floor
+      setList(mapped);
     } catch (error) {
       console.error('Error fetching unit list:', error);
       toast.error('Error fetching unit list');
@@ -158,18 +172,47 @@ export default function UnitList() {
     fetchUnitList();
   }, []);
 
+  // Filter list when selectedTab changes
+  useEffect(() => {
+    if (initialList.length > 0) {
+      const targetFloor = selectedTab === 'gf' ? 'Ground Floor' : 
+                         selectedTab === '1f' ? 'First Floor' : 
+                         selectedTab === '2f' ? 'Second Floor' : 'Ground Floor';
+      
+      const filtered = initialList.filter(item => {
+        const itemFloor = normalizeFloor(item.floor || getFloorPrefix(item.unit));
+        return itemFloor === targetFloor;
+      });
+      
+      setList(filtered);
+    }
+  }, [selectedTab, initialList]);
+
   const inputListener = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
+    
+    // First filter by selected floor
+    const targetFloor = selectedTab === 'gf' ? 'Ground Floor' : 
+                       selectedTab === '1f' ? 'First Floor' : 
+                       selectedTab === '2f' ? 'Second Floor' : 'Ground Floor';
+    
+    const floorFiltered = initialList.filter(item => {
+      const itemFloor = normalizeFloor(item.floor || getFloorPrefix(item.unit));
+      return itemFloor === targetFloor;
+    });
+    
+    // Then filter by search text
     if (value === '') {
-      setList(initialList);
+      setList(floorFiltered);
       return;
     }
-    const filtered = initialList.filter(
+    
+    const searchFiltered = floorFiltered.filter(
       (item) =>
         item.unit.toLowerCase().includes(value.toLowerCase()) ||
         item.shop.toLowerCase().includes(value.toLowerCase())
     );
-    setList(filtered);
+    setList(searchFiltered);
   };
 
   const handleFilterClick = (event: React.MouseEvent<HTMLElement>) => {
@@ -181,7 +224,18 @@ export default function UnitList() {
   };
 
   const applyFilter = () => {
-    let filtered = initialList.filter(
+    // First filter by selected floor
+    const targetFloor = selectedTab === 'gf' ? 'Ground Floor' : 
+                       selectedTab === '1f' ? 'First Floor' : 
+                       selectedTab === '2f' ? 'Second Floor' : 'Ground Floor';
+    
+    let filtered = initialList.filter(item => {
+      const itemFloor = normalizeFloor(item.floor || getFloorPrefix(item.unit));
+      return itemFloor === targetFloor;
+    });
+
+    // Then apply additional filters
+    filtered = filtered.filter(
       (item) =>
         item.unit.toLowerCase().includes(filter.unit.toLowerCase()) &&
         item.shop.toLowerCase().includes(filter.shop.toLowerCase())
