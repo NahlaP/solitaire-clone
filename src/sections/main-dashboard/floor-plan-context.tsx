@@ -13,6 +13,8 @@ interface FloorPlanContextType {
   setSelectedTab: (tab: string) => void;
   highlightedUnit: string | null;
   setHighlightedUnit: (unitId: string | null) => void;
+  highlightedFromFloorPlan: string | null;
+  setHighlightedFromFloorPlan: (unitId: string | null) => void;
   unitData: Record<string, UnitData>;
   setUnitData: (data: Record<string, UnitData>) => void;
 }
@@ -34,6 +36,7 @@ interface FloorPlanProviderProps {
 export const FloorPlanProvider: React.FC<FloorPlanProviderProps> = ({ children }) => {
   const [selectedTab, setSelectedTab] = useState('gf');
   const [highlightedUnit, setHighlightedUnit] = useState<string | null>(null);
+  const [highlightedFromFloorPlan, setHighlightedFromFloorPlan] = useState<string | null>(null);
   const [unitData, setUnitData] = useState<Record<string, UnitData>>({});
 
   return (
@@ -43,6 +46,8 @@ export const FloorPlanProvider: React.FC<FloorPlanProviderProps> = ({ children }
         setSelectedTab,
         highlightedUnit,
         setHighlightedUnit,
+        highlightedFromFloorPlan,
+        setHighlightedFromFloorPlan,
         unitData,
         setUnitData,
       }}

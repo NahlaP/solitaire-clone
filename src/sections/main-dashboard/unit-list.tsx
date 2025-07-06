@@ -117,7 +117,7 @@ export default function UnitList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const { } = useAuthContext();
-  const { selectedTab, setSelectedTab, setHighlightedUnit, setUnitData } = useFloorPlanContext();
+  const { selectedTab, setSelectedTab, setHighlightedUnit, highlightedFromFloorPlan, setUnitData } = useFloorPlanContext();
 
   const fetchUnitList = async () => {
     setLoading(true);
@@ -146,7 +146,7 @@ export default function UnitList() {
       setInitialList(mapped);
       
       // Set initial tab based on available floors (Ground Floor has priority)
-      const availableFloors = [...new Set(mapped.map(item => normalizeFloor(item.floor || getFloorPrefix(item.unit))))];
+      const availableFloors = Array.from(new Set(mapped.map(item => normalizeFloor(item.floor || getFloorPrefix(item.unit)))));
       if (availableFloors.includes('Ground Floor')) {
         setSelectedTab('gf');
       } else if (availableFloors.includes('First Floor')) {
@@ -380,35 +380,44 @@ export default function UnitList() {
           divider={<Divider sx={{ borderStyle: 'dashed' }} />}
           sx={{ overflowY: 'auto', height: '100%' }}
         >
-          {list.map((item) => (
-            <Box
-              key={item.unit}
-              sx={{
-                pl: 2,
-                pr: 1,
-                py: 1.5,
-                display: 'flex',
-                cursor: 'pointer',
-                transition: 'background-color 0.2s',
-                '&:hover': {
-                  bgcolor: 'action.hover',
-                },
-              }}
-              onClick={() => router.push(`/unit/${encodeURIComponent(item.id)}`)}
-              onMouseEnter={() => {
-                const floor = item.floor || getFloorPrefix(item.unit);
-                setSelectedTab(getTabFromFloor(floor));
-                setHighlightedUnit(item.unit);
-              }}
-              onMouseLeave={() => {
-                setHighlightedUnit(null);
-              }}
-            >
-              <Typography variant="body2" sx={{ fontSize: '14px' }}>
-                {item.unit} {toPascalCase(item.shop)}
-              </Typography>
-            </Box>
-          ))}
+          {list.map((item) => {
+            const isHighlightedFromFloorPlan = highlightedFromFloorPlan && 
+              (item.unit.toLowerCase() === highlightedFromFloorPlan.toLowerCase());
+            
+            return (
+              <Box
+                key={item.unit}
+                sx={{
+                  pl: 2,
+                  pr: 1,
+                  py: 1.5,
+                  display: 'flex',
+                  cursor: 'pointer',
+                  transition: 'background-color 0.2s, box-shadow 0.2s',
+                  backgroundColor: isHighlightedFromFloorPlan ? 'primary.lighter' : 'transparent',
+                  boxShadow: isHighlightedFromFloorPlan ? '0 0 8px rgba(25, 118, 210, 0.3)' : 'none',
+                  border: isHighlightedFromFloorPlan ? '1px solid' : '1px solid transparent',
+                  borderColor: isHighlightedFromFloorPlan ? 'primary.main' : 'transparent',
+                  '&:hover': {
+                    bgcolor: isHighlightedFromFloorPlan ? 'primary.lighter' : 'action.hover',
+                  },
+                }}
+                onClick={() => router.push(`/unit/${encodeURIComponent(item.id)}`)}
+                onMouseEnter={() => {
+                  const floor = item.floor || getFloorPrefix(item.unit);
+                  setSelectedTab(getTabFromFloor(floor));
+                  setHighlightedUnit(item.unit);
+                }}
+                onMouseLeave={() => {
+                  setHighlightedUnit(null);
+                }}
+              >
+                <Typography variant="body2" sx={{ fontSize: '14px' }}>
+                  {item.unit} {toPascalCase(item.shop)}
+                </Typography>
+              </Box>
+            );
+          })}
         </Stack>
       </Scrollbar>
     </Card>

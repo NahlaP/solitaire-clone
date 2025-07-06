@@ -13,9 +13,10 @@ interface UnitData {
 interface FirstFloorProps {
   highlightedUnit?: string | null;
   unitData?: Record<string, UnitData>;
+  setHighlightedFromFloorPlan?: (unitId: string | null) => void;
 }
 
-const FirstFloor: React.FC<FirstFloorProps> = ({ highlightedUnit, unitData = {} }) => {
+const FirstFloor: React.FC<FirstFloorProps> = ({ highlightedUnit, unitData = {}, setHighlightedFromFloorPlan }) => {
   const router = useRouter();
   // Helper function to determine if a unit should be highlighted
   const isHighlighted = (unitId: string) => {
@@ -55,9 +56,11 @@ const FirstFloor: React.FC<FirstFloorProps> = ({ highlightedUnit, unitData = {} 
 
   // Helper function to render a unit with tooltip and click handler
   const renderUnitWithTooltip = (unitId: string, children: React.ReactNode) => {
-    // Clone the child element and add onClick handler
+    // Clone the child element and add onClick and hover handlers
     const childElement = React.cloneElement(children as React.ReactElement, {
       onClick: () => handleUnitClick(unitId),
+      onMouseEnter: () => setHighlightedFromFloorPlan?.(unitId),
+      onMouseLeave: () => setHighlightedFromFloorPlan?.(null),
       style: {
         ...(children as React.ReactElement).props.style,
         cursor: 'pointer',

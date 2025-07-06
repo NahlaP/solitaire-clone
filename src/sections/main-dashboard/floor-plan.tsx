@@ -41,7 +41,7 @@ type ZoomControlsProps = {
 };
 
 export default function FloorPlan() {
-  const { selectedTab, setSelectedTab, highlightedUnit, unitData } = useFloorPlanContext();
+  const { selectedTab, setSelectedTab, highlightedUnit, setHighlightedFromFloorPlan, unitData } = useFloorPlanContext();
   const tabs = useTabs(selectedTab);
   const [transformState, setTransformState] = useState<ReactZoomPanPinchState>({
     scale: 1,
@@ -115,7 +115,11 @@ export default function FloorPlan() {
   };
 
   const renderMinimap = (
-    FloorComponent: React.FC<{ highlightedUnit?: string | null; unitData?: Record<string, any> }>
+    FloorComponent: React.FC<{ 
+      highlightedUnit?: string | null; 
+      unitData?: Record<string, any>;
+      setHighlightedFromFloorPlan?: (unitId: string | null) => void;
+    }>
   ) => {
     if (transformState.scale <= 1) return null;
 
@@ -145,7 +149,11 @@ export default function FloorPlan() {
             pointerEvents: 'none',
           }}
         >
-          <FloorComponent highlightedUnit={highlightedUnit} unitData={unitData} />
+          <FloorComponent 
+            highlightedUnit={highlightedUnit} 
+            unitData={unitData} 
+            setHighlightedFromFloorPlan={() => {}} 
+          />
         </Box>
 
         {/* Viewport indicator */}
@@ -307,7 +315,11 @@ export default function FloorPlan() {
               {({ zoomIn, zoomOut, resetTransform }) => (
                 <Box sx={{ width: '100%', height: '100%', position: 'relative' }}>
                   <TransformComponent wrapperStyle={svgWrapperStyle} contentStyle={svgWrapperStyle}>
-                    <GroundFloor highlightedUnit={highlightedUnit} unitData={unitData} />
+                    <GroundFloor 
+                      highlightedUnit={highlightedUnit} 
+                      unitData={unitData} 
+                      setHighlightedFromFloorPlan={setHighlightedFromFloorPlan}
+                    />
                   </TransformComponent>
                   {renderControls({ zoomIn, zoomOut, resetTransform })}
                   {renderMinimap(GroundFloor)}
@@ -329,7 +341,11 @@ export default function FloorPlan() {
               {({ zoomIn, zoomOut, resetTransform }) => (
                 <Box sx={{ width: '100%', height: '100%', position: 'relative' }}>
                   <TransformComponent wrapperStyle={svgWrapperStyle} contentStyle={svgWrapperStyle}>
-                    <FirstFloor highlightedUnit={highlightedUnit} unitData={unitData} />
+                    <FirstFloor 
+                      highlightedUnit={highlightedUnit} 
+                      unitData={unitData} 
+                      setHighlightedFromFloorPlan={setHighlightedFromFloorPlan}
+                    />
                   </TransformComponent>
                   {renderControls({ zoomIn, zoomOut, resetTransform })}
                   {renderMinimap(FirstFloor)}
@@ -351,7 +367,11 @@ export default function FloorPlan() {
               {({ zoomIn, zoomOut, resetTransform }) => (
                 <Box sx={{ width: '100%', height: '100%', position: 'relative' }}>
                   <TransformComponent wrapperStyle={svgWrapperStyle} contentStyle={svgWrapperStyle}>
-                    <SecondFloor highlightedUnit={highlightedUnit} unitData={unitData} />
+                    <SecondFloor 
+                      highlightedUnit={highlightedUnit} 
+                      unitData={unitData} 
+                      setHighlightedFromFloorPlan={setHighlightedFromFloorPlan}
+                    />
                   </TransformComponent>
                   {renderControls({ zoomIn, zoomOut, resetTransform })}
                   {renderMinimap(SecondFloor)}
