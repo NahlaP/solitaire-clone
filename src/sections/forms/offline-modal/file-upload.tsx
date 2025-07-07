@@ -21,6 +21,7 @@ import { LoadingButton } from '@mui/lab';
 import { toast } from 'sonner';
 import awsAxios from 'src/utils/aws-axios';
 import axios from 'axios';
+import { FORMFLOW } from 'src/types/forms/form-names';
 
 interface Document {
   fileName: string;
@@ -182,7 +183,7 @@ export default function OfflineFileUpload({
   return (
     <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth>
       <CardHeader
-        title={`Document Management ${!canUpload ? '(View Only)' : ''}`}
+        title={`  ${FORMFLOW[formId.toString()].title} ${!canUpload ? '(View Only)' : ''}`}
         sx={{
           px: 3,
           py: 2,
