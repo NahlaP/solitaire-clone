@@ -67,20 +67,6 @@ export function HomeHugePackElements({ sx, ...other }: StackProps) {
             </Grid>
           </Grid>
 
-          <m.div variants={varFade({ distance: 24 }).inUp}>
-            <Button
-              size="large"
-              color="inherit"
-              variant="outlined"
-              target="_blank"
-              rel="noopener"
-              href={paths.components}
-              endIcon={<Iconify icon="eva:arrow-ios-forward-fill" />}
-              sx={{ mt: 5, mx: 'auto' }}
-            >
-              Browse components
-            </Button>
-          </m.div>
         </Container>
       </MotionViewport>
 
