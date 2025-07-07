@@ -22,6 +22,8 @@ import { toast } from 'sonner';
 import awsAxios from 'src/utils/aws-axios';
 import axios from 'axios';
 import { FORMFLOW } from 'src/types/forms/form-names';
+import DialogActions from '@mui/material/DialogActions';
+import DialogTitle from '@mui/material/DialogTitle';
 
 interface Document {
   fileName: string;
@@ -32,6 +34,7 @@ interface Document {
   uploadedByName: string;
   uploadedBy: string;
   downloadUrl: string;
+  fileId?: string;
 }
 
 interface DocumentsResponse {
@@ -73,6 +76,8 @@ export default function OfflineFileUpload({
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deletingDoc, setDeletingDoc] = useState<Document | null>(null);
 
   const canUpload = user?.role === 'SMT';
 
@@ -80,10 +85,10 @@ export default function OfflineFileUpload({
     setLoading(true);
     setError(null);
     try {
-      const { data } = await awsAxios.get('/documents/');
+      const { data } = await awsAxios.get(`/documents/${unitId}/${formId}`);
       setDocuments(data);
     } catch (err) {
-      setError('Failed to fetch documents');
+      setError('No documents yet');
     } finally {
       setLoading(false);
     }
@@ -97,19 +102,20 @@ export default function OfflineFileUpload({
 
   const handleSave = async () => {
     const fileValue = methods.watch('file') as unknown;
-    const documentType = methods.watch('documentType');
     const description = methods.watch('description');
     const files = Array.isArray(fileValue) ? fileValue : fileValue ? [fileValue as File] : [];
 
-    if (files.length === 0 || !documentType || !description.trim()) {
+    if (files.length === 0 || !description.trim()) {
       toast.error('All fields are required');
       return;
     }
 
     const file = files[0] as File;
+    const fileExtension = file.name.split('.').pop()?.toLowerCase() || 'unknown';
     setUploading(true);
 
     try {
+      // Request upload URL
       const { data: uploadUrlRes } = await awsAxios.post('/documents/upload-urls', {
         unitId,
         formId,
@@ -119,12 +125,17 @@ export default function OfflineFileUpload({
       });
 
       const uploadInfo = uploadUrlRes.uploadUrls?.[0];
-      if (!uploadInfo?.uploadUrl) throw new Error('No upload URL returned');
 
+      if (!uploadInfo?.uploadUrl) {
+        throw new Error('No upload URL returned');
+      }
+
+      // Upload file to S3
       await axios.put(uploadInfo.uploadUrl, file, {
         headers: { 'Content-Type': uploadInfo.contentType },
       });
 
+      // Save metadata
       await awsAxios.post('/documents/metadata', {
         unitId,
         formId,
@@ -132,14 +143,20 @@ export default function OfflineFileUpload({
           {
             fileId: uploadInfo.fileId,
             fileName: uploadInfo.fileName,
-            fileKey: `forms/${unitId}/${formId}/documents/${documentType}/${uploadInfo.fileId}.${file.name.split('.').pop()}`,
+            fileKey: `forms/${unitId}/${formId}/documents/${uploadInfo.fileId}.${file.name.split('.').pop()}`,
             contentType: uploadInfo.contentType,
-            fileCategory: documentType,
+            fileCategory: fileExtension,
             fileSize: file.size,
           },
         ],
         userId: user?.PK,
         userDisplayName: `${user?.firstName} ${user?.lastName}`,
+      });
+
+      // Step 4: Save description via post metadata update
+      await awsAxios.put(`/documents/${unitId}/${formId}/${uploadInfo.fileId}`, {
+        metadata: { description },
+        userId: user?.PK,
       });
 
       toast.success('File uploaded and saved successfully');
@@ -174,11 +191,35 @@ export default function OfflineFileUpload({
 
   const allDocuments = documents
     ? [
-        ...documents.premisesMepMatrix.map((doc) => ({ ...doc, category: 'Premises MEP Matrix' })),
-        ...documents.mepCritManual.map((doc) => ({ ...doc, category: 'MEP Critical Manual' })),
-        ...documents.archCritManual.map((doc) => ({ ...doc, category: 'Arch Critical Manual' })),
+        ...documents.premisesMepMatrix.map((doc) => ({ ...doc })),
+        ...documents.mepCritManual.map((doc) => ({ ...doc })),
+        ...documents.archCritManual.map((doc) => ({ ...doc })),
       ]
     : [];
+
+  const handleDelete = async () => {
+    if (!deletingDoc) return;
+    setLoading(true);
+    try {
+      if (deletingDoc.fileId) {
+        await awsAxios.delete(`/documents/${unitId}/${formId}/${deletingDoc.fileId}`);
+      } else {
+        console.log('Deleting doc:', deletingDoc);
+        toast.error('fileId not found in document. Check console for details.');
+        setLoading(false);
+        return;
+      }
+      toast.success('Document deleted successfully');
+      setDeletingDoc(null);
+      setConfirmOpen(false);
+      await fetchDocuments();
+    } catch (err) {
+      console.error(err);
+      toast.error('Failed to delete document');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth>
@@ -196,15 +237,8 @@ export default function OfflineFileUpload({
           <Form methods={methods} onSubmit={() => {}}>
             {canUpload && (
               <>
-                <Typography variant="h6">Upload New Files</Typography>
                 <Box mb={2}>
-                  <Field.Select name="documentType" label="Document Type">
-                    {DOCUMENT_TYPES.map((type) => (
-                      <option key={type.value} value={type.value}>
-                        {type.label}
-                      </option>
-                    ))}
-                  </Field.Select>
+                  <Typography variant="h6">Upload New Files</Typography>
                 </Box>
                 <Box mb={2}>
                   <Field.Text name="description" label="Description" />
@@ -222,15 +256,6 @@ export default function OfflineFileUpload({
 
             <Box mt={4} mb={2} display="flex" justifyContent="space-between">
               <Typography variant="h6">Available Documents</Typography>
-              <LoadingButton
-                onClick={fetchDocuments}
-                loading={loading}
-                size="small"
-                variant="outlined"
-                startIcon={<Iconify icon="solar:refresh-bold" />}
-              >
-                Refresh
-              </LoadingButton>
             </Box>
 
             {loading && (
@@ -245,7 +270,6 @@ export default function OfflineFileUpload({
                 <TableHead>
                   <TableRow>
                     <TableCell>File Name</TableCell>
-                    <TableCell>Category</TableCell>
                     <TableCell>Description</TableCell>
                     <TableCell>Uploaded By</TableCell>
                     <TableCell>Upload Date</TableCell>
@@ -256,16 +280,26 @@ export default function OfflineFileUpload({
                   {allDocuments.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={6} align="center">
-                        No documents available
+                        <Box display="flex" flexDirection="column" alignItems="center" py={4}>
+                          <Iconify
+                            icon="solar:document-broken"
+                            width={40}
+                            color="#bdbdbd"
+                            style={{ marginBottom: 8 }}
+                          />
+                          <Typography variant="subtitle1" color="text.secondary">
+                            No documents have been uploaded yet.
+                          </Typography>
+                          <Typography variant="body2" color="text.disabled">
+                            Upload a file to get started.
+                          </Typography>
+                        </Box>
                       </TableCell>
                     </TableRow>
                   ) : (
                     allDocuments.map((doc, idx) => (
                       <TableRow key={idx}>
                         <TableCell>{doc.fileName}</TableCell>
-                        <TableCell>
-                          <Chip label={doc.category} size="small" />
-                        </TableCell>
                         <TableCell>{doc.description}</TableCell>
                         <TableCell>{doc.uploadedByName}</TableCell>
                         <TableCell>{formatDate(doc.uploadedAt)}</TableCell>
@@ -277,6 +311,18 @@ export default function OfflineFileUpload({
                           >
                             <Iconify icon="solar:download-bold" width={20} />
                           </IconButton>
+                          {canUpload && (
+                            <IconButton
+                              onClick={() => {
+                                setDeletingDoc(doc);
+                                setConfirmOpen(true);
+                              }}
+                              size="small"
+                              color="error"
+                            >
+                              <Iconify icon="solar:trash-bin-trash-bold" width={20} />
+                            </IconButton>
+                          )}
                         </TableCell>
                       </TableRow>
                     ))
@@ -287,6 +333,24 @@ export default function OfflineFileUpload({
           </Form>
         </Box>
       </DialogContent>
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
+        <DialogTitle>Confirm Delete</DialogTitle>
+        <DialogContent>
+          <Typography>Are you sure you want to delete this document?</Typography>
+          <Typography variant="subtitle2" sx={{ mt: 1 }}>
+            {deletingDoc?.fileName}
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <LoadingButton onClick={() => setConfirmOpen(false)} disabled={loading}>
+            Cancel
+          </LoadingButton>
+          <LoadingButton onClick={handleDelete} color="error" loading={loading}>
+            Delete
+          </LoadingButton>
+        </DialogActions>
+      </Dialog>
     </Dialog>
   );
 }
