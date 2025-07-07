@@ -255,6 +255,7 @@ export default function AdminPtlf() {
 
   const onSubmit = handleSubmit(
     async (form) => {
+      console.log('FORM SUBMIT VALUES:', form);
       const findCar = userList.find((user) => user.role === 'CAR');
 
       if (!findCar) {
