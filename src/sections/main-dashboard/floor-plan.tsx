@@ -240,6 +240,74 @@ export default function FloorPlan() {
     </Box>
   );
 
+  const renderLegend = () => (
+    <Box
+      sx={{
+        position: 'absolute',
+        top: 16,
+        right: 16,
+        zIndex: 1000,
+        bgcolor: 'background.paper',
+        borderRadius: 1,
+        boxShadow: 2,
+        p: 1.5,
+        opacity: 0.8,
+        minWidth: 180,
+      }}
+    >
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Box
+            sx={{
+              width: 12,
+              height: 12,
+              borderRadius: '50%',
+              bgcolor: 'error.main',
+              flexShrink: 0,
+            }}
+          />
+          <Box sx={{ fontSize: '12px', fontWeight: 500 }}>Pending Design</Box>
+        </Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Box
+            sx={{
+              width: 12,
+              height: 12,
+              borderRadius: '50%',
+              bgcolor: 'warning.main',
+              flexShrink: 0,
+            }}
+          />
+          <Box sx={{ fontSize: '12px', fontWeight: 500 }}>Under Design</Box>
+        </Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Box
+            sx={{
+              width: 12,
+              height: 12,
+              borderRadius: '50%',
+              bgcolor: 'success.main',
+              flexShrink: 0,
+            }}
+          />
+          <Box sx={{ fontSize: '12px', fontWeight: 500 }}>Approved Design</Box>
+        </Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Box
+            sx={{
+              width: 12,
+              height: 12,
+              borderRadius: '50%',
+              bgcolor: 'primary.main',
+              flexShrink: 0,
+            }}
+          />
+          <Box sx={{ fontSize: '12px', fontWeight: 500 }}>Unit Handed Over</Box>
+        </Box>
+      </Box>
+    </Box>
+  );
+
   const svgWrapperStyle = {
     width: '100%',
     height: '100%',
@@ -323,6 +391,7 @@ export default function FloorPlan() {
                   </TransformComponent>
                   {renderControls({ zoomIn, zoomOut, resetTransform })}
                   {renderMinimap(GroundFloor)}
+                  {renderLegend()}
                 </Box>
               )}
             </TransformWrapper>
@@ -349,6 +418,7 @@ export default function FloorPlan() {
                   </TransformComponent>
                   {renderControls({ zoomIn, zoomOut, resetTransform })}
                   {renderMinimap(FirstFloor)}
+                  {renderLegend()}
                 </Box>
               )}
             </TransformWrapper>
@@ -375,6 +445,7 @@ export default function FloorPlan() {
                   </TransformComponent>
                   {renderControls({ zoomIn, zoomOut, resetTransform })}
                   {renderMinimap(SecondFloor)}
+                  {renderLegend()}
                 </Box>
               )}
             </TransformWrapper>

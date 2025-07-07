@@ -601,7 +601,7 @@ const renderHeaderRows = (columns: (ColumnGroup | Column)[]): ReactElement[] => 
                     component="th"
                     style={{
                       backgroundColor: leafCol.backgroundColor,
-                      color: getContrastText(leafCol.backgroundColor),
+                      color: getContrastText(leafCol.backgroundColor || '#ffffff'),
                     }}
                     sx={{
                       padding: '8px',
@@ -610,7 +610,7 @@ const renderHeaderRows = (columns: (ColumnGroup | Column)[]): ReactElement[] => 
                       whiteSpace: 'nowrap',
                       fontSize: '0.9rem',
                       fontWeight: 500,
-                      minWidth: leafCol.minWidth,
+                      minWidth: (leafCol as any).minWidth,
                     }}
                   >
                     {leafCol.label}
@@ -622,7 +622,7 @@ const renderHeaderRows = (columns: (ColumnGroup | Column)[]): ReactElement[] => 
                   component="th"
                   style={{
                     backgroundColor: subCol.backgroundColor,
-                    color: getContrastText(subCol.backgroundColor),
+                    color: getContrastText(subCol.backgroundColor || '#ffffff'),
                   }}
                   sx={{
                     padding: '8px',
@@ -1267,7 +1267,7 @@ export default function MasterTrackerReport({ data }: { data: TrackerData }) {
         heading="Master Tracker"
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'Reports', href: paths.dashboard.reports?.root || paths.dashboard.root },
+          { name: 'Reports', href: paths.dashboard.root },
           { name: 'Master Tracker' },
         ]}
         action={
