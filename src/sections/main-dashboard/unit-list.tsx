@@ -99,15 +99,13 @@ export default function UnitList() {
     try {
       const userId = encodeURIComponent(user?.PK || '');
       const unitListUrl =
-        user?.role === 'TAR'
-          ? `/forms/tar-units/${userId}`
-          : user?.role === 'DESIGNER'
-            ? `/forms/designer-units/${userId}`
-            : user?.role === 'DELIVERY'
-              ? `/forms/delivery-units/${userId}`
-              : '/forms/units';
+        user?.role === 'DESIGNER'
+          ? `/forms/designer-units/${userId}`
+          : user?.role === 'DELIVERY'
+            ? `/forms/delivery-units/${userId}`
+            : '/forms/units';
 
-      const { data } = await awsAxios.get('/forms/units');
+      const { data } = await awsAxios.get(unitListUrl);
 
       const response = data as IUnitForm[];
 

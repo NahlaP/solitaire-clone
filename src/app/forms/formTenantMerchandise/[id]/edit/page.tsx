@@ -4,9 +4,13 @@ import { TenantMerchandiseEditView } from 'src/sections/forms/formTenantMerchand
 import { IBaseForm } from 'src/types/base';
 import { baseURL } from 'src/utils/aws-axios';
 
-export const metadata = {
-  title: 'Create Form Tenant Merchandise',
-};
+export async function generateMetadata({ params }: { params: { id: string } }) {
+  const data = await getFormInformation(params.id, 29);
+  const shopName = data?.shopName || 'Shop';
+  return {
+    title: `Tenant Merchandise | ${shopName}`,
+  };
+}
 
 type Props = {
   params: { id: string };

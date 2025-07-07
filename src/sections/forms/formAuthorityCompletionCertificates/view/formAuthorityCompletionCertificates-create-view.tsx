@@ -16,11 +16,10 @@ export function AuthorityCompletionCertificatesCreateView({ unitId }: Props) {
   return (
     <DashboardContent>
       <CustomBreadcrumbs
-        heading="Authority Completion Certificates Document List"
+        heading="AUTHORITY COMPLETION CERTIFICATES DOCUMENT LIST"
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'Authority Completion Certificates', href: paths.dashboard.tickets.root },
-          { name: 'List' },
+          { name: 'New Authority Completion Certificates' },
         ]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />

@@ -406,7 +406,7 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="formFields.Term" type="number" label="Term" disabled={isApproved} />
+          <Field.Text name="formFields.Term" type="string" label="Term" disabled={isApproved} />
           <Field.Text
             name="formFields.fitOutPeriodDays"
             label="Fit Out Period (Days)"

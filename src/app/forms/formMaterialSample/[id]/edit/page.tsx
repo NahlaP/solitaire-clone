@@ -4,9 +4,13 @@ import { MaterialSampleEditView } from 'src/sections/forms/formMaterialSample/vi
 import { IBaseForm } from 'src/types/base';
 import { baseURL } from 'src/utils/aws-axios';
 
-export const metadata = {
-  title: 'Material Sample | Tory Burch',
-};
+export async function generateMetadata({ params }: { params: { id: string } }) {
+  const data = await getFormInformation(params.id, 11);
+  const shopName = data?.shopName || 'Shop';
+  return {
+    title: `Material Samples | ${shopName}`,
+  };
+}
 
 type Props = {
   params: { id: string };

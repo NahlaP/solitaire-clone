@@ -19,7 +19,7 @@ export function FormHGRCreateView({ unitId }: Props) {
         heading="HOARDING GRAPHICS REMOVAL"
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'New Form Hoarding Graphics Removal' },
+          { name: 'New Hoarding Graphics Removal' },
         ]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />

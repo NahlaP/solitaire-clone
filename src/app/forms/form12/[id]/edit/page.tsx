@@ -4,9 +4,13 @@ import { Form12EditView } from 'src/sections/forms/form12/view';
 import { IBaseForm } from 'src/types/base';
 import { baseURL } from 'src/utils/aws-axios';
 
-export const metadata = {
-  title: 'Edit Form 12',
-};
+export async function generateMetadata({ params }: { params: { id: string } }) {
+  const data = await getFormInformation(params.id, 22);
+  const shopName = data?.shopName || 'Shop';
+  return {
+    title: `Form 12 | ${shopName}`,
+  };
+}
 
 type Props = {
   params: { id: string };

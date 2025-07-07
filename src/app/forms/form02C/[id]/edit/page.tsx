@@ -5,7 +5,7 @@ import { IBaseForm } from 'src/types/base';
 import { baseURL } from 'src/utils/aws-axios';
 
 export const metadata = {
-  title: 'Edit Form 02',
+  title: 'Edit Form 02C',
 };
 
 type Props = {
@@ -34,6 +34,7 @@ export default async function Page({ params: { id }, searchParams }: Props) {
     data = await getFormInformation(id, 12);
   }
 
+  if (!data) return <NotFoundView hideLayout />;
   if (!data) return <NotFoundView hideLayout />;
 
   return <Form02CEditView unitId={id} data={data} />;

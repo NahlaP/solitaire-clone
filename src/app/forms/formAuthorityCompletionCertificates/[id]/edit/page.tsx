@@ -4,9 +4,13 @@ import { AuthorityCompletionCertificatesEditView } from 'src/sections/forms/form
 import { IBaseForm } from 'src/types/base';
 import { baseURL } from 'src/utils/aws-axios';
 
-export const metadata = {
-  title: 'Create Form Authority Completion Certificates',
-};
+export async function generateMetadata({ params }: { params: { id: string } }) {
+  const data = await getFormInformation(params.id, 25);
+  const shopName = data?.shopName || 'Shop';
+  return {
+    title: `Authority Completion Certificates | ${shopName}`,
+  };
+}
 
 type Props = {
   params: { id: string };

@@ -46,7 +46,7 @@ export function Form05EditView({ unitId, data }: Props) {
       >
         <CustomBreadcrumbs
           heading={isMobile ? 'FORM 05' : 'FORM 5 - ARCHITECTURAL DETAIL DESIGN SUBMISSION LIST'}
-          links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'New Form 05' }]}
+          links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'Form 05' }]}
           sx={{ mb: { xs: 3, md: 5 } }}
           action={
             data.statusId === 2 && (

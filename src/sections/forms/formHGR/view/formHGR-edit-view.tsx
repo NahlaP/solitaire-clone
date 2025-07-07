@@ -33,10 +33,10 @@ export function FormHGREditView({ unitId, data }: Props) {
         }}
       >
         <CustomBreadcrumbs
-          heading={isMobile ? '' : 'HOARDING GRAPHICS REMOVAL'}
+          heading={isMobile ? 'HOARDING GRAPHICS REMOVAL' : 'HOARDING GRAPHICS REMOVAL'}
           links={[
             { name: 'Dashboard', href: paths.dashboard.root },
-            { name: 'Form Hoarding Graphics Removal' },
+            { name: 'Hoarding Graphics Removal' },
           ]}
           sx={{ mb: { xs: 3, md: 3 } }}
           action={data.statusId === 2 && <Chip />}

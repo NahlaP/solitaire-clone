@@ -19,17 +19,16 @@ export function CivilDefenseDrawingEditView({ unitId, data }: Props) {
   return (
     <DashboardContent>
       <CustomBreadcrumbs
-        heading="Civil Defense Drawing Document List"
+        heading="CIVIL DEFENSE DRAWING DOCUMENT LIST"
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'Civil Defense Drawing', href: paths.dashboard.tickets.root },
-          { name: 'List' },
+          { name: 'Civil Defense Drawing' },
         ]}
         sx={{ mb: { xs: 3, md: 5 } }}
         action={data.statusId === 2 && <Chip />}
       />
 
-      <FormCivilDefenseDrawingNewEditForm unitNo={unitId} currentFormCivilDefenseDrawing={data}/>
+      <FormCivilDefenseDrawingNewEditForm unitNo={unitId} currentFormCivilDefenseDrawing={data} />
     </DashboardContent>
   );
 }

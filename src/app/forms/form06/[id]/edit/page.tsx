@@ -4,9 +4,13 @@ import { Form06EditView } from 'src/sections/forms/form06/view';
 import { IBaseForm } from 'src/types/base';
 import { baseURL } from 'src/utils/aws-axios';
 
-export const metadata = {
-  title: 'Form 06 | Tory Burch',
-};
+export async function generateMetadata({ params }: { params: { id: string } }) {
+  const data = await getFormInformation(params.id, 10);
+  const shopName = data?.shopName || 'Shop';
+  return {
+    title: `Form 06 | ${shopName}`,
+  };
+}
 
 type Props = {
   params: { id: string };
