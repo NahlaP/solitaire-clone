@@ -292,17 +292,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fontSize: 16,
               }}
             >
-              {'Is'}
-              <tspan x="91.228px 99.533px " y="133.659px 133.659px ">
-                {'su'}
-              </tspan>
-              {'e Def'}
-              <tspan
-                x="148.127px 157.174px 166.783px 172.002px "
-                y="133.659px 133.659px 133.659px 133.659px "
-              >
-                {'ault'}
-              </tspan>
+              {'Issue Default'}
             </text>
             <g transform="matrix(16,0,0,16,153.119,149.659)" />
             <text
@@ -457,14 +447,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fontSize: 16,
               }}
             >
-              {'Hoar'}
-              <tspan x="95.502px 105.182px " y="133.659px 133.659px ">
-                {'di'}
-              </tspan>
-              {'ng Remo'}
-              <tspan x="174.541px 182.619px 191.666px " y="133.659px 133.659px 133.659px ">
-                {'val'}
-              </tspan>
+              {'Hoarding Removal'}
             </text>
           </g>
         </g>
@@ -557,19 +540,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fontSize: 16,
               }}
             >
-              {'P'}
-              <tspan x="63.287px 72.529px " y="133.659px 133.659px ">
-                {'er'}
-              </tspan>
-              {'mis'}
-              <tspan x="106.209px " y="133.659px ">
-                {'s'}
-              </tspan>
-              {'ion to T'}
-              <tspan x="168.131px 174.24px 183.287px " y="133.659px 133.659px 133.659px ">
-                {'rad'}
-              </tspan>
-              {'e'}
+              {'Permission to Trade'}
             </text>
           </g>
         </g>
@@ -648,18 +619,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fontSize: 16,
               }}
             >
-              {'T'}
-              <tspan x="59.014px 68.256px " y="133.659px 133.659px ">
-                {'en'}
-              </tspan>
-              {'ant Mer'}
-              <tspan x="134.982px 144.037px " y="133.659px 133.659px ">
-                {'ch'}
-              </tspan>
-              {'andis'}
-              <tspan x="194.928px " y="133.659px ">
-                {'e'}
-              </tspan>
+              {'Tenant Merchandise'}
             </text>
           </g>
         </g>
@@ -860,10 +820,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fontSize: 16,
               }}
             >
-              {'Snag Lis'}
-              <tspan x="155.721px " y="149.659px ">
-                {'t'}
-              </tspan>
+              {'Snag List'}
             </text>
           </g>
           <g id="P5.F27.subheader" transform="matrix(1,0,0,1,-549.288,-215.396)">
@@ -955,10 +912,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fontSize: 16,
               }}
             >
-              {'AR'}
-              <tspan x="126.467px 137.857px " y="133.659px 133.659px ">
-                {'CH'}
-              </tspan>
+              {'ARCH'}
             </text>
             <g transform="matrix(16,0,0,16,182.201,149.659)" />
             <text
@@ -970,10 +924,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fontSize: 16,
               }}
             >
-              {'Final Snag Lis'}
-              <tspan x="176.006px " y="149.659px ">
-                {'t'}
-              </tspan>
+              {'Final Snag List'}
             </text>
           </g>
           <g id="P5.F26.subheader" transform="matrix(1,0,0,1,-365.978,-273.493)">
@@ -1453,17 +1404,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fontSize: 16,
               }}
             >
-              {'Is'}
-              <tspan x="91.228px 99.533px " y="133.659px 133.659px ">
-                {'su'}
-              </tspan>
-              {'e Def'}
-              <tspan
-                x="148.127px 157.174px 166.783px 172.002px "
-                y="133.659px 133.659px 133.659px 133.659px "
-              >
-                {'ault'}
-              </tspan>
+              {'Issue Default'}
             </text>
             <g transform="matrix(16,0,0,16,153.119,149.659)" />
             <text
@@ -1567,11 +1508,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fontSize: 16,
               }}
             >
-              {'AR'}
-              <tspan x="84.322px 95.713px " y="133.659px 133.659px ">
-                {'CH'}
-              </tspan>
-              {' Inspection'}
+              {'ARCH Inspection'}
             </text>
             <g transform="matrix(16,0,0,16,153.666,149.659)" />
             <text
@@ -1778,14 +1715,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fontSize: 16,
               }}
             >
-              {'S'}
-              <tspan
-                x="105.248px 114.49px 121.162px 129.482px "
-                y="133.659px 133.659px 133.659px 133.659px "
-              >
-                {'ervi'}
-              </tspan>
-              {'ces'}
+              {'Services'}
             </text>
             <g transform="matrix(16,0,0,16,204.986,149.659)" />
             <text
@@ -1797,10 +1727,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fontSize: 16,
               }}
             >
-              {'Connection Reques'}
-              <tspan x="198.791px " y="149.659px ">
-                {'t'}
-              </tspan>
+              {'Connection Request'}
             </text>
           </g>
           <g id="P4.F22.subheader" transform="matrix(1,0,0,1,-312.822,-234.86)">
@@ -2443,11 +2370,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fill: 'rgb(57,58,57)',
               }}
             >
-              {'Hoar'}
-              <tspan x="102.285px 111.965px " y="133.659px 133.659px ">
-                {'di'}
-              </tspan>
-              {'ng'}
+              {'Hoarding'}
             </text>
             <g transform="matrix(16,0,0,16,144.317,149.659)" />
             <text
@@ -2546,11 +2469,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fontSize: 16,
               }}
             >
-              {'NOC for T'}
-              <tspan x="141.26px 150.502px " y="133.659px 133.659px ">
-                {'en'}
-              </tspan>
-              {'ant'}
+              {'NOC for Tenant'}
             </text>
             <g transform="matrix(16,0,0,16,174.842,149.659)" />
             <text
@@ -3286,11 +3205,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fill: 'rgb(57,58,57)',
               }}
             >
-              {'Hoar'}
-              <tspan x="102.285px 111.965px " y="133.659px 133.659px ">
-                {'di'}
-              </tspan>
-              {'ng'}
+              {'Hoarding'}
             </text>
             <g transform="matrix(16,0,0,16,137.5,149.659)" />
             <text
@@ -3683,11 +3598,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fontSize: 16,
               }}
             >
-              {'AR'}
-              <tspan x="74.166px 85.557px " y="133.659px 133.659px ">
-                {'CH'}
-              </tspan>
-              {' Detail Design'}
+              {'ARCH Detail Design'}
             </text>
           </g>
           <g id="P2.F9.header" transform="matrix(1,0,0,1,27.7056,-311.437)">
@@ -3779,19 +3690,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fontSize: 16,
               }}
             >
-              {'T'}
-              <tspan x="74.053px 83.295px " y="133.659px 133.659px ">
-                {'en'}
-              </tspan>
-              {'ant V'}
-              <tspan x="130.248px 139.295px " y="133.659px 133.659px ">
-                {'ar'}
-              </tspan>
-              {'ia'}
-              <tspan x="159.271px " y="133.659px ">
-                {'t'}
-              </tspan>
-              {'ion'}
+              {'Tenant Variation'}
             </text>
           </g>
           <g id="P2.F8.header" transform="matrix(1,0,0,1,44.8473,-26.0218)">
@@ -4535,7 +4434,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
             transform="matrix(1,0,0,1,3.0167,-189.627)"
             style={{ fill: colorCode(2) }}
           >
-            <g transform="matrix(16,0,0,16,107.387,133.659)">
+            {/*            <g transform="matrix(16,0,0,16,107.387,133.659)">
               <path
                 d="M0.084,-0L0.084,-0.34L0.006,-0.34L0.006,-0.478L0.084,-0.478L0.084,-0.482C0.084,-0.516 0.088,-0.545 0.095,-0.568C0.103,-0.591 0.115,-0.609 0.132,-0.622C0.15,-0.635 0.173,-0.644 0.202,-0.649C0.232,-0.655 0.269,-0.657 0.313,-0.657L0.358,-0.657L0.358,-0.531L0.316,-0.531C0.296,-0.531 0.283,-0.528 0.276,-0.521C0.269,-0.515 0.266,-0.501 0.266,-0.481L0.266,-0.478L0.359,-0.478L0.359,-0.34L0.266,-0.34L0.266,-0L0.084,-0ZM0.457,-0L0.457,-0.34L0.379,-0.34L0.379,-0.478L0.457,-0.478L0.457,-0.482C0.457,-0.516 0.461,-0.545 0.468,-0.568C0.476,-0.591 0.488,-0.609 0.505,-0.622C0.523,-0.635 0.546,-0.644 0.575,-0.649C0.605,-0.655 0.642,-0.657 0.686,-0.657L0.731,-0.657L0.731,-0.531L0.689,-0.531C0.669,-0.531 0.656,-0.528 0.649,-0.521C0.642,-0.515 0.639,-0.501 0.639,-0.481L0.639,-0.478L0.732,-0.478L0.732,-0.34L0.639,-0.34L0.639,-0L0.457,-0Z"
                 style={{
@@ -4543,7 +4442,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                   fillRule: 'nonzero',
                 }}
               />
-            </g>
+            </g> */}
             <g transform="matrix(16,0,0,16,107.387,133.659)" />
             <g transform="matrix(16,0,0,16,113.356,133.659)" />
             <text
@@ -4556,13 +4455,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fill: 'rgb(57,58,57)',
               }}
             >
-              {'K'}
-              <tspan x="69.34px " y="133.659px ">
-                {'i'}
-              </tspan>
-              {'ck O'}
-              <tspan x="119.324px " y="133.659px " />
-              {'Meeting'}
+              {'Kick-Off Meeting'}
             </text>
             <g transform="matrix(16,0,0,16,142.758,149.659)" />
             <text
