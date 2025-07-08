@@ -8,6 +8,7 @@ import { PtlfDashboard } from 'src/types/ptlf-dashboard';
 import { FORMFLOW, STATUSNAMES } from 'src/types/forms/form-names';
 import { form } from 'src/theme/core/components/form';
 import { toast } from 'sonner';
+import OfflineFileUpload from 'src/sections/forms/offline-modal/file-upload';
 
 const ITEM_COLORS = {
   success: 'rgb(142,187,162)',
@@ -18,12 +19,12 @@ const ITEM_COLORS = {
 interface Props {
   forms: PtlfDashboard['rddFlowWidget'];
   id: string;
+  offlineMode?: boolean;
 }
 
-const SvgComponent: React.FC<Props> = ({ forms, id }) => {
+const SvgComponent: React.FC<Props> = ({ forms, id, offlineMode }) => {
   const router = useRouter();
-
-  console.log('forms', forms);
+  const [offlineUploadOpen, setOfflineUploadOpen] = React.useState<number | null>(null);
 
   const colorCode = React.useCallback((statusId: number, locked?: boolean): string => {
     // INACCESIBLE YET
@@ -57,6 +58,11 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
     const formData = formStatuses[formId];
     const formLink = FORMFLOW[formId as keyof typeof FORMFLOW];
 
+    if (offlineMode) {
+      setOfflineUploadOpen(Number(formId));
+      return;
+    }
+
     if (!formData.isActive) {
       toast.error('Form locked');
       return;
@@ -71,6 +77,15 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
 
   return (
     <>
+      {Array.from({ length: 31 }, (_, i) => (
+        <OfflineFileUpload
+          key={i + 2}
+          formId={i + 2}
+          unitId={id}
+          open={offlineUploadOpen === i + 2}
+          onClose={() => setOfflineUploadOpen(null)}
+        />
+      ))}
       <g id="Background" transform="matrix(0.913619,0,0,1.14382,-2.20437,0.370704)">
         <rect
           x={2.413}
@@ -4583,7 +4598,9 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
           id="P1.F2"
           transform="matrix(1.04748,0,0,0.99842,35.663,527.525)"
           style={{ cursor: 'pointer' }}
-          onClick={() => router.push(`/forms/form03/${id}/create`)}
+          onClick={() =>
+            offlineMode ? setOfflineUploadOpen(2) : router.push(`/forms/form03/${id}/create`)
+          }
         >
           <g
             id="P1.F2.box"

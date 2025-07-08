@@ -17,7 +17,7 @@ import LoadingButton from '@mui/lab/LoadingButton';
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter } from 'src/routes/hooks';
+import { useRouter, useSearchParams } from 'src/routes/hooks';
 
 // components
 import { toast } from 'src/components/snackbar';
@@ -34,6 +34,8 @@ import { uuidv4 } from 'src/utils/uuidv4';
 import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import DisplayStatus from '../confirmation-modal/display-status';
+import SubmittedAlert from '../submitted-alert/submitted-alert';
+import VersionList from 'src/components/version-list/version-list';
 
 type Props = {
   currentForm13?: IForm13;
@@ -42,7 +44,7 @@ type Props = {
 
 export default function Form13NewEditForm({ currentForm13, unitNo }: Props) {
   const defaultValues = useMemo(() => (currentForm13 ? currentForm13 : undefined), [currentForm13]);
-  console.log('defaultValues', currentForm13);
+  const params = useSearchParams();
 
   const [loading, setLoading] = useState(false);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
@@ -56,6 +58,7 @@ export default function Form13NewEditForm({ currentForm13, unitNo }: Props) {
   const isEditable = isFieldEditable({
     isEditor,
     statusId: currentForm13?.statusId,
+    isPreviousVersion: params.get('version') ? true : false,
   });
   const [signatureModal, setSignatureModal] = useState(false);
 
@@ -658,6 +661,7 @@ export default function Form13NewEditForm({ currentForm13, unitNo }: Props) {
 
   return (
     <>
+      {currentForm13 && <VersionList unitId={unitNo ?? ''} formNumber={32} />}
       <Form methods={methods} onSubmit={onSubmit}>
         <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
           <DisplayStatus
@@ -671,6 +675,11 @@ export default function Form13NewEditForm({ currentForm13, unitNo }: Props) {
                   }
                 : undefined
             }
+          />
+          <SubmittedAlert
+            statusId={currentForm13?.statusId || 0}
+            formNumber={32}
+            isEditor={isEditor}
           />
           <FormInformation
             nonPtlf

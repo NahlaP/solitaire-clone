@@ -224,7 +224,12 @@ export default function MainDashboardView({
           </Grid>
 
           <Grid xs={12} ref={processRef}>
-            <RddFlowWidget onFullScreen={flowDialog.onTrue} formStatuses={formStatuses} id={id} />
+            <RddFlowWidget
+              onFullScreen={flowDialog.onTrue}
+              formStatuses={formStatuses}
+              id={id}
+              isOffline={data.isOffline}
+            />
           </Grid>
 
           {/* <Grid xs={12}>

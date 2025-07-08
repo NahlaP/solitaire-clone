@@ -28,7 +28,7 @@ import { useCategoryStore } from 'src/store/useCategories';
 import { editData, saveData, setBaseData } from 'src/lib/api';
 import awsAxios from 'src/utils/aws-axios';
 import { POSTPTLFAPI } from 'src/types/ptlf';
-import { useRouter, usePathname } from 'next/navigation';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { Form02ASchema, Form02ASchemaType } from 'src/types/forms/form02A';
 import { useAuthContext } from 'src/auth/hooks';
 import { FORMFLOW } from 'src/types/forms/form-names';
@@ -42,6 +42,8 @@ import DisplayStatus from '../confirmation-modal/display-status';
 import FileViwer from 'src/components/file-viewer/file-viewer';
 import SignatureCard from 'src/components/signature/singature-card';
 import { uuidv4 } from 'src/utils/uuidv4';
+import SubmittedAlert from '../submitted-alert/submitted-alert';
+import VersionList from 'src/components/version-list/version-list';
 
 type Props = {
   currentForm02?: IForm02B;
@@ -53,6 +55,7 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
 
   const router = useRouter();
   const pathName = usePathname();
+  const params = useSearchParams();
 
   const { categories } = useCategoryStore();
   const { user } = useAuthContext();
@@ -63,6 +66,7 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
   const isEditable = isFieldEditable({
     isEditor,
     statusId: currentForm02?.statusId,
+    isPreviousVersion: params.get('version') ? true : false,
   });
 
   const [loading, setLoading] = useState(false);
@@ -585,6 +589,7 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
       onClose={() => {}}
       onSubmit={()=> {}}
     /> */}
+      {currentForm02 && <VersionList unitId={unitId} formNumber={6} />}
       <Form methods={methods} onSubmit={onSubmit}>
         <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
           {/* {renderLease} */}
@@ -599,6 +604,11 @@ export default function Form02BNewEditForm({ unitId, currentForm02 }: Props) {
                   }
                 : undefined
             }
+          />
+          <SubmittedAlert
+            statusId={currentForm02?.statusId || 0}
+            formNumber={6}
+            isEditor={isEditor}
           />
           <FormInformation
             nonPtlf
