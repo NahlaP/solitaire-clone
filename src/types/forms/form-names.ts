@@ -50,8 +50,7 @@ export const FORMFLOW: Record<
     submitter: ['TAR'],
     reviser: ['TAR'],
     reviewer: ['DELIVERY', 'LEAD'],
-    link: (unitId: string, edit: boolean) =>
-      `/forms/form02B/${unitId}/${edit ? 'edit' : 'create'}?nominate=designer`,
+    link: (unitId: string, edit: boolean) => `/forms/form02B/${unitId}/${edit ? 'edit' : 'create'}`,
   },
   '7': {
     title: 'CONCEPT DESIGN (FORM 04)',
@@ -96,8 +95,7 @@ export const FORMFLOW: Record<
     submitter: ['TAR'],
     reviser: ['TAR'],
     reviewer: ['DELIVERY', 'LEAD'],
-    link: (unitId: string, edit: boolean) =>
-      `/forms/form02C/${unitId}/${edit ? 'edit' : 'create'}/?nominate=contractor`,
+    link: (unitId: string, edit: boolean) => `/forms/form02C/${unitId}/${edit ? 'edit' : 'create'}`,
   },
   '13': {
     title: 'HOARDING GRAPHICS',

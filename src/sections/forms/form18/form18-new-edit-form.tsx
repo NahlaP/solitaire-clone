@@ -13,7 +13,7 @@ import LoadingButton from '@mui/lab/LoadingButton';
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter, usePathname } from 'src/routes/hooks';
+import { useRouter, usePathname, useSearchParams } from 'src/routes/hooks';
 
 // components
 import { toast } from 'src/components/snackbar';
@@ -33,14 +33,36 @@ import CommentStatusModal from '../confirmation-modal/coment-status-modal';
 import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import { uuidv4 } from 'src/utils/uuidv4';
+import SubmittedAlert from '../submitted-alert/submitted-alert';
+import Form18UploadBox from './view/form18-upload';
+import VersionList from 'src/components/version-list/version-list';
 
 type Props = {
   currentForm18?: Form18SchemaType;
   unitNo?: string;
 };
 
+export const FORM18_UPLOAD_KEYS = [
+  'testReportChecklist11Upload',
+  'testReportChecklist12Upload',
+  'testReportChecklist13Upload',
+  'testReportChecklist14Upload',
+  'testReportChecklist15Upload',
+  'testReportChecklist16Upload',
+  'testReportChecklist17Upload',
+  'testReportChecklist18Upload',
+  'testReportChecklist19Upload',
+  'othersChecklist1Upload',
+  'othersChecklist2Upload',
+  'othersChecklist3Upload',
+  'othersChecklist4Upload',
+  'othersChecklist5Upload',
+  'othersChecklist6Upload',
+];
+
 export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
   const defaultValues = useMemo(() => currentForm18, [currentForm18]);
+  const params = useSearchParams();
 
   const permissions = FORMFLOW['28'];
   const { categories } = useCategoryStore();
@@ -52,8 +74,10 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
   const isEditable = isFieldEditable({
     isEditor,
     statusId: currentForm18?.statusId,
+    isPreviousVersion: params.get('version') ? true : false,
   });
   const [signatureModal, setSignatureModal] = useState(false);
+  const [toRemove, setToRemove] = useState<string[]>([]);
 
   const [loading, setLoading] = useState(false);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
@@ -99,6 +123,35 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
       fetchData();
     }
   }, [categories]);
+
+  // Helper to get upload value for a given key
+  const getUploadValue = (key: string) =>
+    currentForm18?.uploads?.find((upload) => upload.field === key);
+
+  // Helper to get upload File from form values
+  const getUploadFile = (key: string) => (values.formFields as Record<string, unknown>)?.[key];
+
+  // Helper to build uploads array for onSubmit
+  const buildUploadsArray = () =>
+    FORM18_UPLOAD_KEYS.flatMap((key) =>
+      getUploadFile(key) instanceof File ? [{ field: key, file: getUploadFile(key) as File }] : []
+    );
+
+  // Helper to build formFields with fileTypeChecker for upload keys
+  const buildFormFieldsWithFileTypeChecker = (formFields: any) => {
+    const updatedFields = { ...formFields };
+    FORM18_UPLOAD_KEYS.forEach((key) => {
+      updatedFields[key] = fileTypeChecker(key, formFields[key]);
+    });
+    return updatedFields;
+  };
+
+  const fileTypeChecker = (keyName: string, value: any) => {
+    if (value instanceof File || (typeof value === 'string' && value)) {
+      return keyName;
+    }
+    return '';
+  };
 
   const saveAsDraft = async () => {
     const data = values;
@@ -167,11 +220,12 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
           const serverResponse = await saveData(
             {
               ...data,
+              formFields: buildFormFieldsWithFileTypeChecker(data.formFields),
               createdBy: user?.PK || '',
               createdByName: `${user?.firstName} ${user?.lastName}`,
               statusId: 1,
             },
-            [],
+            buildUploadsArray(),
             [],
             [
               {
@@ -192,11 +246,12 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
             28,
             {
               ...data,
+              formFields: buildFormFieldsWithFileTypeChecker(data.formFields),
               statusId: 1,
             },
             user?.PK || '',
-            [],
-            [],
+            buildUploadsArray(),
+            toRemove,
             [
               {
                 id: uuidv4(),
@@ -360,146 +415,38 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
     </Card>
   );
 
+  // Render upload fields next to their checkboxes
   const renderTestReportChecklists = (
     <Card>
       <CardHeader title="TEST REPORT, TESTING & COMMISIONING and CERTIFICATES" sx={{ mb: 3 }} />
-
       <Stack spacing={3} sx={{ p: 3 }}>
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.testReportChecklist1"
-          label="Form 10 - Wet and dry area sub-flooring waterproofing / bitumen application, GC Screed Undertaking letter, pond test report, photos and Tenant's Waterproofing certificate, warranty and Liability Letter"
-        />
-        <Field.Text
-          disabled={!isEditable}
-          name="formFields.testReportComment1"
-          label="RDD Comments"
-          multiline
-          rows={3}
-        />
-
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.testReportChecklist2"
-          label="Form 10 - Drainage Gravity test report"
-        />
-        <Field.Text
-          disabled={!isEditable}
-          name="formFields.testReportComment2"
-          label="RDD Comments"
-          multiline
-          rows={3}
-        />
-
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.testReportChecklist3"
-          label="Form 10 - Cold Water Supply pressure test report"
-        />
-        <Field.Text
-          disabled={!isEditable}
-          name="formFields.testReportComment3"
-          label="RDD Comments"
-          multiline
-          rows={3}
-        />
-
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.testReportChecklist4"
-          label="Form 12 - Cold Water Supply acitvation report, Tenant's Water & Drainage Undertaking Letter with Chlorination water quality report from approved service provider (FB Units)"
-        />
-        <Field.Text
-          disabled={!isEditable}
-          name="formFields.testReportComment4"
-          label="RDD Comments"
-          multiline
-          rows={3}
-        />
-
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.testReportChecklist5"
-          label="Form 10 - Fire Fighting SPR pressure test report with photos and calibration certificate"
-        />
-        <Field.Text
-          disabled={!isEditable}
-          name="formFields.testReportComment5"
-          label="RDD Comments"
-          multiline
-          rows={3}
-        />
-
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.testReportChecklist6"
-          label="Form 12 - Fire Fighting activation report with supervisory valve photos in opened position"
-        />
-        <Field.Text
-          disabled={!isEditable}
-          name="formFields.testReportComment6"
-          label="RDD Comments"
-          multiline
-          rows={3}
-        />
-
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.testReportChecklist7"
-          label="Form 10 - Chilled Water pressure test report with photos and calibration certificate"
-        />
-        <Field.Text
-          disabled={!isEditable}
-          name="formFields.testReportComment7"
-          label="RDD Comments"
-          multiline
-          rows={3}
-        />
-
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.testReportChecklist8"
-          label="Form 12 - Chilled Water flushing report with chemical treatment laboratory test result from mall service provider"
-        />
-        <Field.Text
-          disabled={!isEditable}
-          name="formFields.testReportComment8"
-          label="RDD Comments"
-          multiline
-          rows={3}
-        />
-
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.testReportChecklist9"
-          label="Form 10 - Electrical Megger Test Report with calibaration certificate"
-        />
-        <Field.Text
-          disabled={!isEditable}
-          name="formFields.testReportComment9"
-          label="RDD Comments"
-          multiline
-          rows={3}
-        />
-
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.testReportChecklist10"
-          label="Form 12 - Electrical permanent power activation report"
-        />
-        <Field.Text
-          disabled={!isEditable}
-          name="formFields.testReportComment10"
-          label="RDD Comments"
-          multiline
-          rows={3}
-        />
-
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.testReportChecklist11"
-          label="Electrical Live Test Report by mall approved 3rd party Agency"
-        />
+        {/* Example for testReportChecklist11 */}
+        <Box display="flex" flexDirection={'column'} width="100%" gap={2}>
+          <Field.Checkbox
+            disabled={!isEditable}
+            name="formFields.testReportChecklist11"
+            label="Electrical Live Test Report by mall approved 3rd party Agency"
+          />
+          <Form18UploadBox
+            disabled={!isEditable}
+            onFileChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) setValue('formFields.testReportChecklist11Upload', file);
+            }}
+            onRemove={() => {
+              if (typeof values.formFields.testReportChecklist11Upload === 'string') {
+                const fileKey = values.uploads?.find(
+                  (upload) => upload.field === 'testReportChecklist11Upload'
+                )?.fileKey;
+                if (fileKey) setToRemove((prev) => [...prev, fileKey]);
+              }
+              setValue('formFields.testReportChecklist11Upload', '');
+            }}
+            value={currentForm18?.uploads?.find(
+              (upload) => upload.field === 'testReportChecklist11Upload'
+            )}
+          />
+        </Box>
         <Field.Text
           disabled={!isEditable}
           name="formFields.testReportComment11"
@@ -508,11 +455,32 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
           rows={3}
         />
 
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.testReportChecklist12"
-          label="Fire Alarm Commissioning Report by mall service provider"
-        />
+        <Box display="flex" flexDirection={'column'} width="100%" gap={2}>
+          <Field.Checkbox
+            disabled={!isEditable}
+            name="formFields.testReportChecklist12"
+            label="Fire Alarm Commissioning Report by mall service provider"
+          />
+          <Form18UploadBox
+            disabled={!isEditable}
+            onFileChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) setValue('formFields.testReportChecklist12Upload', file);
+            }}
+            onRemove={() => {
+              if (typeof values.formFields.testReportChecklist12Upload === 'string') {
+                const fileKey = values.uploads?.find(
+                  (upload) => upload.field === 'testReportChecklist12Upload'
+                )?.fileKey;
+                if (fileKey) setToRemove((prev) => [...prev, fileKey]);
+              }
+              setValue('formFields.testReportChecklist12Upload', '');
+            }}
+            value={currentForm18?.uploads?.find(
+              (upload) => upload.field === 'testReportChecklist12Upload'
+            )}
+          />
+        </Box>
         <Field.Text
           disabled={!isEditable}
           name="formFields.testReportComment12"
@@ -521,11 +489,32 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
           rows={3}
         />
 
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.testReportChecklist13"
-          label="Fire Alarm Interface Report by mall service provider"
-        />
+        <Box display="flex" flexDirection={'column'} width="100%" gap={2}>
+          <Field.Checkbox
+            disabled={!isEditable}
+            name="formFields.testReportChecklist13"
+            label="Fire Fighting System Commissioning Report by mall service provider"
+          />
+          <Form18UploadBox
+            disabled={!isEditable}
+            onFileChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) setValue('formFields.testReportChecklist13Upload', file);
+            }}
+            onRemove={() => {
+              if (typeof values.formFields.testReportChecklist13Upload === 'string') {
+                const fileKey = values.uploads?.find(
+                  (upload) => upload.field === 'testReportChecklist13Upload'
+                )?.fileKey;
+                if (fileKey) setToRemove((prev) => [...prev, fileKey]);
+              }
+              setValue('formFields.testReportChecklist13Upload', '');
+            }}
+            value={currentForm18?.uploads?.find(
+              (upload) => upload.field === 'testReportChecklist13Upload'
+            )}
+          />
+        </Box>
         <Field.Text
           disabled={!isEditable}
           name="formFields.testReportComment13"
@@ -534,11 +523,32 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
           rows={3}
         />
 
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.testReportChecklist14"
-          label="CHW and Air balancing Test Report by mall approved 3rd Party Agency"
-        />
+        <Box display="flex" flexDirection={'column'} width="100%" gap={2}>
+          <Field.Checkbox
+            disabled={!isEditable}
+            name="formFields.testReportChecklist14"
+            label="Gas System Commissioning Report by mall service provider"
+          />
+          <Form18UploadBox
+            disabled={!isEditable}
+            onFileChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) setValue('formFields.testReportChecklist14Upload', file);
+            }}
+            onRemove={() => {
+              if (typeof values.formFields.testReportChecklist14Upload === 'string') {
+                const fileKey = values.uploads?.find(
+                  (upload) => upload.field === 'testReportChecklist14Upload'
+                )?.fileKey;
+                if (fileKey) setToRemove((prev) => [...prev, fileKey]);
+              }
+              setValue('formFields.testReportChecklist14Upload', '');
+            }}
+            value={currentForm18?.uploads?.find(
+              (upload) => upload.field === 'testReportChecklist14Upload'
+            )}
+          />
+        </Box>
         <Field.Text
           disabled={!isEditable}
           name="formFields.testReportComment14"
@@ -547,11 +557,32 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
           rows={3}
         />
 
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.testReportChecklist15"
-          label="FAHU T&C report by mall approved 3rd Party Agency"
-        />
+        <Box display="flex" flexDirection={'column'} width="100%" gap={2}>
+          <Field.Checkbox
+            disabled={!isEditable}
+            name="formFields.testReportChecklist15"
+            label="Lift/Elevator Commissioning Report by mall service provider"
+          />
+          <Form18UploadBox
+            disabled={!isEditable}
+            onFileChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) setValue('formFields.testReportChecklist15Upload', file);
+            }}
+            onRemove={() => {
+              if (typeof values.formFields.testReportChecklist15Upload === 'string') {
+                const fileKey = values.uploads?.find(
+                  (upload) => upload.field === 'testReportChecklist15Upload'
+                )?.fileKey;
+                if (fileKey) setToRemove((prev) => [...prev, fileKey]);
+              }
+              setValue('formFields.testReportChecklist15Upload', '');
+            }}
+            value={currentForm18?.uploads?.find(
+              (upload) => upload.field === 'testReportChecklist15Upload'
+            )}
+          />
+        </Box>
         <Field.Text
           disabled={!isEditable}
           name="formFields.testReportComment15"
@@ -560,11 +591,32 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
           rows={3}
         />
 
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.testReportChecklist16"
-          label="Ecology unit T&C report report by mall approved 3rd Party Agency"
-        />
+        <Box display="flex" flexDirection={'column'} width="100%" gap={2}>
+          <Field.Checkbox
+            disabled={!isEditable}
+            name="formFields.testReportChecklist16"
+            label="Emergency Lighting Commissioning Report by mall service provider"
+          />
+          <Form18UploadBox
+            disabled={!isEditable}
+            onFileChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) setValue('formFields.testReportChecklist16Upload', file);
+            }}
+            onRemove={() => {
+              if (typeof values.formFields.testReportChecklist16Upload === 'string') {
+                const fileKey = values.uploads?.find(
+                  (upload) => upload.field === 'testReportChecklist16Upload'
+                )?.fileKey;
+                if (fileKey) setToRemove((prev) => [...prev, fileKey]);
+              }
+              setValue('formFields.testReportChecklist16Upload', '');
+            }}
+            value={currentForm18?.uploads?.find(
+              (upload) => upload.field === 'testReportChecklist16Upload'
+            )}
+          />
+        </Box>
         <Field.Text
           disabled={!isEditable}
           name="formFields.testReportComment16"
@@ -573,11 +625,32 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
           rows={3}
         />
 
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.testReportChecklist17"
-          label="Fire suppression system T&C report by tenant supplier"
-        />
+        <Box display="flex" flexDirection={'column'} width="100%" gap={2}>
+          <Field.Checkbox
+            disabled={!isEditable}
+            name="formFields.testReportChecklist17"
+            label="Other Systems Commissioning Report by mall service provider"
+          />
+          <Form18UploadBox
+            disabled={!isEditable}
+            onFileChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) setValue('formFields.testReportChecklist17Upload', file);
+            }}
+            onRemove={() => {
+              if (typeof values.formFields.testReportChecklist17Upload === 'string') {
+                const fileKey = values.uploads?.find(
+                  (upload) => upload.field === 'testReportChecklist17Upload'
+                )?.fileKey;
+                if (fileKey) setToRemove((prev) => [...prev, fileKey]);
+              }
+              setValue('formFields.testReportChecklist17Upload', '');
+            }}
+            value={currentForm18?.uploads?.find(
+              (upload) => upload.field === 'testReportChecklist17Upload'
+            )}
+          />
+        </Box>
         <Field.Text
           disabled={!isEditable}
           name="formFields.testReportComment17"
@@ -586,11 +659,32 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
           rows={3}
         />
 
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.testReportChecklist18"
-          label="Kitchen hood T&C report by tenant supplier"
-        />
+        <Box display="flex" flexDirection={'column'} width="100%" gap={2}>
+          <Field.Checkbox
+            disabled={!isEditable}
+            name="formFields.testReportChecklist18"
+            label="Final Inspection Report by mall service provider"
+          />
+          <Form18UploadBox
+            disabled={!isEditable}
+            onFileChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) setValue('formFields.testReportChecklist18Upload', file);
+            }}
+            onRemove={() => {
+              if (typeof values.formFields.testReportChecklist18Upload === 'string') {
+                const fileKey = values.uploads?.find(
+                  (upload) => upload.field === 'testReportChecklist18Upload'
+                )?.fileKey;
+                if (fileKey) setToRemove((prev) => [...prev, fileKey]);
+              }
+              setValue('formFields.testReportChecklist18Upload', '');
+            }}
+            value={currentForm18?.uploads?.find(
+              (upload) => upload.field === 'testReportChecklist18Upload'
+            )}
+          />
+        </Box>
         <Field.Text
           disabled={!isEditable}
           name="formFields.testReportComment18"
@@ -599,11 +693,32 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
           rows={3}
         />
 
-        <Field.Checkbox
-          disabled={!isEditable}
-          name="formFields.testReportChecklist19"
-          label="LPG pressure test, T&C report by Civil Defense and Mall approved service provider"
-        />
+        <Box display="flex" flexDirection={'column'} width="100%" gap={2}>
+          <Field.Checkbox
+            disabled={!isEditable}
+            name="formFields.testReportChecklist19"
+            label="Completion Certificate by mall service provider"
+          />
+          <Form18UploadBox
+            disabled={!isEditable}
+            onFileChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) setValue('formFields.testReportChecklist19Upload', file);
+            }}
+            onRemove={() => {
+              if (typeof values.formFields.testReportChecklist19Upload === 'string') {
+                const fileKey = values.uploads?.find(
+                  (upload) => upload.field === 'testReportChecklist19Upload'
+                )?.fileKey;
+                if (fileKey) setToRemove((prev) => [...prev, fileKey]);
+              }
+              setValue('formFields.testReportChecklist19Upload', '');
+            }}
+            value={currentForm18?.uploads?.find(
+              (upload) => upload.field === 'testReportChecklist19Upload'
+            )}
+          />
+        </Box>
         <Field.Text
           disabled={!isEditable}
           name="formFields.testReportComment19"
@@ -659,6 +774,25 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
           name="formFields.othersChecklist1"
           label="Full set RDD/Landlord stamped approved Final Architecture Design Details including Façade Structural Report with Structural Consultant's NOC and Tenant Undertaking Letter along with relevant Fire Rating Certificates of materials used"
         />
+        <Form18UploadBox
+          disabled={!isEditable}
+          onFileChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) setValue('formFields.othersChecklist1Upload', file);
+          }}
+          onRemove={() => {
+            if (typeof values.formFields.othersChecklist1Upload === 'string') {
+              const fileKey = values.uploads?.find(
+                (upload) => upload.field === 'othersChecklist1Upload'
+              )?.fileKey;
+              if (fileKey) setToRemove((prev) => [...prev, fileKey]);
+            }
+            setValue('formFields.othersChecklist1Upload', '');
+          }}
+          value={currentForm18?.uploads?.find(
+            (upload) => upload.field === 'othersChecklist1Upload'
+          )}
+        />
         <Field.Text
           disabled={!isEditable}
           name="formFields.othersChecklistComments1"
@@ -671,6 +805,25 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
           disabled={!isEditable}
           name="formFields.othersChecklist2"
           label="Full set RDD/Landlord stamped approved Final MEP Design Details"
+        />
+        <Form18UploadBox
+          disabled={!isEditable}
+          onFileChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) setValue('formFields.othersChecklist2Upload', file);
+          }}
+          onRemove={() => {
+            if (typeof values.formFields.othersChecklist2Upload === 'string') {
+              const fileKey = values.uploads?.find(
+                (upload) => upload.field === 'othersChecklist2Upload'
+              )?.fileKey;
+              if (fileKey) setToRemove((prev) => [...prev, fileKey]);
+            }
+            setValue('formFields.othersChecklist2Upload', '');
+          }}
+          value={currentForm18?.uploads?.find(
+            (upload) => upload.field === 'othersChecklist2Upload'
+          )}
         />
         <Field.Text
           disabled={!isEditable}
@@ -685,6 +838,25 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
           name="formFields.othersChecklist3"
           label="As-built Architecture and MEP drawings in PDF and CAD format"
         />
+        <Form18UploadBox
+          disabled={!isEditable}
+          onFileChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) setValue('formFields.othersChecklist3Upload', file);
+          }}
+          onRemove={() => {
+            if (typeof values.formFields.othersChecklist3Upload === 'string') {
+              const fileKey = values.uploads?.find(
+                (upload) => upload.field === 'othersChecklist3Upload'
+              )?.fileKey;
+              if (fileKey) setToRemove((prev) => [...prev, fileKey]);
+            }
+            setValue('formFields.othersChecklist3Upload', '');
+          }}
+          value={currentForm18?.uploads?.find(
+            (upload) => upload.field === 'othersChecklist3Upload'
+          )}
+        />
         <Field.Text
           disabled={!isEditable}
           name="formFields.othersChecklistComments3"
@@ -697,6 +869,25 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
           disabled={!isEditable}
           name="formFields.othersChecklist4"
           label="Annual Maintenance Contract (AMC) copy - Fire Life Safety System from Mall Service Provider (ETECH)"
+        />
+        <Form18UploadBox
+          disabled={!isEditable}
+          onFileChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) setValue('formFields.othersChecklist4Upload', file);
+          }}
+          onRemove={() => {
+            if (typeof values.formFields.othersChecklist4Upload === 'string') {
+              const fileKey = values.uploads?.find(
+                (upload) => upload.field === 'othersChecklist4Upload'
+              )?.fileKey;
+              if (fileKey) setToRemove((prev) => [...prev, fileKey]);
+            }
+            setValue('formFields.othersChecklist4Upload', '');
+          }}
+          value={currentForm18?.uploads?.find(
+            (upload) => upload.field === 'othersChecklist4Upload'
+          )}
         />
         <Field.Text
           disabled={!isEditable}
@@ -711,6 +902,25 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
           name="formFields.othersChecklist5"
           label="Annual Maintenance Contract (AMC) copy - LPG from Mall Service Provider (GASCO)"
         />
+        <Form18UploadBox
+          disabled={!isEditable}
+          onFileChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) setValue('formFields.othersChecklist5Upload', file);
+          }}
+          onRemove={() => {
+            if (typeof values.formFields.othersChecklist5Upload === 'string') {
+              const fileKey = values.uploads?.find(
+                (upload) => upload.field === 'othersChecklist5Upload'
+              )?.fileKey;
+              if (fileKey) setToRemove((prev) => [...prev, fileKey]);
+            }
+            setValue('formFields.othersChecklist5Upload', '');
+          }}
+          value={currentForm18?.uploads?.find(
+            (upload) => upload.field === 'othersChecklist5Upload'
+          )}
+        />
         <Field.Text
           disabled={!isEditable}
           name="formFields.othersChecklistComments5"
@@ -723,6 +933,25 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
           disabled={!isEditable}
           name="formFields.othersChecklist6"
           label="Clearance of TVR invoices, fees and other charges paid"
+        />
+        <Form18UploadBox
+          disabled={!isEditable}
+          onFileChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) setValue('formFields.othersChecklist6Upload', file);
+          }}
+          onRemove={() => {
+            if (typeof values.formFields.othersChecklist6Upload === 'string') {
+              const fileKey = values.uploads?.find(
+                (upload) => upload.field === 'othersChecklist6Upload'
+              )?.fileKey;
+              if (fileKey) setToRemove((prev) => [...prev, fileKey]);
+            }
+            setValue('formFields.othersChecklist6Upload', '');
+          }}
+          value={currentForm18?.uploads?.find(
+            (upload) => upload.field === 'othersChecklist6Upload'
+          )}
         />
         <Field.Text
           disabled={!isEditable}
@@ -886,6 +1115,7 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
 
   return (
     <>
+      {currentForm18 && <VersionList unitId={unitNo ?? ''} formNumber={28} />}
       <Form methods={methods} onSubmit={onSubmit}>
         <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
           <DisplayStatus
@@ -899,6 +1129,11 @@ export default function Form18NewEditForm({ currentForm18, unitNo }: Props) {
                   }
                 : undefined
             }
+          />
+          <SubmittedAlert
+            statusId={currentForm18?.statusId || 0}
+            formNumber={28}
+            isEditor={isEditor}
           />
           <FormInformation
             isApproved={isApproved}

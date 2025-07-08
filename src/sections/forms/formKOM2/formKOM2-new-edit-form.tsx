@@ -55,6 +55,7 @@ import { arch } from 'os';
 import Signature from 'src/components/signature/signature';
 import SignatureCard from 'src/components/signature/singature-card';
 import { uuidv4 } from 'src/utils/uuidv4';
+import SubmittedAlert from '../submitted-alert/submitted-alert';
 
 const MEETING_LIST_MOCK = [
   { id: 1, subject: 'Subject 01', meetingDate: Date() },
@@ -1125,6 +1126,11 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
                   }
                 : undefined
             }
+          />
+          <SubmittedAlert
+            statusId={currentFormKOM2?.statusId || 0}
+            formNumber={5}
+            isEditor={isEditor}
           />
           <Card>
             <CardHeader title="Unit Details" subheader={isMobile && 'MOM'} sx={{ mb: 3 }} />

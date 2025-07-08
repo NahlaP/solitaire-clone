@@ -23,7 +23,7 @@ import {
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter, usePathname } from 'src/routes/hooks';
+import { useRouter, usePathname, useSearchParams } from 'src/routes/hooks';
 
 import { useBoolean } from 'src/hooks/use-boolean';
 
@@ -55,6 +55,8 @@ import DisplayStatus from '../confirmation-modal/display-status';
 import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import { uuidv4 } from 'src/utils/uuidv4';
+import SubmittedAlert from '../submitted-alert/submitted-alert';
+import VersionList from 'src/components/version-list/version-list';
 
 const columns: GridColDef[] = [
   {
@@ -151,6 +153,7 @@ type Props = {
 };
 
 export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
+  const params = useSearchParams();
   const isMobile = useIsMobile();
   const confirmDeleteRows = useBoolean();
   const addEditSnagList = useBoolean();
@@ -169,6 +172,7 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
   const isEditable = isFieldEditable({
     isEditor,
     statusId: currentForm16?.statusId,
+    isPreviousVersion: params.get('version') ? true : false,
   });
   const [signatureModal, setSignatureModal] = useState(false);
 
@@ -763,6 +767,7 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
 
   return (
     <>
+      {currentForm16 && <VersionList formNumber={26} unitId={unitNo || ''} />}
       <Form methods={methods} onSubmit={onSubmit}>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
           <DisplayStatus
@@ -776,6 +781,11 @@ export default function Form16NewEditForm({ currentForm16, unitNo }: Props) {
                   }
                 : undefined
             }
+          />
+          <SubmittedAlert
+            statusId={currentForm16?.statusId || 0}
+            formNumber={26}
+            isEditor={isEditor}
           />
           <Card>
             <CardHeader

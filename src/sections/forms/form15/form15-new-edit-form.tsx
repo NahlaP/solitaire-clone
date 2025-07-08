@@ -48,6 +48,8 @@ import DisplayStatus from '../confirmation-modal/display-status';
 import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import { uuidv4 } from 'src/utils/uuidv4';
+import SubmittedAlert from '../submitted-alert/submitted-alert';
+import VersionList from 'src/components/version-list/version-list';
 
 const SNAG_LIST_MOCK = [
   {
@@ -643,8 +645,14 @@ export default function Form15NewEditForm({ currentForm15, unitNo }: Props) {
 
   return (
     <>
+      {currentForm15 && <VersionList formNumber={24} unitId={unitNo || ''} />}
       <Form methods={methods} onSubmit={onSubmit}>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+          <SubmittedAlert
+            statusId={currentForm15?.statusId || 0}
+            formNumber={24}
+            isEditor={isEditor}
+          />
           <DisplayStatus
             statusId={currentForm15?.statusId || 0}
             message={currentForm15?.reviewerComments || ''}

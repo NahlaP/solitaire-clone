@@ -14,7 +14,7 @@ import LoadingButton from '@mui/lab/LoadingButton';
 
 import { paths } from 'src/routes/paths';
 // routes
-import { useRouter, usePathname } from 'src/routes/hooks';
+import { useRouter, usePathname, useSearchParams } from 'src/routes/hooks';
 
 // components
 import { toast } from 'src/components/snackbar';
@@ -36,6 +36,8 @@ import CommentStatusModal from '../confirmation-modal/coment-status-modal';
 import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import { uuidv4 } from 'src/utils/uuidv4';
+import SubmittedAlert from '../submitted-alert/submitted-alert';
+import VersionList from 'src/components/version-list/version-list';
 
 type Props = {
   currentForm10?: IForm10;
@@ -44,6 +46,7 @@ type Props = {
 
 export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
   const formId = 19;
+  const params = useSearchParams();
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const permissions = FORMFLOW[formId.toString()];
@@ -56,6 +59,7 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
   const isEditable = isFieldEditable({
     isEditor,
     statusId: currentForm10?.statusId,
+    isPreviousVersion: params.get('version') ? true : false,
   });
   const isApproverLocked =
     currentForm10?.statusId === 0 || currentForm10?.statusId === 3 || currentForm10?.statusId === 4;
@@ -834,6 +838,7 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
 
   return (
     <>
+      {currentForm10 && <VersionList unitId={unitNo || ''} formNumber={formId} />}
       <Form methods={methods} onSubmit={onSubmit}>
         <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
           <DisplayStatus
@@ -847,6 +852,11 @@ export default function Form10NewEditForm({ currentForm10, unitNo }: Props) {
                   }
                 : undefined
             }
+          />
+          <SubmittedAlert
+            statusId={currentForm10?.statusId || 0}
+            formNumber={formId}
+            isEditor={isEditor}
           />
           <FormInformation
             isApproved

@@ -30,6 +30,8 @@ import { cu } from '@fullcalendar/core/internal-common';
 import FileViwer from 'src/components/file-viewer/file-viewer';
 import SignatureCard from 'src/components/signature/singature-card';
 import { uuidv4 } from 'src/utils/uuidv4';
+import SubmittedAlert from '../submitted-alert/submitted-alert';
+import VersionList from 'src/components/version-list/version-list';
 
 type Props = {
   currentForm02?: IForm02C;
@@ -536,6 +538,7 @@ export default function Form02CNewEditForm({ unitId, currentForm02 }: Props) {
       onClose={() => {}}
       onSubmit={()=> {}}
     /> */}
+      {currentForm02 && <VersionList unitId={unitId} formNumber={12} />}
       <Form methods={methods} onSubmit={onSubmit}>
         <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
           <DisplayStatus
@@ -549,6 +552,11 @@ export default function Form02CNewEditForm({ unitId, currentForm02 }: Props) {
                   }
                 : undefined
             }
+          />
+          <SubmittedAlert
+            statusId={currentForm02?.statusId || 0}
+            formNumber={12}
+            isEditor={isEditor}
           />
           {/* {renderLease} */}
           <FormInformation

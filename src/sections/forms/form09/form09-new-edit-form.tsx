@@ -15,7 +15,7 @@ import LoadingButton from '@mui/lab/LoadingButton';
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter, usePathname } from 'src/routes/hooks';
+import { useRouter, usePathname, useSearchParams } from 'src/routes/hooks';
 
 // components
 import { toast } from 'src/components/snackbar';
@@ -36,6 +36,8 @@ import DisplayStatus from '../confirmation-modal/display-status';
 import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import { uuidv4 } from 'src/utils/uuidv4';
+import SubmittedAlert from '../submitted-alert/submitted-alert';
+import VersionList from 'src/components/version-list/version-list';
 
 type Props = {
   currentForm09?: IForm09;
@@ -43,6 +45,7 @@ type Props = {
 };
 
 export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
+  const params = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const { user } = useAuthContext();
@@ -55,6 +58,7 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
   const isEditable = isFieldEditable({
     isEditor,
     statusId: currentForm09?.statusId,
+    isPreviousVersion: params.get('version') ? true : false,
   });
   const [signatureModal, setSignatureModal] = useState(false);
 
@@ -485,6 +489,7 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
 
   return (
     <>
+      {currentForm09 && <VersionList unitId={unitNo || ''} formNumber={15} />}
       <Form methods={methods} onSubmit={onSubmit}>
         <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
           <DisplayStatus
@@ -498,6 +503,11 @@ export default function Form09NewEditForm({ currentForm09, unitNo }: Props) {
                   }
                 : undefined
             }
+          />
+          <SubmittedAlert
+            statusId={currentForm09?.statusId || 0}
+            formNumber={15}
+            isEditor={isEditor}
           />
           <FormInformation
             isApproved

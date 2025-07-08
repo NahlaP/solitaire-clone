@@ -14,7 +14,7 @@ import { Alert, CardContent, Link } from '@mui/material';
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter, usePathname } from 'src/routes/hooks';
+import { useRouter, usePathname, useSearchParams } from 'src/routes/hooks';
 
 // components
 import { toast } from 'src/components/snackbar';
@@ -41,6 +41,8 @@ import { checklistItems, requiredChecklist } from './view/form04-checklist-data'
 import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import { uuidv4 } from 'src/utils/uuidv4';
+import SubmittedAlert from '../submitted-alert/submitted-alert';
+import VersionList from 'src/components/version-list/version-list';
 
 type Props = {
   currentForm04?: IForm04;
@@ -51,6 +53,8 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
   const { categories } = useCategoryStore();
 
   const defaultValues = useMemo(() => (currentForm04 ? currentForm04 : undefined), [currentForm04]);
+
+  const params = useSearchParams();
 
   // access control
   const [loading, setLoading] = useState(false);
@@ -63,6 +67,7 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
   const isEditable = isFieldEditable({
     isEditor,
     statusId: currentForm04?.statusId,
+    isPreviousVersion: params.get('version') ? true : false,
   });
 
   const [toRemove, setToRemove] = useState<string[]>([]);
@@ -90,6 +95,13 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
   } = methods;
 
   const values = watch();
+
+  // Add this effect to update the form when currentForm04 changes
+  useEffect(() => {
+    if (currentForm04) {
+      methods.reset(currentForm04, { keepDefaultValues: false });
+    }
+  }, [currentForm04, methods, params.get('version')]);
 
   // if edit then fetch the ptlf to insert base data
   useEffect(() => {
@@ -543,11 +555,18 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
     </Box>
   );
 
+  // Add a key to force re-render and reset when currentForm04 changes
+  const formKey = useMemo(
+    () => (currentForm04 ? `form-${currentForm04.version || ''}` : 'new-form'),
+    [currentForm04?.version]
+  );
+
   if ((!currentForm04 || currentForm04?.statusId === 0) && isApprover) return <NoAccess />;
 
   return (
     <>
-      <Form methods={methods} onSubmit={onSubmit}>
+      {currentForm04 && <VersionList unitId={unitNo ?? ''} formNumber={7} />}
+      <Form key={formKey} methods={methods} onSubmit={onSubmit}>
         <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
           <DisplayStatus
             message={currentForm04?.reviewerComments || ''}
@@ -560,6 +579,11 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
                   }
                 : undefined
             }
+          />
+          <SubmittedAlert
+            statusId={currentForm04?.statusId || 0}
+            formNumber={7}
+            isEditor={isEditor}
           />
           {/* {errorCard(currentForm04?.formFields.rddComments || "", currentForm04?.version === 1 ? "/assets/GF09/drawings/TORYDESIGN.pdf":"")} */}
           <FormInformation

@@ -76,6 +76,7 @@ export type IForm18 = IBaseForm & {
 };
 
 const mustBeTrue = zod.boolean().optional();
+const fileType = zod.union([zod.string(), zod.instanceof(File)]).optional();
 
 export const Form18Schema = BaseFormSchema.merge(
   zod.object({
@@ -101,14 +102,23 @@ export const Form18Schema = BaseFormSchema.merge(
       testReportChecklist9: mustBeTrue,
       testReportChecklist10: mustBeTrue,
       testReportChecklist11: mustBeTrue,
+      testReportChecklist11Upload: fileType,
       testReportChecklist12: mustBeTrue,
+      testReportChecklist12Upload: fileType,
       testReportChecklist13: mustBeTrue,
+      testReportChecklist13Upload: fileType,
       testReportChecklist14: mustBeTrue,
+      testReportChecklist14Upload: fileType,
       testReportChecklist15: mustBeTrue,
+      testReportChecklist15Upload: fileType,
       testReportChecklist16: mustBeTrue,
+      testReportChecklist16Upload: fileType,
       testReportChecklist17: mustBeTrue,
+      testReportChecklist17Upload: fileType,
       testReportChecklist18: mustBeTrue,
+      testReportChecklist18Upload: fileType,
       testReportChecklist19: mustBeTrue,
+      testReportChecklist19Upload: fileType,
       testReportComment1: zod.string().optional(),
       testReportComment2: zod.string().optional(),
       testReportComment3: zod.string().optional(),
@@ -133,11 +143,17 @@ export const Form18Schema = BaseFormSchema.merge(
       archSnagComments: zod.string().optional(),
       mepSnagComments: zod.string().optional(),
       othersChecklist1: mustBeTrue,
+      othersChecklist1Upload: fileType,
       othersChecklist2: mustBeTrue,
+      othersChecklist2Upload: fileType,
       othersChecklist3: mustBeTrue,
+      othersChecklist3Upload: fileType,
       othersChecklist4: mustBeTrue,
+      othersChecklist4Upload: fileType,
       othersChecklist5: mustBeTrue,
+      othersChecklist5Upload: fileType,
       othersChecklist6: mustBeTrue,
+      othersChecklist6Upload: fileType,
       othersChecklistComments1: zod.string().optional(),
       othersChecklistComments2: zod.string().optional(),
       othersChecklistComments3: zod.string().optional(),

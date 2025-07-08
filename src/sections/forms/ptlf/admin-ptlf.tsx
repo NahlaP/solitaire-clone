@@ -335,14 +335,10 @@ export default function AdminPtlf() {
                 {company.name}
               </MenuItem>
             ))}
+          <MenuItem value="N/A">N/A</MenuItem>
         </Field.Select>
 
-        <Field.Select
-          name="companyId"
-          label="Company"
-          placeholder="Select Parent Company"
-          // onChange={setCompanyName}
-        >
+        <Field.Select name="companyId" label="Company" placeholder="Select Parent Company">
           {companies
             .filter((item) => !item.isParentCompany)
             .map((company) => (
@@ -544,7 +540,7 @@ export default function AdminPtlf() {
             {renderKeyDates}
             {/* {renderNotes} */}
             {renderNotificationToReleaseUnitDrawings}
-            {renderNotifyKickOff}
+            {/* {renderNotifyKickOff} */}
             {renderActions}
           </Stack>
         </Form>
