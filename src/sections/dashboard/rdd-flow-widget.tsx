@@ -1,30 +1,30 @@
-import {useRef, useEffect, useState} from "react";
+import { useRef, useEffect, useState } from 'react';
 
-import { TransformWrapper, TransformComponent, ReactZoomPanPinchState } from "react-zoom-pan-pinch";
+import { TransformWrapper, TransformComponent, ReactZoomPanPinchState } from 'react-zoom-pan-pinch';
 
 import Box from '@mui/material/Box';
-import Card from "@mui/material/Card"
-import Dialog from "@mui/material/Dialog";
-import CardHeader from "@mui/material/CardHeader";
-import CardContent from "@mui/material/CardContent";
-import DialogContent from "@mui/material/DialogContent";
+import Card from '@mui/material/Card';
+import Dialog from '@mui/material/Dialog';
+import CardHeader from '@mui/material/CardHeader';
+import CardContent from '@mui/material/CardContent';
+import DialogContent from '@mui/material/DialogContent';
 import Add from '@mui/icons-material/Add';
 import Remove from '@mui/icons-material/Remove';
 import RestartAlt from '@mui/icons-material/RestartAlt';
 
-import {Iconify} from "../../components/iconify";
-import { IconButton, Modal, Stack } from "@mui/material";
-import SeperateFlow from "./seperate-flow";
-import SvgViewer, { SvgViewerHandle } from "./svg-viewer";
-import SvgComponent from "src/assets/illustrations/rdd-svg-v6";
-import { PtlfDashboard } from "src/types/ptlf-dashboard";
+import { Iconify } from '../../components/iconify';
+import { IconButton, Modal, Stack } from '@mui/material';
+import SeperateFlow from './seperate-flow';
+import SvgViewer, { SvgViewerHandle } from './svg-viewer';
+import SvgComponent from 'src/assets/illustrations/rdd-svg-v6';
+import { PtlfDashboard } from 'src/types/ptlf-dashboard';
 
 type Props = {
-  formStatuses: PtlfDashboard["rddFlowWidget"];
-  id:string;
+  formStatuses: PtlfDashboard['rddFlowWidget'];
+  id: string;
 };
 
-export default function RddFlowWidget({formStatuses, id}: Props) {
+export default function RddFlowWidget({ formStatuses, id }: Props) {
   const [open, setOpen] = useState(false);
   const cardRef = useRef<HTMLDivElement | null>(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
@@ -43,10 +43,9 @@ export default function RddFlowWidget({formStatuses, id}: Props) {
       setDimensions({
         width: divRef.current.clientWidth,
         height: divRef.current.clientHeight,
-      })
+      });
     }
   }, []);
-
 
   const handleReset = () => {
     if (svgViewerRef.current) {
@@ -224,71 +223,71 @@ export default function RddFlowWidget({formStatuses, id}: Props) {
 
   return (
     <>
-    <Card style={{ height: '75vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }} ref={cardRef}>
-      <CardHeader
-        title="Process"
-        sx={{pb: 2, mb:1}}
-        action={
-          // <Button onClick={() => setOpen(true)}
-          //         endIcon={<Iconify icon="eva:arrow-ios-forward-fill" width={18} sx={{ml: -0.5}}/>}>View All</Button>
-          <Stack direction="row" spacing={1}>
-            <IconButton onClick={() => handleReset()}>
-              <Iconify icon="eva:refresh-outline" width={20} />
-            </IconButton>
-            <IconButton onClick={() => setOpen(true)}>
-              <Iconify icon="eva:expand-outline" width={20} />
-            </IconButton>
-          </Stack>
-        }
-      />
-      <CardContent  ref={divRef} style={{padding: 0, flexGrow: 1, position: 'relative' }}>
-        <TransformWrapper
-          initialScale={1}
-          minScale={0.5}
-          maxScale={4}
-          centerOnInit
-          wheel={{ wheelDisabled: false }}
-          onTransformed={(_, state) =>
-            setTransformState((prev) => ({ ...state, previousScale: prev.scale }))
+      <Card
+        style={{ height: '75vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}
+        ref={cardRef}
+      >
+        <CardHeader
+          title="Process"
+          sx={{ pb: 2, mb: 1 }}
+          action={
+            // <Button onClick={() => setOpen(true)}
+            //         endIcon={<Iconify icon="eva:arrow-ios-forward-fill" width={18} sx={{ml: -0.5}}/>}>View All</Button>
+            <Stack direction="row" spacing={1}>
+              <IconButton onClick={() => setOpen(true)}>
+                <Iconify icon="eva:expand-outline" width={20} />
+              </IconButton>
+            </Stack>
           }
-        >
-          {({ zoomIn, zoomOut, resetTransform }) => (
-            <Box sx={{ width: '100%', height: '100%', position: 'relative' }}>
-              <TransformComponent 
-                wrapperStyle={{ width: '100%', height: '100%' }}
-                contentStyle={{ width: '100%', height: '100%' }}
-              >
-                <SvgViewer ref={svgViewerRef} width={dimensions.width} height={dimensions.height}>
-                  <SvgComponent forms={formStatuses} id={id} />
-                </SvgViewer>
-              </TransformComponent>
-              {renderControls({ zoomIn, zoomOut, resetTransform })}
-              {renderMinimap()}
-            </Box>
-          )}
-        </TransformWrapper>
-      </CardContent>
-    </Card>
-    <Modal open={open} onClose={() => setOpen(false)} sx={{display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-      <SeperateFlow formStatuses={formStatuses} id={id} />
-    </Modal>
+        />
+        <CardContent ref={divRef} style={{ padding: 0, flexGrow: 1, position: 'relative' }}>
+          <TransformWrapper
+            initialScale={1}
+            minScale={0.5}
+            maxScale={4}
+            centerOnInit
+            wheel={{ wheelDisabled: false }}
+            onTransformed={(_, state) =>
+              setTransformState((prev) => ({ ...state, previousScale: prev.scale }))
+            }
+          >
+            {({ zoomIn, zoomOut, resetTransform }) => (
+              <Box sx={{ width: '100%', height: '100%', position: 'relative' }}>
+                <TransformComponent
+                  wrapperStyle={{ width: '100%', height: '100%' }}
+                  contentStyle={{ width: '100%', height: '100%' }}
+                >
+                  <SvgViewer ref={svgViewerRef} width={dimensions.width} height={dimensions.height}>
+                    <SvgComponent forms={formStatuses} id={id} />
+                  </SvgViewer>
+                </TransformComponent>
+                {renderControls({ zoomIn, zoomOut, resetTransform })}
+                {renderMinimap()}
+              </Box>
+            )}
+          </TransformWrapper>
+        </CardContent>
+      </Card>
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+      >
+        <SeperateFlow formStatuses={formStatuses} id={id} onClose={() => setOpen(false)} />
+      </Modal>
     </>
-  )
+  );
 }
 
 type DialogProps = {
-  open: boolean,
-  onClose
-    :
-    () => void;
+  open: boolean;
+  onClose: () => void;
 };
 
-export function RddFlowDialog({open, onClose}: DialogProps) {
+export function RddFlowDialog({ open, onClose }: DialogProps) {
   return (
-    <Dialog  fullWidth maxWidth='xl' open={open} onClose={onClose}>
-      <DialogContent sx={{p: 0}}>
-          null
-      </DialogContent>
+    <Dialog fullWidth maxWidth="xl" open={open} onClose={onClose}>
+      <DialogContent sx={{ p: 0 }}>null</DialogContent>
     </Dialog>
-)
+  );
 }

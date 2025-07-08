@@ -1113,11 +1113,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fill: 'rgb(204,126,73)',
               }}
             >
-              {'FINAL INSPE'}
-              <tspan x="225.46px 236.609px 245.101px " y="133.659px 133.659px 133.659px ">
-                {'CTI'}
-              </tspan>
-              {'ON &'}
+              {'FINAL INSPECTION &'}
             </text>
             <text
               x="117.656px"
@@ -1129,15 +1125,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fill: 'rgb(204,126,73)',
               }}
             >
-              {'HANDO'}
-              <tspan x="174.367px 184.507px " y="149.659px 149.659px ">
-                {'VE'}
-              </tspan>
-              {'R T'}
-              <tspan x="215.64px 227.335px " y="149.659px 149.659px ">
-                {'O '}
-              </tspan>
-              {'FM/ MALL'}
+              {'HANDOVER TO FM / MALL'}
             </text>
             <g transform="matrix(16,0,0,16,259.058,165.659)" />
             <text
@@ -1150,11 +1138,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fill: 'rgb(204,126,73)',
               }}
             >
-              {'OPERA'}
-              <tspan x="212.074px 220.566px " y="165.659px 165.659px ">
-                {'TI'}
-              </tspan>
-              {'ONS'}
+              {'OPERATIONS'}
             </text>
           </g>
           <g id="P5.subheader.1.label" transform="matrix(0.99842,0,0,1,1740.24,21.5908)">
@@ -1169,11 +1153,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fill: 'rgb(204,126,73)',
               }}
             >
-              {'A'}
-              <tspan x="176.288px 187.874px " y="133.659px 133.659px ">
-                {'UT'}
-              </tspan>
-              {'HORITY'}
+              {'AUTHORITY'}
             </text>
           </g>
           <g id="P5.header.box" transform="matrix(3.65161,0,0,1.03198,1751.63,-7.68876)">
@@ -1215,17 +1195,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fill: 'rgb(57,58,57)',
               }}
             >
-              {'5. Clo'}
-              <tspan
-                x="113.209px 123.59px 135.143px 143.18px "
-                y="133.659px 133.659px 133.659px 133.659px "
-              >
-                {'se-O'}
-              </tspan>
-              {'ut Phas'}
-              <tspan x="227.711px " y="133.659px ">
-                {'e'}
-              </tspan>
+              {'5. Close-Out Phase'}
             </text>
           </g>
         </g>
@@ -2068,18 +2038,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fill: 'rgb(204,126,73)',
               }}
             >
-              {'TES'}
-              <tspan x="153.015px 161.507px " y="133.659px 133.659px ">
-                {'TI'}
-              </tspan>
-              {'NG & TE'}
-              <tspan x="225.015px 236.406px " y="133.659px 133.659px ">
-                {'CH'}
-              </tspan>
-              {'NIC'}
-              <tspan x="276.421px 286.601px " y="133.659px 133.659px ">
-                {'AL'}
-              </tspan>
+              {'TESTING & TECHNICAL'}
             </text>
             <g transform="matrix(16,0,0,16,257.238,149.659)" />
             <text
@@ -2092,11 +2051,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fill: 'rgb(204,126,73)',
               }}
             >
-              {'INSPE'}
-              <tspan x="209.042px 220.191px 228.683px " y="149.659px 149.659px 149.659px ">
-                {'CTI'}
-              </tspan>
-              {'ON'}
+              {'INSPECTION'}
             </text>
           </g>
           <g id="subhdr.6" transform="matrix(1.18559,0,0,1.44243,1337.8,39.8773)">
@@ -2122,11 +2077,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fill: 'rgb(204,126,73)',
               }}
             >
-              {'FIT OUT W'}
-              <tspan x="231.675px 243.371px " y="133.659px 133.659px ">
-                {'OR'}
-              </tspan>
-              {'K'}
+              {'FIT OUT WORK'}
             </text>
           </g>
           <g id="Header.Box.4" transform="matrix(2.4186,0,0,1.09289,1314.72,-13.1301)">
@@ -2846,11 +2797,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fill: 'rgb(204,126,73)',
               }}
             >
-              {'SITE MOBILIZ'}
-              <tspan x="236.523px 245.906px 254.398px " y="133.659px 133.659px 133.659px ">
-                {'ATI'}
-              </tspan>
-              {'ON'}
+              {'SITE MOBILIZATION'}
             </text>
           </g>
           <g id="P3.subheader.1.box" transform="matrix(1.18559,0,0,1.44243,737.802,39.4799)">
@@ -2875,15 +2822,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fill: 'rgb(204,126,73)',
               }}
             >
-              {'A'}
-              <tspan x="121.542px 133.128px " y="133.659px 133.659px ">
-                {'UT'}
-              </tspan>
-              {'HORITY APPLIC'}
-              <tspan x="257.191px 266.574px 275.066px " y="133.659px 133.659px 133.659px ">
-                {'ATI'}
-              </tspan>
-              {'ON,'}
+              {'AUTHORITY APPLICATION'}
             </text>
             <text
               x="139.644px"
@@ -2895,11 +2834,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fill: 'rgb(204,126,73)',
               }}
             >
-              {'UNIT HANDO'}
-              <tspan x="236.542px 246.683px " y="149.659px 149.659px ">
-                {'VE'}
-              </tspan>
-              {'R &'}
+              {'UNIT HANDOVER &'}
             </text>
             <g transform="matrix(16,0,0,16,282.8,165.659)" />
             <text
@@ -2912,11 +2847,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fill: 'rgb(204,126,73)',
               }}
             >
-              {'PRE-MOBILIZ'}
-              <tspan x="236.371px 245.753px 254.246px " y="165.659px 165.659px 165.659px ">
-                {'ATI'}
-              </tspan>
-              {'ON'}
+              {'PRE-MOBILIZATION'}
             </text>
           </g>
           <g id="P3.header..box" transform="matrix(2.4186,0,0,1.07648,714.717,-12.332)">
@@ -3919,15 +3850,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fill: 'rgb(204,126,73)',
               }}
             >
-              {'MEP & AR'}
-              <tspan x="206.183px 217.574px " y="133.659px 133.659px ">
-                {'CH'}
-              </tspan>
-              {' DET'}
-              <tspan x="261.261px 271.441px " y="133.659px 133.659px ">
-                {'AI'}
-              </tspan>
-              {'L'}
+              {'MEP & ARCH DETAIL'}
             </text>
             <g transform="matrix(16,0,0,16,239.71,149.659)" />
             <text
@@ -4340,11 +4263,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fill: 'rgb(57,58,57)',
               }}
             >
-              {'T'}
-              <tspan x="81.193px 90.436px " y="133.659px 133.659px ">
-                {'en'}
-              </tspan>
-              {'ant'}
+              {'Tenant'}
             </text>
             <text
               x="127.318px"
@@ -4356,11 +4275,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fill: 'rgb(57,58,57)',
               }}
             >
-              {'P'}
-              <tspan x="137.162px 143.436px 152.842px " y="133.659px 133.659px 133.659px ">
-                {'roj'}
-              </tspan>
-              {'ect'}
+              {'Project'}
             </text>
             <g transform="matrix(16,0,0,16,193.752,149.659)" />
             <text
@@ -4373,11 +4288,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fill: 'rgb(57,58,57)',
               }}
             >
-              {'T'}
-              <tspan x="69.432px 78.674px " y="149.659px 149.659px ">
-                {'ea'}
-              </tspan>
-              {'m Nomination'}
+              {'Team Nomination'}
             </text>
           </g>
         </g>
@@ -4599,11 +4510,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fill: 'rgb(57,58,57)',
               }}
             >
-              {'P'}
-              <tspan x="237.675px 243.739px " y="861.012px 861.012px ">
-                {'TL'}
-              </tspan>
-              {'F'}
+              {'PTLF'}
             </text>
           </g>
           <g id="P1.F1.header" transform="matrix(1,0,0,1,-10.1664,-9.75595)">
@@ -4617,10 +4524,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fill: 'rgb(57,58,57)',
               }}
             >
-              {'Receiv'}
-              <tspan x="304.836px 314.078px " y="861.012px 861.012px ">
-                {'ed'}
-              </tspan>
+              {'Received'}
             </text>
             <text
               x="245.938px"
@@ -4632,14 +4536,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fill: 'rgb(57,58,57)',
               }}
             >
-              {'P'}
-              <tspan
-                x="255.781px 262.055px 271.461px 281.133px 290.383px 298.688px "
-                y="877.012px 877.012px 877.012px 877.012px 877.012px 877.012px "
-              >
-                {'roposa'}
-              </tspan>
-              {'l to'}
+              {'Proposal to'}
             </text>
             <g transform="matrix(16,0,0,16,331.981,893.012)" />
             <text
@@ -4652,14 +4549,7 @@ const SvgComponent: React.FC<Props> = ({ forms, id }) => {
                 fill: 'rgb(57,58,57)',
               }}
             >
-              {'L'}
-              <tspan
-                x="254.207px 263.449px 272.496px 280.801px "
-                y="893.012px 893.012px 893.012px 893.012px "
-              >
-                {'ease'}
-              </tspan>
-              {' Form'}
+              {'Lease Form'}
             </text>
           </g>
         </g>
