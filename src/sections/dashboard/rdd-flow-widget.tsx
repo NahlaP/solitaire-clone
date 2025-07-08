@@ -221,6 +221,87 @@ export default function RddFlowWidget({ formStatuses, id }: Props) {
     );
   };
 
+  const renderLegend = () => (
+    <Box
+      sx={{
+        position: 'absolute',
+        top: 16,
+        right: 16,
+        zIndex: 1000,
+        bgcolor: 'background.paper',
+        borderRadius: 1,
+        boxShadow: 2,
+        p: 1.5,
+        opacity: 0.9,
+        minWidth: 140,
+      }}
+    >
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Box
+            sx={{
+              width: 12,
+              height: 12,
+              borderRadius: '50%',
+              bgcolor: '#fff',
+              border: '1px solid #ccc',
+              flexShrink: 0,
+            }}
+          />
+          <Box sx={{ fontSize: '12px', fontWeight: 500 }}>Active</Box>
+        </Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Box
+            sx={{
+              width: 12,
+              height: 12,
+              borderRadius: '50%',
+              bgcolor: '#e5e4dc',
+              flexShrink: 0,
+            }}
+          />
+          <Box sx={{ fontSize: '12px', fontWeight: 500 }}>Inactive</Box>
+        </Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Box
+            sx={{
+              width: 12,
+              height: 12,
+              borderRadius: '50%',
+              bgcolor: '#ade597',
+              flexShrink: 0,
+            }}
+          />
+          <Box sx={{ fontSize: '12px', fontWeight: 500 }}>Approved</Box>
+        </Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Box
+            sx={{
+              width: 12,
+              height: 12,
+              borderRadius: '50%',
+              bgcolor: '#e86f6f',
+              flexShrink: 0,
+            }}
+          />
+          <Box sx={{ fontSize: '12px', fontWeight: 500 }}>Rejected</Box>
+        </Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Box
+            sx={{
+              width: 12,
+              height: 12,
+              borderRadius: '50%',
+              bgcolor: '#f8d7cd',
+              flexShrink: 0,
+            }}
+          />
+          <Box sx={{ fontSize: '12px', fontWeight: 500 }}>Under Review</Box>
+        </Box>
+      </Box>
+    </Box>
+  );
+
   return (
     <>
       <Card
@@ -263,6 +344,7 @@ export default function RddFlowWidget({ formStatuses, id }: Props) {
                 </TransformComponent>
                 {renderControls({ zoomIn, zoomOut, resetTransform })}
                 {renderMinimap()}
+                {renderLegend()}
               </Box>
             )}
           </TransformWrapper>
