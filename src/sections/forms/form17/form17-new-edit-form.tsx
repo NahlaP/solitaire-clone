@@ -710,6 +710,24 @@ export default function Form17NewEditForm({ currentForm17, unitNo }: Props) {
     </Card>
   );
 
+  const renderSignature = (
+    <Card>
+      <CardHeader title="SIGNATORIES" sx={{ mb: 3 }} />
+      <Stack spacing={3} sx={{ p: 3 }}>
+        <SignatureCard signatures={currentForm17?.signatures || []} />
+        <Signature
+          noChild
+          isOpen={signatureModal}
+          formMode
+          onOpenChange={setSignatureModal}
+          submitAction={() => {
+            onSubmit();
+          }}
+        />
+      </Stack>
+    </Card>
+  );
+
   const renderActions = (
     <Box sx={{ width: '100%', mt: 4 }}>
       <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
@@ -814,16 +832,7 @@ export default function Form17NewEditForm({ currentForm17, unitNo }: Props) {
             {renderDataGrid}
           </Card>
           {/* {renderApproval} */}
-          <SignatureCard signatures={currentForm17?.signatures || []} />
-          <Signature
-            noChild
-            isOpen={signatureModal}
-            formMode
-            onOpenChange={setSignatureModal}
-            submitAction={() => {
-              onSubmit();
-            }}
-          />
+          {renderSignature}
           {renderActions}
         </Box>
       </Form>

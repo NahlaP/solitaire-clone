@@ -170,6 +170,18 @@ export function Form09Template2View({ data }: { data: IForm09 }) {
     </Box>
   );
 
+  const renderSignature = (
+    <Box sx={{ p: 2 }}>
+      <Typography variant="h6" fontWeight="bold" gutterBottom>
+        SIGNATORIES
+      </Typography>
+
+      <Divider sx={{ my: 2 }} />
+
+      <SignatureSection signatures={data.signatures || []} />
+    </Box>
+  );
+
   return (
     <>
       <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page1">
@@ -184,7 +196,7 @@ export function Form09Template2View({ data }: { data: IForm09 }) {
             {renderLease}
             {/* Section 2 */}
             {renderSubmittalChecklist1}
-            <SignatureSection signatures={data.signatures || []} />
+            {renderSignature}
           </Box>
         </Paper>
       </Box>

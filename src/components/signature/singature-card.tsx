@@ -18,7 +18,7 @@ const SignatureCard: React.FC<SignatureCardProps> = ({ signatures = [] }) => {
 
   return (
     <Box>
-      <Typography>Signed by</Typography>
+      <Typography sx={{ mb: 5 }}>Signed and Acknowledged by:</Typography>
       <Stack direction="row" spacing={2} alignItems="center">
         {signatures.map((signature, index) => (
           <Box key={index} sx={{ textAlign: 'center' }}>

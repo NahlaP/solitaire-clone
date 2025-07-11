@@ -1,8 +1,13 @@
 'use client';
 import React from 'react';
 import { Box, CardHeader, Typography, Grid, Paper, Divider, Button, Stack } from '@mui/material';
-
+import { DashboardContent } from 'src/layouts/dashboard';
+import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import Chip from 'src/components/custom-chip/Chips';
+import useIsMobile from 'src/hooks/use-mobile';
 import { Logo } from 'src/components/logo';
+
+import { paths } from 'src/routes/paths';
 
 import { toast } from 'sonner';
 import html2canvas from 'html2canvas';
@@ -13,6 +18,8 @@ import SignatureSection from '../../extraction/signature-section';
 import { useCategoryStore } from 'src/store/useCategories';
 
 export function Form02aTemplate2View({ data }: { data: IForm02A }) {
+  const isMobile = useIsMobile();
+
   const { categories, fetchCategories } = useCategoryStore();
 
   React.useEffect(() => {
@@ -202,42 +209,74 @@ export function Form02aTemplate2View({ data }: { data: IForm02A }) {
     </Box>
   );
 
+  const renderSignature = (
+    <Box sx={{ p: 2 }}>
+      <Typography variant="h6" fontWeight="bold" gutterBottom>
+        SIGNATORIES
+      </Typography>
+
+      <Divider sx={{ my: 2 }} />
+
+      <SignatureSection signatures={data.signatures || []} />
+    </Box>
+  );
+
   return (
     <>
-      <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page1">
-        {/* Header */}
-        <Paper sx={{ p: 4 }}>
-          <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
-          {renderHeader}
+      <DashboardContent>
+        <div
+          style={{
+            position: 'sticky',
+            top: '64px',
+            zIndex: 1,
+            backgroundColor: '#F5F3E9',
+            backdropFilter: 'blur(2px)',
+          }}
+        >
+          <CustomBreadcrumbs
+            heading={isMobile ? 'FORM 02A' : 'FORM 02A- TAR APPOINTMENT APPROVAL'}
+            links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'Form 02A' }]}
+            sx={{ mb: { xs: 0, md: 2 } }}
+            action={data.statusId === 2 && <Chip comment={data.reviewerComments} />}
+          />
+        </div>
+        <div>
+          <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page1">
+            {/* Header */}
+            <Paper sx={{ p: 4 }}>
+              <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
+              {renderHeader}
 
-          {/* Main Form Content */}
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
-            {/* Section 1: Tenancy Location */}
-            {renderLease}
-            {/* Section 2 */}
-            {renderTARContactDetails}
-            {/* Section 3 */}
-            {renderTenantResponsibility}
-            <SignatureSection signatures={data.signatures || []} />
+              {/* Main Form Content */}
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
+                {/* Section 1: Tenancy Location */}
+                {renderLease}
+                {/* Section 2 */}
+                {renderTARContactDetails}
+                {/* Section 3 */}
+                {renderTenantResponsibility}
+                {renderSignature}
+              </Box>
+            </Paper>
           </Box>
-        </Paper>
-      </Box>
 
-      <Button
-        variant="contained"
-        size="large"
-        color="primary"
-        fullWidth={false}
-        sx={{
-          position: 'fixed',
-          bottom: 20,
-          right: 20,
-          zIndex: 1000,
-        }}
-        onClick={downloadPDF}
-      >
-        Download PDF
-      </Button>
+          <Button
+            variant="contained"
+            size="large"
+            color="primary"
+            fullWidth={false}
+            sx={{
+              position: 'fixed',
+              bottom: 20,
+              right: 20,
+              zIndex: 1000,
+            }}
+            onClick={downloadPDF}
+          >
+            Download PDF
+          </Button>
+        </div>
+      </DashboardContent>
     </>
   );
 }

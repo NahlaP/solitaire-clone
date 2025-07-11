@@ -1,8 +1,13 @@
 'use client';
 import React from 'react';
 import { Box, CardHeader, Typography, Grid, Paper, Divider, Button, Stack } from '@mui/material';
-
+import { DashboardContent } from 'src/layouts/dashboard';
+import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { Logo } from 'src/components/logo';
+import Chip from 'src/components/custom-chip/Chips';
+import useIsMobile from 'src/hooks/use-mobile';
+
+import { paths } from 'src/routes/paths';
 
 import { toast } from 'sonner';
 import html2canvas from 'html2canvas';
@@ -11,6 +16,8 @@ import jsPDF from 'jspdf';
 import { IPostPtlf, PostPtlfSchemaType } from 'src/types/ptlf';
 
 export function Form01Template2View({ data }: { data: IPostPtlf }) {
+  const isMobile = useIsMobile();
+
   const downloadPDF = async () => {
     const page1 = document.getElementById('page1');
     const page2 = document.getElementById('page2');
@@ -357,54 +364,74 @@ export function Form01Template2View({ data }: { data: IPostPtlf }) {
 
   return (
     <>
-      <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page1">
-        {/* Header */}
-        <Paper sx={{ p: 4 }}>
-          <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
-          {renderHeader}
+      <DashboardContent>
+        <div
+          style={{
+            position: 'sticky',
+            top: '64px',
+            zIndex: 1,
+            backgroundColor: '#F5F3E9',
+            backdropFilter: 'blur(2px)',
+          }}
+        >
+          <CustomBreadcrumbs
+            heading={isMobile ? 'FORM 01' : 'FORM 01 - PROPOSAL TO LEASE FORM'}
+            links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'Form 01' }]}
+            sx={{ mb: { xs: 3, md: 3 } }}
+            action={data.statusId === 2 && <Chip />}
+          />
+        </div>
+        <div>
+          <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page1">
+            {/* Header */}
+            <Paper sx={{ p: 4 }}>
+              <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
+              {renderHeader}
 
-          {/* Main Form Content */}
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
-            {/* Section 1: Tenancy Location */}
-            {renderLease}
-            {/* Section 2: Tenant Contact Details */}
-            {renderContactDetails}
+              {/* Main Form Content */}
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
+                {/* Section 1: Tenancy Location */}
+                {renderLease}
+                {/* Section 2: Tenant Contact Details */}
+                {renderContactDetails}
+              </Box>
+            </Paper>
           </Box>
-        </Paper>
-      </Box>
 
-      <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page2">
-        {/* Header */}
-        <Paper sx={{ p: 4 }}>
-          <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
+          <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page2">
+            {/* Header */}
+            <Paper sx={{ p: 4 }}>
+              <Logo sx={{ width: 250, height: 50, mb: 7, mt: 3 }} disableLink />
 
-          {/* Main Form Content */}
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
-            {/* Section 3: Key Dates */}
-            {renderKeyDates}
-            {/* Section 4: Notification to Release Unit Drawings */}
-            {renderNotificationToReleaseUnitDrawings}
-            {/* Section 5: Notification to Proceed with Kick-Off */}
-            {renderNotifToProceedWithKickoff}
+              {/* Main Form Content */}
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, mb: 5 }}>
+                {/* Section 3: Key Dates */}
+                {renderKeyDates}
+                {/* Section 4: Notification to Release Unit Drawings */}
+                {renderNotificationToReleaseUnitDrawings}
+                {/* Section 5: Notification to Proceed with Kick-Off */}
+                {renderNotifToProceedWithKickoff}
+              </Box>
+            </Paper>
           </Box>
-        </Paper>
-      </Box>
 
-      <Button
-        variant="contained"
-        size="large"
-        color="primary"
-        fullWidth={false}
-        sx={{
-          position: 'fixed',
-          bottom: 20,
-          right: 20,
-          zIndex: 1000,
-        }}
-        onClick={downloadPDF}
-      >
-        Download PDF
-      </Button>
+          <Button
+            variant="contained"
+            size="large"
+            color="primary"
+            fullWidth={false}
+            sx={{
+              position: 'fixed',
+              bottom: 20,
+              right: 20,
+              zIndex: 1000,
+            }}
+            onClick={downloadPDF}
+          >
+            Download PDF
+          </Button>
+        </div>
+      </DashboardContent>
     </>
   );
 }

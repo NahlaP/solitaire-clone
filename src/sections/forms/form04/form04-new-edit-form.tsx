@@ -485,6 +485,24 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
     </Card>
   );
 
+  const renderSignature = (
+    <Card>
+      <CardHeader title="SIGNATORIES" sx={{ mb: 3 }} />
+      <Stack spacing={3} sx={{ p: 3 }}>
+        <SignatureCard signatures={currentForm04?.signatures || []} />
+        <Signature
+          noChild
+          isOpen={signatureModal}
+          formMode
+          onOpenChange={setSignatureModal}
+          submitAction={() => {
+            onSubmit();
+          }}
+        />
+      </Stack>
+    </Card>
+  );
+
   const renderActions = (
     <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
@@ -598,16 +616,7 @@ export default function Form04NewEditForm({ currentForm04, unitNo }: Props) {
           {renderSubmittalChecklist}
           {/* {renderTARRequest} */}
           {/* {renderRDDComments} */}
-          <SignatureCard signatures={currentForm04?.signatures || []} />
-          <Signature
-            noChild
-            isOpen={signatureModal}
-            formMode
-            onOpenChange={setSignatureModal}
-            submitAction={() => {
-              onSubmit();
-            }}
-          />
+          {renderSignature}
           {renderActions}
         </Stack>
       </Form>
