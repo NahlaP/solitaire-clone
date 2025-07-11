@@ -36,6 +36,8 @@ import CommentStatusModal from '../confirmation-modal/coment-status-modal';
 import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import { uuidv4 } from 'src/utils/uuidv4';
+import SubmittedAlert from '../submitted-alert/submitted-alert';
+import VersionList from 'src/components/version-list/version-list';
 
 type Props = {
   currentForm09A?: IForm09A;
@@ -418,6 +420,24 @@ export default function Form09ANewEditForm({ currentForm09A, unitNo }: Props) {
     </Card>
   );
 
+  const renderSignature = (
+    <Card>
+      <CardHeader title="SIGNATORIES" sx={{ mb: 3 }} />
+      <Stack spacing={3} sx={{ p: 3 }}>
+        <SignatureCard signatures={currentForm09A?.signatures || []} />
+        <Signature
+          noChild
+          isOpen={signatureModal}
+          formMode
+          onOpenChange={setSignatureModal}
+          submitAction={() => {
+            onSubmit();
+          }}
+        />
+      </Stack>
+    </Card>
+  );
+
   const renderActions = (
     <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
@@ -489,27 +509,24 @@ export default function Form09ANewEditForm({ currentForm09A, unitNo }: Props) {
 
   return (
     <>
+      {currentForm09A && <VersionList unitId={unitNo || ''} formNumber={17} />}
       <Form methods={methods} onSubmit={onSubmit}>
         <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
+          <SubmittedAlert
+            statusId={currentForm09A?.statusId || 0}
+            formNumber={17}
+            isEditor={isEditor}
+          />
           <FormInformation
             isApproved
             nonPtlf
             categoryList={categories}
             description="SITE MOBILIZATION NOC NOTIFICATION"
           />
-          {renderNOC}
+          {/* {renderNOC} */}
           {renderUploadFile}
           {/* {renderAcknowledgement} */}
-          <SignatureCard signatures={currentForm09A?.signatures || []} />
-          <Signature
-            noChild
-            isOpen={signatureModal}
-            formMode
-            onOpenChange={setSignatureModal}
-            submitAction={() => {
-              onSubmit();
-            }}
-          />
+          {renderSignature}
           {renderActions}
         </Stack>
       </Form>

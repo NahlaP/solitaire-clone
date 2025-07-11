@@ -14,7 +14,7 @@ import InputAdornment from '@mui/material/InputAdornment';
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter, usePathname } from 'src/routes/hooks';
+import { useRouter, usePathname, useSearchParams } from 'src/routes/hooks';
 
 // components
 import { toast } from 'src/components/snackbar';
@@ -34,6 +34,7 @@ import DisplayStatus from '../confirmation-modal/display-status';
 import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import { uuidv4 } from 'src/utils/uuidv4';
+import VersionList from 'src/components/version-list/version-list';
 
 type Props = {
   currentForm19?: Form19SchemaType;
@@ -42,7 +43,7 @@ type Props = {
 
 export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
   const defaultValues = useMemo(() => currentForm19, [currentForm19]);
-
+  const params = useSearchParams();
   const permissions = FORMFLOW['30'];
   const { categories } = useCategoryStore();
   const { user } = useAuthContext();
@@ -53,6 +54,7 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
   const isEditable = isFieldEditable({
     isEditor,
     statusId: currentForm19?.statusId,
+    isPreviousVersion: params.get('version') ? true : false,
   });
   const [signatureModal, setSignatureModal] = useState(false);
 
@@ -643,6 +645,24 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
     </Card>
   );
 
+  const renderSignature = (
+    <Card>
+      <CardHeader title="SIGNATORIES" sx={{ mb: 3 }} />
+      <Stack spacing={3} sx={{ p: 3 }}>
+        <SignatureCard signatures={currentForm19?.signatures || []} />
+        <Signature
+          noChild
+          isOpen={signatureModal}
+          formMode
+          onOpenChange={setSignatureModal}
+          submitAction={() => {
+            onSubmit();
+          }}
+        />
+      </Stack>
+    </Card>
+  );
+
   const renderActions = (
     <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
@@ -713,34 +733,28 @@ export default function Form19NewEditForm({ currentForm19, unitNo }: Props) {
   );
 
   return (
-    <Form methods={methods} onSubmit={onSubmit}>
-      <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
-        <DisplayStatus
-          statusId={currentForm19?.statusId || 0}
-          message={currentForm19?.reviewerComments || ''}
-        />
-        <FormInformation
-          isApproved={isApproved}
-          description="PERMISSION TO TRADE"
-          nonPtlf
-          categoryList={categories}
-        />
-        {renderpenaltyStatement}
-        {renderPermissionToTradeRequest}
-        {renderPermissionToTradeLandlordNOC}
-        {/* {renderAssetManagementApproval} */}
-        <SignatureCard signatures={currentForm19?.signatures || []} />
-        <Signature
-          noChild
-          isOpen={signatureModal}
-          formMode
-          onOpenChange={setSignatureModal}
-          submitAction={() => {
-            onSubmit();
-          }}
-        />
-        {renderActions}
-      </Stack>
-    </Form>
+    <>
+      {currentForm19 && <VersionList unitId={unitNo || ''} formNumber={30} />}
+      <Form methods={methods} onSubmit={onSubmit}>
+        <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
+          <DisplayStatus
+            statusId={currentForm19?.statusId || 0}
+            message={currentForm19?.reviewerComments || ''}
+          />
+          <FormInformation
+            isApproved={isApproved}
+            description="PERMISSION TO TRADE"
+            nonPtlf
+            categoryList={categories}
+          />
+          {renderpenaltyStatement}
+          {renderPermissionToTradeRequest}
+          {renderPermissionToTradeLandlordNOC}
+          {/* {renderAssetManagementApproval} */}
+          {renderSignature}
+          {renderActions}
+        </Stack>
+      </Form>
+    </>
   );
 }

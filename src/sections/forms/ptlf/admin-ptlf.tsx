@@ -255,6 +255,7 @@ export default function AdminPtlf() {
 
   const onSubmit = handleSubmit(
     async (form) => {
+      console.log('FORM SUBMIT VALUES:', form);
       const findCar = userList.find((user) => user.role === 'CAR');
 
       if (!findCar) {
@@ -274,6 +275,7 @@ export default function AdminPtlf() {
           carInitials: `${findCar.firstName.charAt(0)}${findCar.lastName.charAt(0)}`,
           carEmail: findCar.email,
           carContact: fetchCar.contact,
+          isOffline: form.isOffline || false, // Set isOffline based on the checkbox value
         });
 
         console.log('data', data);
@@ -417,7 +419,7 @@ export default function AdminPtlf() {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="formFields.Term" type="number" label="Term" />
+          <Field.Text name="formFields.Term" type="string" label="Term" />
           <Field.Text
             name="formFields.fitOutPeriodDays"
             label="Fit Out Period (Days)"
@@ -512,6 +514,8 @@ export default function AdminPtlf() {
   const renderActions = (
     <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="row" justifyContent="flex-end" flexWrap="wrap">
+        {/* Offline Submission Checkbox */}
+        <Field.Checkbox name="isOffline" label="Offline Submission" sx={{ mb: 2 }} />
         <LoadingButton type="submit" variant="contained" size="large" loading={isSubmitting}>
           Submit
         </LoadingButton>
@@ -536,7 +540,7 @@ export default function AdminPtlf() {
             {renderKeyDates}
             {/* {renderNotes} */}
             {renderNotificationToReleaseUnitDrawings}
-            {renderNotifyKickOff}
+            {/* {renderNotifyKickOff} */}
             {renderActions}
           </Stack>
         </Form>

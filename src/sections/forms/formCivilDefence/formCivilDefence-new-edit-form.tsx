@@ -20,7 +20,7 @@ import LoadingButton from '@mui/lab/LoadingButton';
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter, usePathname } from 'src/routes/hooks';
+import { useRouter, usePathname, useSearchParams } from 'src/routes/hooks';
 
 // components
 import { toast } from 'src/components/snackbar';
@@ -38,6 +38,8 @@ import FileViwer from 'src/components/file-viewer/file-viewer';
 import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import { uuidv4 } from 'src/utils/uuidv4';
+import SubmittedAlert from '../submitted-alert/submitted-alert';
+import VersionList from 'src/components/version-list/version-list';
 
 type Props = {
   currentFormCivilDefenseNOC?: IFormCivilDefenseNOC;
@@ -46,6 +48,7 @@ type Props = {
 
 export default function FormCivilDefenseNewEditForm({ currentFormCivilDefenseNOC, unitNo }: Props) {
   const permissions = FORMFLOW['20'];
+  const params = useSearchParams();
 
   const { categories } = useCategoryStore();
   const { user } = useAuthContext();
@@ -57,6 +60,7 @@ export default function FormCivilDefenseNewEditForm({ currentFormCivilDefenseNOC
   const isEditable = isFieldEditable({
     isEditor,
     statusId: currentFormCivilDefenseNOC?.statusId,
+    isPreviousVersion: params.get('version') ? true : false,
   });
   const [loading, setLoading] = useState(false);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
@@ -439,6 +443,7 @@ export default function FormCivilDefenseNewEditForm({ currentFormCivilDefenseNOC
 
   return (
     <>
+      {currentFormCivilDefenseNOC && <VersionList formNumber={20} unitId={unitNo ?? ''} />}
       <Form methods={methods} onSubmit={onSubmit}>
         <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
           {/* {renderLease} */}
@@ -454,6 +459,11 @@ export default function FormCivilDefenseNewEditForm({ currentFormCivilDefenseNOC
                   }
                 : undefined
             }
+          />
+          <SubmittedAlert
+            statusId={currentFormCivilDefenseNOC?.statusId || 0}
+            formNumber={20}
+            isEditor={isEditor}
           />
           <FormInformation nonPtlf isApproved categoryList={categories} />
           {renderCivilDefenseNOC}

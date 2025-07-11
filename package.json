@@ -5,7 +5,7 @@
   "description": "Next & TypeScript",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 8082",
+    "dev": "next dev -p 8082 --turbo",
     "start": "next start -p 8082",
     "build": "NODE_OPTIONS='--max-old-space-size=4096' next build",
     "lint": "eslint \"src/**/*.{js,jsx,ts,tsx}\"",
@@ -126,6 +126,7 @@
     "@types/react-svg-pan-zoom": "^3.3.9",
     "@types/stylis": "^4.2.6",
     "@types/turndown": "^5.0.4",
+    "@types/xlsx": "^0.0.35",
     "@typescript-eslint/eslint-plugin": "^7.13.0",
     "@typescript-eslint/parser": "^7.13.0",
     "eslint": "^8.57.0",

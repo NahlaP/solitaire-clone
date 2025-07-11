@@ -16,7 +16,7 @@ import { useBoolean } from 'src/hooks/use-boolean';
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter, usePathname } from 'src/routes/hooks';
+import { useRouter, usePathname, useSearchParams } from 'src/routes/hooks';
 
 // components
 import { toast } from 'src/components/snackbar';
@@ -36,6 +36,8 @@ import DisplayStatus from '../confirmation-modal/display-status';
 import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import { uuidv4 } from 'src/utils/uuidv4';
+import SubmittedAlert from '../submitted-alert/submitted-alert';
+import VersionList from 'src/components/version-list/version-list';
 
 type Props = {
   currentForm11?: IForm11;
@@ -44,6 +46,7 @@ type Props = {
 
 export default function Form11NewEditForm({ currentForm11, unitNo }: Props) {
   const loadingSave = useBoolean();
+  const params = useSearchParams();
   const defaultValues = useMemo(() => currentForm11, [currentForm11]);
 
   const permissions = FORMFLOW['21'];
@@ -56,6 +59,7 @@ export default function Form11NewEditForm({ currentForm11, unitNo }: Props) {
   const isEditable = isFieldEditable({
     isEditor,
     statusId: currentForm11?.statusId,
+    isPreviousVersion: params.get('version') ? true : false,
   });
 
   const [loading, setLoading] = useState(false);
@@ -1285,6 +1289,24 @@ export default function Form11NewEditForm({ currentForm11, unitNo }: Props) {
     </Card>
   );
 
+  const renderSignature = (
+    <Card>
+      <CardHeader title="SIGNATORIES" sx={{ mb: 3 }} />
+      <Stack spacing={3} sx={{ p: 3 }}>
+        <SignatureCard signatures={currentForm11?.signatures || []} />
+        <Signature
+          noChild
+          isOpen={signatureModal}
+          formMode
+          onOpenChange={setSignatureModal}
+          submitAction={() => {
+            onSubmit();
+          }}
+        />
+      </Stack>
+    </Card>
+  );
+
   const renderActions = (
     <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
@@ -1356,6 +1378,7 @@ export default function Form11NewEditForm({ currentForm11, unitNo }: Props) {
 
   return (
     <>
+      {currentForm11 && <VersionList formNumber={21} unitId={unitNo ?? ''} />}
       <Form methods={methods} onSubmit={onSubmit}>
         <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
           <DisplayStatus
@@ -1370,6 +1393,11 @@ export default function Form11NewEditForm({ currentForm11, unitNo }: Props) {
                 : undefined
             }
           />
+          <SubmittedAlert
+            statusId={currentForm11?.statusId || 0}
+            formNumber={11}
+            isEditor={isEditor}
+          />
           <FormInformation
             isApproved
             nonPtlf
@@ -1378,16 +1406,7 @@ export default function Form11NewEditForm({ currentForm11, unitNo }: Props) {
           />
           {renderChecklist}
           {/* {renderApprovalInspection} */}
-          <SignatureCard signatures={currentForm11?.signatures || []} />
-          <Signature
-            noChild
-            isOpen={signatureModal}
-            formMode
-            onOpenChange={setSignatureModal}
-            submitAction={() => {
-              onSubmit();
-            }}
-          />
+          {renderSignature}
           {renderActions}
         </Stack>
       </Form>

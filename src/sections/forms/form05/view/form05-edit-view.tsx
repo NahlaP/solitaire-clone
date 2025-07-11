@@ -19,23 +19,6 @@ import useIsMobile from 'src/hooks/use-mobile';
 import { IForm05 } from 'src/types/forms/form05-combined';
 import { Alert, Card } from '@mui/material';
 
-const versions: IVersionList[] = [
-  {
-    version: 'RR1',
-    submitted: '01/15/2022',
-    reviewed: '01/16/2021',
-    status: 'REJECTED',
-    link: '/forms/form05/GF09/edit?version=1',
-  },
-  {
-    version: 'AWC',
-    submitted: '03/10/2022',
-    reviewed: '01/16/2021',
-    status: 'APPROVED',
-    link: '/forms/form05/GF09/edit',
-  },
-];
-
 type Props = {
   unitId: string;
   data: IForm05;

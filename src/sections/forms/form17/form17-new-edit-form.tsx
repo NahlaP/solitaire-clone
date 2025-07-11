@@ -23,7 +23,7 @@ import {
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter, usePathname } from 'src/routes/hooks';
+import { useRouter, usePathname, useSearchParams } from 'src/routes/hooks';
 
 import { useBoolean } from 'src/hooks/use-boolean';
 
@@ -51,6 +51,8 @@ import CommentStatusModal from '../confirmation-modal/coment-status-modal';
 import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import { uuidv4 } from 'src/utils/uuidv4';
+import SubmittedAlert from '../submitted-alert/submitted-alert';
+import VersionList from 'src/components/version-list/version-list';
 
 const SNAG_LIST_MOCK = [
   {
@@ -166,6 +168,7 @@ export default function Form17NewEditForm({ currentForm17, unitNo }: Props) {
   const confirmDeleteRows = useBoolean();
   const addEditSnagList = useBoolean();
   const [selectedRowIds, setSelectedRowIds] = useState<GridRowSelectionModel>([]);
+  const params = useSearchParams();
 
   const { categories } = useCategoryStore();
   const [loading, setLoading] = useState(false);
@@ -180,6 +183,7 @@ export default function Form17NewEditForm({ currentForm17, unitNo }: Props) {
   const isEditable = isFieldEditable({
     isEditor,
     statusId: currentForm17?.statusId,
+    isPreviousVersion: params.get('version') ? true : false,
   });
   const [signatureModal, setSignatureModal] = useState(false);
 
@@ -706,6 +710,24 @@ export default function Form17NewEditForm({ currentForm17, unitNo }: Props) {
     </Card>
   );
 
+  const renderSignature = (
+    <Card>
+      <CardHeader title="SIGNATORIES" sx={{ mb: 3 }} />
+      <Stack spacing={3} sx={{ p: 3 }}>
+        <SignatureCard signatures={currentForm17?.signatures || []} />
+        <Signature
+          noChild
+          isOpen={signatureModal}
+          formMode
+          onOpenChange={setSignatureModal}
+          submitAction={() => {
+            onSubmit();
+          }}
+        />
+      </Stack>
+    </Card>
+  );
+
   const renderActions = (
     <Box sx={{ width: '100%', mt: 4 }}>
       <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
@@ -778,6 +800,7 @@ export default function Form17NewEditForm({ currentForm17, unitNo }: Props) {
 
   return (
     <>
+      {currentForm17 && <VersionList unitId={unitNo || ''} formNumber={27} />}
       <Form methods={methods} onSubmit={onSubmit}>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
           <DisplayStatus
@@ -792,6 +815,11 @@ export default function Form17NewEditForm({ currentForm17, unitNo }: Props) {
                 : undefined
             }
           />
+          <SubmittedAlert
+            statusId={currentForm17?.statusId || 0}
+            formNumber={27}
+            isEditor={isEditor}
+          />
           <Card>
             <CardHeader
               title="Unit Details"
@@ -804,16 +832,7 @@ export default function Form17NewEditForm({ currentForm17, unitNo }: Props) {
             {renderDataGrid}
           </Card>
           {/* {renderApproval} */}
-          <SignatureCard signatures={currentForm17?.signatures || []} />
-          <Signature
-            noChild
-            isOpen={signatureModal}
-            formMode
-            onOpenChange={setSignatureModal}
-            submitAction={() => {
-              onSubmit();
-            }}
-          />
+          {renderSignature}
           {renderActions}
         </Box>
       </Form>
