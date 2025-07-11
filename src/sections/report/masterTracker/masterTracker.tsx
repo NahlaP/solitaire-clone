@@ -15,7 +15,6 @@ import { styled } from '@mui/material/styles';
 import { useState, type ReactElement, useRef, useMemo } from 'react';
 import React from 'react';
 import { DashboardContent } from 'src/layouts/dashboard';
-import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
@@ -23,13 +22,11 @@ import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
-import Dialog from '@mui/material/Dialog';
-import DialogTitle from '@mui/material/DialogTitle';
-import DialogContent from '@mui/material/DialogContent';
 
 import { paths } from 'src/routes/paths';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { Iconify } from 'src/components/iconify';
+import { ZoomModal } from 'src/components/zoom-modal';
 import { FlatTrackerData, TrackerData } from 'src/types/tracker';
 import { s } from '@fullcalendar/core/internal-common';
 import * as XLSX from 'xlsx';
@@ -874,11 +871,6 @@ export default function MasterTrackerReport({ data }: { data: TrackerData }) {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [openZoomModal, setOpenZoomModal] = useState(false);
-  const [transformState, setTransformState] = useState({
-    scale: 1,
-    positionX: 0,
-    positionY: 0,
-  });
 
   const handleChangePage = (_event: unknown, newPage: number) => {
     setPage(newPage);
@@ -891,30 +883,6 @@ export default function MasterTrackerReport({ data }: { data: TrackerData }) {
 
   const leafColumns = getLeafColumns(columnGroups);
 
-  // Helper functions for minimap viewport calculations
-  const calculateViewportPosition = () => {
-    const { scale, positionX, positionY } = transformState;
-    
-    // Calculate the viewport dimensions as percentage
-    const viewportWidth = Math.min(100, 100 / scale);
-    const viewportHeight = Math.min(100, 100 / scale);
-    
-    // When content is scaled and panned, positionX/Y represents the translation
-    // We need to convert this to percentage of the minimap
-    const containerWidth = 1200; // Approximate table width
-    const containerHeight = 600; // Table height
-    
-    // Calculate the percentage offset
-    const percentX = -positionX / containerWidth * 100;
-    const percentY = -positionY / containerHeight * 100;
-    
-    return {
-      left: Math.max(0, Math.min(100 - viewportWidth, percentX)),
-      top: Math.max(0, Math.min(100 - viewportHeight, percentY)),
-      width: viewportWidth,
-      height: viewportHeight,
-    };
-  };
 
   const tableRows = useMemo<FlatTrackerData>(() => {
     return data.map((row, index) => ({
@@ -1336,239 +1304,93 @@ export default function MasterTrackerReport({ data }: { data: TrackerData }) {
         />
       </Paper>
 
-      {/* Zoom Modal */}
-      <Dialog
+      <ZoomModal
         open={openZoomModal}
         onClose={() => setOpenZoomModal(false)}
-        maxWidth={false}
-        fullWidth
-        PaperProps={{
-          sx: {
-            width: '95vw',
-            height: '90vh',
-            maxWidth: 'none',
-          },
+        title="Master Tracker - Zoom View"
+        showMinimap={true}
+        minimapContent={
+          <Box
+            sx={{
+              width: '100%',
+              height: '100%',
+              position: 'relative',
+              backgroundImage: `
+                linear-gradient(to bottom, 
+                  #1976d2 0%, #1976d2 10%,
+                  #00897b 10%, #00897b 15%,
+                  #7b1fa2 15%, #7b1fa2 25%,
+                  #d32f2f 25%, #d32f2f 30%,
+                  #f57c00 30%, #f57c00 45%,
+                  #388e3c 45%, #388e3c 55%,
+                  #5d4037 55%, #5d4037 65%,
+                  #f5f5f5 65%, #f5f5f5 100%
+                ),
+                repeating-linear-gradient(
+                  to right,
+                  transparent,
+                  transparent 10px,
+                  rgba(0,0,0,0.1) 10px,
+                  rgba(0,0,0,0.1) 11px
+                ),
+                repeating-linear-gradient(
+                  to bottom,
+                  transparent,
+                  transparent 10px,
+                  rgba(0,0,0,0.1) 10px,
+                  rgba(0,0,0,0.1) 11px
+                )
+              `,
+              backgroundSize: '100% 100%, 100% 100%, 100% 100%',
+            }}
+          />
+        }
+        zoomConfig={{
+          minScale: 0.5,
+          maxScale: 3,
+          initialScale: 1,
+          step: 0.1,
         }}
       >
-        <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          Master Tracker - Zoom View
-          <IconButton onClick={() => setOpenZoomModal(false)}>
-            <Iconify icon="eva:close-outline" />
-          </IconButton>
-        </DialogTitle>
-        <DialogContent sx={{ p: 2, overflow: 'hidden' }}>
-          <TransformWrapper
-            initialScale={1}
-            minScale={0.5}
-            maxScale={3}
-            centerOnInit={false}
-            initialPositionX={0}
-            initialPositionY={0}
-            wheel={{ step: 0.1 }}
-            doubleClick={{ disabled: false }}
-            panning={{ 
-              disabled: false,
-              velocityDisabled: true,
-            }}
-            pinch={{ disabled: false }}
-            onTransformed={(_, state) => setTransformState(state)}
-            alignmentAnimation={{ disabled: true }}
-            centerZoomedOut={false}
-            limitToBounds={false}
-          >
-            {({ zoomIn, zoomOut, resetTransform }) => (
-              <>
-                {/* Zoom Controls */}
-                <Stack
-                  direction="row"
-                  spacing={1}
-                  sx={{
-                    position: 'absolute',
-                    top: 16,
-                    right: 16,
-                    zIndex: 10,
-                    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                    backdropFilter: 'blur(4px)',
-                    borderRadius: 1,
-                    boxShadow: 1,
-                    p: 0.5,
-                    transition: 'opacity 0.3s',
-                    '&:hover': {
-                      opacity: 1,
-                    },
-                    opacity: 0.8,
-                  }}
-                >
-                  <Tooltip title="Zoom In (Scroll up)">
-                    <IconButton size="small" onClick={() => zoomIn()}>
-                      <Iconify icon="eva:plus-outline" width={20} />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip title="Zoom Out (Scroll down)">
-                    <IconButton size="small" onClick={() => zoomOut()}>
-                      <Iconify icon="eva:minus-outline" width={20} />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip title="Reset Zoom (Double click)">
-                    <IconButton size="small" onClick={() => resetTransform()}>
-                      <Iconify icon="eva:refresh-outline" width={20} />
-                    </IconButton>
-                  </Tooltip>
-                </Stack>
-
-                {/* Minimap - only show when zoomed */}
-                {transformState.scale !== 1 && (
-                  <Box
-                    sx={{
-                      position: 'absolute',
-                      top: 16,
-                      left: 16,
-                      width: 200,
-                      height: 120,
-                      bgcolor: 'rgba(255, 255, 255, 0.95)',
-                      border: 1,
-                      borderColor: 'divider',
-                      borderRadius: 1,
-                      overflow: 'hidden',
-                      boxShadow: 2,
-                      zIndex: 10,
-                      backdropFilter: 'blur(4px)',
-                    }}
-                  >
-                    {/* Mini version of table - simplified representation */}
-                    <Box
-                      sx={{
-                        width: '100%',
-                        height: '100%',
-                        position: 'relative',
-                        opacity: 0.8,
-                        pointerEvents: 'none',
-                        backgroundImage: `
-                          linear-gradient(to bottom, 
-                            #1976d2 0%, #1976d2 10%,
-                            #00897b 10%, #00897b 15%,
-                            #7b1fa2 15%, #7b1fa2 25%,
-                            #d32f2f 25%, #d32f2f 30%,
-                            #f57c00 30%, #f57c00 45%,
-                            #388e3c 45%, #388e3c 55%,
-                            #5d4037 55%, #5d4037 65%,
-                            #f5f5f5 65%, #f5f5f5 100%
-                          ),
-                          repeating-linear-gradient(
-                            to right,
-                            transparent,
-                            transparent 10px,
-                            rgba(0,0,0,0.1) 10px,
-                            rgba(0,0,0,0.1) 11px
-                          ),
-                          repeating-linear-gradient(
-                            to bottom,
-                            transparent,
-                            transparent 10px,
-                            rgba(0,0,0,0.1) 10px,
-                            rgba(0,0,0,0.1) 11px
-                          )
-                        `,
-                        backgroundSize: '100% 100%, 100% 100%, 100% 100%',
-                      }}
-                    />
-                    
-                    {/* Viewport indicator */}
-                    <Box
-                      sx={{
-                        position: 'absolute',
-                        border: '2px solid',
-                        borderColor: 'primary.main',
-                        bgcolor: 'primary.main',
-                        opacity: 0.3,
-                        left: `${calculateViewportPosition().left}%`,
-                        top: `${calculateViewportPosition().top}%`,
-                        width: `${calculateViewportPosition().width}%`,
-                        height: `${calculateViewportPosition().height}%`,
-                        transition: 'all 0.1s ease-out',
-                        pointerEvents: 'none',
-                      }}
-                    />
-                    
-                    {/* Zoom level indicator */}
-                    <Box
-                      sx={{
-                        position: 'absolute',
-                        bottom: 4,
-                        right: 4,
-                        bgcolor: 'background.paper',
-                        px: 1,
-                        py: 0.5,
-                        borderRadius: 0.5,
-                        fontSize: '11px',
-                        fontWeight: 'bold',
-                      }}
-                    >
-                      {Math.round(transformState.scale * 100)}%
-                    </Box>
-                  </Box>
-                )}
-
-                <TransformComponent
-                  wrapperStyle={{
-                    width: '100%',
-                    height: '100%',
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    justifyContent: 'flex-start',
-                  }}
-                  contentStyle={{
-                    width: '100%',
-                    transformOrigin: '0 0',
-                  }}
-                >
-                  <Box sx={{ width: '100%', bgcolor: 'background.paper' }}>
-                    <TableContainer sx={{ 
-                      width: 'max-content',
-                      overflowX: 'visible',
-                      overflowY: 'visible',
-                    }}>
-                      <Table
-                        size="small"
-                        stickyHeader={false}
-                        sx={{
-                          borderCollapse: 'collapse',
-                          '& .MuiTableCell-root': {
-                            border: '1px solid #bdbdbd',
-                          },
-                        }}
+        <Box sx={{ width: '100%', bgcolor: 'background.paper' }}>
+          <TableContainer sx={{ 
+            width: 'max-content',
+            overflowX: 'visible',
+            overflowY: 'visible',
+          }}>
+            <Table
+              size="small"
+              stickyHeader={false}
+              sx={{
+                borderCollapse: 'collapse',
+                '& .MuiTableCell-root': {
+                  border: '1px solid #bdbdbd',
+                },
+              }}
+            >
+              <TableHead>
+                {renderHeaderRows(columnGroups)}
+              </TableHead>
+              <TableBody>
+                {tableRows.map((row, index) => (
+                  <TableRow key={index} hover>
+                    {leafColumns.map((col) => (
+                      <StyledTableCell
+                        key={col.id}
+                        data-has-value={
+                          row[col.id] !== undefined && row[col.id] !== '' ? 'true' : 'false'
+                        }
                       >
-                        <TableHead>
-                          {renderHeaderRows(columnGroups)}
-                        </TableHead>
-                        <TableBody>
-                          {tableRows.map((row, index) => (
-                            <TableRow key={index} hover>
-                              {leafColumns.map((col) => (
-                                <StyledTableCell
-                                  key={col.id}
-                                  data-has-value={
-                                    row[col.id] !== undefined && row[col.id] !== '' ? 'true' : 'false'
-                                  }
-                                >
-                                  {row[col.id] !== undefined && row[col.id] !== '' ? row[col.id] : null}
-                                </StyledTableCell>
-                              ))}
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </TableContainer>
-                  </Box>
-                </TransformComponent>
-              </>
-            )}
-          </TransformWrapper>
-          <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>
-            Tip: Use mouse wheel to zoom, drag to pan, or double-click to reset view
-          </Typography>
-        </DialogContent>
-      </Dialog>
+                        {row[col.id] !== undefined && row[col.id] !== '' ? row[col.id] : null}
+                      </StyledTableCell>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </Box>
+      </ZoomModal>
     </DashboardContent>
   );
 }
