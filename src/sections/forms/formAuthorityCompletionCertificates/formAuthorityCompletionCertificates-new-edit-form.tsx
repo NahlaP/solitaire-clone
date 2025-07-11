@@ -24,7 +24,7 @@ import InputAdornment from '@mui/material/InputAdornment';
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter, usePathname } from 'src/routes/hooks';
+import { useRouter, usePathname, useSearchParams } from 'src/routes/hooks';
 
 import { useBoolean } from 'src/hooks/use-boolean';
 
@@ -54,6 +54,7 @@ import { editData, saveData, setBaseData } from 'src/lib/api';
 import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import { uuidv4 } from 'src/utils/uuidv4';
+import VersionList from 'src/components/version-list/version-list';
 
 const columns: GridColDef[] = [
   {
@@ -160,6 +161,7 @@ export default function FormAuthorityCompletionCertificatesNewEditForm({
   currentFormAuthorityCompletionCertificates,
   unitNo,
 }: Props) {
+  const params = useSearchParams();
   const isMobile = useIsMobile();
   const confirmDeleteRows = useBoolean();
   const addEditDocumentList = useBoolean();
@@ -178,6 +180,7 @@ export default function FormAuthorityCompletionCertificatesNewEditForm({
   const isEditable = isFieldEditable({
     isEditor,
     statusId: currentFormAuthorityCompletionCertificates?.statusId,
+    isPreviousVersion: params.get('version') ? true : false,
   });
   const [signatureModal, setSignatureModal] = useState(false);
 
@@ -599,6 +602,24 @@ export default function FormAuthorityCompletionCertificatesNewEditForm({
     />
   );
 
+  const renderSignature = (
+    <Card>
+      <CardHeader title="SIGNATORIES" sx={{ mb: 3 }} />
+      <Stack spacing={3} sx={{ p: 3 }}>
+        <SignatureCard signatures={currentFormAuthorityCompletionCertificates?.signatures || []} />
+        <Signature
+          noChild
+          isOpen={signatureModal}
+          formMode
+          onOpenChange={setSignatureModal}
+          submitAction={() => {
+            onSubmit();
+          }}
+        />
+      </Stack>
+    </Card>
+  );
+
   const renderActions = (
     <Box sx={{ width: '100%', mt: 4 }}>
       <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
@@ -673,6 +694,9 @@ export default function FormAuthorityCompletionCertificatesNewEditForm({
 
   return (
     <>
+      {currentFormAuthorityCompletionCertificates && (
+        <VersionList formNumber={25} unitId={unitNo || ''} />
+      )}
       <Form methods={methods} onSubmit={onSubmit}>
         <Card>
           <CardHeader
@@ -683,16 +707,7 @@ export default function FormAuthorityCompletionCertificatesNewEditForm({
           <Divider sx={{ borderStyle: 'dashed' }} />
           {renderDataGrid}
         </Card>
-        <SignatureCard signatures={currentFormAuthorityCompletionCertificates?.signatures || []} />
-        <Signature
-          noChild
-          isOpen={signatureModal}
-          formMode
-          onOpenChange={setSignatureModal}
-          submitAction={() => {
-            onSubmit();
-          }}
-        />
+        {renderSignature}
         {renderActions}
       </Form>
       <ConfirmDialog

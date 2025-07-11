@@ -23,30 +23,6 @@ type Props = {
   data: IForm04;
 };
 
-const versions: IVersionList[] = [
-  {
-    version: 'RR1',
-    submitted: '12/12/2021',
-    reviewed: '12/13/2021',
-    status: 'REJECTED',
-    link: '/forms/form04/GF09/edit?version=2',
-  },
-  {
-    version: 'RR2',
-    submitted: '01/15/2022',
-    reviewed: '01/16/2021',
-    status: 'REJECTED',
-    link: '/forms/form04/GF09/edit?version=1',
-  },
-  {
-    version: 'AWC',
-    submitted: '03/10/2022',
-    reviewed: '01/16/2021',
-    status: 'APPROVED',
-    link: '/forms/form04/GF09/edit',
-  },
-];
-
 export function Form04EditView({ unitId, data }: Props) {
   const isMobile = useIsMobile();
 

@@ -15,7 +15,7 @@ import LoadingButton from '@mui/lab/LoadingButton';
 
 // routes
 import { paths } from 'src/routes/paths';
-import { useRouter, usePathname } from 'src/routes/hooks';
+import { useRouter, usePathname, useSearchParams } from 'src/routes/hooks';
 
 // components
 import { toast } from 'src/components/snackbar';
@@ -36,6 +36,8 @@ import CommentStatusModal from '../confirmation-modal/coment-status-modal';
 import SignatureCard from 'src/components/signature/singature-card';
 import Signature from 'src/components/signature/signature';
 import { uuidv4 } from 'src/utils/uuidv4';
+import SubmittedAlert from '../submitted-alert/submitted-alert';
+import VersionList from 'src/components/version-list/version-list';
 
 type Props = {
   currentForm08?: IForm08;
@@ -44,6 +46,7 @@ type Props = {
 
 export default function Form08NewEditForm({ currentForm08, unitNo }: Props) {
   const defaultValues = useMemo(() => (currentForm08 ? currentForm08 : undefined), [currentForm08]);
+  const params = useSearchParams();
 
   const { categories } = useCategoryStore();
   const [loading, setLoading] = useState(false);
@@ -57,6 +60,7 @@ export default function Form08NewEditForm({ currentForm08, unitNo }: Props) {
   const isEditable = isFieldEditable({
     isEditor,
     statusId: currentForm08?.statusId,
+    isPreviousVersion: params.get('version') ? true : false,
   });
   const [signatureModal, setSignatureModal] = useState(false);
 
@@ -989,6 +993,24 @@ export default function Form08NewEditForm({ currentForm08, unitNo }: Props) {
   //   </Card>
   // );
 
+  const renderSignature = (
+    <Card>
+      <CardHeader title="SIGNATORIES" sx={{ mb: 3 }} />
+      <Stack spacing={3} sx={{ p: 3 }}>
+        <SignatureCard signatures={currentForm08?.signatures || []} />
+        <Signature
+          noChild
+          isOpen={signatureModal}
+          formMode
+          onOpenChange={setSignatureModal}
+          submitAction={() => {
+            onSubmit();
+          }}
+        />
+      </Stack>
+    </Card>
+  );
+
   const renderActions = (
     <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
@@ -1059,6 +1081,7 @@ export default function Form08NewEditForm({ currentForm08, unitNo }: Props) {
 
   return (
     <>
+      {currentForm08 && <VersionList formNumber={16} unitId={unitNo ?? ''} />}
       <Form methods={methods} onSubmit={onSubmit}>
         <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
           <DisplayStatus
@@ -1073,6 +1096,11 @@ export default function Form08NewEditForm({ currentForm08, unitNo }: Props) {
                 : undefined
             }
           />
+          <SubmittedAlert
+            statusId={currentForm08?.statusId || 0}
+            formNumber={16}
+            isEditor={isEditor}
+          />
           <FormInformation
             isApproved
             nonPtlf
@@ -1082,16 +1110,7 @@ export default function Form08NewEditForm({ currentForm08, unitNo }: Props) {
           {renderHandoverChecklist}
           {/* TODO - Needs confirmation */}
           {/* {renderConfirmation} */}
-          <SignatureCard signatures={currentForm08?.signatures || []} />
-          <Signature
-            noChild
-            isOpen={signatureModal}
-            formMode
-            onOpenChange={setSignatureModal}
-            submitAction={() => {
-              onSubmit();
-            }}
-          />
+          {renderSignature}
           {renderActions}
         </Stack>
       </Form>

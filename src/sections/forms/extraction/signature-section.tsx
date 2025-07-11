@@ -1,4 +1,4 @@
-import { Box } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import Image from 'next/image';
 import { IAddSignature } from 'src/types/signature';
 
@@ -9,38 +9,38 @@ interface Props {
 const SignatureSection: React.FC<Props> = ({ signatures }) => {
   if (!signatures || signatures.length === 0) return null;
   return (
-    <Box sx={{ p: 2 }}>
-      {signatures.map((signature) => (
-        <Box key={signature.id} sx={{ mb: 2, p: 2, border: '1px solid #ccc', borderRadius: '4px' }}>
-          <Box sx={{ mb: 1 }}>
-            <strong>{signature.name}</strong> -{' '}
-            {new Date(signature.dateSigned).toLocaleDateString()}
-          </Box>
-          <Box sx={{ fontStyle: 'italic' }}>{signature.field}</Box>
-          {signature.downloadUrl && (
-            <Box sx={{ mt: 1 }}>
-              <div
-                style={{
-                  maxWidth: '120px',
-                  maxHeight: '60px',
-                  width: '120px',
-                  height: '60px',
-                  overflow: 'hidden',
-                  position: 'relative',
-                }}
-              >
-                <Image
-                  src={signature.downloadUrl}
-                  alt={`${signature.name}'s signature`}
-                  // style={{ maxWidth: '100px', maxHeight: '50px' }}
-                  fill
-                />
-              </div>
+    <>
+      <Typography>Signed and Acknowledged by:</Typography>
+      <Box sx={{ p: 2, display: 'flex', gap: 2 }}>
+        {signatures.map((signature) => (
+          <Box key={signature.id} sx={{ p: 2 }}>
+            {signature.downloadUrl && (
+              <Box sx={{ mb: 1 }}>
+                <div
+                  style={{
+                    maxWidth: '120px',
+                    maxHeight: '60px',
+                    width: '120px',
+                    height: '60px',
+                    overflow: 'hidden',
+                    position: 'relative',
+                  }}
+                >
+                  <Image src={signature.downloadUrl} alt={`${signature.name}'s signature`} fill />
+                </div>
+              </Box>
+            )}
+            <Box sx={{ mb: 1, textAlign: 'center' }}>
+              <strong>{signature.name}</strong>
             </Box>
-          )}
-        </Box>
-      ))}
-    </Box>
+            <Box sx={{ fontStyle: 'italic', textAlign: 'center' }}>{signature.field}</Box>
+            <Box sx={{ textAlign: 'center' }}>
+              {new Date(signature.dateSigned).toLocaleDateString()}
+            </Box>
+          </Box>
+        ))}
+      </Box>
+    </>
   );
 };
 

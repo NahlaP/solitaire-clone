@@ -44,8 +44,8 @@ export interface IBaseForm {
   carContact: string; // e.g., "1234567890" (mandatory)
   companyId: string; // e.g., "COMPANY#123"
   companyName: string; // e.g., "Example Company"
-  parentCompanyId: string; // e.g., "COMPANY#456"
-  parentCompanyName: string; // e.g., "Parent Company"
+  parentCompanyId?: string; // e.g., "COMPANY#456"
+  parentCompanyName?: string; // e.g., "Parent Company"
   statusId?: number; // e.g., 1
   createdBy: string; // e.g., "USER#123"
   estimatedTradeDate: string; // ISO date string, e.g., "2023-05-15T00:00:00.000Z"
@@ -61,6 +61,7 @@ export interface IBaseForm {
   reviewerUploads?: IUpload[]; // Array of file objects
   signatures?: IAddSignature[];
   // signatureUrls?: ISignatureUrls[];
+  version?: number; // e.g., 1
 }
 
 export const BaseFormSchema = z.object({
@@ -92,8 +93,8 @@ export const BaseFormSchema = z.object({
   carContact: z.string().optional(), // Must be a non-empty string
   companyId: z.string().min(1, 'Company ID is required'), // Must be a non-empty string
   companyName: z.string().min(1, 'Company Name is required'), // Must be a non-empty string
-  parentCompanyId: z.string().min(1, 'Parent Company ID is required'), // Must be a non-empty string
-  parentCompanyName: z.string().min(1, 'Parent Company Name is required'), // Must be a non-empty string
+  parentCompanyId: z.string().optional(), // Must be a non-empty string
+  parentCompanyName: z.string().optional(), // Must be a non-empty string
   statusId: z.number().int().optional(), // Must be a positive integer
   createdBy: z.string().min(1, 'Created By is required'), // Must be a non-empty string
   estimatedTradeDate: z.string().datetime({ offset: true }), // Must be a valid ISO date string
