@@ -12,6 +12,7 @@ const nextConfig = {
     BUILD_STATIC_EXPORT: isStaticExport,
   },
   images: {
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: 'https',

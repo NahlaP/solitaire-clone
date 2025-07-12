@@ -14,6 +14,7 @@ export type PtlfDashboard = {
     deliveryFirstName: string;
     shopName: string;
     designerInitials: string;
+    isOffline?: boolean;
     designerFirstName: string;
     parentCompanyId: string;
     rddLeadInitials: string;
