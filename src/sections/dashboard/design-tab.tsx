@@ -61,31 +61,31 @@ export default function DesignTab({ headerLabels, data }: Props) {
           <MilestoneRow
             number={2}
             title="Kick Off Meeting Invite"
-            date={data?.formFields.komDate || ''}
+            date={data?.formFields?.komDate || ''}
           />
 
           <MilestoneRow
             number={3}
             title="Tenant Authorized Rep (TAR) Appointment (Form 02)"
-            date={data?.formFields.tarAppointmentDate || ''}
+            date={data?.formFields?.tarAppointmentDate || ''}
           />
 
           <MilestoneRow
             number={4}
             title="Designer Appointment (Form 02)"
-            date={data?.formFields.designerAppointmentDate || ''}
+            date={data?.formFields?.designerAppointmentDate || ''}
           />
 
           <MilestoneRow
             number={5}
             title="Concept Design (Form 04)"
-            date={data?.formFields.conceptDesignSubmissionDate || ''}
+            date={data?.formFields?.conceptDesignSubmissionDate || ''}
           />
 
           <MilestoneRow
             number={6}
             title="Arch Details (Form 05)"
-            date={data?.formFields.archDetailCompliantSubmissionDate || ''}
+            date={data?.formFields?.archDetailCompliantSubmissionDate || ''}
           />
         </TableBody>
       </Table>
