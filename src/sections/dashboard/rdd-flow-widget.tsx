@@ -22,9 +22,10 @@ import { PtlfDashboard } from 'src/types/ptlf-dashboard';
 type Props = {
   formStatuses: PtlfDashboard['rddFlowWidget'];
   id: string;
+  isOffline: boolean;
 };
 
-export default function RddFlowWidget({ formStatuses, id }: Props) {
+export default function RddFlowWidget({ formStatuses, id, isOffline }: Props) {
   const [open, setOpen] = useState(false);
   const cardRef = useRef<HTMLDivElement | null>(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
@@ -339,7 +340,7 @@ export default function RddFlowWidget({ formStatuses, id }: Props) {
                   contentStyle={{ width: '100%', height: '100%' }}
                 >
                   <SvgViewer ref={svgViewerRef} width={dimensions.width} height={dimensions.height}>
-                    <SvgComponent forms={formStatuses} id={id} />
+                    <SvgComponent forms={formStatuses} id={id} offlineMode={isOffline} />
                   </SvgViewer>
                 </TransformComponent>
                 {renderControls({ zoomIn, zoomOut, resetTransform })}

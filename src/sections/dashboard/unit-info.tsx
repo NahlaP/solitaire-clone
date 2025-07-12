@@ -29,6 +29,7 @@ interface UnitInfoProps {
     unitFloor: string;
     unitZone: string;
     subCategory: string;
+    isOffline: boolean;
   };
 }
 
