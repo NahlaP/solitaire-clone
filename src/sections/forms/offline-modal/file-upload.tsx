@@ -14,33 +14,43 @@ import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
 import { Iconify } from 'src/components/iconify';
 import Typography from '@mui/material/Typography';
-import Chip from '@mui/material/Chip';
 import CircularProgress from '@mui/material/CircularProgress';
 import { useAuthContext } from 'src/auth/hooks';
 import { LoadingButton } from '@mui/lab';
 import { toast } from 'sonner';
-import awsAxios from 'src/utils/aws-axios';
+import awsAxios, { baseURL } from 'src/utils/aws-axios';
 import axios from 'axios';
 import { FORMFLOW } from 'src/types/forms/form-names';
 import DialogActions from '@mui/material/DialogActions';
 import DialogTitle from '@mui/material/DialogTitle';
+import { getSupportedFileTypes, validateFiles } from 'src/utils/fileHelpers';
 
 interface Document {
-  fileName: string;
-  documentType: string;
-  uploadedAt: string;
-  description: string;
+  fileId: string;
+  originalFilename: string;
   fileKey: string;
-  uploadedByName: string;
+  fileType: string;
+  fileCategory: string;
+  fileSize: number;
+  uploadedAt: string;
   uploadedBy: string;
-  downloadUrl: string;
-  fileId?: string;
+  uploadedByName: string;
+  downloadUrl?: string;
 }
 
 interface DocumentsResponse {
-  premisesMepMatrix: Document[];
-  mepCritManual: Document[];
-  archCritManual: Document[];
+  PK: string;
+  SK: string;
+  documentType: string;
+  formId: number;
+  unitId: string;
+  version: number;
+  isOffline: boolean;
+  uploadedFiles: Document[];
+  createdAt: string;
+  updatedAt: string;
+  createdBy: string;
+  updatedBy: string;
 }
 
 interface OfflineFileUploadProps {
@@ -49,12 +59,6 @@ interface OfflineFileUploadProps {
   unitId: string;
   formId: number;
 }
-
-const DOCUMENT_TYPES = [
-  { value: 'premisesMepMatrix', label: 'Premises MEP Matrix' },
-  { value: 'mepCritManual', label: 'MEP Critical Manual' },
-  { value: 'archCritManual', label: 'Arch Critical Manual' },
-];
 
 export default function OfflineFileUpload({
   open,
@@ -66,12 +70,10 @@ export default function OfflineFileUpload({
   const methods = useForm({
     defaultValues: {
       file: null,
-      documentType: '',
       description: '',
     },
   });
 
-  const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
   const [documents, setDocuments] = useState<DocumentsResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -87,8 +89,13 @@ export default function OfflineFileUpload({
     try {
       const { data } = await awsAxios.get(`/documents/${unitId}/${formId}`);
       setDocuments(data);
-    } catch (err) {
-      setError('No documents yet');
+    } catch (err: any) {
+      console.log('Fetch documents error:', err);
+      if (err?.response?.status === 404) {
+        setError('No documents yet');
+      } else {
+        setError('Error loading documents');
+      }
     } finally {
       setLoading(false);
     }
@@ -97,8 +104,61 @@ export default function OfflineFileUpload({
   useEffect(() => {
     if (open) {
       fetchDocuments();
+      // Test CORS configuration
+      testCorsConfiguration();
     }
   }, [open]);
+
+  const testCorsConfiguration = async () => {
+    try {
+      console.log('Testing CORS configuration...');
+      console.log('Testing from origin: http://localhost:8082');
+
+      // Test OPTIONS request first
+      const optionsResponse = await fetch(`${baseURL}/documents/upload`, {
+        method: 'OPTIONS',
+        headers: {
+          'Access-Control-Request-Method': 'POST',
+          'Access-Control-Request-Headers':
+            'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token',
+        },
+      });
+
+      console.log('OPTIONS response status:', optionsResponse.status);
+      console.log('OPTIONS response headers:');
+      optionsResponse.headers.forEach((value, key) => {
+        console.log(`  ${key}: ${value}`);
+      });
+
+      // Check specific CORS headers
+      const allowOrigin = optionsResponse.headers.get('Access-Control-Allow-Origin');
+      const allowMethods = optionsResponse.headers.get('Access-Control-Allow-Methods');
+      const allowHeaders = optionsResponse.headers.get('Access-Control-Allow-Headers');
+
+      console.log('🔍 CORS Analysis:');
+      console.log(`  Allow-Origin: ${allowOrigin || 'MISSING!'}`);
+      console.log(`  Allow-Methods: ${allowMethods || 'MISSING!'}`);
+      console.log(`  Allow-Headers: ${allowHeaders || 'MISSING!'}`);
+
+      if (optionsResponse.status === 502) {
+        console.error('❌ 502 Error: Server/Gateway issue. Check Lambda logs.');
+      } else if (optionsResponse.status === 200) {
+        console.log('✅ OPTIONS request successful!');
+        if (allowOrigin === '*' || allowOrigin === 'http://localhost:8082') {
+          console.log('✅ Origin is allowed');
+        } else {
+          console.error(`❌ Origin not allowed. Got: ${allowOrigin}`);
+        }
+      } else {
+        console.error(`❌ Unexpected status: ${optionsResponse.status}`);
+      }
+    } catch (error: any) {
+      console.error('CORS test failed:', error);
+      if (error?.message?.includes('Origin') && error?.message?.includes('not allowed')) {
+        console.error('❌ Origin localhost:8082 is not allowed by the server');
+      }
+    }
+  };
 
   const handleSave = async () => {
     const fileValue = methods.watch('file') as unknown;
@@ -110,13 +170,34 @@ export default function OfflineFileUpload({
       return;
     }
 
-    const file = files[0] as File;
-    const fileExtension = file.name.split('.').pop()?.toLowerCase() || 'unknown';
+    // Validate files before upload
+    const { validFiles, invalidFiles } = validateFiles(files);
+
+    if (invalidFiles.length > 0) {
+      toast.error(`Invalid files: ${invalidFiles.map((f) => f.error).join(', ')}`);
+      return;
+    }
+
+    if (validFiles.length === 0) {
+      toast.error('No valid files to upload');
+      return;
+    }
+
+    const file = validFiles[0];
     setUploading(true);
 
     try {
-      // Request upload URL
-      const { data: uploadUrlRes } = await awsAxios.post('/documents/upload-urls', {
+      console.log('Attempting to request upload URL for:', {
+        unitId,
+        formId,
+        fileName: file.name,
+        fileSize: file.size,
+        userId: user?.PK,
+        userDisplayName: `${user?.firstName} ${user?.lastName}`,
+      });
+
+      // Step 1: Start upload flow - Request upload URLs
+      const { data: uploadFlowRes } = await awsAxios.post('/documents/upload', {
         unitId,
         formId,
         files: [{ fileName: file.name, fileSize: file.size }],
@@ -124,48 +205,92 @@ export default function OfflineFileUpload({
         userDisplayName: `${user?.firstName} ${user?.lastName}`,
       });
 
-      const uploadInfo = uploadUrlRes.uploadUrls?.[0];
+      console.log('Upload flow response received:', uploadFlowRes);
+
+      // Check if upload flow was successful
+      if (!uploadFlowRes.success) {
+        toast.error(`Upload flow failed: ${uploadFlowRes.error || 'Unknown error'}`);
+        setUploading(false);
+        return;
+      }
+
+      // Handle invalid files from API response
+      if (uploadFlowRes.invalidFiles && uploadFlowRes.invalidFiles.length > 0) {
+        const errorMessages = uploadFlowRes.invalidFiles.map((f: any) => f.error).join(', ');
+        toast.error(`Upload failed: ${errorMessages}`);
+        setUploading(false);
+        return;
+      }
+
+      const uploadInfo = uploadFlowRes.uploadUrls?.[0];
 
       if (!uploadInfo?.uploadUrl) {
         throw new Error('No upload URL returned');
       }
 
-      // Upload file to S3
+      // Step 2: Upload file to S3 using presigned URL
       await axios.put(uploadInfo.uploadUrl, file, {
         headers: { 'Content-Type': uploadInfo.contentType },
       });
 
-      // Save metadata
-      await awsAxios.post('/documents/metadata', {
+      // Step 3: Confirm uploads - Save metadata (PUT)
+      const { data: confirmRes } = await awsAxios.put('/documents/upload', {
         unitId,
         formId,
         uploadedFiles: [
           {
             fileId: uploadInfo.fileId,
             fileName: uploadInfo.fileName,
-            fileKey: `forms/${unitId}/${formId}/documents/${uploadInfo.fileId}.${file.name.split('.').pop()}`,
+            fileKey: uploadInfo.fileKey, // Use fileKey from API response
             contentType: uploadInfo.contentType,
-            fileCategory: fileExtension,
+            fileCategory: uploadInfo.fileCategory,
             fileSize: file.size,
+            ...(description.trim() && { metadata: { description } }), // Include description if provided
           },
         ],
         userId: user?.PK,
         userDisplayName: `${user?.firstName} ${user?.lastName}`,
       });
 
-      // Step 4: Save description via post metadata update
-      await awsAxios.put(`/documents/${unitId}/${formId}/${uploadInfo.fileId}`, {
-        metadata: { description },
-        userId: user?.PK,
-      });
+      console.log('Confirm upload response:', confirmRes);
 
-      toast.success('File uploaded and saved successfully');
-      setUploadedFiles((prev) => [...prev, file]);
+      // Check if confirmation was successful
+      if (!confirmRes.success) {
+        toast.error(`Failed to confirm upload: ${confirmRes.error || 'Unknown error'}`);
+        setUploading(false);
+        return;
+      }
+
+      toast.success(confirmRes.message || 'File uploaded and metadata saved successfully');
       methods.reset();
       await fetchDocuments();
-    } catch (err) {
-      console.error(err);
-      toast.error('Upload failed. See console for details.');
+    } catch (err: any) {
+      console.error('Upload failed:', err);
+
+      // Check specific CORS and server errors
+      if (err?.message?.includes('Origin') && err?.message?.includes('not allowed')) {
+        toast.error(
+          'CORS Origin Error: localhost:8082 not allowed. Backend needs to allow this origin. Check CORS_ORIGIN_502_FIX.md'
+        );
+      } else if (err?.message?.includes('preflight') && err?.message?.includes('403')) {
+        toast.error(
+          'CORS preflight failed (403). The OPTIONS method needs to be configured without authentication for /documents/upload'
+        );
+      } else if (err?.message?.includes('access control') || err?.code === 'ERR_NETWORK') {
+        toast.error(
+          'CORS error. Please check with the backend team about CORS configuration for /documents/upload'
+        );
+      } else if (err?.response?.status === 502) {
+        toast.error(
+          'Server Gateway Error (502). Check Lambda function logs and API Gateway configuration.'
+        );
+      } else if (err?.response?.status === 404) {
+        toast.error('Upload endpoint not found. The documents API may not be deployed yet.');
+      } else if (err?.response?.status === 500) {
+        toast.error('Server error. Please try again or contact support.');
+      } else {
+        toast.error(`Upload failed: ${err?.message || 'Unknown error'}. See console for details.`);
+      }
     } finally {
       setUploading(false);
     }
@@ -189,20 +314,16 @@ export default function OfflineFileUpload({
       minute: '2-digit',
     });
 
-  const allDocuments = documents
-    ? [
-        ...documents.premisesMepMatrix.map((doc) => ({ ...doc })),
-        ...documents.mepCritManual.map((doc) => ({ ...doc })),
-        ...documents.archCritManual.map((doc) => ({ ...doc })),
-      ]
-    : [];
+  const allDocuments = documents?.uploadedFiles || [];
 
   const handleDelete = async () => {
     if (!deletingDoc) return;
     setLoading(true);
     try {
       if (deletingDoc.fileId) {
-        await awsAxios.delete(`/documents/${unitId}/${formId}/${deletingDoc.fileId}`);
+        await awsAxios.delete(`/documents/${unitId}/${formId}/${deletingDoc.fileId}`, {
+          data: { userId: user?.PK },
+        });
       } else {
         console.log('Deleting doc:', deletingDoc);
         toast.error('fileId not found in document. Check console for details.');
@@ -239,12 +360,21 @@ export default function OfflineFileUpload({
               <>
                 <Box mb={2}>
                   <Typography variant="h6">Upload New Files</Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    Configured for AWS CORS headers: Content-Type, X-Amz-Date, Authorization,
+                    X-Api-Key, X-Amz-Security-Token
+                  </Typography>
                 </Box>
                 <Box mb={2}>
                   <Field.Text name="description" label="Description" />
                 </Box>
                 <Box mb={2}>
-                  <Field.Upload name="file" maxSize={52428800} />
+                  <Field.Upload
+                    name="file"
+                    maxSize={52428800}
+                    // @ts-ignore
+                    accept={getSupportedFileTypes()}
+                  />
                 </Box>
                 <Box display="flex" justifyContent="flex-end">
                   <LoadingButton onClick={handleSave} loading={uploading} variant="contained">
@@ -256,6 +386,11 @@ export default function OfflineFileUpload({
 
             <Box mt={4} mb={2} display="flex" justifyContent="space-between">
               <Typography variant="h6">Available Documents</Typography>
+              {process.env.NODE_ENV === 'development' && (
+                <LoadingButton size="small" onClick={testCorsConfiguration} variant="outlined">
+                  Test CORS
+                </LoadingButton>
+              )}
             </Box>
 
             {loading && (
@@ -279,7 +414,7 @@ export default function OfflineFileUpload({
                 <TableBody>
                   {allDocuments.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={6} align="center">
+                      <TableCell colSpan={5} align="center">
                         <Box display="flex" flexDirection="column" alignItems="center" py={4}>
                           <Iconify
                             icon="solar:document-broken"
@@ -299,15 +434,18 @@ export default function OfflineFileUpload({
                   ) : (
                     allDocuments.map((doc, idx) => (
                       <TableRow key={idx}>
-                        <TableCell>{doc.fileName}</TableCell>
-                        <TableCell>{doc.description}</TableCell>
+                        <TableCell>{doc.originalFilename}</TableCell>
+                        <TableCell>-</TableCell>
                         <TableCell>{doc.uploadedByName}</TableCell>
                         <TableCell>{formatDate(doc.uploadedAt)}</TableCell>
                         <TableCell>
                           <IconButton
-                            onClick={() => handleDownload(doc.downloadUrl, doc.fileName)}
+                            onClick={() =>
+                              handleDownload(doc.downloadUrl || '', doc.originalFilename)
+                            }
                             size="small"
                             color="primary"
+                            disabled={!doc.downloadUrl}
                           >
                             <Iconify icon="solar:download-bold" width={20} />
                           </IconButton>
@@ -339,7 +477,7 @@ export default function OfflineFileUpload({
         <DialogContent>
           <Typography>Are you sure you want to delete this document?</Typography>
           <Typography variant="subtitle2" sx={{ mt: 1 }}>
-            {deletingDoc?.fileName}
+            {deletingDoc?.originalFilename}
           </Typography>
         </DialogContent>
         <DialogActions>
