@@ -77,7 +77,7 @@ function customFloorSort(a: UnitType, b: UnitType) {
   const bFloor = normalizeFloor(b.floor || getFloorPrefix(b.unit));
   const aIdx = FLOOR_ORDER.indexOf(aFloor);
   const bIdx = FLOOR_ORDER.indexOf(bFloor);
-  
+
   if (aIdx !== -1 && bIdx !== -1) {
     if (aIdx !== bIdx) return aIdx - bIdx;
     // Same floor, compare unit numbers
@@ -113,11 +113,14 @@ export default function UnitList() {
   const [list, setList] = useState<UnitType[]>([]);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [filter] = useState({ unit: '', shop: '' });
-  const [sortOrder, setSortOrder] = useState<'floor' | 'shopName' | 'unitNumber' | 'estimatedTradeDate'>('floor');
+  const [sortOrder, setSortOrder] = useState<
+    'floor' | 'shopName' | 'unitNumber' | 'estimatedTradeDate'
+  >('floor');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
-  const { } = useAuthContext();
-  const { selectedTab, setSelectedTab, setHighlightedUnit, highlightedFromFloorPlan, setUnitData } = useFloorPlanContext();
+  const {} = useAuthContext();
+  const { selectedTab, setSelectedTab, setHighlightedUnit, highlightedFromFloorPlan, setUnitData } =
+    useFloorPlanContext();
 
   const fetchUnitList = async () => {
     setLoading(true);
@@ -133,20 +136,25 @@ export default function UnitList() {
         estimatedTradeDate: item.estimatedTradeDate,
         floor: item.floor,
       }));
-      
+
       // Create a unit data map for context
-      const unitDataMap = mapped.reduce((acc, item) => {
-        acc[item.unit] = item;
-        return acc;
-      }, {} as Record<string, typeof mapped[0]>);
+      const unitDataMap = mapped.reduce(
+        (acc, item) => {
+          acc[item.unit] = item;
+          return acc;
+        },
+        {} as Record<string, (typeof mapped)[0]>
+      );
       setUnitData(unitDataMap);
-      
+
       // Apply custom floor sort for default
       mapped.sort(customFloorSort);
       setInitialList(mapped);
-      
+
       // Set initial tab based on available floors (Ground Floor has priority)
-      const availableFloors = Array.from(new Set(mapped.map(item => normalizeFloor(item.floor || getFloorPrefix(item.unit)))));
+      const availableFloors = Array.from(
+        new Set(mapped.map((item) => normalizeFloor(item.floor || getFloorPrefix(item.unit))))
+      );
       if (availableFloors.includes('Ground Floor')) {
         setSelectedTab('gf');
       } else if (availableFloors.includes('First Floor')) {
@@ -156,7 +164,7 @@ export default function UnitList() {
       } else {
         setSelectedTab('gf');
       }
-      
+
       // Initially filter by the determined floor
       setList(mapped);
     } catch (error) {
@@ -175,38 +183,48 @@ export default function UnitList() {
   // Filter list when selectedTab changes
   useEffect(() => {
     if (initialList.length > 0) {
-      const targetFloor = selectedTab === 'gf' ? 'Ground Floor' : 
-                         selectedTab === '1f' ? 'First Floor' : 
-                         selectedTab === '2f' ? 'Second Floor' : 'Ground Floor';
-      
-      const filtered = initialList.filter(item => {
+      const targetFloor =
+        selectedTab === 'gf'
+          ? 'Ground Floor'
+          : selectedTab === '1f'
+            ? 'First Floor'
+            : selectedTab === '2f'
+              ? 'Second Floor'
+              : 'Ground Floor';
+
+      const filtered = initialList.filter((item) => {
         const itemFloor = normalizeFloor(item.floor || getFloorPrefix(item.unit));
         return itemFloor === targetFloor;
       });
-      
+
       setList(filtered);
     }
   }, [selectedTab, initialList]);
 
   const inputListener = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    
+
     // First filter by selected floor
-    const targetFloor = selectedTab === 'gf' ? 'Ground Floor' : 
-                       selectedTab === '1f' ? 'First Floor' : 
-                       selectedTab === '2f' ? 'Second Floor' : 'Ground Floor';
-    
-    const floorFiltered = initialList.filter(item => {
+    const targetFloor =
+      selectedTab === 'gf'
+        ? 'Ground Floor'
+        : selectedTab === '1f'
+          ? 'First Floor'
+          : selectedTab === '2f'
+            ? 'Second Floor'
+            : 'Ground Floor';
+
+    const floorFiltered = initialList.filter((item) => {
       const itemFloor = normalizeFloor(item.floor || getFloorPrefix(item.unit));
       return itemFloor === targetFloor;
     });
-    
+
     // Then filter by search text
     if (value === '') {
       setList(floorFiltered);
       return;
     }
-    
+
     const searchFiltered = floorFiltered.filter(
       (item) =>
         item.unit.toLowerCase().includes(value.toLowerCase()) ||
@@ -225,11 +243,16 @@ export default function UnitList() {
 
   const applyFilter = () => {
     // First filter by selected floor
-    const targetFloor = selectedTab === 'gf' ? 'Ground Floor' : 
-                       selectedTab === '1f' ? 'First Floor' : 
-                       selectedTab === '2f' ? 'Second Floor' : 'Ground Floor';
-    
-    let filtered = initialList.filter(item => {
+    const targetFloor =
+      selectedTab === 'gf'
+        ? 'Ground Floor'
+        : selectedTab === '1f'
+          ? 'First Floor'
+          : selectedTab === '2f'
+            ? 'Second Floor'
+            : 'Ground Floor';
+
+    let filtered = initialList.filter((item) => {
       const itemFloor = normalizeFloor(item.floor || getFloorPrefix(item.unit));
       return itemFloor === targetFloor;
     });
@@ -303,12 +326,15 @@ export default function UnitList() {
       <Card sx={{ height: '100%', minHeight: 500 }}>
         <CardHeader title="Unit List" />
         <Box position="relative">
-          <Input onChange={inputListener} placeholder="Search Units" fullWidth sx={{ py: 1, px: 2 }} />
+          <Input
+            onChange={inputListener}
+            placeholder="Search Units"
+            fullWidth
+            sx={{ py: 1, px: 2 }}
+          />
         </Box>
         <Box sx={{ p: 3, textAlign: 'center' }}>
-          <Typography color="text.secondary">
-            No units found
-          </Typography>
+          <Typography color="text.secondary">No units found</Typography>
         </Box>
       </Card>
     );
@@ -318,7 +344,12 @@ export default function UnitList() {
     <Card sx={{ height: '100%', minHeight: 500, display: 'flex', flexDirection: 'column' }}>
       <CardHeader title="Unit List" />
       <Box position="relative">
-        <Input onChange={inputListener} placeholder="Search Units" fullWidth sx={{ py: 1, px: 2 }} />
+        <Input
+          onChange={inputListener}
+          placeholder="Search Units"
+          fullWidth
+          sx={{ py: 1, px: 2 }}
+        />
         <Box
           component="button"
           type="button"
@@ -360,7 +391,11 @@ export default function UnitList() {
                 <InputLabel sx={{ bgcolor: 'white' }}>Sort Order</InputLabel>
                 <Select
                   value={sortOrder}
-                  onChange={(e) => setSortOrder(e.target.value as 'floor' | 'shopName' | 'unitNumber' | 'estimatedTradeDate')}
+                  onChange={(e) =>
+                    setSortOrder(
+                      e.target.value as 'floor' | 'shopName' | 'unitNumber' | 'estimatedTradeDate'
+                    )
+                  }
                 >
                   <MenuItem value="floor">By Floor</MenuItem>
                   <MenuItem value="shopName">By Shop Name</MenuItem>
@@ -381,9 +416,10 @@ export default function UnitList() {
           sx={{ overflowY: 'auto', height: '100%' }}
         >
           {list.map((item) => {
-            const isHighlightedFromFloorPlan = highlightedFromFloorPlan && 
-              (item.unit.toLowerCase() === highlightedFromFloorPlan.toLowerCase());
-            
+            const isHighlightedFromFloorPlan =
+              highlightedFromFloorPlan &&
+              item.unit.toLowerCase() === highlightedFromFloorPlan.toLowerCase();
+
             return (
               <Box
                 key={item.unit}
@@ -394,12 +430,12 @@ export default function UnitList() {
                   display: 'flex',
                   cursor: 'pointer',
                   transition: 'background-color 0.2s, box-shadow 0.2s',
-                  backgroundColor: isHighlightedFromFloorPlan ? 'primary.lighter' : 'transparent',
-                  boxShadow: isHighlightedFromFloorPlan ? '0 0 8px rgba(25, 118, 210, 0.3)' : 'none',
-                  border: isHighlightedFromFloorPlan ? '1px solid' : '1px solid transparent',
-                  borderColor: isHighlightedFromFloorPlan ? 'primary.main' : 'transparent',
+                  backgroundColor: isHighlightedFromFloorPlan ? 'action.hover' : 'transparent',
+                  boxShadow: 'none',
+                  border: '1px solid transparent',
+                  borderColor: 'transparent',
                   '&:hover': {
-                    bgcolor: isHighlightedFromFloorPlan ? 'primary.lighter' : 'action.hover',
+                    bgcolor: 'action.hover',
                   },
                 }}
                 onClick={() => router.push(`/unit/${encodeURIComponent(item.id)}`)}
