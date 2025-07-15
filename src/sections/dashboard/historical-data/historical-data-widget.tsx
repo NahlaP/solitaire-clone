@@ -54,12 +54,14 @@ export default function HistoricalDataWidget({
       </Tabs>
 
       {tabs.value === 'initiation' && (
-        <InitiationTab headerLabels={milestoneHeaders} data={dates} />
+        <InitiationTab headerLabels={milestoneHeaders} data={dates} unitId={unitId} />
       )}
 
       {tabs.value === 'design' && <DesignTab headerLabels={milestoneHeaders} unitId={unitId} />}
 
-      {tabs.value === 'mobilization' && <MobilizationTab headerLabels={milestoneHeaders} />}
+      {tabs.value === 'mobilization' && (
+        <MobilizationTab headerLabels={milestoneHeaders} unitId={unitId} />
+      )}
 
       {tabs.value === 'delivery' && <DeliveryTab headerLabels={milestoneHeaders} />}
 
