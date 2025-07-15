@@ -11,6 +11,7 @@ import { DashboardContent } from 'src/layouts/dashboard';
 import UnitListWidget from 'src/sections/dashboard/unit-list-widget';
 import TaskListWidget from 'src/sections/dashboard/task-list-widget';
 import MilestoneWidget from 'src/sections/dashboard/milestone-widget';
+import HistoricalDataWidget from 'src/sections/dashboard/historical-data/historical-data-widget';
 import TicketListWidget from 'src/sections/dashboard/ticket-list-widget';
 import NotesListWidget from 'src/sections/dashboard/notes-list-widget';
 // import RddFlowWidget, { RddFlowDialog } from "src/sections/dashboard/rdd-flow-widget";
@@ -113,6 +114,10 @@ export default function MainDashboardView({
 
           <Grid xs={12}>
             <MilestoneWidget dates={milestoneData} />
+          </Grid>
+
+          <Grid xs={12}>
+            <HistoricalDataWidget dates={milestoneData} unitId={id} />
           </Grid>
 
           <Grid xs={12} ref={processRef}>
