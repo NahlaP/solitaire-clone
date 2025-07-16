@@ -854,96 +854,96 @@ const FirstFloor: React.FC<FirstFloorProps> = ({
           />
         </g>
       </g>
-      <g transform="matrix(0.12,0,0,0.12,0,188.6)">
-        <g id="FF-09_Unit">
+      {renderUnitWithTooltip(
+        'FF-09',
+        <g id="FF-09" transform="matrix(0.12,0,0,0.12,0,188.6)">
           <path
             d="M3065,2872L3310,2872L3310,2573L3051,2573L3051,2831L3065,2831L3065,2872"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-09') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-09') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-09') ? 9 : 7,
+              ...getHighlightStyles('FF-09'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-78.28)">
-        <g id="FFR-04_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFR-04',
+        <g id="FFR-04" transform="matrix(0.12,0,0,0.12,0,-78.28)">
           <path
             d="M5112,3870L5243,4001L6038,4001L6075,3847L5330,3668L5173,3728L5112,3870"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFR-04') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFR-04') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFR-04') ? 9 : 7,
+              ...getHighlightStyles('FFR-04'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,262.16)">
-        <g id="FF-56_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-56',
+        <g id="FF-56" transform="matrix(0.12,0,0,0.12,0,262.16)">
           <path
             d="M6136,2567L6304,2608L6436,2476L6436,2224L6143,2224L6143,2537L6136,2567"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-56') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-56') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-56') ? 9 : 7,
+              ...getHighlightStyles('FF-56'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,211.28)">
-        <g id="FF-66_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-66',
+        <g id="FF-66" transform="matrix(0.12,0,0,0.12,0,211.28)">
           <path
             d="M6638,2583L6638,2719L6687,2719L6687,2706L6718,2706L6718,2719L7095,2719L7095,2537L7009,2537L7009,2583L6638,2583"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-66') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-66') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-66') ? 9 : 7,
+              ...getHighlightStyles('FF-66'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,414.56)">
-        <g id="FF-81A_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-81A',
+        <g id="FF-81A" transform="matrix(0.12,0,0,0.12,0,414.56)">
           <path
             d="M5109,1500L4859,1522L4859,2036L4934,2036L4934,2062L5117,2062L5117,1545L5124,1515L5108,1511L5111,1500L5109,1500"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-81A') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-81A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-81A') ? 9 : 7,
+              ...getHighlightStyles('FF-81A'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,414.44)">
-        <g id="FF-81C_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-81C',
+        <g id="FF-81C" transform="matrix(0.12,0,0,0.12,0,414.44)">
           <path
             d="M4350,1500L4342,1530L4342,1973L4365,1973L4365,1995L4342,1995L4342,2037L4417,2037L4417,2063L4601,2063L4601,1561L4605,1544L4350,1500"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-81C') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-81C') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-81C') ? 9 : 7,
+              ...getHighlightStyles('FF-81C'),
             }}
           />
         </g>
-      </g>
+      )}
       <g transform="matrix(0.12,0,0,0.12,0,417.2)">
         <g id="FF-81B-Unit">
           <path
@@ -959,724 +959,730 @@ const FirstFloor: React.FC<FirstFloorProps> = ({
           />
         </g>
       </g>
-      <g transform="matrix(0.12,0,0,0.12,0,170.48)">
-        <g id="FF-18A_Unit">
+      {renderUnitWithTooltip(
+        'FF-18A',
+        <g id="FF-18A" transform="matrix(0.12,0,0,0.12,0,170.48)">
           <path
             d="M3893,2994L3893,3023L4090,3023L4090,2573L3895,2573L3895,2906L3901,2906L3901,2952L3895,2952L3895,2994L3893,2994"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-18A') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-18A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-18A') ? 9 : 7,
+              ...getHighlightStyles('FF-18A'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,171.32)">
-        <g id="FF-66B_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-66B',
+        <g id="FF-66B" transform="matrix(0.12,0,0,0.12,0,171.32)">
           <path
             d="M6823,2686L6811,2698L6785,2673L6712,2747L6721,2756L6694,2784L6684,2774L6638,2820L6638,2916L7009,2916L7009,2872L6823,2686"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-66B') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-66B') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-66B') ? 9 : 7,
+              ...getHighlightStyles('FF-66B'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,293.6)">
-        <g id="FF-67_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-67',
+        <g id="FF-67" transform="matrix(0.12,0,0,0.12,0,293.6)">
           <path
             d="M6638,2211L6638,2033L7095,2033L7095,2109L7100,2109L7100,2148L7095,2148L7095,2254L7201,2361L7189,2373L7234,2417L7131,2520L7092,2481L7079,2495L7086,2503L7110,2526L7111,2528L7102,2537L6638,2426L6638,2336L6748,2336L6748,2254L6772,2254L6772,2213L6747,2213L6747,2214L6661,2214L6661,2211L6638,2211"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-67') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-67') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-67') ? 9 : 7,
+              ...getHighlightStyles('FF-67'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,272.48)">
-        <g id="FFT-67_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFT-67',
+        <g id="FFT-67" transform="matrix(0.12,0,0,0.12,0,272.48)">
           <path
             d="M7095,2285L7100,2285L7100,2324L7095,2324L7095,2430L7201,2537L7260,2478L7178,2396L7178,2209L7095,2209L7095,2285"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFT-67') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFT-67') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFT-67') ? 9 : 7,
+              ...getHighlightStyles('FFT-67'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,158.36)">
-        <g id="FF-22_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-22',
+        <g id="FF-22" transform="matrix(0.12,0,0,0.12,0,158.36)">
           <path
             d="M3568,2622L3568,3124L3310,3124L3310,3017L3349,3017L3349,2911L3310,2911L3310,2573L3568,2573L3568,2622"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-22') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-22') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-22') ? 9 : 7,
+              ...getHighlightStyles('FF-22'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,24.8)">
-        <g id="FF-13_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-13',
+        <g id="FF-13" transform="matrix(0.12,0,0,0.12,0,24.8)">
           <path
             d="M3828,3357L3822,3357L3822,3308L3815,3308L3815,3286L3827,3286L3827,3252L3568,3252L3568,3558L3828,3558L3828,3357"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-13') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-13') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-13') ? 9 : 7,
+              ...getHighlightStyles('FF-13'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,435.92)">
-        <g id="FF-83_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-83',
+        <g id="FF-83" transform="matrix(0.12,0,0,0.12,0,435.92)">
           <path
             d="M3568,2116L3639,2116L3639,2139L3920,2139L3920,1679L3908,1679L3908,1358L3897,1358L3897,1319L3911,1319L3911,1245L3568,1245L3568,1779L3596,1779L3596,1801L3568,1801L3568,2116"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-83') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-83') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-83') ? 9 : 7,
+              ...getHighlightStyles('FF-83'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-295.12)">
-        <g id="FF-25C_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-25C',
+        <g id="FF-25C" transform="matrix(0.12,0,0,0.12,0,-295.12)">
           <path
             d="M1261,4545L1320,4605L1336,4589L1379,4632L1363,4648L1897,5182L2150,4929L2147,4932L1587,4294L1261,4545"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-25C') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-25C') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-25C') ? 9 : 7,
+              ...getHighlightStyles('FF-25C'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,240.44)">
-        <g id="FF-01A_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-01A',
+        <g id="FF-01A" transform="matrix(0.12,0,0,0.12,0,240.44)">
           <path
             d="M597,2657L1244,2657L1244,2356L736,2356L736,2545L575,2545L575,2590L597,2590L597,2657"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-01A') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-01A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-01A') ? 9 : 7,
+              ...getHighlightStyles('FF-01A'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,338.48)">
-        <g id="FF-01B_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-01B',
+        <g id="FF-01B" transform="matrix(0.12,0,0,0.12,0,338.48)">
           <path
             d="M533,2195L986,2195L986,2356L1248,2356L1248,2057L1244,2057L1244,1840L575,1840L575,2112L545,2112L545,2151L533,2151L533,2195"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-01B') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-01B') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-01B') ? 9 : 7,
+              ...getHighlightStyles('FF-01B'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,396.44)">
-        <g id="FF-01C_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-01C',
+        <g id="FF-01C" transform="matrix(0.12,0,0,0.12,0,396.44)">
           <path
             d="M986,2139L1427,2139L1427,2116L1502,2116L1502,1574L1248,1574L1248,1873L986,1873L986,2139"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-01C') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-01C') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-01C') ? 9 : 7,
+              ...getHighlightStyles('FF-01C'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-7.72)">
-        <g id="FF-07_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-07',
+        <g id="FF-07" transform="matrix(0.12,0,0,0.12,0,-7.72)">
           <path
             d="M2838,3630L2997,3789L3262,3524L3087,3349L3085,3351L3059,3324L3051,3316L3051,3292L3017,3292L2920,3389L2938,3408L2928,3417L2965,3454L2966,3453L2990,3477L2838,3630"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-07') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-07') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-07') ? 9 : 7,
+              ...getHighlightStyles('FF-07'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,60.56)">
-        <g id="FF-05_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-05',
+        <g id="FF-05" transform="matrix(0.12,0,0,0.12,0,60.56)">
           <path
             d="M2729,3013L2750,2992L2767,3009L2778,2999L2814,3035L2813,3036L2997,3220L2697,3520L2408,3520L2408,3429L2415,3429L2415,3390L2449,3390L2449,3373L2422,3373L2422,3319L2406,3319L2406,3095L2404,3095L2404,3013L2729,3013"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-05') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-05') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-05') ? 9 : 7,
+              ...getHighlightStyles('FF-05'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-395.68)">
-        <g id="FF-26_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-26',
+        <g id="FF-26" transform="matrix(0.12,0,0,0.12,0,-395.68)">
           <path
             d="M2868,4680L2868,4746L2699,4746L2699,4798L2710,4798L2710,4837L2699,4837L2699,5627L2715,5627L2715,5634L3310,5634L3310,5148L3194,5148L3194,5126L2983,5126L2983,4702L2917,4702L2917,4680L2868,4680"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-26') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-26') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-26') ? 9 : 7,
+              ...getHighlightStyles('FF-26'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,149.96)">
-        <g id="FF-10_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-10',
+        <g id="FF-10" transform="matrix(0.12,0,0,0.12,0,149.96)">
           <path
             d="M2735,3153L2735,2914L3075,2573L3145,2643L3310,2643L3310,2895L3051,2895L3051,3181L3026,3181L3026,3194L2776,3194L2735,3153"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-10') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-10') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-10') ? 9 : 7,
+              ...getHighlightStyles('FF-10'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-361.48)">
-        <g id="FF-25D_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-25D',
+        <g id="FF-25D" transform="matrix(0.12,0,0,0.12,0,-361.48)">
           <path
             d="M1587,4847L2147,5485L2150,5482L2574,5353L2624,5353L2624,5320L2621,5320L2621,4878L2599,4878L2599,4803L2482,4803L2352,4853L2247,4544L1855,4642L1587,4847"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-25D') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-25D') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-25D') ? 9 : 7,
+              ...getHighlightStyles('FF-25D'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,170.48)">
-        <g id="FF-18_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-18',
+        <g id="FF-18" transform="matrix(0.12,0,0,0.12,0,170.48)">
           <path
             d="M4088,3023L4322,3023L4407,2892L4297,2782L4297,2573L4090,2573L4090,3023"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-18') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-18') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-18') ? 9 : 7,
+              ...getHighlightStyles('FF-18'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,141.8)">
-        <g id="FF-18B_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-18B',
+        <g id="FF-18B" transform="matrix(0.12,0,0,0.12,0,141.8)">
           <path
             d="M4297,3021L4407,3131L4518,2961L4518,2704L4273,2704L4273,2748L4297,2748L4297,3021"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-18B') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-18B') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-18B') ? 9 : 7,
+              ...getHighlightStyles('FF-18B'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,431.24)">
-        <g id="FF-78A_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-78A',
+        <g id="FF-78A" transform="matrix(0.12,0,0,0.12,0,431.24)">
           <path
             d="M5634,1935L5892,1935L5892,1583L5901,1550L5643,1488L5633,1529L5634,1935"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-78A') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-78A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-78A') ? 9 : 7,
+              ...getHighlightStyles('FF-78A'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0,-0.12,-0.12,0,1079.52,1271.96)">
-        <g id="FF-56A_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-56A',
+        <g id="FF-56A" transform="matrix(0,-0.12,-0.12,0,1079.52,1271.96)">
           <path
             d="M6191,2560L6388,2560L6388,2853L6191,2853L6191,2560"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-56A') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-56A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-56A') ? 9 : 7,
+              ...getHighlightStyles('FF-56A'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-301.48)">
-        <g id="FF-34C_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-34C',
+        <g id="FF-34C" transform="matrix(0.12,0,0,0.12,0,-301.48)">
           <path
             d="M5217,4838L5233,4838L5233,4849L5497,4849L5497,4802L5495,4802L5495,4680L5217,4680L5217,4838"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-34C') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-34C') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-34C') ? 9 : 7,
+              ...getHighlightStyles('FF-34C'),
             }}
           />
         </g>
-      </g>
-      <g id="FF-82A_Unit">
-        <g transform="matrix(0.12,0,0,0.12,0,407.12)">
-          <path
-            d="M3987,2124L4092,2124L4092,2098L4164,2098L4164,1560L4171,1530L3996,1500L3996,1572L3999,1572L3999,1920L3988,1920L3987,2124"
-            style={{
-              fill: 'white',
-              fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
-            }}
-          />
+      )}
+      {renderUnitWithTooltip(
+        'FF-82A',
+        <g id="FF-82A">
+          <g transform="matrix(0.12,0,0,0.12,0,407.12)">
+            <path
+              d="M3987,2124L4092,2124L4092,2098L4164,2098L4164,1560L4171,1530L3996,1500L3996,1572L3999,1572L3999,1920L3988,1920L3987,2124"
+              style={{
+                fill: isHighlighted('FF-82A') ? 'rgb(255, 200, 0)' : 'white',
+                fillRule: 'nonzero',
+                stroke: isHighlighted('FF-82A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+                strokeWidth: isHighlighted('FF-82A') ? 9 : 7,
+                ...getHighlightStyles('FF-82A'),
+              }}
+            />
+          </g>
         </g>
-        <g transform="matrix(0.12,0,0,0.12,0,410.72)">
-          <path
-            d="M4164,2068L4164,2094L4267,2094L4267,2068L4342,2068L4342,1561L4350,1531L4171,1500L4164,1530L4164,2068"
-            style={{
-              fill: 'white',
-              fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
-            }}
-          />
+      )}
+      {renderUnitWithTooltip(
+        'FF-82',
+        <g id="FF-82">
+          <g transform="matrix(0.12,0,0,0.12,0,410.72)">
+            <path
+              d="M4164,2068L4164,2094L4267,2094L4267,2068L4342,2068L4342,1561L4350,1531L4171,1500L4164,1530L4164,2068"
+              style={{
+                fill: isHighlighted('FF-82') ? 'rgb(255, 200, 0)' : 'white',
+                fillRule: 'nonzero',
+                stroke: isHighlighted('FF-82') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+                strokeWidth: isHighlighted('FF-82') ? 9 : 7,
+                ...getHighlightStyles('FF-82'),
+              }}
+            />
+          </g>
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,396.44)">
-        <g id="FF-85_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-85',
+        <g id="FF-85" transform="matrix(0.12,0,0,0.12,0,396.44)">
           <path
             d="M3051,2139L3237,2139L3237,2110L3311,2110L3311,1574L3051,1574L3051,2139"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-85') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-85') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-85') ? 9 : 7,
+              ...getHighlightStyles('FF-85'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-220.24)">
-        <g id="FF-25B_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-25B',
+        <g id="FF-25B" transform="matrix(0.12,0,0,0.12,0,-220.24)">
           <path
             d="M1346,4507L1079,4507L1219,4170L1219,4151L1236,4151L1243,4144L1258,4160L1301,4117L1286,4101L1363,4024L1897,4558L1894,4561L1812,4828L1567,4753L1494,4753L1494,4573L1346,4573L1346,4507"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-25B') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-25B') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-25B') ? 9 : 7,
+              ...getHighlightStyles('FF-25B'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,396.44)">
-        <g id="FF-84_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-84',
+        <g id="FF-84" transform="matrix(0.12,0,0,0.12,0,396.44)">
           <path
             d="M3390,2139L3568,2139L3568,1574L3327,1574L3327,1585L3311,1585L3311,2111L3390,2111L3390,2139"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-84') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-84') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-84') ? 9 : 7,
+              ...getHighlightStyles('FF-84'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,396.44)">
-        <g id="FF-87_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-87',
+        <g id="FF-87" transform="matrix(0.12,0,0,0.12,0,396.44)">
           <path
             d="M2535,2139L2722,2139L2722,2116L2793,2116L2793,1777L2746,1777L2746,1675L2793,1675L2793,1574L2552,1574L2552,1585L2535,1585L2535,2139"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-87') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-87') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-87') ? 9 : 7,
+              ...getHighlightStyles('FF-87'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,396.44)">
-        <g id="FF-89_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-89',
+        <g id="FF-89" transform="matrix(0.12,0,0,0.12,0,396.44)">
           <path
             d="M2012,2139L2191,2139L2191,2119L2277,2119L2277,1574L2027,1574L2027,1604L2012,1604L2012,2139"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-89') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-89') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-89') ? 9 : 7,
+              ...getHighlightStyles('FF-89'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,231.92)">
-        <g id="FF-59_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-59',
+        <g id="FF-59" transform="matrix(0.12,0,0,0.12,0,231.92)">
           <path
             d="M5633,2699L5633,2608L5635,2608L5635,2563L5633,2563L5633,2325L5864,2325L5864,2393L5892,2393L5892,2724L5883,2759L5633,2699"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-59') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-59') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-59') ? 9 : 7,
+              ...getHighlightStyles('FF-59'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-390.76)">
-        <g id="FF-32_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-32',
+        <g id="FF-32" transform="matrix(0.12,0,0,0.12,0,-390.76)">
           <path
             d="M4342,5550L4363,5550L4363,5593L4601,5593L4601,5356L4580,5356L4580,5327L4601,5327L4601,5074L4630,5074L4630,4758L4342,4680L4342,4748L4367,4748L4367,4817L4349,4817L4349,5005L4342,5005L4342,5550"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-32') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-32') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-32') ? 9 : 7,
+              ...getHighlightStyles('FF-32'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,239.12)">
-        <g id="FFT-10_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFT-10',
+        <g id="FFT-10" transform="matrix(0.12,0,0,0.12,0,239.12)">
           <path
             d="M2269,2287L2519,2538L2519,2763L2658,2763L2658,2520L2400,2261L2269,2287"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFT-10') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFT-10') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFT-10') ? 9 : 7,
+              ...getHighlightStyles('FFT-10'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.0846866,0.0850187,0.0850187,-0.0846866,24.8191,38.9668)">
-        <g id="FFT-47_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFT-47',
+        <g id="FFT-47" transform="matrix(0.0846866,0.0850187,0.0850187,-0.0846866,24.8191,38.9668)">
           <path
             d="M7968.85,3064.81L8330.18,3064.81L8330.02,3148.25L8005.46,3146.9L7968.85,3064.81"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFT-47') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFT-47') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFT-47') ? 9 : 7,
+              ...getHighlightStyles('FFT-47'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-76.6)">
-        <g id="FFT-62_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFT-62',
+        <g id="FFT-62" transform="matrix(0.12,0,0,0.12,0,-76.6)">
           <path
             d="M3482,3949L3482,3871L3568,3787L3568,3706L3735,3706L3735,3949L3482,3949"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFT-62') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFT-62') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFT-62') ? 9 : 7,
+              ...getHighlightStyles('FFT-62'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,396.44)">
-        <g id="FF-86_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-86',
+        <g id="FF-86" transform="matrix(0.12,0,0,0.12,0,396.44)">
           <path
             d="M2864,2139L3051,2139L3051,1574L2793,1574L2793,2116L2864,2116L2864,2139"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-86') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-86') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-86') ? 9 : 7,
+              ...getHighlightStyles('FF-86'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-343.48)">
-        <g id="FF-33_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-33',
+        <g id="FF-33" transform="matrix(0.12,0,0,0.12,0,-343.48)">
           <path
             d="M4859,4933L4859,4680L4601,4680L4601,4933L4609,4933L4609,4962L4601,4962L4601,5199L4859,5199L4859,4962L4850,4962L4850,4933L4859,4933"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-33') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-33') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-33') ? 9 : 7,
+              ...getHighlightStyles('FF-33'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,198.08)">
-        <g id="FF-21_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-21',
+        <g id="FF-21" transform="matrix(0.12,0,0,0.12,0,198.08)">
           <path
             d="M3826,2752L3818,2752L3818,2722L3822,2722L3822,2676L3828,2676L3828,2574L3729,2573L3729,2613L3609,2613L3609,2573L3568,2573L3568,2793L3826,2793L3826,2752"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-21') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-21') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-21') ? 9 : 7,
+              ...getHighlightStyles('FF-21'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,150.68)">
-        <g id="FF-66A_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-66A',
+        <g id="FF-66A" transform="matrix(0.12,0,0,0.12,0,150.68)">
           <path
             d="M6823,2858L7008,3042L7095,3042L7095,3025L7345,2806L7257,2719L6879,2751L6804,2826L6829,2852L6823,2858"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-66A') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-66A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-66A') ? 9 : 7,
+              ...getHighlightStyles('FF-66A'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,495.56)">
-        <g id="FFST-88_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-88',
+        <g id="FFST-88" transform="matrix(0.12,0,0,0.12,0,495.56)">
           <path
             d="M2022,1500L2242,1500L2242,1415L2198,1415L2198,1387L2022,1387L2022,1500"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-88') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-88') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-88') ? 9 : 7,
+              ...getHighlightStyles('FFST-88'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,495.56)">
-        <g id="FFST-87_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-87',
+        <g id="FFST-87" transform="matrix(0.12,0,0,0.12,0,495.56)">
           <path
             d="M2655,1415L2699,1415L2699,1500L2525,1500L2525,1487L2512,1487L2512,1500L2242,1500L2242,1387L2655,1387L2655,1415"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-87') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-87') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-87') ? 9 : 7,
+              ...getHighlightStyles('FFST-87'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,491.96)">
-        <g id="FFST-04_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-04',
+        <g id="FFST-04" transform="matrix(0.12,0,0,0.12,0,491.96)">
           <path
             d="M3157,1500L3409,1500L3409,1417L3201,1417L3201,1445L3157,1445L3157,1500"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-04') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-04') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-04') ? 9 : 7,
+              ...getHighlightStyles('FFST-04'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,520.64)">
-        <g id="FFST-06_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-06',
+        <g id="FFST-06" transform="matrix(0.12,0,0,0.12,0,520.64)">
           <path
             d="M4342,1273L4298,1273L4298,1245L3987,1245L3987,1433L4342,1433L4342,1273"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-06') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-06') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-06') ? 9 : 7,
+              ...getHighlightStyles('FFST-06'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,511.28)">
-        <g id="FFST-07_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-07',
+        <g id="FFST-07" transform="matrix(0.12,0,0,0.12,0,511.28)">
           <path
             d="M4685,1323L4342,1323L4342,1433L4730,1433L4730,1351L4685,1351L4685,1323"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-07') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-07') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-07') ? 9 : 7,
+              ...getHighlightStyles('FFST-07'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-70.36)">
-        <g id="FFT-07_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFT-07',
+        <g id="FFT-07" transform="matrix(0.12,0,0,0.12,0,-70.36)">
           <path
             d="M2891,3869L2926,3905L3017,3814L3051,3814L3051,3698L2981,3698L2981,3779L2891,3869"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFT-07') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFT-07') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFT-07') ? 9 : 7,
+              ...getHighlightStyles('FFT-07'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,414.92)">
-        <g id="FF-80A_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-80A',
+        <g id="FF-80A" transform="matrix(0.12,0,0,0.12,0,414.92)">
           <path
             d="M5117,2059L5297,2059L5297,2038L5375,2038L5375,1991L5372,1991L5372,1713L5379,1713L5379,1600L5388,1563L5127,1500L5117,1542L5117,2059"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-80A') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-80A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-80A') ? 9 : 7,
+              ...getHighlightStyles('FF-80A'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-375.04)">
-        <g id="FF-36_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-36',
+        <g id="FF-36" transform="matrix(0.12,0,0,0.12,0,-375.04)">
           <path
             d="M5714,5291L5714,5462L6107,5462L6129,5484L6143,5470L6143,4749L6053,4658L5983,4658L5983,4681L5911,4681L5911,4694L5892,4694L5892,4774L5915,4774L5915,4802L5892,4802L5892,5129L5632,5129L5632,5291L5714,5291"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-36') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-36') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-36') ? 9 : 7,
+              ...getHighlightStyles('FF-36'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,263)">
-        <g id="FFT-01A_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFT-01A',
+        <g id="FFT-01A" transform="matrix(0.12,0,0,0.12,0,263)">
           <path
             d="M1380,2561L1547,2561L1423,2264L1380,2307L1380,2561"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFT-01A') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFT-01A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFT-01A') ? 9 : 7,
+              ...getHighlightStyles('FFT-01A'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0,-0.12,-0.12,0,1041,812.24)">
-        <g id="FFR-02C_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFR-02C',
+        <g id="FFR-02C" transform="matrix(0,-0.12,-0.12,0,1041,812.24)">
           <path
             d="M4130,4347L4297,4347L4297,4576L4130,4576L4130,4347"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFR-02C') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFR-02C') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFR-02C') ? 9 : 7,
+              ...getHighlightStyles('FFR-02C'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0,-0.12,-0.12,0,1010.04,781.28)">
-        <g id="FFR-02B_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFR-02B',
+        <g id="FFR-02B" transform="matrix(0,-0.12,-0.12,0,1010.04,781.28)">
           <path
             d="M3872,4347L4039,4347L4039,4576L3872,4576L3872,4347"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFR-02B') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFR-02B') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFR-02B') ? 9 : 7,
+              ...getHighlightStyles('FFR-02B'),
             }}
           />
         </g>
-      </g>
+      )}
       <g transform="matrix(-0.0653621,0.100637,0.100637,0.0653621,605.015,-124.155)">
         <g id="FFT-62_Unit1">
           <path
@@ -1692,801 +1698,801 @@ const FirstFloor: React.FC<FirstFloorProps> = ({
           />
         </g>
       </g>
-      <g transform="matrix(0.12,0,0,0.12,0,237.8)">
-        <g id="FF-60A_Unit">
+      {renderUnitWithTooltip(
+        'FF-60A',
+        <g id="FF-60A" transform="matrix(0.12,0,0,0.12,0,237.8)">
           <path
             d="M5354,2583L5547,2629L5547,2587L5558,2587L5558,2559L5557,2559L5557,2514L5558,2514L5558,2406L5456,2406L5354,2583"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-60A') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-60A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-60A') ? 9 : 7,
+              ...getHighlightStyles('FF-60A'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,431)">
-        <g id="FF-80_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-80',
+        <g id="FF-80" transform="matrix(0.12,0,0,0.12,0,431)">
           <path
             d="M5388,1429L5627,1486L5624,1497L5640,1501L5635,1525L5635,1844L5634,1844L5634,1996L5582,1996L5582,1964L5480,1964L5480,1975L5407,1975L5407,1996L5375,1996L5375,1857L5372,1857L5372,1579L5379,1579L5379,1466L5388,1429"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-80') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-80') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-80') ? 9 : 7,
+              ...getHighlightStyles('FF-80'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,511.28)">
-        <g id="FFST-08_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-08',
+        <g id="FFST-08" transform="matrix(0.12,0,0,0.12,0,511.28)">
           <path
             d="M4730,1351L4730,1433L5117,1433L5117,1334L5078,1334L5078,1323L4774,1323L4774,1351L4730,1351"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-08') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-08') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-08') ? 9 : 7,
+              ...getHighlightStyles('FFST-08'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,511.28)">
-        <g id="FFST-09_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-09',
+        <g id="FFST-09" transform="matrix(0.12,0,0,0.12,0,511.28)">
           <path
             d="M5161,1351L5117,1351L5117,1433L5300,1433L5300,1323L5161,1323L5161,1351"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-09') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-09') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-09') ? 9 : 7,
+              ...getHighlightStyles('FFST-09'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,511.76)">
-        <g id="FFST-10_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-10',
+        <g id="FFST-10" transform="matrix(0.12,0,0,0.12,0,511.76)">
           <path
             d="M5524,1429L5524,1401L5480,1401L5480,1323L5582,1323L5582,1340L5634,1340L5634,1429L5524,1429"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-10') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-10') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-10') ? 9 : 7,
+              ...getHighlightStyles('FFST-10'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,570.8)">
-        <g id="FFST-17_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-17',
+        <g id="FFST-17" transform="matrix(0.12,0,0,0.12,0,570.8)">
           <path
             d="M4556,1015L4417,1015L4417,1245L4601,1245L4601,1042L4556,1042L4556,1015"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-17') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-17') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-17') ? 9 : 7,
+              ...getHighlightStyles('FFST-17'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,570.8)">
-        <g id="FFST-16_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-16',
+        <g id="FFST-16" transform="matrix(0.12,0,0,0.12,0,570.8)">
           <path
             d="M4743,1042L4743,1015L4601,1015L4601,1245L4787,1245L4787,1042L4743,1042"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-16') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-16') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-16') ? 9 : 7,
+              ...getHighlightStyles('FFST-16'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,570.8)">
-        <g id="FFST-15_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-15',
+        <g id="FFST-15" transform="matrix(0.12,0,0,0.12,0,570.8)">
           <path
             d="M4930,1042L4930,1015L4787,1015L4787,1245L4974,1245L4974,1042L4930,1042"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-15') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-15') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-15') ? 9 : 7,
+              ...getHighlightStyles('FFST-15'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,570.8)">
-        <g id="FFST-14_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-14',
+        <g id="FFST-14" transform="matrix(0.12,0,0,0.12,0,570.8)">
           <path
             d="M4974,1245L5078,1245L5078,1234L5117,1234L5117,1042L5073,1042L5073,1015L4974,1015L4974,1245"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-14') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-14') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-14') ? 9 : 7,
+              ...getHighlightStyles('FFST-14'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,570.8)">
-        <g id="FFST-13_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-13',
+        <g id="FFST-13" transform="matrix(0.12,0,0,0.12,0,570.8)">
           <path
             d="M5331,1042L5331,1015L5117,1015L5115,1245L5375,1245L5375,1042L5331,1042"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-13') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-13') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-13') ? 9 : 7,
+              ...getHighlightStyles('FFST-13'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,570.8)">
-        <g id="FFST-12_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-12',
+        <g id="FFST-12" transform="matrix(0.12,0,0,0.12,0,570.8)">
           <path
             d="M5521,1042L5521,1015L5375,1015L5375,1245L5565,1245L5565,1042L5521,1042"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-12') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-12') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-12') ? 9 : 7,
+              ...getHighlightStyles('FFST-12'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,551.12)">
-        <g id="FFST-11_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-11',
+        <g id="FFST-11" transform="matrix(0.12,0,0,0.12,0,551.12)">
           <path
             d="M5565,1206L5565,1245L5872,1245L5872,1233L5884,1233L5884,1179L5610,1179L5610,1206L5565,1206"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-11') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-11') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-11') ? 9 : 7,
+              ...getHighlightStyles('FFST-11'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,486.68)">
-        <g id="FFST-20_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-20',
+        <g id="FFST-20" transform="matrix(0.12,0,0,0.12,0,486.68)">
           <path
             d="M994,1546L1047,1546L1047,1387L928,1387L928,1574L994,1574L994,1546"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-20') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-20') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-20') ? 9 : 7,
+              ...getHighlightStyles('FFST-20'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,486.68)">
-        <g id="FFST-21_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-21',
+        <g id="FFST-21" transform="matrix(0.12,0,0,0.12,0,486.68)">
           <path
             d="M883,1546L928,1546L928,1387L810,1387L810,1574L883,1574L883,1546"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-21') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-21') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-21') ? 9 : 7,
+              ...getHighlightStyles('FFST-21'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,446.6)">
-        <g id="FFST-22_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-22',
+        <g id="FFST-22" transform="matrix(0.12,0,0,0.12,0,446.6)">
           <path
             d="M837,1574L837,1619L810,1619L810,1721L986,1721L986,1574L837,1574"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-22') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-22') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-22') ? 9 : 7,
+              ...getHighlightStyles('FFST-22'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,414.68)">
-        <g id="FFST-23_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-23',
+        <g id="FFST-23" transform="matrix(0.12,0,0,0.12,0,414.68)">
           <path
             d="M561,1721L561,1766L533,1766L533,1840L986,1840L986,1721L558,1721"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-23') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-23') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-23') ? 9 : 7,
+              ...getHighlightStyles('FFST-23'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,381.08)">
-        <g id="FFST-24_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-24',
+        <g id="FFST-24" transform="matrix(0.12,0,0,0.12,0,381.08)">
           <path
             d="M561,1840L561,1885L533,1885L533,2001L986,2001L986,1840L558,1840"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-24') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-24') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-24') ? 9 : 7,
+              ...getHighlightStyles('FFST-24'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,97.4)">
-        <g id="FF-01_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-01',
+        <g id="FF-01" transform="matrix(0.12,0,0,0.12,0,97.4)">
           <path
             d="M1432,2681L1238,2673L843,2657L464,3036L464,3330L519,3330L519,3304L611,3304L611,3329L736,3329L736,3341L758,3341L758,3408L748,3408L747,3446L736,3446L736,3548L1244,3548L1244,3518L1292,3518L1292,3532L1309,3532L1763,3444L1760,3430L1760,3324L1738,3324L1738,3302L1760,3302L1760,3065L1443,3065L1443,3036L1508,3036L1508,2687L1432,2683L1432,2681"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-01') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-01') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-01') ? 9 : 7,
+              ...getHighlightStyles('FF-01'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-328.84)">
-        <g id="FF-34A_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-34A',
+        <g id="FF-34A" transform="matrix(0.12,0,0,0.12,0,-328.84)">
           <path
             d="M4859,5077L5125,5077L5125,5033L5138,5033L5138,5077L5217,5077L5217,4680L4859,4680L4859,4822L4877,4822L4877,4840L4859,4840L4859,5077"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-34A') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-34A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-34A') ? 9 : 7,
+              ...getHighlightStyles('FF-34A'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,486.68)">
-        <g id="FFST-19_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-19',
+        <g id="FFST-19" transform="matrix(0.12,0,0,0.12,0,486.68)">
           <path
             d="M1350,1414L1350,1387L1047,1387L1047,1574L1350,1574L1350,1453L1316,1453L1316,1414L1350,1414"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-19') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-19') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-19') ? 9 : 7,
+              ...getHighlightStyles('FFST-19'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,495.56)">
-        <g id="FFST-86_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-86',
+        <g id="FFST-86" transform="matrix(0.12,0,0,0.12,0,495.56)">
           <path
             d="M3157,1415L3157,1387L2744,1387L2744,1415L2699,1415L2699,1500L2961,1500L2961,1476L3118,1476L3118,1465L3157,1465L3157,1415"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-86') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-86') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-86') ? 9 : 7,
+              ...getHighlightStyles('FFST-86'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-138.16)">
-        <g id="FF-42_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-42',
+        <g id="FF-42" transform="matrix(0.12,0,0,0.12,0,-138.16)">
           <path
             d="M7157,4184L7159,4189L7399,4306L7401,4309L7608,4102L7554,4048L7626,3977L7483,3859L7423,3917L7157,4184"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-42') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-42') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-42') ? 9 : 7,
+              ...getHighlightStyles('FF-42'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,542.24)">
-        <g id="FFST-27_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-27',
+        <g id="FFST-27" transform="matrix(0.12,0,0,0.12,0,542.24)">
           <path
             d="M8661,1256L8629,1287L8647,1305L8558,1394L8389,1225L8390,1223L8509,1104L8661,1256"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-27') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-27') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-27') ? 9 : 7,
+              ...getHighlightStyles('FFST-27'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-268.12)">
-        <g id="FFST-29_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-29',
+        <g id="FFST-29" transform="matrix(0.12,0,0,0.12,0,-268.12)">
           <path
             d="M6977,4670L7009,4702L7120,4590L7062,4549L6912,4641L6958,4690L6977,4670"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-29') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-29') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-29') ? 9 : 7,
+              ...getHighlightStyles('FFST-29'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-86.56)">
-        <g id="FF-50_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-50',
+        <g id="FF-50" transform="matrix(0.12,0,0,0.12,0,-86.56)">
           <path
             d="M6640,3640L6635,3639L6768,3986L6768,3988L6770,3989L6869,4051L6871,4052L6872,4054L6900,4099L6929,4081L6963,4075L7067,3971L7052,3963L7060,3954L6996,3920L6881,3669L6640,3640"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-50') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-50') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-50') ? 9 : 7,
+              ...getHighlightStyles('FF-50'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,233.6)">
-        <g id="FF-58_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-58',
+        <g id="FF-58" transform="matrix(0.12,0,0,0.12,0,233.6)">
           <path
             d="M5961,2338L5961,2401L5892,2401L5892,2710L5883,2744L6136,2805L6143,2775L6143,2265L5989,2265L5989,2338L5961,2338"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-58') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-58') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-58') ? 9 : 7,
+              ...getHighlightStyles('FF-58'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,396.44)">
-        <g id="FF-88_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-88',
+        <g id="FF-88" transform="matrix(0.12,0,0,0.12,0,396.44)">
           <path
             d="M2277,2139L2295,2139L2295,2127L2334,2127L2334,2113L2406,2113L2406,2139L2535,2139L2535,1574L2277,1574L2277,2139"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-88') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-88') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-88') ? 9 : 7,
+              ...getHighlightStyles('FF-88'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,9.56)">
-        <g id="FF-14_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-14',
+        <g id="FF-14" transform="matrix(0.12,0,0,0.12,0,9.56)">
           <path
             d="M3895,3558L4518,3558L4518,3379L3893,3379L3893,3400L3907,3400L3907,3439L3901,3439L3901,3484L3895,3484L3895,3558"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-14') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-14') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-14') ? 9 : 7,
+              ...getHighlightStyles('FF-14'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,60.8)">
-        <g id="FF-17_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-17',
+        <g id="FF-17" transform="matrix(0.12,0,0,0.12,0,60.8)">
           <path
             d="M4273,3379L4273,3131L4507,3131L4507,3147L4518,3147L4518,3379L4273,3379"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-17') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-17') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-17') ? 9 : 7,
+              ...getHighlightStyles('FF-17'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-299.68)">
-        <g id="FF-37_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-37',
+        <g id="FF-37" transform="matrix(0.12,0,0,0.12,0,-299.68)">
           <path
             d="M6577,4542L6484,4456L6223,4717L6223,4872L6184,4911L6331,5058L6712,4677L6694,4572L6675,4552L6618,4610L6561,4558L6577,4542"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-37') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-37') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-37') ? 9 : 7,
+              ...getHighlightStyles('FF-37'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-395.2)">
-        <g id="FFST-32_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-32',
+        <g id="FFST-32" transform="matrix(0.12,0,0,0.12,0,-395.2)">
           <path
             d="M6223,5246L6280,5246L6279,5245L6359,5165L6327,5134L6347,5114L6297,5064L6223,5064L6223,5246"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-32') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-32') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-32') ? 9 : 7,
+              ...getHighlightStyles('FFST-32'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-372.76)">
-        <g id="FFST-31_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-31',
+        <g id="FFST-31" transform="matrix(0.12,0,0,0.12,0,-372.76)">
           <path
             d="M6385,5164L6464,5085L6421,5041L6441,5022L6378,4959L6279,5058L6385,5164"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-31') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-31') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-31') ? 9 : 7,
+              ...getHighlightStyles('FFST-31'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-341.32)">
-        <g id="FFST-30_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-30',
+        <g id="FFST-30" transform="matrix(0.12,0,0,0.12,0,-341.32)">
           <path
             d="M6223,5064L6385,4902L6280,4797L6250,4797L6250,4842L6223,4842L6223,5064"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-30') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-30') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-30') ? 9 : 7,
+              ...getHighlightStyles('FFST-30'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,396.44)">
-        <g id="FF-01D_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-01D',
+        <g id="FF-01D" transform="matrix(0.12,0,0,0.12,0,396.44)">
           <path
             d="M1947,1618L1947,1604L1950,1604L1950,1574L1502,1574L1502,2139L1680,2139L1680,2116L1841,2116L1841,2139L1947,2139L1947,1657L1936,1657L1936,1618L1947,1618"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-01D') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-01D') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-01D') ? 9 : 7,
+              ...getHighlightStyles('FF-01D'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,512.6)">
-        <g id="FFST-05_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-05',
+        <g id="FFST-05" transform="matrix(0.12,0,0,0.12,0,512.6)">
           <path
             d="M3523,1273L3523,1245L3484,1245L3484,1500L3568,1500L3568,1273L3523,1273"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-05') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-05') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-05') ? 9 : 7,
+              ...getHighlightStyles('FFST-05'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,88.16)">
-        <g id="FF-03_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-03',
+        <g id="FF-03" transform="matrix(0.12,0,0,0.12,0,88.16)">
           <path
             d="M2030,2878L2030,2866L1942,2778L1752,2771L1752,2773L1508,2764L1508,3113L1654,3113L1654,3142L1760,3142L1760,3379L1783,3379L1783,3401L1760,3401L1760,3507L1761,3510L1777,3507L1779,3518L2101,3455L2066,3165L2053,3166L2036,3166L2036,3137L2062,3137L2030,2878"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-03') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-03') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-03') ? 9 : 7,
+              ...getHighlightStyles('FF-03'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,487.28)">
-        <g id="FF-75_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-75',
+        <g id="FF-75" transform="matrix(0.12,0,0,0.12,0,487.28)">
           <path
             d="M6924,1624L7174,1624L7183,1625L7183,1387L7167,1350L7108,1373L6932,1331L6924,1363L6924,1624"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-75') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-75') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-75') ? 9 : 7,
+              ...getHighlightStyles('FF-75'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,478.76)">
-        <g id="FF-76_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-76',
+        <g id="FF-76" transform="matrix(0.12,0,0,0.12,0,478.76)">
           <path
             d="M6705,1546L6705,1568L6722,1568L6722,1459L6689,1459L6689,1546L6705,1546"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-76') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-76') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-76') ? 9 : 7,
+              ...getHighlightStyles('FF-76'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-228.88)">
-        <g id="FFR-02_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFR-02',
+        <g id="FFR-02" transform="matrix(0.12,0,0,0.12,0,-228.88)">
           <path
             d="M4357,4378L4357,4546L4819,4546L4614,4378L4357,4378"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFR-02') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFR-02') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFR-02') ? 9 : 7,
+              ...getHighlightStyles('FFR-02'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-228.76)">
-        <g id="FFR-02A_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFR-02A',
+        <g id="FFR-02A" transform="matrix(0.12,0,0,0.12,0,-228.76)">
           <path
             d="M3359,4545L3814,4545L3814,4378L3554,4378L3359,4545"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFR-02A') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFR-02A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFR-02A') ? 9 : 7,
+              ...getHighlightStyles('FFR-02A'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,495.08)">
-        <g id="FFST-89_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-89',
+        <g id="FFST-89" transform="matrix(0.12,0,0,0.12,0,495.08)">
           <path
             d="M1416,1504L1454,1504L1454,1480L1488,1480L1488,1504L1649,1504L1649,1492L1688,1493L1688,1504L1931,1504L1931,1390L1494,1387L1494,1415L1455,1415L1455,1387L1416,1387L1416,1504"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-89') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-89') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-89') ? 9 : 7,
+              ...getHighlightStyles('FFST-89'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,292.88)">
-        <g id="FF-69_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-69',
+        <g id="FF-69" transform="matrix(0.12,0,0,0.12,0,292.88)">
           <path
             d="M8371,2160L8395,2171L8632,2408L8726,2315L9077,2666L9090,2680L9091,2680L9044,2727L9096,2780L9227,2911L9537,2601L8607,1665L8557,1778L8558,1778L8542,1813L8529,1808L8371,2161"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-69') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-69') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-69') ? 9 : 7,
+              ...getHighlightStyles('FF-69'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,570.8)">
-        <g id="FFST-33_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-33',
+        <g id="FFST-33" transform="matrix(0.12,0,0,0.12,0,570.8)">
           <path
             d="M6074,1219L6156,1219L6156,1015L5960,1015L5960,1245L6073,1245L6073,1219"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-33') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-33') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-33') ? 9 : 7,
+              ...getHighlightStyles('FFST-33'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,570.8)">
-        <g id="FFST-34_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-34',
+        <g id="FFST-34" transform="matrix(0.12,0,0,0.12,0,570.8)">
           <path
             d="M6156,1234L6195,1234L6195,1245L6235,1245L6236,1217L6281,1217L6281,1015L6156,1015L6156,1234L6192,1234"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-34') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-34') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-34') ? 9 : 7,
+              ...getHighlightStyles('FFST-34'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,570.8)">
-        <g id="FFST-35_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-35',
+        <g id="FFST-35" transform="matrix(0.12,0,0,0.12,0,570.8)">
           <path
             d="M6281,1245L6354,1245L6355,1217L6408,1217L6408,1015L6281,1015L6281,1245L6311,1245"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-35') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-35') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-35') ? 9 : 7,
+              ...getHighlightStyles('FFST-35'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-132.64)">
-        <g id="FF-25A_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-25A',
+        <g id="FF-25A" transform="matrix(0.12,0,0,0.12,0,-132.64)">
           <path
             d="M1040,3977L1246,3977L1246,3960L1262,3960L1262,3940L1246,3940L1246,3893L1273,3893L1273,3870L1346,3870L1346,3843L1494,3843L1494,4023L1567,4023L1798,4094L1787,4131L1801,4136L1757,4279L1103,4279L905,4034L977,3845L986,3845L986,3959L1040,3959L1040,3977"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-25A') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-25A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-25A') ? 9 : 7,
+              ...getHighlightStyles('FF-25A'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,40.16)">
-        <g id="FF-11_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-11',
+        <g id="FF-11" transform="matrix(0.12,0,0,0.12,0,40.16)">
           <path
             d="M3318,3290L3318,3283L3299,3264L3439,3124L3568,3124L3568,3558L3145,3558L3075,3488L3288,3275L3288,3308L3329,3308L3329,3290L3318,3290"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-11') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-11') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-11') ? 9 : 7,
+              ...getHighlightStyles('FF-11'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-395.8)">
-        <g id="FF-27_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-27',
+        <g id="FF-27" transform="matrix(0.12,0,0,0.12,0,-395.8)">
           <path
             d="M3568,5635L3568,5401L3582,5401L3582,5385L3568,5385L3568,5099L3379,5099L3379,4719L3390,4719L3390,4680L3547,4680L3547,4701L3637,4701L3637,4681L3826,4680L3826,5635L3568,5635"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-27') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-27') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-27') ? 9 : 7,
+              ...getHighlightStyles('FF-27'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,81.68)">
-        <g id="FF-54_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-54',
+        <g id="FF-54" transform="matrix(0.12,0,0,0.12,0,81.68)">
           <path
             d="M5961,3345L5961,3350L6213,3096L6100,2986L5961,3126L5893,3126L5892,3345L5961,3345"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-54') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-54') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-54') ? 9 : 7,
+              ...getHighlightStyles('FF-54'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,152.72)">
-        <g id="FF-55B_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-55B',
+        <g id="FF-55B" transform="matrix(0.12,0,0,0.12,0,152.72)">
           <path
             d="M5989,2939L6436,2939L6436,2805L6144,2805L6089,2861L5989,2861L5989,2939"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-55B') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-55B') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-55B') ? 9 : 7,
+              ...getHighlightStyles('FF-55B'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,114.2)">
-        <g id="FF-55A_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-55A',
+        <g id="FF-55A" transform="matrix(0.12,0,0,0.12,0,114.2)">
           <path
             d="M6144,3126L6436,3126L6436,3041L6330,2939L6144,3126"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-55A') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-55A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-55A') ? 9 : 7,
+              ...getHighlightStyles('FF-55A'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,450.32)">
-        <g id="FF-71_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-71',
+        <g id="FF-71" transform="matrix(0.12,0,0,0.12,0,450.32)">
           <path
             d="M7900,1734L7900,1989L7957,1989L7957,1978L8004,1978L8004,1989L8107,1989L8107,1976L8126,1976L8126,1989L8190,1989L8190,1962L8257,1962L8257,1989L8390,1989L8633,1745L8402,1515L8393,1524L8360,1491L8303,1549L8241,1488L8290,1438L8262,1410L8269,1403L8171,1304L8173,1302L8146,1275L7880,1378L7900,1430L7900,1734"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-71') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-71') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-71') ? 9 : 7,
+              ...getHighlightStyles('FF-71'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,276.44)">
-        <g id="FFT-18_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFT-18',
+        <g id="FFT-18" transform="matrix(0.12,0,0,0.12,0,276.44)">
           <path
             d="M3912,2287L3912,2426L4274,2426L4363,2287L3912,2287L3912,2302"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFT-18') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFT-18') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFT-18') ? 9 : 7,
+              ...getHighlightStyles('FFT-18'),
             }}
           />
         </g>
-      </g>
+      )}
       <g transform="matrix(0.12,0,0,0.12,0,510.56)">
         <g id="FF-76_Unit1">
           <path
@@ -2502,366 +2508,366 @@ const FirstFloor: React.FC<FirstFloorProps> = ({
           />
         </g>
       </g>
-      <g transform="matrix(0.12,0,0,0.12,0,0.2)">
-        <g id="FF-48_Unit">
+      {renderUnitWithTooltip(
+        'FF-48',
+        <g id="FF-48" transform="matrix(0.12,0,0,0.12,0,0.2)">
           <path
             d="M6959,3470L7053,3509L7209,3753L7229,3775L7318,3685L7235,3326L7075,3240L6963,3352L6929,3358L6900,3376L6959,3470"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-48') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-48') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-48') ? 9 : 7,
+              ...getHighlightStyles('FF-48'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,9.44)">
-        <g id="FF-64B_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-64B',
+        <g id="FF-64B" transform="matrix(0.12,0,0,0.12,0,9.44)">
           <path
             d="M5184,3558L5558,3558L5558,3501L5555,3501L5555,3455L5558,3455L5558,3435L5547,3435L5547,3381L5184,3380L5184,3558"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-64B') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-64B') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-64B') ? 9 : 7,
+              ...getHighlightStyles('FF-64B'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,51.8)">
-        <g id="FF-63_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-63',
+        <g id="FF-63" transform="matrix(0.12,0,0,0.12,0,51.8)">
           <path
             d="M4942,3519L4956,3519L4956,3558L5162,3558L5162,3502L5185,3502L5185,3427L5163,3427L5163,3205L5184,3205L5184,3028L4942,3027L4942,3519"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-63') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-63') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-63') ? 9 : 7,
+              ...getHighlightStyles('FF-63'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-170.44)">
-        <g id="FF-41_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-41',
+        <g id="FF-41" transform="matrix(0.12,0,0,0.12,0,-170.44)">
           <path
             d="M7027,4213L7038,4215L7157,4453L7423,4186L7370,4134L7386,4119L7248,3984L7028,4213"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-41') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-41') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-41') ? 9 : 7,
+              ...getHighlightStyles('FF-41'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-214)">
-        <g id="FF-40_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-40',
+        <g id="FF-40" transform="matrix(0.12,0,0,0.12,0,-214)">
           <path
             d="M6818,4554L6820,4533L7130,4224L7199,4294L7184,4309L7235,4361L7031,4573L7027,4576L6818,4554"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-40') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-40') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-40') ? 9 : 7,
+              ...getHighlightStyles('FF-40'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,516.8)">
-        <g id="FF-73_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-73',
+        <g id="FF-73" transform="matrix(0.12,0,0,0.12,0,516.8)">
           <path
             d="M7398,1015L7403,1029L7440,1015L7441,1017L7441,1673L7369,1673L7369,1695L7183,1695L7182,1143L7168,1104L7398,1015"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-73') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-73') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-73') ? 9 : 7,
+              ...getHighlightStyles('FF-73'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,493.88)">
-        <g id="FF-72_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-72',
+        <g id="FF-72" transform="matrix(0.12,0,0,0.12,0,493.88)">
           <path
             d="M7441,1864L7441,1886L7477,1886L7477,1864L7549,1864L7549,1886L7817,1886L7817,1847L7828,1847L7828,1626L7900,1626L7900,1067L7880,1015L7611,1119L7606,1106L7460,1163L7472,1193L7440,1206L7441,1208L7441,1864"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-72') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-72') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-72') ? 9 : 7,
+              ...getHighlightStyles('FF-72'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-395.68)">
-        <g id="FF-28_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-28',
+        <g id="FF-28" transform="matrix(0.12,0,0,0.12,0,-395.68)">
           <path
             d="M3912,4680L3912,4700L3826,4700L3826,5634L4079,5634L4079,5318L4051,5318L4051,5304L4079,5304L4079,5118L4072,5118L4072,5046L4084,5046L4084,4858L4083,4858L4083,4841L4273,4841L4273,4778L3912,4680"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-28') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-28') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-28') ? 9 : 7,
+              ...getHighlightStyles('FF-28'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-351.76)">
-        <g id="FF-29_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-29',
+        <g id="FF-29" transform="matrix(0.12,0,0,0.12,0,-351.76)">
           <path
             d="M4079,5268L4079,4752L4072,4752L4072,4680L4342,4680L4342,5258L4295,5258L4295,5268L4079,5268"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-29') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-29') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-29') ? 9 : 7,
+              ...getHighlightStyles('FF-29'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,465.56)">
-        <g id="FF-77_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-77',
+        <g id="FF-77" transform="matrix(0.12,0,0,0.12,0,465.56)">
           <path
             d="M6408,1440L6411,1429L6400,1427L6406,1400L6385,1394L6388,1381L6146,1323L6141,1345L6141,1367L6143,1367L6143,1793L6231,1793L6231,1814L6408,1814L6408,1576L6400,1576L6400,1547L6408,1547L6408,1440"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-77') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-77') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-77') ? 9 : 7,
+              ...getHighlightStyles('FF-77'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-72.88)">
-        <g id="FF-43_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-43',
+        <g id="FF-43" transform="matrix(0.12,0,0,0.12,0,-72.88)">
           <path
             d="M7401,3765L7403,3769L7482,4066L7507,4041L7499,4033L7680,3854L7637,3811L7738,3710L7724,3674L7608,3558L7401,3765"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-43') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-43') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-43') ? 9 : 7,
+              ...getHighlightStyles('FF-43'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,160.76)">
-        <g id="FFT-66A-1_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFT-66A-1',
+        <g id="FFT-66A-1" transform="matrix(0.12,0,0,0.12,0,160.76)">
           <path
             d="M7095,2955L7171,2955L7345,2803L7345,2722L7095,2941L7095,2955"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFT-66A-1') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFT-66A-1') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFT-66A-1') ? 9 : 7,
+              ...getHighlightStyles('FFT-66A-1'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,118.4)">
-        <g id="FFT-66A-2_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFT-66A-2',
+        <g id="FFT-66A-2" transform="matrix(0.12,0,0,0.12,0,118.4)">
           <path
             d="M7257,2988L7205,2937L6854,2966L6766,3054L6806,3093L6879,3020L7257,2988"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFT-66A-2') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFT-66A-2') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFT-66A-2') ? 9 : 7,
+              ...getHighlightStyles('FFT-66A-2'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,368.36)">
-        <g id="FF-70_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-70',
+        <g id="FF-70" transform="matrix(0.12,0,0,0.12,0,368.36)">
           <path
             d="M8804,2337L8880,2262L8872,2254L8899,2227L8882,2209L8893,2197L8918,2222L8975,2165L8940,2130L9009,2062L9031,2083L9077,2037L8726,1686L8632,1779L8395,1542L8371,1531L8206,1901L8234,1928L8235,1926L8558,2248L8575,2230L8623,2278L8605,2295L8726,2416L8761,2381L8730,2350L8774,2307L8804,2337"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-70') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-70') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-70') ? 9 : 7,
+              ...getHighlightStyles('FF-70'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-446.44)">
-        <g id="FF-35_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-35',
+        <g id="FF-35" transform="matrix(0.12,0,0,0.12,0,-446.44)">
           <path
             d="M5633,5432L5633,5255L5865,5255L5865,5157L5893,5157L5893,5077L4827,5189L4829,5538L4859,5538L4859,5660L5217,5660L5217,5432L5535,5432L5535,5454L5568,5454L5568,5432L5633,5432"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-35') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-35') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-35') ? 9 : 7,
+              ...getHighlightStyles('FF-35'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,512.84)">
-        <g id="FFST-28_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFST-28',
+        <g id="FFST-28" transform="matrix(0.12,0,0,0.12,0,512.84)">
           <path
             d="M8509,1349L8678,1518L8692,1504L8675,1487L8706,1455L8724,1473L8802,1395L8763,1355L8750,1368L8721,1339L8734,1326L8633,1225L8509,1349"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFST-28') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFST-28') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFST-28') ? 9 : 7,
+              ...getHighlightStyles('FFST-28'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,33.2)">
-        <g id="FF-53A_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-53A',
+        <g id="FF-53A" transform="matrix(0.12,0,0,0.12,0,33.2)">
           <path
             d="M5893,3502L5910,3502L5910,3530L5961,3530L6100,3390L5915,3210L5796,3329L5796,3449L5893,3449L5893,3502"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-53A') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-53A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-53A') ? 9 : 7,
+              ...getHighlightStyles('FF-53A'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,36.2)">
-        <g id="FF-53B_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-53B',
+        <g id="FF-53B" transform="matrix(0.12,0,0,0.12,0,36.2)">
           <path
             d="M5633,3557L5796,3557L5796,3304L5915,3185L5887,3158L5647,3158L5647,3187L5633,3187L5633,3232L5637,3232L5637,3278L5633,3278L5633,3557"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-53B') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-53B') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-53B') ? 9 : 7,
+              ...getHighlightStyles('FF-53B'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,458.48)">
-        <g id="FF-78_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-78',
+        <g id="FF-78" transform="matrix(0.12,0,0,0.12,0,458.48)">
           <path
             d="M5633,1873L5647,1873L5647,1852L5709,1852L5709,1873L6074,1873L6074,1852L6143,1852L6143,1426L6141,1426L6141,1404L6146,1382L5901,1323L5891,1356L5892,1708L5634,1708L5634,1873"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-78') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-78') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-78') ? 9 : 7,
+              ...getHighlightStyles('FF-78'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,108.08)">
-        <g id="FF-55_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-55',
+        <g id="FF-55" transform="matrix(0.12,0,0,0.12,0,108.08)">
           <path
             d="M6330,2990L6246,2908L6228,2925L6213,2910L6222,2901L6206,2884L5961,3130L5961,3171L5989,3171L5989,3232L6089,3232L6330,2990"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-55') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-55') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-55') ? 9 : 7,
+              ...getHighlightStyles('FF-55'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.0273056,-0.116852,-0.116852,-0.0273056,1042.21,1095.39)">
-        <g id="FFR-01_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FFR-01',
+        <g id="FFR-01" transform="matrix(0.0273056,-0.116852,-0.116852,-0.0273056,1042.21,1095.39)">
           <path
             d="M5588.14,4144.39L5886.97,4144.39L5743.39,4758.83L5588.56,4722.65L5588.14,4144.39"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFR-01') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFR-01') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFR-01') ? 9 : 7,
+              ...getHighlightStyles('FFR-01'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-249.4)">
-        <g id="FF-38_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-38',
+        <g id="FF-38" transform="matrix(0.12,0,0,0.12,0,-249.4)">
           <path
             d="M6359,4667L6509,4817L6701,4837L6702,4827L6717,4812L6730,4824L6890,4664L6867,4641L6888,4619L6912,4643L6942,4612L6873,4543L6833,4583L6731,4481L6783,4429L6738,4410L6712,4258L6341,4630L6368,4657L6359,4667"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-38') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-38') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-38') ? 9 : 7,
+              ...getHighlightStyles('FF-38'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,213.08)">
-        <g id="FF-60_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-60',
+        <g id="FF-60" transform="matrix(0.12,0,0,0.12,0,213.08)">
           <path
             d="M5558,2452L5396,2452L5191,2657L5293,2774L5354,2789L5456,2612L5558,2612L5558,2452"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-60') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-60') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-60') ? 9 : 7,
+              ...getHighlightStyles('FF-60'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0,-0.12,-0.12,0,973.32,1106.72)">
-        <g id="FF-62A_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-62A',
+        <g id="FF-62A" transform="matrix(0,-0.12,-0.12,0,973.32,1106.72)">
           <path
             d="M5084,2736L5233,2736L5233,3169L5084,3169L5084,2736"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-62A') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-62A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-62A') ? 9 : 7,
+              ...getHighlightStyles('FF-62A'),
             }}
           />
         </g>
-      </g>
+      )}
       <g transform="matrix(0.12,0,0,0.12,0,167.72)">
         <g id="FFT-62_Unit2">
           <path
@@ -2877,66 +2883,66 @@ const FirstFloor: React.FC<FirstFloorProps> = ({
           />
         </g>
       </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-205.24)">
-        <g id="FFR-01A_Unit">
+      {renderUnitWithTooltip(
+        'FFR-01A',
+        <g id="FFR-01A" transform="matrix(0.12,0,0,0.12,0,-205.24)">
           <path
             d="M5921,4454L6388,4564L6401,4507L5999,4163L5989,4163L5921,4454"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FFR-01A') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FFR-01A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FFR-01A') ? 9 : 7,
+              ...getHighlightStyles('FFR-01A'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,40.28)">
-        <g id="FF-47A_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-47A',
+        <g id="FF-47A" transform="matrix(0.12,0,0,0.12,0,40.28)">
           <path
             d="M7738,3192L7758,3173L7644,3059L7529,3174L7527,3172L7502,3197L7614,3622L7838,3536L7766,3266L7789,3243L7738,3192"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-47A') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-47A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-47A') ? 9 : 7,
+              ...getHighlightStyles('FF-47A'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,29.24)">
-        <g id="FF-47_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-47',
+        <g id="FF-47" transform="matrix(0.12,0,0,0.12,0,29.24)">
           <path
             d="M7766,3358L7850,3274L7914,3338L8107,3145L8153,3191L8112,3525L8096,3541L8086,3532L7838,3628L7766,3358"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-47') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-47') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-47') ? 9 : 7,
+              ...getHighlightStyles('FF-47'),
             }}
           />
         </g>
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-345.52)">
-        <g id="FF-27A_Unit">
+      )}
+      {renderUnitWithTooltip(
+        'FF-27A',
+        <g id="FF-27A" transform="matrix(0.12,0,0,0.12,0,-345.52)">
           <path
             d="M3379,5175L3396,5175L3396,5216L3568,5216L3568,4680L3379,4680L3379,5175"
             style={{
-              fill: 'white',
+              fill: isHighlighted('FF-27A') ? 'rgb(255, 200, 0)' : 'white',
               fillRule: 'nonzero',
-              stroke: 'rgb(76,76,76)',
-              strokeWidth: 3,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              stroke: isHighlighted('FF-27A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('FF-27A') ? 9 : 7,
+              ...getHighlightStyles('FF-27A'),
             }}
           />
         </g>
-      </g>
+      )}
       <g transform="matrix(1,0,0,1,0,0.304489)">
         <g id="_1A_UNIT_LABEL">
           <g transform="matrix(6.98148,0,0,6.98148,297.741,627.56)" />
