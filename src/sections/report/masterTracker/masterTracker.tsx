@@ -10,7 +10,6 @@ import {
   TableRow,
   TablePagination,
   // styled,
-  IconButton,
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { useState, type ReactElement, useRef, useMemo } from 'react';
@@ -20,63 +19,32 @@ import { DashboardContent } from 'src/layouts/dashboard';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
+import Box from '@mui/material/Box';
+import IconButton from '@mui/material/IconButton';
+import Tooltip from '@mui/material/Tooltip';
 
+import { paths } from 'src/routes/paths';
+import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { Iconify } from 'src/components/iconify';
+import { ZoomModal } from 'src/components/zoom-modal';
 import { FlatTrackerData, TrackerData } from 'src/types/tracker';
 import { s } from '@fullcalendar/core/internal-common';
 import * as XLSX from 'xlsx';
 
-// Add these styled components at the top level
-const Level1Header = styled(TableCell)({
-  backgroundColor: '#FF9902',
-  color: 'black',
-  padding: '16px 8px',
-  border: '1px solid #e0e0e0',
-  textAlign: 'center',
-  whiteSpace: 'pre-line',
-  fontSize: '1.1rem',
-  textTransform: 'uppercase',
-  fontWeight: 700,
-  position: 'sticky',
-  zIndex: 2,
-  '&.MuiTableCell-stickyHeader': {
-    backgroundColor: '#FF9902',
-  },
-});
-
-const Level2Header = styled(TableCell)({
-  backgroundColor: '#06C',
-  color: 'white',
-  padding: '12px 8px',
-  border: '1px solid #e0e0e0',
-  textAlign: 'center',
-  whiteSpace: 'pre-line',
-  fontSize: '1rem',
-  fontWeight: 600,
-  position: 'sticky',
-  zIndex: 2,
-
-  '&.MuiTableCell-stickyHeader': {
-    backgroundColor: '#06C',
-  },
-});
-
-const Level3Header = styled(TableCell)({
-  backgroundColor: '#FFCB99',
-  color: 'black',
-  padding: '8px',
-  border: '1px solid #e0e0e0',
-  textAlign: 'center',
-  whiteSpace: 'nowrap',
-  fontSize: '0.9rem',
-  fontWeight: 500,
-  position: 'sticky',
-  zIndex: 2,
-
-  '&.MuiTableCell-stickyHeader': {
-    backgroundColor: '#FFCB99',
-  },
-});
+// Add helper function to determine text color based on background
+const getContrastText = (bgColor: string): string => {
+  // Convert hex to RGB
+  const hex = bgColor.replace('#', '');
+  const r = parseInt(hex.substr(0, 2), 16);
+  const g = parseInt(hex.substr(2, 2), 16);
+  const b = parseInt(hex.substr(4, 2), 16);
+  
+  // Calculate luminance
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  
+  // Return white for dark backgrounds, black for light
+  return luminance > 0.5 ? '#000000' : '#ffffff';
+};
 
 // Remove unused header styles and keep only what we need
 const StyledTableCell = styled(TableCell)({
@@ -84,22 +52,14 @@ const StyledTableCell = styled(TableCell)({
   paddingBottom: '8px',
   paddingLeft: '12px',
   paddingRight: '12px',
-  border: '1px solid #e0e0e0',
+  border: '1px solid #bdbdbd',
   whiteSpace: 'nowrap',
-
   textAlign: 'center',
-  '&': {
-    backgroundColor: 'inherit',
-    border: '1px solid #e0e0e0',
-  },
   '&[data-has-value="true"]': {
     backgroundColor: '#FFFDE7',
   },
 });
 
-const StyledLevel3 = styled(TableCell)(({ theme }) => ({
-  whiteSpace: 'nowrap',
-}));
 
 // Define the column structure
 interface Column {
@@ -120,60 +80,60 @@ const columnGroups: ColumnGroup[] = [
   {
     id: 'leasing',
     label: 'LEASING INFORMATION',
-    backgroundColor: '#FF9902',
+    backgroundColor: '#1976d2', // Primary blue
     columns: [
       {
         id: 'sn',
         label: 'SN.',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#64b5f6', // Light blue
         minWidth: 50,
       },
       {
         id: 'tcCode',
         label: 'TC/DM/MEP',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#64b5f6',
         minWidth: 100,
       },
       {
         id: 'unitType',
         label: 'Unit Type',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#64b5f6',
         minWidth: 100,
       },
       {
         id: 'unitNo',
         label: 'Unit No.',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#64b5f6',
         minWidth: 100,
       },
       {
         id: 'shopName',
         label: 'Shop/Trade Name',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#64b5f6',
         minWidth: 150,
       },
       {
         id: 'zone',
         label: 'Zone',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#64b5f6',
         minWidth: 100,
       },
       {
         id: 'ptlfReceived',
         label: 'PTLF Received',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#64b5f6',
         minWidth: 120,
       },
       {
         id: 'fitOutDays',
         label: 'Fit-Out Days',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#64b5f6',
         minWidth: 100,
       },
       {
         id: 'nlaLod',
         label: 'NLA LOD (SQM)',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#64b5f6',
         minWidth: 100,
       },
     ],
@@ -181,24 +141,24 @@ const columnGroups: ColumnGroup[] = [
   {
     id: 'kickoff',
     label: 'KICK-OFF',
-    backgroundColor: '#FC0',
+    backgroundColor: '#00897b', // Teal
     columns: [
       {
         id: 'contactTar',
         label: 'Contact TAR',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#4db6ac', // Light teal
         minWidth: 100,
       },
       {
         id: 'archKom',
         label: 'ARCH KOM',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#4db6ac',
         minWidth: 100,
       },
       {
         id: 'mepKom',
         label: 'MEP KOM',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#4db6ac',
         minWidth: 100,
       },
     ],
@@ -206,47 +166,47 @@ const columnGroups: ColumnGroup[] = [
   {
     id: 'design',
     label: 'DESIGN APPROVAL STATUS',
-    backgroundColor: '#06C',
+    backgroundColor: '#7b1fa2', // Purple
     columns: [
       {
         id: 'conceptDesign',
         label: 'Concept Design',
-        backgroundColor: '#06C',
+        backgroundColor: '#ba68c8', // Light purple
         columns: [
           {
             id: 'designerAppointed',
             label: 'Designer Appointed',
-            backgroundColor: '#FFCB99',
+            backgroundColor: '#e1bee7', // Lighter purple
             minWidth: 150,
           },
           {
             id: 'blank',
             label: 'Blank',
-            backgroundColor: '#FFCB99',
+            backgroundColor: '#e1bee7',
             minWidth: 100,
           },
           {
             id: 'pcd',
             label: 'PCD',
-            backgroundColor: '#FFCB99',
+            backgroundColor: '#e1bee7',
             minWidth: 100,
           },
           {
             id: 'submitDate1',
             label: 'SUBMN Date',
-            backgroundColor: '#FFCB99',
+            backgroundColor: '#e1bee7',
             minWidth: 120,
           },
           {
             id: 'rev1',
             label: 'Rev',
-            backgroundColor: '#FFCB99',
+            backgroundColor: '#e1bee7',
             minWidth: 70,
           },
           {
             id: 'reviewed1',
             label: 'Reviewed/Approved',
-            backgroundColor: '#FFCB99',
+            backgroundColor: '#e1bee7',
             minWidth: 120,
           },
         ],
@@ -254,30 +214,30 @@ const columnGroups: ColumnGroup[] = [
       {
         id: 'detailDesignMep',
         label: 'Detail Design - MEP',
-        backgroundColor: '#06C',
+        backgroundColor: '#ba68c8',
         columns: [
           {
             id: 'milestone2',
             label: 'Milestone (MS2) DD Lease Date',
-            backgroundColor: '#FFCB99',
+            backgroundColor: '#e1bee7',
             minWidth: 150,
           },
           {
             id: 'submitDate2',
             label: 'SUBMN Date',
-            backgroundColor: '#FFCB99',
+            backgroundColor: '#e1bee7',
             minWidth: 120,
           },
           {
             id: 'rev2',
             label: 'Rev',
-            backgroundColor: '#FFCB99',
+            backgroundColor: '#e1bee7',
             minWidth: 70,
           },
           {
             id: 'approved2',
             label: 'Approved',
-            backgroundColor: '#FFCB99',
+            backgroundColor: '#e1bee7',
             minWidth: 120,
           },
         ],
@@ -285,36 +245,36 @@ const columnGroups: ColumnGroup[] = [
       {
         id: 'detailDesignArch',
         label: 'Detail Design - ARCH',
-        backgroundColor: '#06C',
+        backgroundColor: '#ba68c8',
         columns: [
           {
             id: 'submitDate3',
             label: 'SUBMN Date',
-            backgroundColor: '#FFCB99',
+            backgroundColor: '#e1bee7',
             minWidth: 120,
           },
           {
             id: 'rev3',
             label: 'Rev',
-            backgroundColor: '#FFCB99',
+            backgroundColor: '#e1bee7',
             minWidth: 70,
           },
           {
             id: 'reviewed2',
             label: 'Reviewed/Approved2',
-            backgroundColor: '#FFCB99',
+            backgroundColor: '#e1bee7',
             minWidth: 120,
           },
           {
             id: 'signageApproved',
             label: 'Signage Design & Sample Approved',
-            backgroundColor: '#FFCB99',
+            backgroundColor: '#e1bee7',
             minWidth: 150,
           },
           {
             id: 'installed',
             label: 'Installed',
-            backgroundColor: '#FFCB99',
+            backgroundColor: '#e1bee7',
             minWidth: 100,
           },
         ],
@@ -324,24 +284,24 @@ const columnGroups: ColumnGroup[] = [
   {
     id: 'tvr',
     label: 'TVR',
-    backgroundColor: '#FF8080',
+    backgroundColor: '#d32f2f', // Red
     columns: [
       {
         id: 'ntpPiIssued',
         label: 'NTP/PI Issued',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#ef5350', // Light red
         minWidth: 120,
       },
       {
         id: 'datePaid',
         label: 'Date Paid',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#ef5350',
         minWidth: 100,
       },
       {
         id: 'completed',
         label: 'Completed',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#ef5350',
         minWidth: 100,
       },
     ],
@@ -349,66 +309,66 @@ const columnGroups: ColumnGroup[] = [
   {
     id: 'fitout',
     label: 'FIT-OUT STATUS',
-    backgroundColor: '#FFFE99',
+    backgroundColor: '#f57c00', // Orange
     columns: [
       {
         id: 'contractorAppointed',
         label: 'Contractor Appointed',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#ffb74d', // Light orange
         minWidth: 120,
       },
       {
         id: 'siteMobilization',
         label: 'Site Mobilization NOC Issued',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#ffb74d',
         minWidth: 150,
       },
       {
         id: 'milestone3',
         label: 'Milestone (MS3) Lease Est. FO/HO Date',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#ffb74d',
         minWidth: 150,
       },
       {
         id: 'actualHandover',
         label: 'Actual Handover Date',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#ffb74d',
         minWidth: 120,
       },
       {
         id: 'actualStart',
         label: 'Actual Start On Site',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#ffb74d',
         minWidth: 120,
       },
       {
         id: 'ceilingClosure',
         label: 'Ceiling Closure Approval',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#ffb74d',
         minWidth: 120,
       },
       {
         id: 'finalCeiling',
         label: 'Final Ceiling & Lighting',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#ffb74d',
         minWidth: 120,
       },
       {
         id: 'facadeSignage',
         label: 'Facade + Signage Completion Date',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#ffb74d',
         minWidth: 120,
       },
       {
         id: 'millworks',
         label: 'Millworks Completion',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#ffb74d',
         minWidth: 120,
       },
       {
         id: 'roofEquipment',
         label: 'Roof Equipment Heavy Lifting',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#ffb74d',
         minWidth: 120,
       },
     ],
@@ -416,41 +376,41 @@ const columnGroups: ColumnGroup[] = [
   {
     id: 'authority',
     label: 'AUTHORITY APPROVAL STATUS',
-    backgroundColor: '#800080',
+    backgroundColor: '#388e3c', // Green
     columns: [
       {
         id: 'civilDefense',
         label: 'CIVIL DEFENSE',
-        backgroundColor: '#800080',
+        backgroundColor: '#66bb6a', // Light green
         columns: [
           {
             id: 'flsApproved',
             label: 'FLS Approved / Comp Cert',
-            backgroundColor: '#FFCB99',
+            backgroundColor: '#a5d6a7', // Lighter green
             minWidth: 120,
           },
           {
             id: 'lpgApproved',
             label: 'LPG Approved / Comp Cert',
-            backgroundColor: '#FFCB99',
+            backgroundColor: '#a5d6a7',
             minWidth: 120,
           },
           {
             id: 'lpgSupply',
             label: 'LPG Supply Energized',
-            backgroundColor: '#FFCB99',
+            backgroundColor: '#a5d6a7',
             minWidth: 120,
           },
           {
             id: 'elecMegger',
             label: 'Elec MEGGER Insp Approved',
-            backgroundColor: '#FFCB99',
+            backgroundColor: '#a5d6a7',
             minWidth: 120,
           },
           {
             id: 'electricityEnergized',
             label: 'Electricity Energized',
-            backgroundColor: '#FFCB99',
+            backgroundColor: '#a5d6a7',
             minWidth: 120,
           },
         ],
@@ -458,18 +418,18 @@ const columnGroups: ColumnGroup[] = [
       {
         id: 'municipality',
         label: 'MUNICIPALITY',
-        backgroundColor: '#800080',
+        backgroundColor: '#66bb6a',
         columns: [
           {
             id: 'llNocIssued',
             label: 'LL NOC Issued',
-            backgroundColor: '#FFCB99',
+            backgroundColor: '#a5d6a7',
             minWidth: 120,
           },
           {
             id: 'decorPermit',
             label: 'Decor Permit Dwg Approved',
-            backgroundColor: '#FFCB99',
+            backgroundColor: '#a5d6a7',
             minWidth: 120,
           },
         ],
@@ -478,43 +438,43 @@ const columnGroups: ColumnGroup[] = [
   },
   {
     id: 'blank',
-    label: 'BLANK',
-    backgroundColor: '#FFFE99',
+    label: 'MISCELLANEOUS',
+    backgroundColor: '#5d4037', // Brown
     columns: [
       {
         id: 'siteProgress',
         label: '% Site Progress',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#8d6e63', // Light brown
         minWidth: 100,
       },
       {
         id: 'buildingOpening',
         label: 'Building Opening Date',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#8d6e63',
         minWidth: 120,
       },
       {
         id: 'fitoutCompletion',
         label: 'Fit-out Completion Date',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#8d6e63',
         minWidth: 120,
       },
       {
         id: 'commentsDelivery',
         label: 'Comments (Delivery)',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#8d6e63',
         minWidth: 150,
       },
       {
         id: 'commentsDesign',
         label: 'Comments (Design Summary)',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#8d6e63',
         minWidth: 150,
       },
       {
         id: 'hoardingStatus',
         label: 'Hoarding Status',
-        backgroundColor: '#FFCB99',
+        backgroundColor: '#8d6e63',
         minWidth: 120,
       },
     ],
@@ -547,6 +507,7 @@ const hasSubHeaders = (col: ColumnGroup): boolean => {
 // Update the header rendering
 const renderHeaderRows = (columns: (ColumnGroup | Column)[]): ReactElement[] => {
   const rows: ReactElement[] = [];
+  
 
   // First row: Main headers
   rows.push(
@@ -556,9 +517,27 @@ const renderHeaderRows = (columns: (ColumnGroup | Column)[]): ReactElement[] => 
           const colSpan = getLeafColumns(col.columns).length;
           const shouldSpanTwoRows = !hasSubHeaders(col);
           return (
-            <Level1Header key={col.id} colSpan={colSpan} rowSpan={shouldSpanTwoRows ? 2 : 1}>
+            <TableCell 
+              key={col.id} 
+              colSpan={colSpan} 
+              rowSpan={shouldSpanTwoRows ? 2 : 1}
+              component="th"
+              style={{
+                backgroundColor: col.backgroundColor,
+                color: getContrastText(col.backgroundColor),
+              }}
+              sx={{
+                padding: '16px 8px',
+                border: '1px solid #e0e0e0',
+                textAlign: 'center',
+                whiteSpace: 'pre-line',
+                fontSize: '1.1rem',
+                textTransform: 'uppercase',
+                fontWeight: 700,
+              }}
+            >
               {col.label}
-            </Level1Header>
+            </TableCell>
           );
         }
         return null;
@@ -576,9 +555,27 @@ const renderHeaderRows = (columns: (ColumnGroup | Column)[]): ReactElement[] => 
                 // Level 2 headers (like "Concept Design")
                 const colSpan = getLeafColumns(subCol.columns).length;
                 return (
-                  <Level2Header key={subCol.id} colSpan={colSpan}>
+                  <TableCell 
+                    key={subCol.id} 
+                    colSpan={colSpan}
+                    component="th"
+                    style={{
+                      backgroundColor: subCol.backgroundColor,
+                      color: getContrastText(subCol.backgroundColor),
+                    }}
+                    sx={{
+                      padding: '12px 8px',
+                      border: '2px solid #bdbdbd',
+                      borderLeft: '2px solid #bdbdbd',
+                      borderRight: '2px solid #bdbdbd',
+                      textAlign: 'center',
+                      whiteSpace: 'pre-line',
+                      fontSize: '1rem',
+                      fontWeight: 600,
+                    }}
+                  >
                     {subCol.label}
-                  </Level2Header>
+                  </TableCell>
                 );
               }
               return null;
@@ -596,18 +593,46 @@ const renderHeaderRows = (columns: (ColumnGroup | Column)[]): ReactElement[] => 
           ? col.columns.map((subCol) =>
               'columns' in subCol ? (
                 subCol.columns.map((leafCol) => (
-                  <Level3Header key={leafCol.id}>{leafCol.label}</Level3Header>
+                  <TableCell 
+                    key={leafCol.id}
+                    component="th"
+                    style={{
+                      backgroundColor: leafCol.backgroundColor,
+                      color: getContrastText(leafCol.backgroundColor || '#ffffff'),
+                    }}
+                    sx={{
+                      padding: '8px',
+                      border: '1px solid #bdbdbd',
+                      textAlign: 'center',
+                      whiteSpace: 'nowrap',
+                      fontSize: '0.9rem',
+                      fontWeight: 500,
+                      minWidth: (leafCol as any).minWidth,
+                    }}
+                  >
+                    {leafCol.label}
+                  </TableCell>
                 ))
               ) : (
-                <Level3Header
+                <TableCell
                   key={subCol.id}
-                  sx={{
+                  component="th"
+                  style={{
                     backgroundColor: subCol.backgroundColor,
+                    color: getContrastText(subCol.backgroundColor || '#ffffff'),
+                  }}
+                  sx={{
+                    padding: '8px',
+                    border: '1px solid #bdbdbd',
+                    textAlign: 'center',
+                    whiteSpace: 'nowrap',
+                    fontSize: '0.9rem',
+                    fontWeight: 500,
                     minWidth: (subCol as Column).minWidth,
                   }}
                 >
                   {subCol.label}
-                </Level3Header>
+                </TableCell>
               )
             )
           : null
@@ -845,6 +870,7 @@ const sampleRows: FlatTrackerData = [
 export default function MasterTrackerReport({ data }: { data: TrackerData }) {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [openZoomModal, setOpenZoomModal] = useState(false);
 
   const handleChangePage = (_event: unknown, newPage: number) => {
     setPage(newPage);
@@ -856,6 +882,7 @@ export default function MasterTrackerReport({ data }: { data: TrackerData }) {
   };
 
   const leafColumns = getLeafColumns(columnGroups);
+
 
   const tableRows = useMemo<FlatTrackerData>(() => {
     return data.map((row, index) => ({
@@ -938,16 +965,21 @@ export default function MasterTrackerReport({ data }: { data: TrackerData }) {
         const colSpan = getLeafColumns(col.columns).length;
         const shouldSpanTwoRows = !hasSubHeaders(col);
         const startCol = colIndex;
+        const textColor = getContrastText(col.backgroundColor);
 
         // Add header cell
         headerLevel1.push({
           v: col.label,
           s: {
             fill: {
-              patternType: 'solid', // Add this line
+              patternType: 'solid',
               fgColor: { rgb: hexToARGB(col.backgroundColor) },
             },
-            font: { bold: true, sz: 14 },
+            font: { 
+              bold: true, 
+              sz: 14,
+              color: { rgb: hexToARGB(textColor) }
+            },
             alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
             border: {
               top: { style: 'thin' },
@@ -992,10 +1024,14 @@ export default function MasterTrackerReport({ data }: { data: TrackerData }) {
                 v: subCol.label,
                 s: {
                   fill: {
-                    patternType: 'solid', // Add this line
+                    patternType: 'solid',
                     fgColor: { rgb: hexToARGB(subCol.backgroundColor) },
                   },
-                  font: { bold: true, color: { rgb: 'FFFFFFFF' }, sz: 12 },
+                  font: { 
+                    bold: true, 
+                    color: { rgb: hexToARGB(getContrastText(subCol.backgroundColor)) }, 
+                    sz: 12 
+                  },
                   alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
                   border: {
                     top: { style: 'thin' },
@@ -1021,14 +1057,19 @@ export default function MasterTrackerReport({ data }: { data: TrackerData }) {
 
               // Process Level 3 headers (leaf columns)
               subCol.columns.forEach((leafCol) => {
+                const bgColor = leafCol.backgroundColor || '#FFCB99';
                 headerLevel3.push({
                   v: leafCol.label,
                   s: {
                     fill: {
-                      patternType: 'solid', // Add this line
-                      fgColor: { rgb: hexToARGB(leafCol.backgroundColor || '#FFCB99') },
+                      patternType: 'solid',
+                      fgColor: { rgb: hexToARGB(bgColor) },
                     },
-                    font: { bold: true, sz: 11 },
+                    font: { 
+                      bold: true, 
+                      sz: 11,
+                      color: { rgb: hexToARGB(getContrastText(bgColor)) }
+                    },
                     alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
                     border: {
                       top: { style: 'thin' },
@@ -1043,15 +1084,21 @@ export default function MasterTrackerReport({ data }: { data: TrackerData }) {
               level2ColIndex += subColSpan;
             } else {
               // For direct columns in level 2
+              const bgColor = subCol.backgroundColor || '#FFCB99';
               headerLevel2.push({
                 v: subCol.label,
                 s: {
                   fill: {
+                    patternType: 'solid',
                     fgColor: {
-                      rgb: hexToARGB(subCol.backgroundColor || '#FFCB99'),
+                      rgb: hexToARGB(bgColor),
                     },
                   },
-                  font: { bold: true, sz: 11 },
+                  font: { 
+                    bold: true, 
+                    sz: 11,
+                    color: { rgb: hexToARGB(getContrastText(bgColor)) }
+                  },
                   alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
                   border: {
                     top: { style: 'thin' },
@@ -1067,9 +1114,14 @@ export default function MasterTrackerReport({ data }: { data: TrackerData }) {
                 v: subCol.label,
                 s: {
                   fill: {
-                    fgColor: { rgb: (subCol.backgroundColor || '#FFCB99').replace('#', '') },
+                    patternType: 'solid',
+                    fgColor: { rgb: hexToARGB(bgColor) },
                   },
-                  font: { bold: true, sz: 11 },
+                  font: { 
+                    bold: true, 
+                    sz: 11,
+                    color: { rgb: hexToARGB(getContrastText(bgColor)) }
+                  },
                   alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
                   border: {
                     top: { style: 'thin' },
@@ -1096,11 +1148,19 @@ export default function MasterTrackerReport({ data }: { data: TrackerData }) {
 
             // Add level 3 header directly for these columns
             const leafCol = getLeafColumns([col])[i];
+            const leafBgColor = leafCol.backgroundColor || '#FFCB99';
             headerLevel3.push({
               v: leafCol.label,
               s: {
-                fill: { fgColor: { rgb: (leafCol.backgroundColor || '#FFCB99').replace('#', '') } },
-                font: { bold: true, sz: 11 },
+                fill: { 
+                  patternType: 'solid',
+                  fgColor: { rgb: hexToARGB(leafBgColor) } 
+                },
+                font: { 
+                  bold: true, 
+                  sz: 11,
+                  color: { rgb: hexToARGB(getContrastText(leafBgColor)) }
+                },
                 alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
                 border: {
                   top: { style: 'thin' },
@@ -1171,143 +1231,47 @@ export default function MasterTrackerReport({ data }: { data: TrackerData }) {
 
   return (
     <DashboardContent maxWidth="xl">
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
+      <CustomBreadcrumbs
+        heading="Master Tracker"
+        links={[
+          { name: 'Dashboard', href: paths.dashboard.root },
+          { name: 'Reports', href: paths.dashboard.root },
+          { name: 'Master Tracker' },
+        ]}
+        action={
+          <Stack direction="row" spacing={1}>
+            <Button
+              variant="outlined"
+              startIcon={<Iconify icon="eva:expand-outline" />}
+              onClick={() => setOpenZoomModal(true)}
+            >
+              Zoom View
+            </Button>
+            <Button
+              variant="contained"
+              startIcon={<Iconify icon="eva:download-outline" />}
+              onClick={handleExportExcel}
+            >
+              Export to Excel
+            </Button>
+          </Stack>
+        }
         sx={{ mb: { xs: 3, md: 5 } }}
-      >
-        <Typography variant="h4">Master Tracker</Typography>
-        <IconButton onClick={() => {}}>
-          <Iconify icon="eva:expand-outline" width={20} />
-        </IconButton>
-      </Stack>
+      />
       <Paper sx={{ width: '100%', overflow: 'hidden' }}>
         <TableContainer sx={{ maxHeight: 600 }}>
           <Table
-            stickyHeader
             size="small"
+            stickyHeader={false}
             sx={{
               borderCollapse: 'collapse',
-              '& .MuiTableCell-stickyHeader': {
-                background: 'none !important',
-              },
-              '& .MuiTableCell-head': {
-                background: 'none !important',
-              },
-              '& .Level1Header': {
-                backgroundColor: '#FF9902 !important',
-                color: 'black',
-                padding: '16px 8px',
-                border: '1px solid #e0e0e0',
-                textAlign: 'center',
-                whiteSpace: 'pre-line',
-                fontSize: '1.1rem',
-                textTransform: 'uppercase',
-                fontWeight: 700,
-              },
-              '& .Level2Header': {
-                backgroundColor: '#06C !important',
-                color: 'white',
-                padding: '12px 8px',
-                border: '1px solid #e0e0e0',
-                textAlign: 'center',
-                whiteSpace: 'pre-line',
-                fontSize: '1rem',
-                fontWeight: 600,
-              },
-              '& .Level3Header': {
-                backgroundColor: '#FFCB99 !important',
-                color: 'black',
-                padding: '8px',
-                border: '1px solid #e0e0e0',
-                textAlign: 'center',
-                whiteSpace: 'pre-line',
-                fontSize: '0.9rem',
-                fontWeight: 500,
-              },
               '& .MuiTableCell-root': {
-                border: '1px solid #e0e0e0 !important',
-              },
-              '& .MuiTableRow-root': {
-                '& > *': {
-                  border: '1px solid #e0e0e0',
-                },
+                border: '1px solid #bdbdbd',
               },
             }}
           >
             <TableHead>
-              <TableRow>
-                {columnGroups.map((col) => {
-                  if ('columns' in col) {
-                    const colSpan = getLeafColumns(col.columns).length;
-                    const shouldSpanTwoRows = !hasSubHeaders(col);
-                    return (
-                      <TableCell
-                        key={col.id}
-                        colSpan={colSpan}
-                        rowSpan={shouldSpanTwoRows ? 2 : 1}
-                        className="Level1Header"
-                        sx={{
-                          backgroundColor: `${col.backgroundColor} !important`,
-                          whiteSpace: 'nowrap !important',
-                        }}
-                      >
-                        {col.label}
-                      </TableCell>
-                    );
-                  }
-                  return null;
-                })}
-              </TableRow>
-              <TableRow>
-                {columnGroups.map((col) =>
-                  'columns' in col
-                    ? col.columns.map((subCol) => {
-                        if ('columns' in subCol) {
-                          const colSpan = getLeafColumns(subCol.columns).length;
-                          return (
-                            <TableCell
-                              key={subCol.id}
-                              colSpan={colSpan}
-                              sx={{ whiteSpace: 'nowrap' }}
-                              className="Level2Header"
-                            >
-                              {subCol.label}
-                            </TableCell>
-                          );
-                        }
-                        return null;
-                      })
-                    : null
-                )}
-              </TableRow>
-              <TableRow>
-                {columnGroups.map((col) =>
-                  'columns' in col
-                    ? col.columns.map((subCol) =>
-                        'columns' in subCol ? (
-                          subCol.columns.map((leafCol) => (
-                            <TableCell key={leafCol.id} className="Level3Header">
-                              {leafCol.label}
-                            </TableCell>
-                          ))
-                        ) : (
-                          <TableCell
-                            key={subCol.id}
-                            className="Level3Header"
-                            sx={{
-                              minWidth: (subCol as Column).minWidth,
-                              whiteSpace: 'nowrap',
-                            }}
-                          >
-                            {subCol.label}
-                          </TableCell>
-                        )
-                      )
-                    : null
-                )}
-              </TableRow>
+              {renderHeaderRows(columnGroups)}
             </TableHead>
             <TableBody>
               {tableRows
@@ -1339,14 +1303,94 @@ export default function MasterTrackerReport({ data }: { data: TrackerData }) {
           onRowsPerPageChange={handleChangeRowsPerPage}
         />
       </Paper>
-      <Button
-        variant="contained"
-        startIcon={<Iconify icon="eva:download-outline" />}
-        onClick={handleExportExcel}
-        sx={{ mt: 2 }}
+
+      <ZoomModal
+        open={openZoomModal}
+        onClose={() => setOpenZoomModal(false)}
+        title="Master Tracker - Zoom View"
+        showMinimap={true}
+        minimapContent={
+          <Box
+            sx={{
+              width: '100%',
+              height: '100%',
+              position: 'relative',
+              backgroundImage: `
+                linear-gradient(to bottom, 
+                  #1976d2 0%, #1976d2 10%,
+                  #00897b 10%, #00897b 15%,
+                  #7b1fa2 15%, #7b1fa2 25%,
+                  #d32f2f 25%, #d32f2f 30%,
+                  #f57c00 30%, #f57c00 45%,
+                  #388e3c 45%, #388e3c 55%,
+                  #5d4037 55%, #5d4037 65%,
+                  #f5f5f5 65%, #f5f5f5 100%
+                ),
+                repeating-linear-gradient(
+                  to right,
+                  transparent,
+                  transparent 10px,
+                  rgba(0,0,0,0.1) 10px,
+                  rgba(0,0,0,0.1) 11px
+                ),
+                repeating-linear-gradient(
+                  to bottom,
+                  transparent,
+                  transparent 10px,
+                  rgba(0,0,0,0.1) 10px,
+                  rgba(0,0,0,0.1) 11px
+                )
+              `,
+              backgroundSize: '100% 100%, 100% 100%, 100% 100%',
+            }}
+          />
+        }
+        zoomConfig={{
+          minScale: 0.5,
+          maxScale: 3,
+          initialScale: 1,
+          step: 0.1,
+        }}
       >
-        Export to Excel
-      </Button>
+        <Box sx={{ width: '100%', bgcolor: 'background.paper' }}>
+          <TableContainer sx={{ 
+            width: 'max-content',
+            overflowX: 'visible',
+            overflowY: 'visible',
+          }}>
+            <Table
+              size="small"
+              stickyHeader={false}
+              sx={{
+                borderCollapse: 'collapse',
+                '& .MuiTableCell-root': {
+                  border: '1px solid #bdbdbd',
+                },
+              }}
+            >
+              <TableHead>
+                {renderHeaderRows(columnGroups)}
+              </TableHead>
+              <TableBody>
+                {tableRows.map((row, index) => (
+                  <TableRow key={index} hover>
+                    {leafColumns.map((col) => (
+                      <StyledTableCell
+                        key={col.id}
+                        data-has-value={
+                          row[col.id] !== undefined && row[col.id] !== '' ? 'true' : 'false'
+                        }
+                      >
+                        {row[col.id] !== undefined && row[col.id] !== '' ? row[col.id] : null}
+                      </StyledTableCell>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </Box>
+      </ZoomModal>
     </DashboardContent>
   );
 }

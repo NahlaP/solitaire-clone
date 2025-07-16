@@ -201,6 +201,18 @@ export function FormCivilDefenseNOCTemplateView({ data }: { data: FormCivilDefen
     </Box>
   );
 
+  const renderSignature = (
+    <Box sx={{ p: 2 }}>
+      <Typography variant="h6" fontWeight="bold" gutterBottom>
+        SIGNATORIES
+      </Typography>
+
+      <Divider sx={{ my: 2 }} />
+
+      <SignatureSection signatures={data.signatures || []} />
+    </Box>
+  );
+
   return (
     <>
       <Box sx={{ maxWidth: 1200, width: '100%', mx: 'auto', p: 3 }} id="page1">
@@ -216,7 +228,7 @@ export function FormCivilDefenseNOCTemplateView({ data }: { data: FormCivilDefen
             {/* Section 2 */}
             {renderFileList}
             {renderConditions}
-            <SignatureSection signatures={data.signatures || []} />
+            {renderSignature}
           </Box>
         </Paper>
       </Box>

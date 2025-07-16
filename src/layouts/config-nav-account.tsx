@@ -61,9 +61,4 @@ export const _account = [
     href: '#',
     icon: <Iconify icon="solar:shield-keyhole-bold-duotone" />,
   }, */
-  {
-    label: 'Account settings',
-    href: '/settings',
-    icon: <Iconify icon="solar:settings-bold-duotone" />,
-  },
 ];

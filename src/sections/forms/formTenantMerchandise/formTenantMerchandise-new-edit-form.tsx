@@ -643,6 +643,24 @@ export default function FormTenantMerchandiseNewEditForm({
     />
   );
 
+  const renderSignature = (
+    <Card>
+      <CardHeader title="SIGNATORIES" sx={{ mb: 3 }} />
+      <Stack spacing={3} sx={{ p: 3 }}>
+        <SignatureCard signatures={currentFormTenantMerchandise?.signatures || []} />
+        <Signature
+          noChild
+          isOpen={signatureModal}
+          formMode
+          onOpenChange={setSignatureModal}
+          submitAction={() => {
+            onSubmit();
+          }}
+        />
+      </Stack>
+    </Card>
+  );
+
   const renderActions = (
     <Box sx={{ width: '100%', mt: 4 }}>
       <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
@@ -722,16 +740,7 @@ export default function FormTenantMerchandiseNewEditForm({
           <Divider sx={{ borderStyle: 'dashed' }} />
           {renderDataGrid}
         </Card>
-        <SignatureCard signatures={currentFormTenantMerchandise?.signatures || []} />
-        <Signature
-          noChild
-          isOpen={signatureModal}
-          formMode
-          onOpenChange={setSignatureModal}
-          submitAction={() => {
-            onSubmit();
-          }}
-        />
+        {renderSignature}
         {renderActions}
       </Form>
       <ConfirmDialog

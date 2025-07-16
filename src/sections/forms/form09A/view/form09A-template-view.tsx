@@ -199,7 +199,6 @@ export function Form09ATemplateView({ data }: { data: IForm09A }) {
             {/* Section 1: Tenancy Location */}
             {renderLease}
             {/* Section 2 */}
-            {renderNOC}
             {renderSignature}
           </Box>
         </Paper>

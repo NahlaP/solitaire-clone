@@ -226,24 +226,6 @@ const SvgViewer = forwardRef<SvgViewerHandle, Props>(({ width, height, children 
       >
         {children}
       </svg>
-      <div style={{ position: 'absolute', bottom: 10, right: 10, border: '1px solid #ccc', background: '#fff' }}>
-        <svg
-          width={100}
-          height={50}
-          viewBox={`${initialViewBox.x} ${initialViewBox.y} ${initialViewBox.width} ${initialViewBox.height}`}
-        >
-          {children}
-          <rect
-            x={viewBox.x}
-            y={viewBox.y}
-            width={viewBox.width}
-            height={viewBox.height}
-            fill="none"
-            stroke="black"
-            strokeWidth={12} 
-          />
-        </svg>
-      </div>
     </div>
   );
 });
