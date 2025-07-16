@@ -18,7 +18,7 @@ import { FORMFLOW } from 'src/types/forms/form-names';
 type versionData = { version: number; status: number; link: string };
 
 const formRows = [
-  { number: 6, title: 'Form 02B- TAR-Designer Appointment Approval', formNumber: 6 },
+  { number: 6, title: 'Form 02B - TAR-Designer Appointment Approval', formNumber: 6 },
   { number: 7, title: 'Form 04 - Concept Design Submission List', formNumber: 7 },
   { number: 8, title: 'Form 07 - Tenant Variation Request', formNumber: 8 },
   { number: 9, title: 'Form 05 - ARCH Detail Design', formNumber: 9 },
@@ -101,7 +101,7 @@ export default function DesignTab({ headerLabels, unitId }: Props) {
                     }}
                   >
                     <MenuItem value="" disabled>
-                      Select
+                      Version
                     </MenuItem>
                     {versions.map((v) => (
                       <MenuItem key={v.version} value={v.version}>

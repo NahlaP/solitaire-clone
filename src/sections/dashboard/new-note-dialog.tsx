@@ -27,9 +27,10 @@ type Props = {
 };
 
 export default function NewNotesDialog({ open, onClose, onSave, onDelete, currentNote }: Props) {
-  const methods = useForm<{ text: string }>({
+  const methods = useForm<{ subject: string; body: string }>({
     defaultValues: {
-      text: currentNote?.text || '',
+      subject: currentNote?.subject || '',
+      body: currentNote?.body || '',
     },
   });
 
@@ -39,13 +40,17 @@ export default function NewNotesDialog({ open, onClose, onSave, onDelete, curren
     formState: { isSubmitting },
   } = methods;
 
-  const handleSubmitNote = (data: { text: string }) => {
-    const cleanText =
-      new DOMParser().parseFromString(data.text, 'text/html').body.textContent || '';
-    const newNote = {
-      id: currentNote?.id || Date.now(),
-      text: cleanText,
-      date: new Date().toLocaleDateString(),
+  const handleSubmitNote = (data: { subject: string; body: string }) => {
+    const cleanBody =
+      new DOMParser().parseFromString(data.body, 'text/html').body?.textContent || '';
+    const newNote: Note = {
+      id: currentNote?.id || Date.now().toString(),
+      subject: data.subject,
+      body: cleanBody,
+      userId: currentNote?.userId || '', // You may want to update this logic
+      date: new Date().toISOString(),
+      unitId: currentNote?.unitId,
+      isDeleted: currentNote?.isDeleted,
     };
     onSave(newNote);
   };
@@ -58,7 +63,8 @@ export default function NewNotesDialog({ open, onClose, onSave, onDelete, curren
           <DialogContent dividers>
             <Stack spacing={3}>
               <Stack spacing={1.5}>
-                <Field.Editor name="text" sx={{ color: 'text.secondary', textAlign: 'justify' }} />
+                <Field.Text name="subject" label="Subject" sx={{ color: 'text.secondary' }} />
+                <Field.Editor name="body" sx={{ color: 'text.secondary', textAlign: 'justify' }} />
               </Stack>
             </Stack>
           </DialogContent>
@@ -67,7 +73,7 @@ export default function NewNotesDialog({ open, onClose, onSave, onDelete, curren
               <Button
                 color="error"
                 variant="outlined"
-                onClick={() => onDelete && currentNote.id && onDelete(currentNote.id)}
+                onClick={() => onDelete && currentNote.id && onDelete(Number(currentNote.id))}
               >
                 <Iconify icon="solar:trash-bin-trash-bold" />
                 Delete

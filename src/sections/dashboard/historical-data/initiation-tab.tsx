@@ -105,7 +105,7 @@ export default function InitiationTab({ headerLabels, data, unitId }: Props) {
                     }}
                   >
                     <MenuItem value="" disabled>
-                      Select
+                      Version
                     </MenuItem>
                     {versions.map((v) => (
                       <MenuItem key={v.version} value={v.version}>

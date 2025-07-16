@@ -13,7 +13,7 @@ export default function HistoricalRow({ number, title, days, date, version }: Pr
     <TableRow>
       <TableCell>{number}</TableCell>
       <TableCell>{title}</TableCell>
-      <TableCell>{date}</TableCell>
+      {/* <TableCell>{date}</TableCell> */}
       <TableCell>{version}</TableCell>
     </TableRow>
   );

@@ -63,7 +63,6 @@ export const Image = forwardRef<HTMLSpanElement, ImageProps>(
     ref
   ) => {
     const content = (
-      // @ts-expect-error: Type incompatibility with React 18
       <LazyLoadImage
         alt={alt}
         src={src}

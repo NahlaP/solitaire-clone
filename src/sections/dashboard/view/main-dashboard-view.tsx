@@ -13,7 +13,7 @@ import TaskListWidget from 'src/sections/dashboard/task-list-widget';
 import MilestoneWidget from 'src/sections/dashboard/milestone-widget';
 import HistoricalDataWidget from 'src/sections/dashboard/historical-data/historical-data-widget';
 import TicketListWidget from 'src/sections/dashboard/ticket-list-widget';
-import NotesListWidget from 'src/sections/dashboard/notes-list-widget';
+// import NotesListWidget from 'src/sections/dashboard/notes-list-widget';
 // import RddFlowWidget, { RddFlowDialog } from "src/sections/dashboard/rdd-flow-widget";
 import RddFlowWidget, { RddFlowDialog } from 'src/sections/dashboard/rdd-flow-widget';
 import { Button } from '@mui/material';
@@ -116,10 +116,6 @@ export default function MainDashboardView({
             <MilestoneWidget dates={milestoneData} />
           </Grid>
 
-          <Grid xs={12}>
-            <HistoricalDataWidget dates={milestoneData} unitId={id} />
-          </Grid>
-
           <Grid xs={12} ref={processRef}>
             <RddFlowWidget
               formStatuses={formStatuses}
@@ -127,6 +123,10 @@ export default function MainDashboardView({
               isOffline={data.isOffline || false}
             />
           </Grid>
+
+          {/*<Grid xs={12}>
+            <HistoricalDataWidget dates={milestoneData} unitId={id} />
+          </Grid> */}
 
           {/* <Grid xs={12}>
             <TicketListWidget />

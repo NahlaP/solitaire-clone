@@ -17,7 +17,7 @@ import { PtlfDashboard } from 'src/types/ptlf-dashboard';
 const milestoneHeaders = [
   { id: 'id', label: '#' },
   { id: 'description', label: 'Description' },
-  { id: 'date', label: 'Date Approved' },
+  // { id: 'date', label: 'Date Approved' },
   { id: 'version', label: 'Version' },
 ];
 
@@ -32,7 +32,7 @@ export default function HistoricalDataWidget({
 
   return (
     <Card>
-      <CardHeader title="Historical Data Record" sx={{ pb: 2 }} />
+      <CardHeader title="Historical Data Submission Record" sx={{ pb: 2 }} />
       <Tabs
         value={tabs.value}
         onChange={tabs.onChange}

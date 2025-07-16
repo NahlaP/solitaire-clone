@@ -17,8 +17,14 @@ import { type IHeaderLabel } from 'src/types/common';
 import awsAxios from 'src/utils/aws-axios';
 import { FORMFLOW } from 'src/types/forms/form-names';
 
+type versionData = { version: number; status: number; link: string };
+
 const formRows = [
-  { number: 6, title: 'Form 02B- TAR-Designer Appointment Approval', formNumber: 6 },
+  { number: 14, title: 'Civiil Defense Drawing', formNumber: 14 },
+  { number: 15, title: 'Form 09 - Pre-Mobilization Requirements', formNumber: 15 },
+  { number: 16, title: 'Form 08 - Joint Inspection for Site Handover', formNumber: 16 },
+  { number: 17, title: 'Form 09A - NOC for Tenant Mobilization', formNumber: 17 },
+  { number: 18, title: 'Hoardings Installation', formNumber: 18 },
 ];
 
 type Props = {
@@ -26,81 +32,86 @@ type Props = {
   unitId: string;
 };
 
-export default function MobilizationTab({ headerLabels }: Props) {
+function useFormVersions(unitId: string, formNumber: number) {
+  const [versions, setVersions] = useState<versionData[]>([]);
+  useEffect(() => {
+    if (!unitId) return;
+    const fetchVersions = async () => {
+      try {
+        const { data } = await awsAxios.get(`/forms/unit/${unitId}/form/${formNumber}/details`);
+        if (data && Array.isArray(data)) {
+          const maxVersion = Math.max(...data.map((item: any) => item.version || 0));
+          setVersions(
+            data.map((item: any) => ({
+              version: item.version || 0,
+              status: item.statusId || 0,
+              link:
+                (item.version || 0) === maxVersion
+                  ? FORMFLOW[formNumber.toString()].link(unitId, true)
+                  : FORMFLOW[formNumber.toString()].link(unitId, true) + `?version=${item.version}`,
+            }))
+          );
+        }
+      } catch (error) {
+        setVersions([]);
+      }
+    };
+    fetchVersions();
+  }, [unitId, formNumber]);
+  return versions;
+}
+
+export default function MobilizationTab({ headerLabels, unitId }: Props) {
+  const [selectedVersions, setSelectedVersions] = useState<{ [formNumber: number]: number | '' }>(
+    {}
+  );
+
   return (
     <Scrollbar>
       <Table>
         <TableHeadDashboard headLabel={headerLabels} />
         <TableBody>
-          <TableRow>
-            <TableCell>14</TableCell>{' '}
-            <TableCell>Est Early Unit Handover / Physical Site Possession (Form 8)</TableCell>
-            <TableCell></TableCell>
-            <TableCell>{DATA.fields.earlyUnitHandoverDate}</TableCell>
-          </TableRow>
-
-          <TableRow>
-            <TableCell>15</TableCell>
-            <TableCell>Site Mobilization NOC can start on completion of (Form 9) </TableCell>
-            <TableCell></TableCell>
-            <TableCell>{DATA.fields.siteMobilizationNOCDate}</TableCell>
-          </TableRow>
-
-          <TableRow>
-            <TableCell>16</TableCell>
-            <TableCell>*Lease Fit-out Commencement Date</TableCell>
-            <TableCell></TableCell>
-            <TableCell>{DATA.fields.leaseFitOutCommencementDate}</TableCell>
-          </TableRow>
-
-          <TableRow>
-            <TableCell>17</TableCell>
-            <TableCell>Ceiling Closure</TableCell>
-            <TableCell></TableCell>
-            <TableCell>{DATA.fields.ceilingClosureDate}</TableCell>
-          </TableRow>
-
-          <TableRow>
-            <TableCell>18</TableCell>
-            <TableCell>Shop Front Start</TableCell>
-            <TableCell></TableCell>
-            <TableCell>{DATA.fields.shopFrontStartDate}</TableCell>
-          </TableRow>
-
-          <TableRow>
-            <TableCell>19</TableCell>
-            <TableCell>Second Fix Start</TableCell>
-            <TableCell></TableCell>
-            <TableCell>{DATA.fields.secondFixStartDate}</TableCell>
-          </TableRow>
-
-          <TableRow>
-            <TableCell>20</TableCell>
-            <TableCell>Shop front Completion and Signage</TableCell>
-            <TableCell></TableCell>
-            <TableCell>{DATA.fields.shopFrontCompletionAndSignageDate}</TableCell>
-          </TableRow>
-
-          <TableRow>
-            <TableCell>21</TableCell>
-            <TableCell>MEP Services Energisation Start</TableCell>
-            <TableCell></TableCell>
-            <TableCell>{DATA.fields.mepServicesEnergisationStartDate}</TableCell>
-          </TableRow>
-
-          <TableRow>
-            <TableCell>22</TableCell>
-            <TableCell>Merchandise/Stocking Start</TableCell>
-            <TableCell></TableCell>
-            <TableCell>{DATA.fields.merchandisingStartDate}</TableCell>
-          </TableRow>
-
-          <TableRow>
-            <TableCell>23</TableCell>
-            <TableCell>**Estimated Opening/Trade Date</TableCell>
-            <TableCell></TableCell>
-            <TableCell>{DATA.fields.estimatedOpeningTradeDate}</TableCell>
-          </TableRow>
+          {formRows.map(({ number, title, formNumber }) => {
+            const versions = useFormVersions(unitId, formNumber);
+            return (
+              <HistoricalRow
+                key={formNumber}
+                number={number}
+                title={title}
+                date=""
+                version={
+                  <Select
+                    value={selectedVersions[formNumber] ?? ''}
+                    displayEmpty
+                    onChange={(e) => {
+                      const version = e.target.value as number;
+                      setSelectedVersions((prev) => ({ ...prev, [formNumber]: version }));
+                      const selected = versions.find((v) => v.version === version);
+                      if (selected) window.location.href = selected.link;
+                    }}
+                    sx={{
+                      width: 80,
+                      '& .MuiSelect-select': {
+                        height: 20,
+                        display: 'flex',
+                        alignItems: 'center',
+                        padding: '5px',
+                      },
+                    }}
+                  >
+                    <MenuItem value="" disabled>
+                      Version
+                    </MenuItem>
+                    {versions.map((v) => (
+                      <MenuItem key={v.version} value={v.version}>
+                        {v.version}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                }
+              />
+            );
+          })}
         </TableBody>
       </Table>
     </Scrollbar>
