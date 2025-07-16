@@ -29,7 +29,7 @@ import { Iconify } from 'src/components/iconify';
 import { ZoomModal } from 'src/components/zoom-modal';
 import { FlatTrackerData, TrackerData } from 'src/types/tracker';
 import { s } from '@fullcalendar/core/internal-common';
-import * as XLSX from 'xlsx';
+// import * as XLSX from 'xlsx'; // Removed due to security vulnerabilities
 
 // Add helper function to determine text color based on background
 const getContrastText = (bgColor: string): string => {
@@ -945,6 +945,10 @@ export default function MasterTrackerReport({ data }: { data: TrackerData }) {
   }, [data]);
 
   const handleExportExcel = () => {
+    // XLSX export functionality disabled due to security vulnerabilities
+    console.warn('Excel export disabled due to xlsx package security vulnerabilities');
+    return;
+    /*
     // Helper function to convert hex to ARGB format that works in all Excel versions
     const hexToARGB = (hex: string) => {
       // Add alpha channel (FF) and remove # if present
@@ -955,7 +959,7 @@ export default function MasterTrackerReport({ data }: { data: TrackerData }) {
     const headerLevel1: any[] = [];
     const headerLevel2: any[] = [];
     const headerLevel3: any[] = [];
-    const merges: XLSX.Range[] = [];
+    const merges: any[] = []; // XLSX.Range[] = [];
 
     let colIndex = 0;
 
@@ -1227,6 +1231,7 @@ export default function MasterTrackerReport({ data }: { data: TrackerData }) {
 
     // Write file
     XLSX.writeFile(wb, 'MasterTracker.xlsx');
+    */
   };
 
   return (
