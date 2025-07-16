@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { useState } from 'react';
 import { Tooltip } from '@mui/material';
 import { useRouter } from 'src/routes/hooks';
 
@@ -16,11 +17,20 @@ interface SecondFloorProps {
   setHighlightedFromFloorPlan?: (unitId: string | null) => void;
 }
 
-const SecondFloor: React.FC<SecondFloorProps> = ({ highlightedUnit, unitData = {}, setHighlightedFromFloorPlan }) => {
+const SecondFloor: React.FC<SecondFloorProps> = ({
+  highlightedUnit,
+  unitData = {},
+  setHighlightedFromFloorPlan,
+}) => {
   const router = useRouter();
+  const [hoveredUnit, setHoveredUnit] = useState<string | null>(null);
+
   // Helper function to determine if a unit should be highlighted
   const isHighlighted = (unitId: string) => {
-    return highlightedUnit && unitId.toLowerCase() === highlightedUnit.toLowerCase();
+    return (
+      (highlightedUnit && unitId.toLowerCase() === highlightedUnit.toLowerCase()) ||
+      (hoveredUnit && unitId.toLowerCase() === hoveredUnit.toLowerCase())
+    );
   };
 
   // Helper function to get highlight styles
@@ -59,8 +69,14 @@ const SecondFloor: React.FC<SecondFloorProps> = ({ highlightedUnit, unitData = {
     // Clone the child element and add onClick and hover handlers
     const childElement = React.cloneElement(children as React.ReactElement, {
       onClick: () => handleUnitClick(unitId),
-      onMouseEnter: () => setHighlightedFromFloorPlan?.(unitId),
-      onMouseLeave: () => setHighlightedFromFloorPlan?.(null),
+      onMouseEnter: () => {
+        setHoveredUnit(unitId);
+        setHighlightedFromFloorPlan?.(unitId);
+      },
+      onMouseLeave: () => {
+        setHoveredUnit(null);
+        setHighlightedFromFloorPlan?.(null);
+      },
       style: {
         ...(children as React.ReactElement).props.style,
         cursor: 'pointer',
@@ -75,1000 +91,550 @@ const SecondFloor: React.FC<SecondFloorProps> = ({ highlightedUnit, unitData = {
   };
 
   return (
-  <svg
-    width="100%"
-    height="100%"
-    viewBox="0 0 1191 842"
-    xmlns="http://www.w3.org/2000/svg"
-    xmlnsXlink="http://www.w3.org/1999/xlink"
-    xmlSpace="preserve"
-    style={{
-      fillRule: 'evenodd',
-      clipRule: 'evenodd',
-      strokeLinecap: 'round',
-      strokeLinejoin: 'round',
-      strokeMiterlimit: 10,
-    }}
-  >
-    <g id="front_of_house">
-      <g transform="matrix(0.12,0,0,0.12,0,28.88)">
-        <path
-          d="M2000,3497L2388,3497L2390,3488L2390,3460L2410,3460L2410,3437L2436,3437L2436,3365L2778,3238L3036,3052L3485,2860L3805,2980L3819,2978L3831,2987L3946,2968L3943,2957L4318,2889L4772,2889L5104,2956L5253,2797L5898,2927L6398,3430L6800,3708L6807,3718L6828,3751L7202,4305L7149,4359L7591,4832L7597,4847L8132,4641L8195,4582L8510,3876L8533,3826L8535,3827L8543,3810L8099,3377L8045,3392L7599,3569L7482,3126L7507,3101L7509,3103L7544,3069L7491,3017L7478,3031L7492,3044L7467,3069L7384,2766L7144,2649L7023,2405L6701,2371L6700,2368L6642,2362L6603,2361L6292,2328L5609,2164L5480,2133L4872,1987L4872,1956L4865,1956L4865,1929L4778,1929L4778,1958L4594,1958L4594,1979L4445,2129L4058,2129L4058,2131L3309,2131L3309,2129L3001,2129L3001,2131L2079,2131L1875,2335L1737,2790L1737,2796L1721,2796L1721,2851L1746,2851L1746,2979L2000,3233L2000,3497"
-          style={{
-            fill: 'rgb(235,235,235)',
-            fillRule: 'nonzero',
-            stroke: 'black',
-            strokeWidth: 6,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,201.32)">
-        <path
-          d="M7994,3091L7744,3185L7373,2814L7373,2483L7551,2305L7934,2154L8308,2438L8107,2887L7945,2947L7994,3091"
-          style={{
-            fill: 'rgb(235,235,235)',
-            fillRule: 'nonzero',
-            stroke: 'black',
-            strokeWidth: 6,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-101.56)">
-        <path
-          d="M6733,4489L7186,4487L7202,4473L7190,4461L7032,4214L6939,4175L6850,4034L6747,3969L6614,3624L5594,3374L5552,3424L5521,3461L5487,3502L5496,3616L5506,3752L6134,3896L6733,4489"
-          style={{
-            fill: 'rgb(235,235,235)',
-            fillRule: 'nonzero',
-            stroke: 'black',
-            strokeWidth: 6,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,232.16)">
-        <path
-          d="M2038,1820L2078,2110L1280,2261L1426,2796L3758,2794L4719,2959L5151,2885L7093,3350L7384,3242L7419,3230L7100,2903L7085,2900L5278,2466L4799,1913L4799,1732L4633,1732L4633,1884L4331,2362L2680,2360L2393,2072L2388,1803L2038,1803L2038,1820"
-          style={{
-            fill: 'rgb(235,235,235)',
-            fillRule: 'nonzero',
-            stroke: 'black',
-            strokeWidth: 6,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-192.52)">
-        <path
-          d="M3357,4107L3353,4514L4862,4510L5008,4197L4801,4107L3357,4107"
-          style={{
-            fill: 'rgb(235,235,235)',
-            fillRule: 'nonzero',
-            stroke: 'black',
-            strokeWidth: 6,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-158.08)">
-        <path
-          d="M1944,4357L1974,4440L2499,4500L2748,4251L2748,3915L2660,3834L2248,3834L2181,4056L2047,4020L1944,4357"
-          style={{
-            fill: 'rgb(235,235,235)',
-            fillRule: 'nonzero',
-            stroke: 'black',
-            strokeWidth: 6,
-          }}
-        />
-      </g>
-    </g>
-    <g id="back_of_house">
-      <g transform="matrix(0.12,0,0,0.12,0,201.68)">
-        <path
-          d="M716,3980L783,3980L783,3445L579,3445L579,3214L591,3214L591,3050L598,3050L596,2984L585,2984L585,2945L574,2945L574,2719L732,2719L732,2428L743,2428L743,2390L755,2390L755,2323L732,2323L732,2234L607,2234L607,2067L917,1757L1336,1773L1336,1411L1721,1411L1721,1356L1224,1358L1225,1653L830,1637L451,2016L451,2308L657,2308L657,2666L451,2666L451,3536L716,3536L716,3980"
-          style={{
-            fill: 'rgb(148,148,148)',
-            fillRule: 'nonzero',
-            stroke: 'black',
-            strokeWidth: 6,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-423.76)">
-        <path
-          d="M4268,4927L4336,4927L4336,4918L4472,4954L4472,5328L4751,5328L4751,5356L4778,5356L4778,5701L4849,5701L4849,5256L4522,5256L4522,4916L4277,4850L4268,4847L4268,4927"
-          style={{
-            fill: 'rgb(148,148,148)',
-            fillRule: 'nonzero',
-            stroke: 'black',
-            strokeWidth: 6,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-360.4)">
-        <path
-          d="M5480,5377L5609,5408L5609,5382L5612,5383L5612,5215L5620,5215L5620,5191L5618,5019L5618,4612L5534,4612L5534,5019L5477,5019L5477,5337L5480,5337L5480,5377"
-          style={{
-            fill: 'rgb(148,148,148)',
-            fillRule: 'nonzero',
-            stroke: 'black',
-            strokeWidth: 6,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-53.68)">
-        <path
-          d="M7917,3662L7954,3698L7792,3859L7617,3683L7544,3757L7491,3705L7527,3669L7532,3675L7602,3605L7788,3791L7917,3662"
-          style={{
-            fill: 'rgb(148,148,148)',
-            fillRule: 'nonzero',
-            stroke: 'black',
-            strokeWidth: 6,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,455.96)">
-        <path
-          d="M7942,1857L8685,1857L8856,1686L8760,1590L8938,1411L8887,1360L8854,1394L8711,1537L8690,1516L8637,1569L8719,1651L8639,1730L8667,1761L8635,1793L8111,1793L8111,1779L8092,1779L8092,1760L7989,1760L7989,1793L7942,1793L7942,1857"
-          style={{
-            fill: 'rgb(148,148,148)',
-            fillRule: 'nonzero',
-            stroke: 'black',
-            strokeWidth: 6,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,273.44)">
-        <path
-          d="M6561,2208L6561,2394L7129,2530L7240,2419L7149,2321L7033,2437L6647,2344L6647,2208L6561,2208"
-          style={{
-            fill: 'rgb(148,148,148)',
-            fillRule: 'nonzero',
-            stroke: 'black',
-            strokeWidth: 6,
-          }}
-        />
-      </g>
-    </g>
-    <g id="_1A_FINAL-Leaseline">
-      <g transform="matrix(0.12,0,0,0.12,0,3.44)">
-        <path
-          d="M7507,3313L7482,3338L7599,3781L8045,3604L8072,3340L8018,3286L7885,3418L7821,3354L7792,3383L7617,3207L7509,3315L7507,3313"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,144.08)">
-        <path
-          d="M2000,2546L2000,2273L1746,2019L1746,1891L1336,1891L1336,2253L917,2237L607,2547L607,2714L732,2714L732,2803L755,2803L755,2870L743,2870L743,2908L732,2908L732,3199L574,3199L574,3425L585,3425L585,3464L596,3464L596,3530L591,3530L591,3694L579,3694L579,3925L2000,3925L2000,3562L1403,3562L1241,2971L2000,2828L2000,2795L2041,2795L2006,2546L2000,2546"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-8.32)">
-        <path
-          d="M2004,3543L2003,3541L2001,3539L1999,3539L1997,3541L1996,3543L1997,3545L1999,3547L2001,3547L2003,3545L2004,3543Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-69.28)">
-        <path
-          d="M1750,3797L1749,3795L1747,3793L1745,3793L1743,3795L1742,3797L1743,3799L1745,3801L1747,3801L1749,3799L1750,3797Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-100)">
-        <path
-          d="M1750,3925L1749,3923L1747,3921L1745,3921L1743,3923L1742,3925L1743,3927L1745,3929L1747,3929L1749,3927L1750,3925Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-100)">
-        <path
-          d="M1340,3925L1339,3923L1337,3921L1335,3921L1333,3923L1332,3925L1333,3927L1335,3929L1337,3929L1339,3927L1340,3925Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-13.12)">
-        <path
-          d="M1340,3563L1339,3561L1337,3559L1335,3559L1333,3561L1332,3563L1333,3565L1335,3567L1337,3567L1339,3565L1340,3563Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-16.96)">
-        <path
-          d="M921,3579L920,3577L918,3575L916,3575L914,3577L913,3579L914,3581L916,3583L918,3583L920,3581L921,3579Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,57.44)">
-        <path
-          d="M611,3269L610,3267L608,3265L606,3265L604,3267L603,3269L604,3271L606,3273L608,3273L610,3271L611,3269Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,97.52)">
-        <path
-          d="M611,3102L610,3100L608,3098L606,3098L604,3100L603,3102L604,3104L606,3106L608,3106L610,3104L611,3102Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,97.52)">
-        <path
-          d="M736,3102L735,3100L733,3098L731,3098L729,3100L728,3102L729,3104L731,3106L733,3106L735,3104L736,3102Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,118.88)">
-        <path
-          d="M736,3013L735,3011L733,3009L731,3009L729,3011L728,3013L729,3015L731,3017L733,3017L735,3015L736,3013Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,118.88)">
-        <path
-          d="M759,3013L758,3011L756,3009L754,3009L752,3011L751,3013L752,3015L754,3017L756,3017L758,3015L759,3013Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,134.96)">
-        <path
-          d="M759,2946L758,2944L756,2942L754,2942L752,2944L751,2946L752,2948L754,2950L756,2950L758,2948L759,2946Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,134.96)">
-        <path
-          d="M747,2946L746,2944L744,2942L742,2942L740,2944L739,2946L740,2948L742,2950L744,2950L746,2948L747,2946Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,144.08)">
-        <path
-          d="M747,2908L746,2906L744,2904L742,2904L740,2906L739,2908L740,2910L742,2912L744,2912L746,2910L747,2908Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,144.08)">
-        <path
-          d="M736,2908L735,2906L733,2904L731,2904L729,2906L728,2908L729,2910L731,2912L733,2912L735,2910L736,2908Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,213.92)">
-        <path
-          d="M736,2617L735,2615L733,2613L731,2613L729,2615L728,2617L729,2619L731,2621L733,2621L735,2619L736,2617Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,213.92)">
-        <path
-          d="M578,2617L577,2615L575,2613L573,2613L571,2615L570,2617L571,2619L573,2621L575,2621L577,2619L578,2617Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,268.16)">
-        <path
-          d="M578,2391L577,2389L575,2387L573,2387L571,2389L570,2391L571,2393L573,2395L575,2395L577,2393L578,2391Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,268.16)">
-        <path
-          d="M589,2391L588,2389L586,2387L584,2387L582,2389L581,2391L582,2393L584,2395L586,2395L588,2393L589,2391Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,277.52)">
-        <path
-          d="M589,2352L588,2350L586,2348L584,2348L582,2350L581,2352L582,2354L584,2356L586,2356L588,2354L589,2352Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,277.52)">
-        <path
-          d="M600,2352L599,2350L597,2348L595,2348L593,2350L592,2352L593,2354L595,2356L597,2356L599,2354L600,2352Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,293.36)">
-        <path
-          d="M600,2286L599,2284L597,2282L595,2282L593,2284L592,2286L593,2288L595,2290L597,2290L599,2288L600,2286Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,293.36)">
-        <path
-          d="M595,2286L594,2284L592,2282L590,2282L588,2284L587,2286L588,2288L590,2290L592,2290L594,2288L595,2286Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,332.72)">
-        <path
-          d="M595,2122L594,2120L592,2118L590,2118L588,2120L587,2122L588,2124L590,2126L592,2126L594,2124L595,2122Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,332.72)">
-        <path
-          d="M583,2122L582,2120L580,2118L578,2118L576,2120L575,2122L576,2124L578,2126L580,2126L582,2124L583,2122Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,388.16)">
-        <path
-          d="M583,1891L582,1889L580,1887L578,1887L576,1889L575,1891L576,1893L578,1895L580,1895L582,1893L583,1891Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,388.16)">
-        <path
-          d="M2004,1891L2003,1889L2001,1887L1999,1887L1997,1889L1996,1891L1997,1893L1999,1895L2001,1895L2003,1893L2004,1891Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,301.04)">
-        <path
-          d="M2004,2254L2003,2252L2001,2250L1999,2250L1997,2252L1996,2254L1997,2256L1999,2258L2001,2258L2003,2256L2004,2254Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,301.04)">
-        <path
-          d="M1407,2254L1406,2252L1404,2250L1402,2250L1400,2252L1399,2254L1400,2256L1402,2258L1404,2258L1406,2256L1407,2254Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,159.2)">
-        <path
-          d="M1245,2845L1244,2843L1242,2841L1240,2841L1238,2843L1237,2845L1238,2847L1240,2849L1242,2849L1244,2847L1245,2845Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,124.88)">
-        <path
-          d="M2004,2988L2003,2986L2001,2984L1999,2984L1997,2986L1996,2988L1997,2990L1999,2992L2001,2992L2003,2990L2004,2988Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,116.96)">
-        <path
-          d="M2004,3021L2003,3019L2001,3017L1999,3017L1997,3019L1996,3021L1997,3023L1999,3025L2001,3025L2003,3023L2004,3021Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,116.96)">
-        <path
-          d="M2045,3021L2044,3019L2042,3017L2040,3017L2038,3019L2037,3021L2038,3023L2040,3025L2042,3025L2044,3023L2045,3021Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,57.2)">
-        <path
-          d="M2010,3270L2009,3268L2007,3266L2005,3266L2003,3268L2002,3270L2003,3272L2005,3274L2007,3274L2009,3272L2010,3270Z"
-          style={{
-            fill: 'rgb(76,76,76)',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: '0.83px',
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-331.48)">
-        <path
-          d="M3309,5134L4058,5134L4058,5132L4445,5132L4594,4982L4594,4961L4778,4961L4778,4587L4751,4587L4751,4559L4522,4559L4522,4644L4472,4644L4472,4185L4336,4149L4336,4176L4334,4176L4334,4362L4069,4362L4069,4174L4068,4174L4068,4158L4268,4158L4268,4078L3904,3980L3295,3980L3295,4356L3037,4356L3036,3981L2787,3981L2787,3995L2752,3995L2752,3980L2665,3980L2681,4423L2681,4461L2478,4461L2300,4529L2194,4215L2018,4259L2022,4275L1980,4286L1976,4269L1865,4297L1245,4773L1024,5353L1229,5353L1229,5352L1258,5352L1258,5402L1229,5402L1229,5468L1265,5468L1265,5526L1231,5526L1231,5485L1025,5485L1025,5467L983,5467L958,5533L1116,5730L1219,5730L1219,5701L1258,5701L1258,5730L1282,5730L1282,5772L1371,5772L1371,5799L1737,5799L1737,5793L1875,5338L2012,5201L2003,5191L2030,5164L2040,5174L2079,5134L3001,5134L3001,5121L3039,5121L3039,5132L3309,5132L3309,5134"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,88.4)">
-        <path
-          d="M2436,2869L2436,2941L2410,2941L2410,2964L2390,2964L2390,2992L2414,2992L2414,3015L2392,3015L2392,3272L2678,3558L2766,3558L2766,3522L4288,3523L4471,3243L4498,3260L4626,3062L4624,2737L4803,2738L4799,3111L4930,3261L4954,3240L5292,3631L6123,3831L6123,3775L6146,3775L6146,3837L6561,3936L6561,3750L6691,3750L6691,3775L6756,3775L6756,3815L6731,3815L6731,3862L6733,3862L6733,3907L7033,3979L7202,3809L6828,3255L6817,3262L6795,3230L6807,3222L6800,3212L6398,2934L5898,2431L5253,2301L5104,2460L4772,2393L4318,2393L3943,2461L3946,2472L3831,2491L3819,2482L3805,2484L3485,2364L3036,2556L2778,2742L2436,2869"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-377.56)">
-        <path
-          d="M5618,5162L5618,5001L5878,5001L5878,4932L5877,4932L5877,4675L5896,4675L5896,4647L5908,4647L5908,4573L5877,4573L5877,4532L5618,4532L5618,4755L5534,4755L5534,5162L5477,5162L5477,5480L5480,5480L5480,5520L4872,5374L4872,5343L4865,5343L4865,5316L4849,5316L4849,5097L4862,5097L4862,5068L4849,5068L4849,4871L4872,4871L4872,4520L5931,4408L6624,5101L6670,5372L6909,5479L6710,5678L6700,5755L6642,5749L6643,5738L6605,5734L6603,5748L6292,5715L5609,5551L5609,5525L5612,5526L5612,5358L5620,5358L5620,5334L5699,5334L5699,5162L5618,5162"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-176.8)">
-        <path
-          d="M6701,4085L6701,4059L6710,4005L6909,3806L6902,3800L7042,3707L7256,3866L7271,3880L7424,4064L7440,4080L7505,4133L7631,4253L7762,4470L7730,4502L7685,4457L7617,4525L7663,4571L7627,4607L7627,4606L7532,4701L7527,4695L7478,4745L7492,4758L7467,4783L7387,4485L7384,4480L7144,4363L7023,4119L6701,4085"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-82.72)">
-        <path
-          d="M7203,4266L7365,4103L7280,3784L7051,3673L6941,3452L6645,3440L6765,3785L6875,3855L6961,3995L7056,4035L7203,4266"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,342.8)">
-        <path
-          d="M6651,2373L6651,3008L7877,3008L7877,2800L7942,2800L7942,2736L7989,2736L7989,2703L8092,2703L8092,2722L8111,2722L8111,2736L8635,2736L8668,2703L8639,2673L8719,2594L8637,2512L8690,2459L8711,2480L8746,2445L8715,2414L8823,2306L8854,2337L8892,2298L8867,2273L8878,2261L8903,2286L8960,2229L8926,2194L8994,2126L9016,2147L9068,2095L9082,2109L9029,2162L9101,2235L9129,2207L9197,2276L9441,2032L8564,1152L8535,1211L8533,1210L8510,1260L8523,1266L8507,1301L8495,1296L8195,1966L8132,2025L7597,2231L7591,2216L7413,2285L7423,2311L7423,2355L7098,2480L6651,2373"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,2.48)">
-        <path
-          d="M1167,3050L1060,3050L835,2768L844,2741L1155,1922L1181,1902L1820,1417L2263,1307L2353,1617L2451,1580L2619,1578L2596,1092L3918,1095L4660,1297L4653,1603L4778,1603L4771,1262L5969,1117L6734,1896L6759,2139L6890,2191L7143,2033L7734,2712L8184,3244L8170,3605L8538,3975L8586,3865L9598,4844L9564,4958L8628,5903L660,5904L662,5685L404,5686L404,3658L819,3253L1183,3272L1184,3052L1167,3050"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-    </g>
-    <g id="_1A_FINAL-Leaseline1">
-      <g transform="matrix(0.12,0,0,0.12,0,439.16)">
-        <path
-          d="M783,1891L2000,1891L2000,1466L783,1466L783,1891"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-321.28)">
-        <path
-          d="M4778,4847L4849,4847"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0,-0.12,-0.12,0,680.82,574.22)">
-        <path
-          d="M1693.5,3952.5L1748.5,3952.5"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,253.64)">
-        <path
-          d="M6647,2373L6647,2509L6733,2530"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,318.68)">
-        <path
-          d="M7591,2417L7240,2042L7149,1944"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,547.64)">
-        <path
-          d="M7877,1093L8349,1093L8349,1360L7877,1360L7877,1093"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.0848528,0.0848528,0.0848528,-0.0848528,162.677,9.46268)">
-        <path
-          d="M8920.98,1732.8L9184.02,1732.8L9183.32,1932.91L8921.68,1932.91L8920.98,1732.8"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,499.04)">
-        <path
-          d="M8346,1709L8474,1709L9034,1149"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,441.56)">
-        <path
-          d="M8938,1531L8760,1710L8856,1806"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,515.6)">
-        <path
-          d="M8349,1360L8685,1360"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(-0.12,0,0,0.12,759.72,530)">
-        <path
-          d="M3032,1508L3299,1508L3299,1092L3032,1092L3032,1508"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,463.28)">
-        <path
-          d="M451,1800L716,1800L716,1356L451,1356L451,1800"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(-0.12,0,0,0.12,1379.4,559.28)">
-        <path
-          d="M5614,1092L5881,1092L5881,1264L5614,1264L5614,1092"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(-0.12,0,0,0.12,132.96,158.24)">
-        <path
-          d="M451,3028L657,3028L657,2670L451,2670L451,3028"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-206.56)">
-        <path
-          d="M967,4426L1233,4426L1233,4312L967,4312L967,4426"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-512.32)">
-        <path
-          d="M3036,5862L3295,5862L3295,5424L3036,5424L3036,5862"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0,-0.12,-0.12,0,1308.36,881.96)">
-        <path
-          d="M5495,5285L5741,5285"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.0856571,0.0840409,0.0840409,-0.0856571,-55.5515,82.0205)">
-        <path
-          d="M7480.38,3733L7554.62,3733"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-77.08)">
-        <path
-          d="M7647,3845L7788,3986L7917,3857L7733,3673L7603,3801L7647,3845"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-46)">
-        <path
-          d="M7821,3766L7954,3634L8018,3698"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.0848528,0.0848528,0.0848528,-0.0848528,-214.982,468.933)">
-        <path
-          d="M2795.48,3607.4L2918.52,3607.4L2917.81,3827.31L2796.19,3827.31L2795.48,3607.4"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,85.16)">
-        <path
-          d="M3529,3270L3553,3270L3553,3364L3596,3364L3596,3401L3712,3401L3712,3364L3811,3364L3811,2906L3553,2906L3553,3220L3529,3220L3529,3270"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,61.64)">
-        <path
-          d="M3880,3130L3880,3373L4076,3373L4076,3354L4228,3354L4228,3130L3880,3130"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,56.6)">
-        <path
-          d="M5204,3172L5204,3396L5354,3396L5354,3415L5549,3415L5549,3172L5414,3172L5414,3144L5316,3144L5316,3130L5214,3130L5214,3172L5204,3172"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,80.48)">
-        <path
-          d="M5618,3039L5618,3438L5877,3438L5877,2986L5894,2986L5894,2961L5877,2961L5877,2908L5782,2908L5782,3039L5618,3039"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(-0.12,0,0,0.12,484.56,55.04)">
-        <path
-          d="M2000,3279L2038,3279"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-468.88)">
-        <path
-          d="M4522,5292L4522,5632L4849,5632"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,-507.04)">
-        <path
-          d="M4268,5621L4336,5621"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.115803,0.0314583,0.0314583,-0.115803,-159.814,679.959)">
-        <path
-          d="M4263.4,5666.5L4526.6,5666.5"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,490.16)">
-        <path
-          d="M2000,1466L3032,1466"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,503.36)">
-        <path
-          d="M716,1466L783,1466L783,1356"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'rgb(76,76,76)',
-            strokeWidth: 9,
-          }}
-        />
-      </g>
-    </g>
-    <g id="_0_BG-LAYER">
-      <g transform="matrix(0.12,0,0,0.12,0,-23.68)">
-        <path
-          d="M662,5903L663,5858L451,5858L451,3894L830,3515L1225,3531L1224,3236L1370,3235L1371,3207L1282,3207L1282,3165L1258,3165L1258,3136L1219,3136L1219,3165L1116,3165L958,2968L983,2902L967,2902L967,2788L1024,2788L1245,2208L1865,1732L2018,1694L2194,1650L2300,1964L2478,1896L2681,1896L2665,1415L3036,1416L3036,1352L3037,1311L2596,1310L2619,1796L2451,1798L2353,1835L2263,1525L1820,1635L1155,2140L999,2550L835,2986L1060,3268L1167,3268L1184,3270L1183,3490L819,3471L404,3876L404,5904L662,5903"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'black',
-            strokeWidth: 6,
-          }}
-        />
-      </g>
-      <g transform="matrix(0.12,0,0,0.12,0,2.48)">
-        <path
-          d="M8349,5847L8349,5903L8628,5903L9564,4958L9598,4844L8586,3865L8538,3975L8170,3605L8184,3244L7879,2883L7635,2598L7438,2372L7143,2033L6890,2191L6759,2139L6734,1896L5969,1117L4771,1262L4778,1603L4653,1603L4660,1297L3918,1095L3037,1093L3037,1134L3295,1134L3295,1197L3904,1197L4522,1364L4522,1704L4872,1704L4872,1353L5931,1241L6624,1934L6670,2205L6909,2312L6902,2306L7042,2213L7256,2372L7271,2386L7424,2570L7440,2586L7505,2639L7631,2759L7762,2976L7730,3008L7733,3010L7917,3194L7954,3230L8072,3348L8045,3612L8099,3597L8543,4030L8564,3988L9441,4868L9197,5112L9129,5043L9101,5071L9216,5185L9075,5327L9034,5287L8474,5847L8349,5847"
-          style={{
-            fill: 'none',
-            fillRule: 'nonzero',
-            stroke: 'black',
-            strokeWidth: 6,
-          }}
-        />
-      </g>
-    </g>
-  </svg>
+    <svg
+      width="100%"
+      height="100%"
+      viewBox="0 0 1191 842"
+      xmlns="http://www.w3.org/2000/svg"
+      xmlnsXlink="http://www.w3.org/1999/xlink"
+      xmlSpace="preserve"
+      style={{
+        fillRule: 'evenodd',
+        clipRule: 'evenodd',
+        strokeLinecap: 'round',
+        strokeLinejoin: 'round',
+        strokeMiterlimit: 10,
+      }}
+    >
+      <path
+        id="front_of_house"
+        d="M214.68,370.16L214.68,363.44L216.6,363.44L216.6,362.84L227.16,327.8L228.48,323.36L233.16,308.24L240.24,301.16L241.8,299.48L253.68,287.72L257.4,283.88L257.52,283.76L541.44,283.76L541.44,283.4L558.48,266.48L559.32,265.52L559.32,263L581.52,263L581.52,259.52L591.84,259.52L591.84,262.64L592.68,262.64L592.68,266.48L663.6,283.4L664.92,283.76L665.04,283.76L665.64,283.88L681.12,287.72L730.32,299.48L742.56,302.36L763.2,307.4L800.52,311.24L805.2,311.48L812.04,312.2L812.16,312.56L850.8,316.64L857.04,329.24L857.76,330.68L865.32,345.92L888.36,357.08L894.12,359.96L897,370.52L903.96,395.84L904.08,396.32L907.08,393.32L905.4,391.64L906.24,390.8L907.08,390.08L907.92,390.8L908.64,391.64L913.32,396.32L909,400.16L905.88,403.16L907.44,408.8L909.48,416.6L912.6,428.24L913.8,432.92L914.16,434.24L914.64,435.92L914.76,436.28L915.6,439.64L917.76,447.68L920.04,456.2L941.52,447.68L973.44,435.08L976.2,434.24L979.92,433.28L981,434.24L981.84,435.08L994.8,447.68L1003.56,456.2L1006.32,458.96L1020.72,473L1033.32,485.12L1032.36,487.04L1032.36,487.16L1032,487.04L1029.36,493.04L1029.36,493.16L1005.36,546.8L1002.12,554.12L994.44,571.4L991.56,577.76L986.4,582.56L984,584.96L924.36,607.88L919.8,609.68L919.08,607.88L897.6,584.96L895.44,582.56L876.96,562.88L865.92,551L872.28,544.64L841.2,498.44L827.52,478.04L826.8,477.08L824.88,474.2L824.04,473L803.76,458.96L799.92,456.2L787.56,447.68L775.92,439.64L772.56,436.28L772.32,435.92L715.8,379.28L645.36,365.12L638.52,363.68L631.32,371.24L629.04,373.76L628.08,374.72L621.72,381.56L620.64,382.76L614.76,381.56L580.8,374.72L526.2,374.72L481.32,382.88L481.68,384.08L474.6,385.28L472.8,385.64L467.88,386.48L466.8,385.64L466.44,385.28L465.36,385.52L464.76,385.64L464.4,385.52L463.92,385.28L460.68,384.08L457.32,382.88L435.6,374.72L433.08,373.76L426.24,371.24L420.24,373.76L404.4,380.6L403.32,381.08L380.28,390.8L372.36,394.28L351.24,409.52L342.24,416L341.4,416.6L300.48,431.84L300.48,440.48L297.24,440.48L297.24,443.24L294.96,443.24L294.96,446.6L294.6,447.68L248.16,447.68L248.16,416L241.68,409.52L231.24,399.2L217.68,385.52L217.68,370.16L214.68,370.16ZM357.12,399.2L365.52,390.8L356.008,381.517L365.4,390.8L357.12,399.2ZM699.48,307.4L679.32,302.36L674.28,308.48L672.84,310.16L670.56,312.92L666.48,317.72L667.56,331.52L668.76,347.72L668.76,347.84L670.56,348.2L683.16,351.08L738.12,363.68L744.24,365.12L758.52,379.28L815.76,435.92L816,436.28L870.48,435.92L872.28,434.24L870.96,432.92L867.96,428.24L860.52,416.6L851.88,403.16L845.52,400.64L840.72,398.6L838.92,395.84L830.04,381.56L825.96,379.04L817.8,373.88L816.48,370.64L801.84,332.36L789,329.24L737.4,316.64L720.72,312.56L719.16,312.2L716.16,311.48L715.44,311.24L699.48,307.4ZM410.88,299.48L410.88,301.16L410.76,310.88L410.4,348.2L566.4,347.84L591.48,347.72L599.04,331.52L605.52,317.72L607.8,312.92L609,310.16L604.92,308.48L591,302.36L584.16,299.48L410.88,299.48ZM241.44,363.44L241.32,363.92L243.6,370.16L244.92,373.76L303.96,380.6L307.92,381.08L308.4,380.6L315.12,373.76L317.76,371.24L325.32,363.68L337.8,351.08L337.8,310.88L327.36,301.16L277.8,301.16L275.64,308.24L271.08,323.36L269.76,327.8L253.68,323.36L252.36,327.8L241.68,362.84L241.44,363.44ZM841.08,330.68L805.44,329.24L806.52,332.36L819.96,370.64L825,373.88L833.04,379.04L834.72,381.56L843.48,395.84L850.2,398.6L854.76,400.64L856.44,403.16L864.96,416.6L872.4,428.24L884.04,416.6L891.96,408.8L890.4,403.16L889.68,400.16L888.6,396.32L888.48,395.84L881.76,370.52L859.92,359.96L854.16,357.08L848.64,345.92L841.08,330.68ZM978.6,473L960.12,458.96L924.6,473L921.36,474.2L914.28,477.08L913.2,478.04L892.8,498.44L892.8,538.04L905.76,551L917.52,562.88L937.32,582.56L950.28,577.76L967.32,571.4L961.44,554.12L981,546.8L1004.88,493.16L1005,493.04L997.2,487.04L994.68,485.12L978.6,473Z"
+        style={{
+          fill: 'rgb(219,219,219)',
+          stroke: 'rgb(219,219,219)',
+          strokeWidth: '0.1px',
+        }}
+      />
+      {renderUnitWithTooltip(
+        'SF-20',
+        <g id="SF-20" transform="matrix(0.12,0,0,0.12,0,86.6)">
+          <path
+            d="M2504,2877L2504,2949L2477,2949L2477,2972L2458,2972L2458,3000L2455,3009L2456,3023L2460,3280L2746,3566L2833,3566L4398,3567L4578,3283L4701,3090L4701,2938L4870,2938L4866,3119L4997,3269L5345,3672L6190,3874L6213,3880L6628,3979L6628,3758L6758,3758L6758,3783L6824,3783L6824,3823L6799,3823L6799,3870L6800,3870L6800,3914L7100,3986L7269,3817L6896,3262L6874,3230L6867,3220L6466,2942L5965,2439L5321,2309L5172,2468L4840,2401L4385,2401L4011,2469L4014,2479L3899,2499L3887,2489L3873,2492L3552,2372L3103,2564L2845,2750L2504,2877"
+            style={{
+              fill: isHighlighted('SF-20') ? 'rgb(255, 200, 0)' : 'white',
+              fillRule: 'nonzero',
+              stroke: isHighlighted('SF-20') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('SF-20') ? 5 : 3,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+              ...getHighlightStyles('SF-20'),
+            }}
+          />
+        </g>
+      )}
+      <path
+        id="back_of_house"
+        d="M62.16,678.44L62.16,442.76L93.36,411.56L105.84,399.2L107.64,397.28L155.04,399.2L155.04,363.68L172.56,363.609L172.56,363.44L214.68,363.44L214.68,370.16L168.36,370.16L168.36,413.6L118.08,411.56L80.88,448.76L80.88,468.92L96,468.92L96,479.6L98.64,479.6L98.64,487.52L97.32,487.52L97.32,492.2L96,492.2L96,527.12L76.92,527.12L76.92,554.24L78.24,554.24L78.24,558.8L79.68,558.8L79.68,566.84L78.96,566.84L78.96,586.52L77.64,586.52L77.64,614.24L248.16,614.24L248.16,570.56L441.72,566.84L459,566.48L460.92,566.84L482.76,570.56L523.2,577.52L574.32,586.28L626.28,577.52L663,586.28L779.52,614.24L806.16,620.6L806.28,660.2L806.28,710L399.12,710L372,710.12L87.24,710.12L87.24,710L87.6,683.72L87.6,678.44L62.16,678.44ZM1092.24,635.96L1024.92,703.28L1009.92,703.28L1009.92,709.88L953.28,709.88L953.28,677.96L961.08,677.96L961.08,670.28L966.84,670.28L966.84,666.32L979.08,666.32L979.08,668.6L981.48,668.6L981.48,670.28L1044.24,670.28L1048.32,666.2L1044.84,662.72L1049.4,658.04L1054.32,653.24L1044.48,643.4L1048.44,639.56L1050.84,637.04L1053.36,639.56L1055.88,637.04L1056.84,635.96L1057.56,635.24L1053.96,631.64L1061.76,623.84L1063.2,622.28L1066.92,618.68L1070.52,622.28L1074.36,618.56L1075.2,617.72L1073.64,616.16L1072.08,614.72L1073.52,613.28L1076.4,616.16L1077.96,614.72L1082.52,610.04L1083.24,609.32L1079.16,605.24L1087.44,596.96L1089.96,599.6L1096.2,593.36L1097.88,595.04L1095.84,596.96L1093.32,599.6L1091.52,601.4L1095.36,605.24L1099.56,609.32L1100.28,610.04L1104.84,614.72L1106.4,616.16L1107.84,617.72L1108.8,618.68L1112.52,622.28L1113.96,623.84L1100.76,637.04L1098.36,639.56L1097.04,640.76L1095.72,639.56L1093.32,637.04L1092.24,635.96ZM528.36,165.44L528.36,168.68L528.24,168.68L528.24,191L496.44,191L496.44,168.56L496.2,168.56L496.2,166.52L520.2,166.52L520.2,157.04L550.68,165.32L550.68,206L590.04,206L590.04,259.52L581.52,259.52L581.52,218.12L578.16,218.12L578.16,214.76L544.68,214.76L544.68,169.88L528.36,165.44ZM713.28,437.84L713.28,492.2L682.32,492.2L682.32,444.2L702,444.2L702,428.48L713.28,428.48L713.28,434.96L715.32,434.96L715.32,437.84L713.28,437.84ZM434.4,476.72L431.64,476.72L431.64,470.72L434.4,470.72L434.4,433.04L465.36,433.04L465.36,488L453.6,488L453.6,492.44L439.56,492.44L439.56,488L434.4,488L434.4,476.72ZM795.36,564.08L795.36,537.56L810.96,537.56L810.96,540.56L818.88,540.56L818.88,545.36L815.88,545.36L815.88,551L816,551L816,556.28L848.64,564.08L852,564.92L865.92,551L870.84,556.28L875.88,561.68L873.36,564.08L858.24,579.2L798.72,564.92L795.36,564.08ZM124.08,323.6L124.08,310.04L159.12,310.04L159.12,315.8L156.12,315.8L156.12,323.84L159.84,323.84L159.84,330.8L155.76,330.8L155.76,325.76L131.04,325.76L131.04,323.6L124.08,323.6ZM665.4,279.08L665.4,241.04L672.12,241.04L672.12,192.2L682.32,192.2L682.32,165.44L713.28,165.44L713.28,170.36L717.12,170.36L717.12,179.24L715.56,179.24L715.56,182.48L713.28,182.48L713.28,213.32L713.4,213.32L713.4,221.72L682.32,221.72L682.32,241.04L691.92,241.04L691.92,261.68L682.56,261.68L682.56,264.44L681.48,264.44L681.48,284.6L681.12,284.6L681.12,287.72L668.64,284.6L668.28,284.6L665.64,283.88L665.64,279.08L665.4,279.08ZM907.08,390.08L909.6,387.44L910.68,386.48L911.28,385.76L912,386.48L912.6,385.76L913.182,385.207L913.56,384.8L923.28,375.2L923.28,375.08L923.4,375.2L924.72,373.76L927.6,370.88L922.08,365.36L930.36,357.08L935.76,362.48L936.12,362.72L942.076,368.723L944.28,370.88L947.16,373.76L948.207,374.902L949.602,376.308L958.2,384.8L959.76,386.48L970.2,396.92L962.04,405.08L958.56,408.44L954.24,412.76L950.04,408.44L946.56,405.08L943.2,408.44L939.72,405.08L922.08,387.44L920.4,389.24L913.32,396.32L907.08,390.08ZM650.52,463.16L632.52,463.16L632.52,436.4L633.84,436.4L633.84,431.36L645.96,431.36L645.96,433.04L657.72,433.04L657.72,436.28L674.04,436.4L674.04,465.44L650.52,465.44L650.52,463.16ZM473.76,465.44L473.76,436.4L515.4,436.4L515.4,463.28L497.28,463.28L497.28,465.44L473.76,465.44ZM403.44,190.16L372.48,190.16L372.48,137.72L403.44,137.72L403.44,190.16Z"
+        style={{
+          fill: 'rgb(153,153,153)',
+          stroke: 'rgb(153,153,153)',
+          strokeWidth: '0.1px',
+        }}
+      />
+      <g id="_0_BG-LAYER">
+        <g transform="matrix(0.12,0,0,0.12,0,-25.36)">
+          <path
+            d="M730,5909L730,5865L518,5865L518,3901L897,3522L1292,3538L1292,3242L1438,3242L1438,3214L1349,3214L1349,3171L1326,3171L1326,3142L1287,3142L1287,3171L1184,3171L1025,2974L1050,2908L1034,2908L1034,2795L1092,2795L1312,2215L1932,1739L2086,1700L2261,1657L2368,1970L2545,1902L2749,1902L2732,1422L3104,1423L3104,1318L2663,1317L2686,1803L2518,1805L2420,1842L2330,1532L1887,1642L1222,2147L1067,2557L902,2993L1127,3274L1235,3275L1251,3277L1251,3497L886,3477L471,3883L471,5911L730,5909"
+            style={{
+              fill: 'none',
+              fillRule: 'nonzero',
+              stroke: 'black',
+              strokeWidth: 6,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+            }}
+          />
+        </g>
+        <g transform="matrix(0.12,0,0,0.12,0,0.68)">
+          <path
+            d="M8416,5855L8416,5910L8695,5910L9632,4966L9665,4852L8653,3872L8605,3982L8238,3613L8252,3252L7946,2891L7702,2606L7506,2380L7210,2041L6958,2199L6826,2147L6802,1903L6036,1125L4838,1270L4845,1610L4720,1611L4727,1305L3985,1102L3104,1101L3104,1142L3362,1142L3362,1205L3972,1205L4589,1372L4589,1711L4939,1711L4939,1360L5999,1249L6691,1941L6737,2212L6976,2320L6970,2313L7109,2221L7324,2379L7339,2393L7491,2578L7507,2594L7572,2647L7698,2766L7829,2984L7798,3015L7801,3017L7985,3201L8021,3238L8139,3356L8112,3620L8166,3605L8611,4037L8631,3996L9509,4876L9265,5120L9196,5051L9169,5078L9283,5193L9142,5334L9102,5294L8541,5855L8416,5855"
+            style={{
+              fill: 'none',
+              fillRule: 'nonzero',
+              stroke: 'black',
+              strokeWidth: 6,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+            }}
+          />
+        </g>
+      </g>
+      <g id="_0_FOH-CORRIDOR">
+        <g transform="matrix(0.12,0,0,0.12,0,-159.76)">
+          <path
+            d="M2011,4364L2041,4446L2566,4507L2815,4257L2815,3922L2728,3841L2315,3841L2248,4063L2114,4026L2011,4364"
+            style={{
+              fill: 'none',
+              fillRule: 'nonzero',
+              stroke: 'black',
+              strokeWidth: 3,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+            }}
+          />
+        </g>
+        <g transform="matrix(0.12,0,0,0.12,0,199.52)">
+          <path
+            d="M8061,3099L7811,3192L7440,2821L7440,2491L7619,2313L8001,2162L8375,2446L8175,2894L8012,2955L8061,3099"
+            style={{
+              fill: 'none',
+              fillRule: 'nonzero',
+              stroke: 'black',
+              strokeWidth: 3,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+            }}
+          />
+        </g>
+        <g transform="matrix(0.12,0,0,0.12,0,-103.36)">
+          <path
+            d="M6800,4497L7254,4494L7269,4480L7258,4469L7099,4221L7006,4183L6917,4041L6815,3977L6682,3631L5661,3381L5619,3432L5588,3469L5554,3509L5563,3624L5573,3760L6202,3904L6800,4497"
+            style={{
+              fill: 'none',
+              fillRule: 'nonzero',
+              stroke: 'black',
+              strokeWidth: 3,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+            }}
+          />
+        </g>
+        <g transform="matrix(0.12,0,0,0.12,0,-194.32)">
+          <path
+            d="M3424,4115L3420,4521L4929,4517L5075,4204L4868,4115L3424,4115"
+            style={{
+              fill: 'none',
+              fillRule: 'nonzero',
+              stroke: 'black',
+              strokeWidth: 3,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+            }}
+          />
+        </g>
+        <g transform="matrix(0.12,0,0,0.12,0,230.48)">
+          <path
+            d="M7152,2906L5345,2473L4866,1920L4866,1739L4701,1739L4701,1891L4398,2368L2746,2367L2460,2081L2455,1810L2068,1810L2068,1819L2074,1819L2111,2092L1309,2244L1471,2834L2068,2834L3825,2800L4786,2965L5219,2892L7160,3357L7451,3250L7486,3237L7659,3145L7299,2760"
+            style={{
+              fill: 'none',
+              fillRule: 'nonzero',
+              stroke: 'black',
+              strokeWidth: 3,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+            }}
+          />
+        </g>
+      </g>
+      <g id="_1A_FINAL-Leaseline">
+        <g transform="matrix(0.12,0,0,0.12,0,-322.96)">
+          <path
+            d="M4846,4854L4917,4854"
+            style={{
+              fill: 'none',
+              fillRule: 'nonzero',
+              stroke: 'rgb(76,76,76)',
+              strokeWidth: 3,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+            }}
+          />
+        </g>
+        <g transform="matrix(0,-0.12,-0.12,0,689.88,581.48)">
+          <path
+            d="M1761,3960L1817,3960"
+            style={{
+              fill: 'none',
+              fillRule: 'nonzero',
+              stroke: 'rgb(76,76,76)',
+              strokeWidth: 3,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+            }}
+          />
+        </g>
+        <g transform="matrix(0.12,0,0,0.12,0,316.88)">
+          <path
+            d="M7659,2425L7308,2050L7216,1951"
+            style={{
+              fill: 'none',
+              fillRule: 'nonzero',
+              stroke: 'rgb(76,76,76)',
+              strokeWidth: 3,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+            }}
+          />
+        </g>
+        <g transform="matrix(0.12,0,0,0.12,0,497.24)">
+          <path
+            d="M8413,1717L8541,1717L9102,1156"
+            style={{
+              fill: 'none',
+              fillRule: 'nonzero',
+              stroke: 'rgb(76,76,76)',
+              strokeWidth: 3,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+            }}
+          />
+        </g>
+      </g>
+      <g id="_1A_FINAL-Leaseline1">
+        <g transform="matrix(0.0848528,0.0848528,0.0848528,-0.0848528,-50.7581,66.9409)">
+          <path
+            d="M7548.23,3740L7621.77,3740"
+            style={{
+              fill: 'none',
+              fillRule: 'nonzero',
+              stroke: 'rgb(76,76,76)',
+              strokeWidth: 3,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+            }}
+          />
+        </g>
+        <g transform="matrix(0.0848528,0.0848528,0.0848528,-0.0848528,-34.3941,27.1947)">
+          <path
+            d="M8007.74,3741L8098.26,3741"
+            style={{
+              fill: 'none',
+              fillRule: 'nonzero',
+              stroke: 'rgb(76,76,76)',
+              strokeWidth: 3,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+            }}
+          />
+        </g>
+      </g>
+      <g id="_1A_FINAL-Leaseline2">
+        <g transform="matrix(0.12,0,0,0.12,0,83.48)">
+          <path
+            d="M3597,3277L3620,3277L3620,3371L3663,3371L3663,3408L3780,3408L3780,3371L3878,3371L3878,2913L3620,2913L3620,3227L3597,3227L3597,3277"
+            style={{
+              fill: 'none',
+              fillRule: 'nonzero',
+              stroke: 'rgb(76,76,76)',
+              strokeWidth: 3,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+            }}
+          />
+        </g>
+        <g transform="matrix(0.12,0,0,0.12,0,59.84)">
+          <path
+            d="M3948,3138L3948,3380L4144,3380L4144,3362L4295,3362L4295,3138L3948,3138"
+            style={{
+              fill: 'none',
+              fillRule: 'nonzero',
+              stroke: 'rgb(76,76,76)',
+              strokeWidth: 3,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+            }}
+          />
+        </g>
+        <g transform="matrix(0.12,0,0,0.12,0,54.8)">
+          <path
+            d="M5271,3180L5271,3403L5421,3403L5421,3422L5617,3422L5617,3180L5481,3179L5481,3152L5383,3152L5383,3138L5282,3138L5282,3180L5271,3180"
+            style={{
+              fill: 'none',
+              fillRule: 'nonzero',
+              stroke: 'rgb(76,76,76)',
+              strokeWidth: 3,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+            }}
+          />
+        </g>
+        <g transform="matrix(0.12,0,0,0.12,0,78.68)">
+          <path
+            d="M5686,3046L5686,3446L5944,3446L5944,2993L5961,2993L5961,2969L5944,2969L5944,2915L5850,2915L5850,3046L5686,3046"
+            style={{
+              fill: 'none',
+              fillRule: 'nonzero',
+              stroke: 'rgb(76,76,76)',
+              strokeWidth: 3,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+            }}
+          />
+        </g>
+        <g transform="matrix(0.12,0,0,0.12,0,-478.96)">
+          <path
+            d="M4335,5300L4589,5369L4589,5708L4917,5708"
+            style={{
+              fill: 'none',
+              fillRule: 'nonzero',
+              stroke: 'rgb(76,76,76)',
+              strokeWidth: 3,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+            }}
+          />
+        </g>
+      </g>
+      <g transform="matrix(0.12,0,0,0.12,0,0.8)">
+        <g id="_1A_FINAL-Leaseline3">
+          <path
+            d="M1235,3057L1127,3056L902,2775L912,2748L1222,1929L1248,1909L1887,1424L2330,1314L2420,1624L2518,1587L2686,1585L2663,1099L3985,1101L4727,1304L4720,1610L4845,1609L4838,1269L6036,1124L6802,1902L6826,2146L6958,2198L7210,2040L7801,2719L8252,3251L8238,3612L8605,3981L8653,3871L9665,4851L9632,4965L8695,5909L727,5911L730,5691L471,5693L471,3665L886,3259L1251,3279L1251,3059L1235,3057"
+            style={{
+              fill: 'none',
+              fillRule: 'nonzero',
+              stroke: 'rgb(76,76,76)',
+              strokeWidth: 3,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+            }}
+          />
+        </g>
+      </g>
+      <g transform="matrix(0.0851419,-0.0845627,-0.0845627,-0.0851419,443.233,1374.12)">
+        <g id="_00_border">
+          <path
+            d="M7121.91,2263L7329.09,2263"
+            style={{
+              fill: 'none',
+              fillRule: 'nonzero',
+              stroke: 'rgb(76,76,76)',
+              strokeWidth: 3,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+            }}
+          />
+        </g>
+      </g>
+      {renderUnitWithTooltip(
+        'SF-12',
+        <g id="SF-12" transform="matrix(0.12,0,0,0.12,0,1.64)">
+          <path
+            d="M7575,3321L7549,3346L7667,3788L8112,3612L8139,3348L8085,3294L7952,3426L7888,3362L7860,3390L7684,3215L7577,3323L7575,3321"
+            style={{
+              fill: isHighlighted('SF-12') ? 'rgb(255, 200, 0)' : 'white',
+              fillRule: 'nonzero',
+              stroke: isHighlighted('SF-12') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('SF-12') ? 5 : 3,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+              ...getHighlightStyles('SF-12'),
+            }}
+          />
+        </g>
+      )}
+      {renderUnitWithTooltip(
+        'SF-01',
+        <g id="SF-01" transform="matrix(0.12,0,0,0.12,0,142.4)">
+          <path
+            d="M2068,2553L2068,2280L1814,2026L1814,1898L1403,1898L1403,2260L984,2243L674,2553L674,2721L800,2721L800,2810L822,2810L822,2876L811,2876L811,2915L800,2915L800,3206L641,3206L641,3432L652,3432L652,3470L664,3470L664,3537L658,3537L658,3701L647,3701L647,3932L2068,3932L2068,3568L1471,3568L1309,2978L2068,2835L2068,2802L2108,2802L2074,2553L2068,2553"
+            style={{
+              fill: isHighlighted('SF-01') ? 'rgb(255, 200, 0)' : 'white',
+              fillRule: 'nonzero',
+              stroke: isHighlighted('SF-01') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('SF-01') ? 5 : 3,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+              ...getHighlightStyles('SF-01'),
+            }}
+          />
+        </g>
+      )}
+      {renderUnitWithTooltip(
+        'SF-02',
+        <g id="SF-02" transform="matrix(0.12,0,0,0.12,0,-333.28)">
+          <path
+            d="M3376,5142L4512,5142L4512,5139L4661,4990L4661,4969L4846,4969L4846,4595L4818,4595L4818,4567L4539,4567L4539,4193L4403,4156L4403,4183L4402,4183L4402,4369L4137,4369L4137,4182L4135,4182L4135,4165L4335,4165L4335,4086L3972,3988L3362,3988L3362,4364L3104,4364L3104,3989L2854,3989L2854,4003L2819,4003L2819,3988L2732,3988L2749,4431L2749,4468L2545,4468L2368,4536L2261,4223L2086,4266L2090,4283L2047,4293L2043,4277L1932,4305L1312,4781L1092,5361L1326,5361L1326,5409L1301,5409L1301,5476L1332,5476L1332,5534L1298,5534L1298,5492L1092,5492L1092,5474L1050,5474L1025,5540L1184,5737L1287,5737L1287,5708L1326,5708L1326,5737L1349,5737L1349,5780L1438,5780L1438,5806L1805,5806L1805,5801L1943,5346L2080,5209L2107,5181L2146,5142L3376,5142"
+            style={{
+              fill: isHighlighted('SF-02') ? 'rgb(255, 200, 0)' : 'white',
+              fillRule: 'nonzero',
+              stroke: isHighlighted('SF-02') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('SF-02') ? 5 : 3,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+              ...getHighlightStyles('SF-02'),
+            }}
+          />
+        </g>
+      )}
+      {renderUnitWithTooltip(
+        'SF-04',
+        <g id="SF-04" transform="matrix(0.12,0,0,0.12,0,-379.24)">
+          <path
+            d="M5686,5169L5686,5008L5945,5008L5945,4938L5944,4938L5944,4681L5963,4681L5963,4654L5976,4654L5976,4580L5944,4580L5944,4539L5686,4539L5686,4762L5601,4762L5601,5169L5545,5169L5545,5486L5547,5486L5547,5526L4939,5381L4939,5349L4932,5349L4932,5323L4917,5323L4917,5104L4929,5104L4929,5074L4917,5074L4917,4877L4939,4877L4939,4526L5999,4415L6691,5107L6737,5378L6976,5486L6777,5685L6767,5762L6710,5756L6671,5754L6360,5722L5676,5558L5676,5532L5679,5532L5679,5364L5688,5364L5688,5341L5766,5341L5766,5169L5686,5169"
+            style={{
+              fill: isHighlighted('SF-04') ? 'rgb(255, 200, 0)' : 'white',
+              fillRule: 'nonzero',
+              stroke: isHighlighted('SF-04') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('SF-04') ? 5 : 3,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+              ...getHighlightStyles('SF-04'),
+            }}
+          />
+        </g>
+      )}
+      {renderUnitWithTooltip(
+        'SF-11',
+        <g id="SF-11" transform="matrix(0.12,0,0,0.12,0,-178.48)">
+          <path
+            d="M6768,4092L6767,4089L6770,4065L6777,4012L6976,3813L6970,3806L7109,3714L7324,3872L7339,3886L7491,4071L7507,4087L7572,4140L7698,4259L7829,4477L7798,4508L7753,4463L7684,4532L7730,4578L7695,4614L7694,4613L7600,4708L7594,4702L7545,4751L7559,4765L7534,4790L7455,4491L7451,4487L7211,4370L7090,4126L6768,4092"
+            style={{
+              fill: isHighlighted('SF-11') ? 'rgb(255, 200, 0)' : 'white',
+              fillRule: 'nonzero',
+              stroke: isHighlighted('SF-11') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('SF-11') ? 5 : 3,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+              ...getHighlightStyles('SF-11'),
+            }}
+          />
+        </g>
+      )}
+      {renderUnitWithTooltip(
+        'SFT-11',
+        <g id="SFT-11" transform="matrix(0.12,0,0,0.12,0,-84.52)">
+          <path
+            d="M7270,4273L7433,4111L7348,3792L7118,3680L7009,3460L6712,3448L6833,3793L6942,3863L7029,4003L7123,4043L7270,4273"
+            style={{
+              fill: isHighlighted('SFT-11') ? 'rgb(255, 200, 0)' : 'white',
+              fillRule: 'nonzero',
+              stroke: isHighlighted('SFT-11') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('SFT-11') ? 5 : 3,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+              ...getHighlightStyles('SFT-11'),
+            }}
+          />
+        </g>
+      )}
+      {renderUnitWithTooltip(
+        'SF-19',
+        <g id="SF-19" transform="matrix(0.12,0,0,0.12,0,348.2)">
+          <path
+            d="M6718,2270L6719,3015L7944,3014L7944,2748L8009,2748L8009,2684L8057,2684L8057,2651L8159,2651L8159,2670L8179,2670L8179,2684L8702,2684L8736,2650L8707,2621L8786,2542L8704,2460L8757,2407L8778,2428L8813,2392L8783,2362L8891,2254L8921,2284L8960,2246L8934,2221L8946,2209L8970,2233L9027,2176L8993,2142L9062,2073L9083,2095L9135,2043L9149,2057L9096,2110L9169,2182L9196,2155L9265,2224L9509,1980L8631,1100L8603,1158L8600,1157L8578,1208L8562,1243L8263,1913L8200,1973L7665,2179L7659,2164L7486,2256L7160,2376L6718,2270"
+            style={{
+              fill: isHighlighted('SF-19') ? 'rgb(255, 200, 0)' : 'white',
+              fillRule: 'nonzero',
+              stroke: isHighlighted('SF-19') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
+              strokeWidth: isHighlighted('SF-19') ? 5 : 3,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+              ...getHighlightStyles('SF-19'),
+            }}
+          />
+        </g>
+      )}
+      <g id="_1A_UNIT-NO.">
+        <g transform="matrix(8.72676,0,0,8.72676,897.539,327.08)" />
+        <text
+          x="867.96px"
+          y="327.08px"
+          style={{
+            fontFamily: "'Arial-Black', 'Arial Black', sans-serif",
+            fontWeight: 900,
+            fontSize: '8.727px',
+          }}
+        >
+          {'SF- 11'}
+        </text>
+        <g transform="matrix(8.72676,0,0,8.72676,995.549,637.52)" />
+        <text
+          x="968.88px"
+          y="637.52px"
+          style={{
+            fontFamily: "'Arial-Black', 'Arial Black', sans-serif",
+            fontWeight: 900,
+            fontSize: '8.727px',
+          }}
+        >
+          {'SF-19'}
+        </text>
+        <g transform="matrix(8.72676,0,0,8.72676,745.259,240.68)" />
+        <text
+          x="715.68px"
+          y="240.68px"
+          style={{
+            fontFamily: "'Arial-Black', 'Arial Black', sans-serif",
+            fontWeight: 900,
+            fontSize: '8.727px',
+          }}
+        >
+          {'SF- 04'}
+        </text>
+        <g transform="matrix(8.72676,0,0,8.72676,155.339,473.48)" />
+        <text
+          x="125.76px"
+          y="473.48px"
+          style={{
+            fontFamily: "'Arial-Black', 'Arial Black', sans-serif",
+            fontWeight: 900,
+            fontSize: '8.727px',
+          }}
+        >
+          {'SF- 01'}
+        </text>
+        <g transform="matrix(8.72676,0,0,8.72676,408.419,248.96)" />
+        <text
+          x="378.84px"
+          y="248.96px"
+          style={{
+            fontFamily: "'Arial-Black', 'Arial Black', sans-serif",
+            fontWeight: 900,
+            fontSize: '8.727px',
+          }}
+        >
+          {'SF- 02'}
+        </text>
+        <g transform="matrix(8.72676,0,0,8.72676,951.299,429.32)" />
+        <text
+          x="921.72px"
+          y="429.32px"
+          style={{
+            fontFamily: "'Arial-Black', 'Arial Black', sans-serif",
+            fontWeight: 900,
+            fontSize: '8.727px',
+          }}
+        >
+          {'SF- 12'}
+        </text>
+        <g transform="matrix(8.72676,0,0,8.72676,588.539,402.08)" />
+        <text
+          x="558.96px"
+          y="402.08px"
+          style={{
+            fontFamily: "'Arial-Black', 'Arial Black', sans-serif",
+            fontWeight: 900,
+            fontSize: '8.727px',
+          }}
+        >
+          {'SF- 20'}
+        </text>
+        <g transform="matrix(8.72676,0,0,8.72676,871.679,377)" />
+        <text
+          x="835.8px"
+          y="377px"
+          style={{
+            fontFamily: "'Arial-Black', 'Arial Black', sans-serif",
+            fontWeight: 900,
+            fontSize: '8.727px',
+          }}
+        >
+          {'SFT-'}
+          <tspan x="857.129px " y="377px " />
+          {'11'}
+        </text>
+      </g>
+    </svg>
   );
 };
 
