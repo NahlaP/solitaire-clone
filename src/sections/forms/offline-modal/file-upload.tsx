@@ -315,6 +315,7 @@ export default function OfflineFileUpload({
     });
 
   const allDocuments = documents?.uploadedFiles || [];
+  console.log('allDocuments:', allDocuments);
 
   const handleDelete = async () => {
     if (!deletingDoc) return;
@@ -353,7 +354,7 @@ export default function OfflineFileUpload({
           color: 'white',
         }}
       />
-      <DialogContent>
+      <DialogContent sx={{ maxHeight: 600, overflowY: 'auto' }}>
         <Box p={2}>
           <Form methods={methods} onSubmit={() => {}}>
             {canUpload && (
@@ -371,7 +372,7 @@ export default function OfflineFileUpload({
                 <Box mb={2}>
                   <Field.Upload
                     name="file"
-                    maxSize={52428800}
+                    maxSize={104857600}
                     // @ts-ignore
                     accept={getSupportedFileTypes()}
                   />
@@ -401,72 +402,74 @@ export default function OfflineFileUpload({
             {error && <Typography color="error">{error}</Typography>}
 
             {!loading && !error && (
-              <Table size="small">
-                <TableHead>
-                  <TableRow>
-                    <TableCell>File Name</TableCell>
-                    <TableCell>Description</TableCell>
-                    <TableCell>Uploaded By</TableCell>
-                    <TableCell>Upload Date</TableCell>
-                    <TableCell>Actions</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {allDocuments.length === 0 ? (
+              <Box sx={{ maxHeight: 400, overflowY: 'auto' }}>
+                <Table size="small">
+                  <TableHead>
                     <TableRow>
-                      <TableCell colSpan={5} align="center">
-                        <Box display="flex" flexDirection="column" alignItems="center" py={4}>
-                          <Iconify
-                            icon="solar:document-broken"
-                            width={40}
-                            color="#bdbdbd"
-                            style={{ marginBottom: 8 }}
-                          />
-                          <Typography variant="subtitle1" color="text.secondary">
-                            No documents have been uploaded yet.
-                          </Typography>
-                          <Typography variant="body2" color="text.disabled">
-                            Upload a file to get started.
-                          </Typography>
-                        </Box>
-                      </TableCell>
+                      <TableCell>File Name</TableCell>
+                      <TableCell>Description</TableCell>
+                      <TableCell>Uploaded By</TableCell>
+                      <TableCell>Upload Date</TableCell>
+                      <TableCell>Actions</TableCell>
                     </TableRow>
-                  ) : (
-                    allDocuments.map((doc, idx) => (
-                      <TableRow key={idx}>
-                        <TableCell>{doc.originalFilename}</TableCell>
-                        <TableCell>-</TableCell>
-                        <TableCell>{doc.uploadedByName}</TableCell>
-                        <TableCell>{formatDate(doc.uploadedAt)}</TableCell>
-                        <TableCell>
-                          <IconButton
-                            onClick={() =>
-                              handleDownload(doc.downloadUrl || '', doc.originalFilename)
-                            }
-                            size="small"
-                            color="primary"
-                            disabled={!doc.downloadUrl}
-                          >
-                            <Iconify icon="solar:download-bold" width={20} />
-                          </IconButton>
-                          {canUpload && (
-                            <IconButton
-                              onClick={() => {
-                                setDeletingDoc(doc);
-                                setConfirmOpen(true);
-                              }}
-                              size="small"
-                              color="error"
-                            >
-                              <Iconify icon="solar:trash-bin-trash-bold" width={20} />
-                            </IconButton>
-                          )}
+                  </TableHead>
+                  <TableBody>
+                    {allDocuments.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={5} align="center">
+                          <Box display="flex" flexDirection="column" alignItems="center" py={4}>
+                            <Iconify
+                              icon="solar:document-broken"
+                              width={40}
+                              color="#bdbdbd"
+                              style={{ marginBottom: 8 }}
+                            />
+                            <Typography variant="subtitle1" color="text.secondary">
+                              No documents have been uploaded yet.
+                            </Typography>
+                            <Typography variant="body2" color="text.disabled">
+                              Upload a file to get started.
+                            </Typography>
+                          </Box>
                         </TableCell>
                       </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
+                    ) : (
+                      allDocuments.map((doc, idx) => (
+                        <TableRow key={idx}>
+                          <TableCell>{doc.originalFilename}</TableCell>
+                          <TableCell>-</TableCell>
+                          <TableCell>{doc.uploadedByName}</TableCell>
+                          <TableCell>{formatDate(doc.uploadedAt)}</TableCell>
+                          <TableCell>
+                            <IconButton
+                              onClick={() =>
+                                handleDownload(doc.downloadUrl || '', doc.originalFilename)
+                              }
+                              size="small"
+                              color="primary"
+                              disabled={!doc.downloadUrl}
+                            >
+                              <Iconify icon="solar:download-bold" width={20} />
+                            </IconButton>
+                            {canUpload && (
+                              <IconButton
+                                onClick={() => {
+                                  setDeletingDoc(doc);
+                                  setConfirmOpen(true);
+                                }}
+                                size="small"
+                                color="error"
+                              >
+                                <Iconify icon="solar:trash-bin-trash-bold" width={20} />
+                              </IconButton>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              </Box>
             )}
           </Form>
         </Box>

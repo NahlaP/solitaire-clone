@@ -402,6 +402,24 @@ export default function FormKOMInviteNewEditForm({ currentFormMaterialSample, un
     </Card>
   );
 
+  const renderSignature = (
+    <Card>
+      <CardHeader title="SIGNATORIES" sx={{ mb: 3 }} />
+      <Stack spacing={3} sx={{ p: 3 }}>
+        <SignatureCard signatures={currentFormMaterialSample?.signatures || []} />
+        <Signature
+          noChild
+          isOpen={signatureModal}
+          formMode
+          onOpenChange={setSignatureModal}
+          submitAction={() => {
+            onSubmit();
+          }}
+        />
+      </Stack>
+    </Card>
+  );
+
   const renderActions = (
     <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="row" justifyContent="flex-end" flexWrap="wrap">
@@ -461,16 +479,7 @@ export default function FormKOMInviteNewEditForm({ currentFormMaterialSample, un
         {renderEmailHeader}
         {renderMeetingDetails}
         {renderComment}
-        <SignatureCard signatures={currentFormMaterialSample?.signatures || []} />
-        <Signature
-          noChild
-          isOpen={signatureModal}
-          formMode
-          onOpenChange={setSignatureModal}
-          submitAction={() => {
-            onSubmit();
-          }}
-        />
+        {renderSignature}
         {renderActions}
       </Stack>
     </Form>

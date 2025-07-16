@@ -63,8 +63,7 @@ export const Image = forwardRef<HTMLSpanElement, ImageProps>(
     ref
   ) => {
     const content = (
-      <Box
-        component={LazyLoadImage}
+      <LazyLoadImage
         alt={alt}
         src={src}
         delayTime={delayTime}
@@ -83,13 +82,15 @@ export const Image = forwardRef<HTMLSpanElement, ImageProps>(
             ? `${CONFIG.site.basePath}/assets/transparent.png`
             : `${CONFIG.site.basePath}/assets/placeholder.svg`
         }
-        sx={{
-          width: 1,
-          height: 1,
+        style={{
+          width: '100%',
+          height: '100%',
           objectFit: 'cover',
           verticalAlign: 'bottom',
-          aspectRatio: ratio,
+          ...(typeof ratio === 'string' || typeof ratio === 'number' ? { aspectRatio: ratio } : {}),
+          ...(sx as React.CSSProperties),
         }}
+        {...other}
       />
     );
 

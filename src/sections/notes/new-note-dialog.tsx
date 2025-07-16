@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 
 // mui
@@ -21,17 +21,27 @@ import { type Note } from 'src/types/notes';
 type Props = {
   open: boolean;
   onClose: VoidFunction;
-  onSave: (note: Note) => void;
-  onDelete?: (id: number) => void;
+  onSave: (note: Partial<Note>) => void;
+  onDelete?: (id: string) => void;
   currentNote: Note | null;
 };
 
 export default function NewNotesDialog({ open, onClose, onSave, onDelete, currentNote }: Props) {
-  const methods = useForm<{ text: string }>({
+  const methods = useForm<{ subject: string; body: string; unitId?: string | null }>({
     defaultValues: {
-      text: currentNote?.text || '',
+      subject: currentNote?.subject || '',
+      body: currentNote?.body || '',
+      unitId: currentNote?.unitId || '',
     },
   });
+
+  useEffect(() => {
+    methods.reset({
+      subject: currentNote?.subject || '',
+      body: currentNote?.body || '',
+      unitId: currentNote?.unitId || '',
+    });
+  }, [currentNote, methods]);
 
   const {
     handleSubmit,
@@ -39,13 +49,12 @@ export default function NewNotesDialog({ open, onClose, onSave, onDelete, curren
     formState: { isSubmitting },
   } = methods;
 
-  const handleSubmitNote = (data: { text: string }) => {
-    const cleanText =
-      new DOMParser().parseFromString(data.text, 'text/html').body.textContent || '';
-    const newNote = {
-      id: currentNote?.id || Date.now(),
-      text: cleanText,
-      date: new Date().toLocaleDateString(),
+  const handleSubmitNote = (data: { subject: string; body: string; unitId?: string | null }) => {
+    const newNote: Partial<Note> = {
+      ...currentNote,
+      subject: data.subject,
+      body: data.body,
+      unitId: data.unitId || undefined,
     };
     onSave(newNote);
   };
@@ -56,9 +65,11 @@ export default function NewNotesDialog({ open, onClose, onSave, onDelete, curren
         <Form methods={methods} onSubmit={handleSubmit(handleSubmitNote)}>
           <DialogTitle> {currentNote ? 'Edit Note' : 'New Note'} </DialogTitle>
           <DialogContent dividers>
-            <Stack spacing={3}>
+            <Stack spacing={3} pt={1}>
               <Stack spacing={1.5}>
-                <Field.Editor name="text" sx={{ color: 'text.secondary', textAlign: 'justify' }} />
+                <Field.Text name="subject" label="Subject" required />
+                <Field.Editor name="body" sx={{ color: 'text.secondary', textAlign: 'justify' }} />
+                <Field.Text name="unitId" label="Unit ID (optional)" />
               </Stack>
             </Stack>
           </DialogContent>

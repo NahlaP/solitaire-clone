@@ -13,11 +13,12 @@ import Remove from '@mui/icons-material/Remove';
 import RestartAlt from '@mui/icons-material/RestartAlt';
 
 import { Iconify } from '../../components/iconify';
-import { IconButton, Modal, Stack } from '@mui/material';
+import { IconButton, Modal, Stack, Button } from '@mui/material';
 import SeperateFlow from './seperate-flow';
 import SvgViewer, { SvgViewerHandle } from './svg-viewer';
 import SvgComponent from 'src/assets/illustrations/rdd-svg-v6';
 import { PtlfDashboard } from 'src/types/ptlf-dashboard';
+import { useRouter } from 'next/navigation';
 
 type Props = {
   formStatuses: PtlfDashboard['rddFlowWidget'];
@@ -38,6 +39,8 @@ export default function RddFlowWidget({ formStatuses, id, isOffline }: Props) {
     positionY: 0,
     previousScale: 1,
   });
+
+  const router = useRouter();
 
   useEffect(() => {
     if (divRef.current) {
@@ -313,9 +316,8 @@ export default function RddFlowWidget({ formStatuses, id, isOffline }: Props) {
           title="Process"
           sx={{ pb: 2, mb: 1 }}
           action={
-            // <Button onClick={() => setOpen(true)}
-            //         endIcon={<Iconify icon="eva:arrow-ios-forward-fill" width={18} sx={{ml: -0.5}}/>}>View All</Button>
-            <Stack direction="row" spacing={1}>
+            <Stack direction="row" spacing={10}>
+              {/* Chronology Report button moved below */}
               <IconButton onClick={() => setOpen(true)}>
                 <Iconify icon="eva:expand-outline" width={20} />
               </IconButton>
@@ -343,6 +345,23 @@ export default function RddFlowWidget({ formStatuses, id, isOffline }: Props) {
                     <SvgComponent forms={formStatuses} id={id} offlineMode={isOffline} />
                   </SvgViewer>
                 </TransformComponent>
+
+                <Box
+                  sx={{
+                    position: 'absolute',
+                    left: 16,
+                    bottom: 16,
+                    zIndex: 1000,
+                  }}
+                >
+                  <Button
+                    variant="contained"
+                    size="small"
+                    onClick={() => router.push(`/forms/historicalData/${id}/view`)}
+                  >
+                    Chronology Report
+                  </Button>
+                </Box>
                 {renderControls({ zoomIn, zoomOut, resetTransform })}
                 {renderMinimap()}
                 {renderLegend()}

@@ -1041,6 +1041,28 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
     </Card>
   );
 
+  const renderSignature = (
+    <Card>
+      <CardHeader title="SIGNATORIES" sx={{ mb: 3 }} />
+      <Stack spacing={3} sx={{ p: 3 }}>
+        <SignatureCard signatures={currentFormKOM2?.signatures || []} />
+        <Signature
+          noChild
+          isOpen={submitedSignature}
+          formMode
+          onOpenChange={setSubmittedSignature}
+          submitAction={() => {
+            if (isEditor) {
+              onSubmit();
+            } else {
+              tarApprove();
+            }
+          }}
+        />
+      </Stack>
+    </Card>
+  );
+
   const renderActions = (
     <Box sx={{ width: '100%' }}>
       <Stack spacing={3} direction="row" alignItems="flex-end" justifyContent="end" flexWrap="wrap">
@@ -1142,20 +1164,7 @@ export default function FormKOM2NewEditForm({ currentFormKOM2, unitNo }: Props) 
           {isEditor && renderUploadLod}
           {renderAcknowledgementReceipt}
           {(isReviser || currentFormKOM2?.statusId === 2) && renderConfirmation}
-          <SignatureCard signatures={currentFormKOM2?.signatures || []} />
-          <Signature
-            noChild
-            isOpen={submitedSignature}
-            formMode
-            onOpenChange={setSubmittedSignature}
-            submitAction={() => {
-              if (isEditor) {
-                onSubmit();
-              } else {
-                tarApprove();
-              }
-            }}
-          />
+          {renderSignature}
           {renderActions}
         </Box>
       </Form>
