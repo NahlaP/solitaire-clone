@@ -1451,6 +1451,25 @@ export default function MasterTrackerReport({ data }: { data: TrackerData }) {
             // Apply border to all cells uniformly with separate borders
             borderCollapse: 'separate',
             borderSpacing: 0,
+            // Sticky header implementation for all 3 levels
+            '& thead tr:nth-child(1) th': {
+              position: 'sticky',
+              top: '0px',
+              zIndex: 1000,
+              backgroundColor: 'inherit',
+            },
+            '& thead tr:nth-child(2) th': {
+              position: 'sticky',
+              top: '48px',
+              zIndex: 999,
+              backgroundColor: 'inherit',
+            },
+            '& thead tr:nth-child(3) th': {
+              position: 'sticky',
+              top: '96px',
+              zIndex: 998,
+              backgroundColor: 'inherit',
+            },
             '& th, & td': {
               border: '1px solid #bdbdbd',
               borderTop: '0',
