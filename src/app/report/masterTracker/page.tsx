@@ -2,19 +2,18 @@
 // import { MainDashboardView } from "../../sections/dashboard/view";
 import { NotFoundView } from 'src/sections/error';
 import MasterTrackerReport from 'src/sections/report/masterTracker/masterTracker';
+import awsAxios from 'src/utils/aws-axios';
 
 // ----------------------------------------------------------------------
 
 export const metadata = { title: `Master Tracker Report` };
 
 export default async function MasterTrackerPage() {
-  const data = await fetch(
-    'https://bvrjroym3a.execute-api.eu-north-1.amazonaws.com/dev/reports/mastertracker'
-  );
-
-  const response = await data.json();
-
-  if (!data.ok) return <NotFoundView hideLayout />;
-
-  return <MasterTrackerReport data={response} />;
+  try {
+    const { data } = await awsAxios.get('/reports/mastertracker');
+    return <MasterTrackerReport data={data} />;
+  } catch (error) {
+    console.error('Error fetching master tracker data:', error);
+    return <NotFoundView hideLayout />;
+  }
 }

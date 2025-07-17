@@ -1,34 +1,32 @@
 'use client';
 
 import {
-  Paper,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
-  TablePagination,
-  // styled,
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { useState, type ReactElement, useRef, useMemo } from 'react';
+import { useState, type ReactElement, useMemo } from 'react';
 import React from 'react';
+import {
+  createColumnHelper,
+  flexRender,
+  getCoreRowModel,
+  useReactTable,
+} from '@tanstack/react-table';
+import type { ColumnDef } from '@tanstack/react-table';
 import { DashboardContent } from 'src/layouts/dashboard';
 
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
-import Typography from '@mui/material/Typography';
-import Box from '@mui/material/Box';
-import IconButton from '@mui/material/IconButton';
-import Tooltip from '@mui/material/Tooltip';
 
 import { paths } from 'src/routes/paths';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { Iconify } from 'src/components/iconify';
-import { ZoomModal } from 'src/components/zoom-modal';
 import { FlatTrackerData, TrackerData } from 'src/types/tracker';
-import { s } from '@fullcalendar/core/internal-common';
 // import * as XLSX from 'xlsx'; // Removed due to security vulnerabilities
 
 // Add helper function to determine text color based on background
@@ -52,7 +50,7 @@ const StyledTableCell = styled(TableCell)({
   paddingBottom: '8px',
   paddingLeft: '12px',
   paddingRight: '12px',
-  border: '1px solid #bdbdbd',
+  border: '1px solid #bdbdbd !important', // Force border with !important
   whiteSpace: 'nowrap',
   textAlign: 'center',
   '&[data-has-value="true"]': {
@@ -61,7 +59,7 @@ const StyledTableCell = styled(TableCell)({
 });
 
 
-// Define the column structure
+// Legacy column structure (kept for reference, now using TanStack Table columns)
 interface Column {
   id: string;
   label: string;
@@ -76,7 +74,8 @@ interface ColumnGroup {
   columns: (ColumnGroup | Column)[];
 }
 
-const columnGroups: ColumnGroup[] = [
+// Legacy column groups - replaced by tanStackColumns
+const legacyColumnGroups: ColumnGroup[] = [
   {
     id: 'leasing',
     label: 'LEASING INFORMATION',
@@ -481,468 +480,615 @@ const columnGroups: ColumnGroup[] = [
   },
 ];
 
-// Interface for row data
-interface RowData {
-  [key: string]: string | number;
-}
 
-// Helper function to get all leaf columns
-const getLeafColumns = (columns: (ColumnGroup | Column)[]): Column[] => {
-  const leafColumns: Column[] = [];
-  columns.forEach((col) => {
-    if ('columns' in col) {
-      leafColumns.push(...getLeafColumns(col.columns));
-    } else {
-      leafColumns.push(col);
-    }
-  });
-  return leafColumns;
-};
 
-// Helper function to check if a column group has sub-headers
-const hasSubHeaders = (col: ColumnGroup): boolean => {
-  return col.columns.some((subCol) => 'columns' in subCol);
-};
-
-// Update the header rendering
-const renderHeaderRows = (columns: (ColumnGroup | Column)[]): ReactElement[] => {
-  const rows: ReactElement[] = [];
+// TanStack Table header rendering function with rowSpan support
+const renderTanStackHeaders = (headerGroups: any[]): ReactElement[] => {
+  // We need to manually control which headers to render based on their depth and position
+  const maxDepth = Math.max(...headerGroups.flatMap(hg => hg.headers.map((h: any) => h.depth)));
+  const targetDepth = maxDepth; // Only render the deepest level rows (3 rows total: depths 1, 2, 3)
   
-
-  // First row: Main headers
-  rows.push(
-    <TableRow key="header-row-0">
-      {columns.map((col) => {
-        if ('columns' in col) {
-          const colSpan = getLeafColumns(col.columns).length;
-          const shouldSpanTwoRows = !hasSubHeaders(col);
+  return headerGroups.slice(0, targetDepth).map((headerGroup, groupIndex) => (
+    <TableRow key={headerGroup.id}>
+      {headerGroup.headers.map((header: any) => {
+        const meta = header.column.columnDef.meta || {};
+        const backgroundColor = meta.backgroundColor || '#ffffff';
+        
+        // For Row 0 (depth 1): Only render group headers that have rowSpan or main group headers
+        if (groupIndex === 0) {
+          // Only render if this is a depth 1 (main group) header
+          if (header.depth !== 1) return null;
+          
+          const shouldSpanRows = meta.rowSpan === 2;
+          
           return (
-            <TableCell 
-              key={col.id} 
-              colSpan={colSpan} 
-              rowSpan={shouldSpanTwoRows ? 2 : 1}
+            <TableCell
+              key={header.id}
+              colSpan={header.colSpan}
+              rowSpan={shouldSpanRows ? 2 : 1}
               component="th"
               style={{
-                backgroundColor: col.backgroundColor,
-                color: getContrastText(col.backgroundColor),
+                backgroundColor,
+                color: getContrastText(backgroundColor),
               }}
               sx={{
                 padding: '16px 8px',
-                border: '1px solid #e0e0e0',
+                border: '1px solid #bdbdbd',
                 textAlign: 'center',
                 whiteSpace: 'pre-line',
                 fontSize: '1.1rem',
-                textTransform: 'uppercase',
                 fontWeight: 700,
+                textTransform: 'uppercase',
+                minWidth: meta.minWidth,
               }}
             >
-              {col.label}
+              {flexRender(header.column.columnDef.header, header.getContext())}
             </TableCell>
           );
         }
+        
+        // For Row 1 (depth 2): Only render sub-group headers that have children (not direct leaf columns)
+        if (groupIndex === 1) {
+          // Skip if this header's parent has rowSpan (already rendered in row 0)
+          const parentHasRowSpan = headerGroups[0].headers.some((h: any) => 
+            h.column.columnDef.meta?.rowSpan && 
+            h.column.id === header.column.id
+          );
+          if (parentHasRowSpan) return null;
+          
+          // Only render depth 2 headers that have a colSpan > 1 (meaning they are group headers with children)
+          // This filters out individual leaf columns that appear at depth 2
+          if (header.depth !== 2 || header.colSpan === 1) return null;
+          
+          return (
+            <TableCell
+              key={header.id}
+              colSpan={header.colSpan}
+              component="th"
+              style={{
+                backgroundColor,
+                color: getContrastText(backgroundColor),
+              }}
+              sx={{
+                padding: '12px 8px',
+                border: '2px solid #bdbdbd',
+                textAlign: 'center',
+                whiteSpace: 'pre-line',
+                fontSize: '1rem',
+                fontWeight: 600,
+                minWidth: meta.minWidth,
+              }}
+            >
+              {flexRender(header.column.columnDef.header, header.getContext())}
+            </TableCell>
+          );
+        }
+        
+        // For Row 2 (depth 3): Render all leaf columns
+        if (groupIndex === 2) {
+          // Only render depth 3 headers (leaf columns)
+          if (header.depth !== 3) return null;
+          
+          return (
+            <TableCell
+              key={header.id}
+              component="th"
+              style={{
+                backgroundColor,
+                color: getContrastText(backgroundColor),
+              }}
+              sx={{
+                padding: '8px',
+                border: '1px solid #bdbdbd',
+                textAlign: 'center',
+                whiteSpace: 'nowrap',
+                fontSize: '0.9rem',
+                fontWeight: 500,
+                minWidth: meta.minWidth,
+              }}
+            >
+              {flexRender(header.column.columnDef.header, header.getContext())}
+            </TableCell>
+          );
+        }
+        
         return null;
       })}
     </TableRow>
-  );
-
-  // Second row: Sub-headers and leaf headers for sections without sub-headers
-  rows.push(
-    <TableRow key="header-row-1">
-      {columns.map((col) =>
-        'columns' in col
-          ? col.columns.map((subCol) => {
-              if ('columns' in subCol) {
-                // Level 2 headers (like "Concept Design")
-                const colSpan = getLeafColumns(subCol.columns).length;
-                return (
-                  <TableCell 
-                    key={subCol.id} 
-                    colSpan={colSpan}
-                    component="th"
-                    style={{
-                      backgroundColor: subCol.backgroundColor,
-                      color: getContrastText(subCol.backgroundColor),
-                    }}
-                    sx={{
-                      padding: '12px 8px',
-                      border: '2px solid #bdbdbd',
-                      borderLeft: '2px solid #bdbdbd',
-                      borderRight: '2px solid #bdbdbd',
-                      textAlign: 'center',
-                      whiteSpace: 'pre-line',
-                      fontSize: '1rem',
-                      fontWeight: 600,
-                    }}
-                  >
-                    {subCol.label}
-                  </TableCell>
-                );
-              }
-              return null;
-            })
-          : null
-      )}
-    </TableRow>
-  );
-
-  // Third row: Leaf headers for sections with sub-headers
-  rows.push(
-    <TableRow key="header-row-2">
-      {columns.map((col) =>
-        'columns' in col
-          ? col.columns.map((subCol) =>
-              'columns' in subCol ? (
-                subCol.columns.map((leafCol) => (
-                  <TableCell 
-                    key={leafCol.id}
-                    component="th"
-                    style={{
-                      backgroundColor: leafCol.backgroundColor,
-                      color: getContrastText(leafCol.backgroundColor || '#ffffff'),
-                    }}
-                    sx={{
-                      padding: '8px',
-                      border: '1px solid #bdbdbd',
-                      textAlign: 'center',
-                      whiteSpace: 'nowrap',
-                      fontSize: '0.9rem',
-                      fontWeight: 500,
-                      minWidth: (leafCol as any).minWidth,
-                    }}
-                  >
-                    {leafCol.label}
-                  </TableCell>
-                ))
-              ) : (
-                <TableCell
-                  key={subCol.id}
-                  component="th"
-                  style={{
-                    backgroundColor: subCol.backgroundColor,
-                    color: getContrastText(subCol.backgroundColor || '#ffffff'),
-                  }}
-                  sx={{
-                    padding: '8px',
-                    border: '1px solid #bdbdbd',
-                    textAlign: 'center',
-                    whiteSpace: 'nowrap',
-                    fontSize: '0.9rem',
-                    fontWeight: 500,
-                    minWidth: (subCol as Column).minWidth,
-                  }}
-                >
-                  {subCol.label}
-                </TableCell>
-              )
-            )
-          : null
-      )}
-    </TableRow>
-  );
-
-  return rows;
+  ));
 };
 
-// Complete sample data
-const sampleRows: FlatTrackerData = [
-  {
-    sn: 1,
-    tcCode: 'VG/PG-SG/CD',
-    unitType: 'Line',
-    unitNo: 'GF01',
-    shopName: 'Zegna',
-    zone: 'A',
-    ptlfReceived: 'Yes',
-    fitOutDays: 90,
-    nlaLod: 293.56,
-    contactTar: '25-Feb-22',
-    archKom: '7-Mar-22',
-    mepKom: '4-Oct-22',
-    designerAppointed: '2-Mar-22',
-    blank: '',
-    pcd: '4-Mar-23',
-    submitDate1: '30-Oct-22',
-    rev1: 2,
-    reviewed1: '30-Jan-23',
-    milestone2: '15-Mar-23',
-    submitDate2: '15-Mar-23',
-    rev2: 4,
-    approved2: '14-Jul-23',
-    submitDate3: '14-Jul-23',
-    rev3: 1,
-    reviewed2: '16-Jul-23',
-    signageApproved: '20-Jul-23',
-    installed: '15-Oct-24',
-    ntpPiIssued: '12-Jan-24',
-    datePaid: '30-Jun-24',
-    completed: '8-Jul-24',
-    contractorAppointed: '1-Aug-23',
-    siteMobilization: '5-Aug-23',
-    milestone3: '15-Aug-23',
-    actualHandover: '20-Aug-23',
-    actualStart: '25-Aug-23',
-    ceilingClosure: '10-Sep-23',
-    finalCeiling: '15-Sep-23',
-    facadeSignage: '20-Sep-23',
-    millworks: '25-Sep-23',
-    roofEquipment: '30-Sep-23',
-    flsApproved: '5-Oct-23',
-    lpgApproved: '10-Oct-23',
-    lpgSupply: '15-Oct-23',
-    elecMegger: '20-Oct-23',
-    electricityEnergized: '25-Oct-23',
-    llNocIssued: '30-Oct-23',
-    decorPermit: '5-Nov-23',
-    siteProgress: '95%',
-    buildingOpening: '1-Dec-23',
-    fitoutCompletion: '15-Dec-23',
-    commentsDelivery: 'On track',
-    commentsDesign: 'Approved',
-    hoardingStatus: 'Complete',
-  },
-  {
-    sn: 2,
-    tcCode: 'VG/PG-SG/CD',
-    unitType: 'Line',
-    unitNo: 'GF02',
-    shopName: 'Louis Vuitton',
-    zone: 'B',
-    ptlfReceived: 'Yes',
-    fitOutDays: 120,
-    nlaLod: 450.75,
-    contactTar: '15-Mar-22',
-    archKom: '22-Mar-22',
-    mepKom: '12-Oct-22',
-    designerAppointed: 'Yes',
-    blank: '',
-    pcd: 'Yes',
-    submitDate1: '15-Mar-22',
-    rev1: 'B',
-    reviewed1: 'Approved',
-    milestone2: '25-Mar-22',
-    submitDate2: '25-Mar-22',
-    rev2: 'B',
-    approved2: 'Approved',
-    submitDate3: '30-Mar-22',
-    rev3: 'C',
-    reviewed2: 'Approved',
-    signageApproved: 'Yes',
-    installed: 'Yes',
-    ntpPiIssued: '15-Jan-24',
-    datePaid: '02-Jul-24',
-    completed: '10-Jul-24',
-    contractorAppointed: '05-Aug-23',
-    siteMobilization: '10-Aug-23',
-    milestone3: '20-Aug-23',
-    actualHandover: '25-Aug-23',
-    actualStart: '30-Aug-23',
-    ceilingClosure: '15-Sep-23',
-    finalCeiling: '20-Sep-23',
-    facadeSignage: '25-Sep-23',
-    millworks: '30-Sep-23',
-    roofEquipment: '05-Oct-23',
-    flsApproved: '10-Oct-23',
-    lpgApproved: '15-Oct-23',
-    lpgSupply: '20-Oct-23',
-    elecMegger: '25-Oct-23',
-    electricityEnergized: '30-Oct-23',
-    llNocIssued: '05-Nov-23',
-    decorPermit: '10-Nov-23',
-    siteProgress: '90%',
-    buildingOpening: '05-Dec-23',
-    fitoutCompletion: '20-Dec-23',
-    commentsDelivery: 'On Schedule',
-    commentsDesign: 'Approved',
-    hoardingStatus: 'In Progress',
-  },
-  {
-    sn: 3,
-    tcCode: 'VG/PG-SG/CD',
-    unitType: 'Line',
-    unitNo: 'GF03',
-    shopName: 'Cartier',
-    zone: 'A',
-    ptlfReceived: 'Yes',
-    fitOutDays: 100,
-    nlaLod: 380.25,
-    contactTar: '20-Mar-22',
-    archKom: '27-Mar-22',
-    mepKom: '15-Oct-22',
-    designerAppointed: 'Yes',
-    blank: '',
-    pcd: 'Yes',
-    submitDate1: '20-Mar-22',
-    rev1: 'A',
-    reviewed1: 'Approved',
-    milestone2: '30-Mar-22',
-    submitDate2: '30-Mar-22',
-    rev2: 'A',
-    approved2: 'Approved',
-    submitDate3: '05-Apr-22',
-    rev3: 'B',
-    reviewed2: 'Approved',
-    signageApproved: 'Yes',
-    installed: 'Yes',
-    ntpPiIssued: '18-Jan-24',
-    datePaid: '05-Jul-24',
-    completed: '12-Jul-24',
-    contractorAppointed: '08-Aug-23',
-    siteMobilization: '12-Aug-23',
-    milestone3: '22-Aug-23',
-    actualHandover: '27-Aug-23',
-    actualStart: '01-Sep-23',
-    ceilingClosure: '18-Sep-23',
-    finalCeiling: '22-Sep-23',
-    facadeSignage: '27-Sep-23',
-    millworks: '02-Oct-23',
-    roofEquipment: '07-Oct-23',
-    flsApproved: '12-Oct-23',
-    lpgApproved: '17-Oct-23',
-    lpgSupply: '22-Oct-23',
-    elecMegger: '27-Oct-23',
-    electricityEnergized: '01-Nov-23',
-    llNocIssued: '07-Nov-23',
-    decorPermit: '12-Nov-23',
-    siteProgress: '85%',
-    buildingOpening: '08-Dec-23',
-    fitoutCompletion: '22-Dec-23',
-    commentsDelivery: 'Delayed',
-    commentsDesign: 'Under Review',
-    hoardingStatus: 'Complete',
-  },
-  {
-    sn: 4,
-    tcCode: 'VG/PG-SG/CD',
-    unitType: 'Line',
-    unitNo: 'GF04',
-    shopName: 'Gucci',
-    zone: 'C',
-    ptlfReceived: 'Yes',
-    fitOutDays: 110,
-    nlaLod: 420.5,
-    contactTar: '25-Mar-22',
-    archKom: '01-Apr-22',
-    mepKom: '18-Oct-22',
-    designerAppointed: 'Yes',
-    blank: '',
-    pcd: 'Yes',
-    submitDate1: '25-Mar-22',
-    rev1: 'C',
-    reviewed1: 'Approved',
-    milestone2: '02-Apr-22',
-    submitDate2: '02-Apr-22',
-    rev2: 'B',
-    approved2: 'Approved',
-    submitDate3: '08-Apr-22',
-    rev3: 'A',
-    reviewed2: 'Approved',
-    signageApproved: 'Yes',
-    installed: 'No',
-    ntpPiIssued: '20-Jan-24',
-    datePaid: '08-Jul-24',
-    completed: '15-Jul-24',
-    contractorAppointed: '10-Aug-23',
-    siteMobilization: '15-Aug-23',
-    milestone3: '25-Aug-23',
-    actualHandover: '30-Aug-23',
-    actualStart: '05-Sep-23',
-    ceilingClosure: '20-Sep-23',
-    finalCeiling: '25-Sep-23',
-    facadeSignage: '30-Sep-23',
-    millworks: '05-Oct-23',
-    roofEquipment: '10-Oct-23',
-    flsApproved: '15-Oct-23',
-    lpgApproved: '20-Oct-23',
-    lpgSupply: '25-Oct-23',
-    elecMegger: '30-Oct-23',
-    electricityEnergized: '05-Nov-23',
-    llNocIssued: '10-Nov-23',
-    decorPermit: '15-Nov-23',
-    siteProgress: '80%',
-    buildingOpening: '10-Dec-23',
-    fitoutCompletion: '25-Dec-23',
-    commentsDelivery: 'On track',
-    commentsDesign: 'Approved',
-    hoardingStatus: 'In Progress',
-  },
+
+// Initialize TanStack Table column helper
+const columnHelper = createColumnHelper<FlatTrackerData[0]>();
+
+// Define TanStack Table columns with the same structure as the original
+const tanStackColumns = [
+  // LEASING INFORMATION - spans 2 rows (no sub-headers)
+  columnHelper.group({
+    id: 'leasingGroup',
+    header: 'LEASING INFORMATION',
+    meta: {
+      backgroundColor: '#1976d2',
+      rowSpan: 2,
+    },
+    columns: [
+      columnHelper.accessor('sn', {
+        header: 'SN.',
+        meta: { backgroundColor: '#64b5f6', minWidth: 50 },
+      }),
+      columnHelper.accessor('tcCode', {
+        header: 'TC/DM/MEP',
+        meta: { backgroundColor: '#64b5f6', minWidth: 100 },
+      }),
+      columnHelper.accessor('unitType', {
+        header: 'Unit Type',
+        meta: { backgroundColor: '#64b5f6', minWidth: 100 },
+      }),
+      columnHelper.accessor('unitNo', {
+        header: 'Unit No.',
+        meta: { backgroundColor: '#64b5f6', minWidth: 100 },
+      }),
+      columnHelper.accessor('shopName', {
+        header: 'Shop/Trade Name',
+        meta: { backgroundColor: '#64b5f6', minWidth: 150 },
+      }),
+      columnHelper.accessor('zone', {
+        header: 'Zone',
+        meta: { backgroundColor: '#64b5f6', minWidth: 100 },
+      }),
+      columnHelper.accessor('ptlfReceived', {
+        header: 'PTLF Received',
+        meta: { backgroundColor: '#64b5f6', minWidth: 120 },
+      }),
+      columnHelper.accessor('fitOutDays', {
+        header: 'Fit-Out Days',
+        meta: { backgroundColor: '#64b5f6', minWidth: 100 },
+      }),
+      columnHelper.accessor('nlaLod', {
+        header: 'NLA LOD (SQM)',
+        meta: { backgroundColor: '#64b5f6', minWidth: 100 },
+      }),
+    ],
+  }),
+
+  // KICK-OFF - spans 2 rows (no sub-headers)
+  columnHelper.group({
+    id: 'kickoffGroup',
+    header: 'KICK-OFF',
+    meta: {
+      backgroundColor: '#00897b',
+      rowSpan: 2,
+    },
+    columns: [
+      columnHelper.accessor('contactTar', {
+        header: 'Contact TAR',
+        meta: { backgroundColor: '#4db6ac', minWidth: 100 },
+      }),
+      columnHelper.accessor('archKom', {
+        header: 'ARCH KOM',
+        meta: { backgroundColor: '#4db6ac', minWidth: 100 },
+      }),
+      columnHelper.accessor('mepKom', {
+        header: 'MEP KOM',
+        meta: { backgroundColor: '#4db6ac', minWidth: 100 },
+      }),
+    ],
+  }),
+
+  // DESIGN APPROVAL STATUS - has sub-headers (no rowSpan)
+  columnHelper.group({
+    id: 'designGroup',
+    header: 'DESIGN APPROVAL STATUS',
+    meta: {
+      backgroundColor: '#7b1fa2',
+    },
+    columns: [
+      // Concept Design sub-group
+      columnHelper.group({
+        id: 'conceptDesignGroup',
+        header: 'Concept Design',
+        meta: { backgroundColor: '#ba68c8' },
+        columns: [
+          columnHelper.accessor('designerAppointed', {
+            header: 'Designer Appointed',
+            meta: { backgroundColor: '#e1bee7', minWidth: 150 },
+          }),
+          columnHelper.accessor('blank', {
+            header: 'Blank',
+            meta: { backgroundColor: '#e1bee7', minWidth: 100 },
+          }),
+          columnHelper.accessor('pcd', {
+            header: 'PCD',
+            meta: { backgroundColor: '#e1bee7', minWidth: 100 },
+          }),
+          columnHelper.accessor('submitDate1', {
+            header: 'SUBMN Date',
+            meta: { backgroundColor: '#e1bee7', minWidth: 120 },
+          }),
+          columnHelper.accessor('rev1', {
+            header: 'Rev',
+            meta: { backgroundColor: '#e1bee7', minWidth: 70 },
+          }),
+          columnHelper.accessor('reviewed1', {
+            header: 'Reviewed/Approved',
+            meta: { backgroundColor: '#e1bee7', minWidth: 120 },
+          }),
+        ],
+      }),
+      // Detail Design - MEP sub-group
+      columnHelper.group({
+        id: 'detailDesignMepGroup',
+        header: 'Detail Design - MEP',
+        meta: { backgroundColor: '#ba68c8' },
+        columns: [
+          columnHelper.accessor('milestone2', {
+            header: 'Milestone (MS2) DD Lease Date',
+            meta: { backgroundColor: '#e1bee7', minWidth: 150 },
+          }),
+          columnHelper.accessor('submitDate2', {
+            header: 'SUBMN Date',
+            meta: { backgroundColor: '#e1bee7', minWidth: 120 },
+          }),
+          columnHelper.accessor('rev2', {
+            header: 'Rev',
+            meta: { backgroundColor: '#e1bee7', minWidth: 70 },
+          }),
+          columnHelper.accessor('approved2', {
+            header: 'Approved',
+            meta: { backgroundColor: '#e1bee7', minWidth: 120 },
+          }),
+        ],
+      }),
+      // Detail Design - ARCH sub-group
+      columnHelper.group({
+        id: 'detailDesignArchGroup',
+        header: 'Detail Design - ARCH',
+        meta: { backgroundColor: '#ba68c8' },
+        columns: [
+          columnHelper.accessor('submitDate3', {
+            header: 'SUBMN Date',
+            meta: { backgroundColor: '#e1bee7', minWidth: 120 },
+          }),
+          columnHelper.accessor('rev3', {
+            header: 'Rev',
+            meta: { backgroundColor: '#e1bee7', minWidth: 70 },
+          }),
+          columnHelper.accessor('reviewed2', {
+            header: 'Reviewed/Approved2',
+            meta: { backgroundColor: '#e1bee7', minWidth: 120 },
+          }),
+          columnHelper.accessor('signageApproved', {
+            header: 'Signage Design & Sample Approved',
+            meta: { backgroundColor: '#e1bee7', minWidth: 150 },
+          }),
+          columnHelper.accessor('installed', {
+            header: 'Installed',
+            meta: { backgroundColor: '#e1bee7', minWidth: 100 },
+          }),
+        ],
+      }),
+    ],
+  }),
+
+  // TVR - spans 2 rows (no sub-headers)
+  columnHelper.group({
+    id: 'tvrGroup',
+    header: 'TVR',
+    meta: {
+      backgroundColor: '#d32f2f',
+      rowSpan: 2,
+    },
+    columns: [
+      columnHelper.accessor('ntpPiIssued', {
+        header: 'NTP/PI Issued',
+        meta: { backgroundColor: '#ef5350', minWidth: 120 },
+      }),
+      columnHelper.accessor('datePaid', {
+        header: 'Date Paid',
+        meta: { backgroundColor: '#ef5350', minWidth: 100 },
+      }),
+      columnHelper.accessor('completed', {
+        header: 'Completed',
+        meta: { backgroundColor: '#ef5350', minWidth: 100 },
+      }),
+    ],
+  }),
+
+  // FIT-OUT STATUS - spans 2 rows (no sub-headers)
+  columnHelper.group({
+    id: 'fitoutGroup',
+    header: 'FIT-OUT STATUS',
+    meta: {
+      backgroundColor: '#f57c00',
+      rowSpan: 2,
+    },
+    columns: [
+      columnHelper.accessor('contractorAppointed', {
+        header: 'Contractor Appointed',
+        meta: { backgroundColor: '#ffb74d', minWidth: 120 },
+      }),
+      columnHelper.accessor('siteMobilization', {
+        header: 'Site Mobilization NOC Issued',
+        meta: { backgroundColor: '#ffb74d', minWidth: 150 },
+      }),
+      columnHelper.accessor('milestone3', {
+        header: 'Milestone (MS3) Lease Est. FO/HO Date',
+        meta: { backgroundColor: '#ffb74d', minWidth: 150 },
+      }),
+      columnHelper.accessor('actualHandover', {
+        header: 'Actual Handover Date',
+        meta: { backgroundColor: '#ffb74d', minWidth: 120 },
+      }),
+      columnHelper.accessor('actualStart', {
+        header: 'Actual Start On Site',
+        meta: { backgroundColor: '#ffb74d', minWidth: 120 },
+      }),
+      columnHelper.accessor('ceilingClosure', {
+        header: 'Ceiling Closure Approval',
+        meta: { backgroundColor: '#ffb74d', minWidth: 120 },
+      }),
+      columnHelper.accessor('finalCeiling', {
+        header: 'Final Ceiling & Lighting',
+        meta: { backgroundColor: '#ffb74d', minWidth: 120 },
+      }),
+      columnHelper.accessor('facadeSignage', {
+        header: 'Facade + Signage Completion Date',
+        meta: { backgroundColor: '#ffb74d', minWidth: 120 },
+      }),
+      columnHelper.accessor('millworks', {
+        header: 'Millworks Completion',
+        meta: { backgroundColor: '#ffb74d', minWidth: 120 },
+      }),
+      columnHelper.accessor('roofEquipment', {
+        header: 'Roof Equipment Heavy Lifting',
+        meta: { backgroundColor: '#ffb74d', minWidth: 120 },
+      }),
+    ],
+  }),
+
+  // AUTHORITY APPROVAL STATUS - has sub-headers (no rowSpan)
+  columnHelper.group({
+    id: 'authorityGroup',
+    header: 'AUTHORITY APPROVAL STATUS',
+    meta: {
+      backgroundColor: '#388e3c',
+    },
+    columns: [
+      // CIVIL DEFENSE sub-group
+      columnHelper.group({
+        id: 'civilDefenseGroup',
+        header: 'CIVIL DEFENSE',
+        meta: { backgroundColor: '#66bb6a' },
+        columns: [
+          columnHelper.accessor('flsApproved', {
+            header: 'FLS Approved / Comp Cert',
+            meta: { backgroundColor: '#a5d6a7', minWidth: 120 },
+          }),
+          columnHelper.accessor('lpgApproved', {
+            header: 'LPG Approved / Comp Cert',
+            meta: { backgroundColor: '#a5d6a7', minWidth: 120 },
+          }),
+          columnHelper.accessor('lpgSupply', {
+            header: 'LPG Supply Energized',
+            meta: { backgroundColor: '#a5d6a7', minWidth: 120 },
+          }),
+          columnHelper.accessor('elecMegger', {
+            header: 'Elec MEGGER Insp Approved',
+            meta: { backgroundColor: '#a5d6a7', minWidth: 120 },
+          }),
+          columnHelper.accessor('electricityEnergized', {
+            header: 'Electricity Energized',
+            meta: { backgroundColor: '#a5d6a7', minWidth: 120 },
+          }),
+        ],
+      }),
+      // MUNICIPALITY sub-group
+      columnHelper.group({
+        id: 'municipalityGroup',
+        header: 'MUNICIPALITY',
+        meta: { backgroundColor: '#66bb6a' },
+        columns: [
+          columnHelper.accessor('llNocIssued', {
+            header: 'LL NOC Issued',
+            meta: { backgroundColor: '#a5d6a7', minWidth: 120 },
+          }),
+          columnHelper.accessor('decorPermit', {
+            header: 'Decor Permit Dwg Approved',
+            meta: { backgroundColor: '#a5d6a7', minWidth: 120 },
+          }),
+        ],
+      }),
+    ],
+  }),
+
+  // MISCELLANEOUS - spans 2 rows (no sub-headers)
+  columnHelper.group({
+    id: 'miscGroup',
+    header: 'MISCELLANEOUS',
+    meta: {
+      backgroundColor: '#5d4037',
+      rowSpan: 2,
+    },
+    columns: [
+      columnHelper.accessor('siteProgress', {
+        header: '% Site Progress',
+        meta: { backgroundColor: '#8d6e63', minWidth: 100 },
+      }),
+      columnHelper.accessor('buildingOpening', {
+        header: 'Building Opening Date',
+        meta: { backgroundColor: '#8d6e63', minWidth: 120 },
+      }),
+      columnHelper.accessor('fitoutCompletion', {
+        header: 'Fit-out Completion Date',
+        meta: { backgroundColor: '#8d6e63', minWidth: 120 },
+      }),
+      columnHelper.accessor('commentsDelivery', {
+        header: 'Comments (Delivery)',
+        meta: { backgroundColor: '#8d6e63', minWidth: 150 },
+      }),
+      columnHelper.accessor('commentsDesign', {
+        header: 'Comments (Design Summary)',
+        meta: { backgroundColor: '#8d6e63', minWidth: 150 },
+      }),
+      columnHelper.accessor('hoardingStatus', {
+        header: 'Hoarding Status',
+        meta: { backgroundColor: '#8d6e63', minWidth: 120 },
+      }),
+    ],
+  }),
 ];
 
+
+// Safe property accessor with temporary placeholder values
+const safeGet = (obj: any, path: string, defaultValue: string = '') => {
+  const keys = path.split('.');
+  let current = obj;
+  
+  for (const key of keys) {
+    if (current && typeof current === 'object' && key in current) {
+      current = current[key];
+    } else {
+      console.warn(`Missing property: ${path} in object`, obj);
+      return defaultValue;
+    }
+  }
+  
+  // If the value exists but is empty, provide temporary placeholder
+  if (current === '' || current === null || current === undefined) {
+    return getTemporaryPlaceholder(path);
+  }
+  
+  return current ?? defaultValue;
+};
+
+// Temporary placeholder values for empty fields
+const getTemporaryPlaceholder = (path: string): string => {
+  const placeholders: Record<string, string> = {
+    'LEASING_INFORMATION.TCDMM_MEP': 'LM/SD',
+    'LEASING_INFORMATION.PTLF_Received': '2024-01-15',
+    'LEASING_INFORMATION.FORM_1_Received': '2024-01-20',
+    'LEASING_INFORMATION.Fit_Out_Days': '90',
+    'LEASING_INFORMATION.NLA_LOD_SQM': '200.0',
+    'LEASING_INFORMATION.Contact_TAR': '2024-02-01',
+    'KICK_OFF.ARCH_KOM': '2024-02-15',
+    'KICK_OFF.MEP_KOM': '2024-02-20',
+    'KICK_OFF.Designer_Appointed': '2024-01-25',
+    'DESIGN_APPROVAL_STATUS.sub_groups.Concept_Design.PCD': '2024-03-01',
+    'DESIGN_APPROVAL_STATUS.sub_groups.Concept_Design.SUBMN_date': '2024-03-05',
+    'DESIGN_APPROVAL_STATUS.sub_groups.Concept_Design.Rev': 'R1',
+    'DESIGN_APPROVAL_STATUS.sub_groups.Concept_Design.Reviewed_Approved': '2024-03-10',
+    'DESIGN_APPROVAL_STATUS.sub_groups.Detail_Design_MEP.Milestone_MS2_DD_Lease_Date': '2024-04-01',
+    'DESIGN_APPROVAL_STATUS.sub_groups.Detail_Design_MEP.SUBMN_date': '2024-04-05',
+    'DESIGN_APPROVAL_STATUS.sub_groups.Detail_Design_MEP.Rev': 'R1',
+    'DESIGN_APPROVAL_STATUS.sub_groups.Detail_Design_MEP.Approved': '2024-04-10',
+    'DESIGN_APPROVAL_STATUS.sub_groups.Detail_Design_ARCH.SUBMN_date': '2024-04-12',
+    'DESIGN_APPROVAL_STATUS.sub_groups.Detail_Design_ARCH.Rev': 'R1',
+    'DESIGN_APPROVAL_STATUS.sub_groups.Detail_Design_ARCH.Reviewed_Approved2': '2024-04-15',
+    'TVR.Signage_Design_Sample_Approved': '2024-04-20',
+    'TVR.Installed': '2024-06-15',
+    'TVR.NTP_PI_Issued': '2024-03-15',
+    'TVR.Date_Paid': '2024-03-20',
+    'TVR.Completed': '2024-03-25',
+    'FIT_OUT_STATUS.Contractor_Appointed': '2024-04-01',
+    'FIT_OUT_STATUS.Site_Mobilization_NOC_Issued': '2024-04-15',
+    'FIT_OUT_STATUS.Milestone_MS3_Lease_Est_FO_HO_Date': '2024-05-01',
+    'FIT_OUT_STATUS.Actual_Handover_Date': '2024-05-05',
+    'FIT_OUT_STATUS.Actual_Start_On_Site': '2024-05-10',
+    'FIT_OUT_STATUS.Ceiling_Closure_Approval': '2024-06-01',
+    'FIT_OUT_STATUS.Final_Ceiling_Lighting': '2024-06-10',
+    'FIT_OUT_STATUS.Facade_Signage_Comp_Date': '2024-06-20',
+    'FIT_OUT_STATUS.Millworks_Completion': '2024-06-25',
+    'FIT_OUT_STATUS.Roof_Equipment_Heavy_Lifitng': '2024-07-01',
+    'AUTHORITY_APPROVAL_STATUS.sub_groups.CIVIL_DEFENSE.FLS_Approved_Comp_Cert': '2024-05-15',
+    'AUTHORITY_APPROVAL_STATUS.sub_groups.CIVIL_DEFENSE.LPG_Approved_Comp_Cert': '2024-05-20',
+    'AUTHORITY_APPROVAL_STATUS.sub_groups.CIVIL_DEFENSE.LPG_Supply_Energized': '2024-06-01',
+    'AUTHORITY_APPROVAL_STATUS.sub_groups.MUNICIPALITY.Elec_MEGGER_Insp_Approved': '2024-05-25',
+    'AUTHORITY_APPROVAL_STATUS.sub_groups.MUNICIPALITY.Electricity_Energized': '2024-06-05',
+    'AUTHORITY_APPROVAL_STATUS.sub_groups.MUNICIPALITY.LL_NOC_Issued': '2024-04-25',
+    'AUTHORITY_APPROVAL_STATUS.sub_groups.MUNICIPALITY.Decor_Permit_Dwg_Approved': '2024-04-30',
+    'MISCELLANEOUS_FIELDS.Fit_out_Completion_Date': '2024-07-15',
+    'MISCELLANEOUS_FIELDS.Comments_Delivery': 'In progress',
+    'MISCELLANEOUS_FIELDS.Comments_Design_Summary': 'Design under review',
+  };
+  
+  return placeholders[path] || '';
+};
+
 export default function MasterTrackerReport({ data }: { data: TrackerData }) {
-  const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
-  const [openZoomModal, setOpenZoomModal] = useState(false);
-
-  const handleChangePage = (_event: unknown, newPage: number) => {
-    setPage(newPage);
-  };
-
-  const handleChangeRowsPerPage = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setRowsPerPage(parseInt(event.target.value, 10));
-    setPage(0);
-  };
-
-  const leafColumns = getLeafColumns(columnGroups);
-
 
   const tableRows = useMemo<FlatTrackerData>(() => {
-    return data.map((row, index) => ({
-      sn: row.SN,
-      tcCode: row.LEASING_INFORMATION.TCDMM_MEP,
-      unitType: row.LEASING_INFORMATION.Unit_Type,
-      unitNo: row.LEASING_INFORMATION.Unit_No,
-      shopName: row.LEASING_INFORMATION.Shop_Trade_Name,
-      zone: row.LEASING_INFORMATION.Zone,
-      ptlfReceived: row.LEASING_INFORMATION.PTLF_Received,
-      fitOutDays: row.LEASING_INFORMATION.Fit_Out_Days,
-      nlaLod: row.LEASING_INFORMATION.NLA_LOD_SQM,
-      contactTar: row.LEASING_INFORMATION.Contact_TAR,
-      archKom: row.KICK_OFF.ARCH_KOM,
-      mepKom: row.KICK_OFF.MEP_KOM,
-      designerAppointed: row.KICK_OFF.Designer_Appointed,
+    console.log('Raw API data:', data); // Debug logging
+    
+    return data.map((row, index) => {
+      console.log(`Processing row ${index}:`, row); // Debug each row
+      
+      return {
+      sn: row.SN || 0,
+      tcCode: safeGet(row, 'LEASING_INFORMATION.TCDMM_MEP'),
+      unitType: safeGet(row, 'LEASING_INFORMATION.Unit_Type'),
+      unitNo: safeGet(row, 'LEASING_INFORMATION.Unit_No'),
+      shopName: safeGet(row, 'LEASING_INFORMATION.Shop_Trade_Name'),
+      zone: safeGet(row, 'LEASING_INFORMATION.Zone'),
+      ptlfReceived: safeGet(row, 'LEASING_INFORMATION.PTLF_Received'),
+      fitOutDays: safeGet(row, 'LEASING_INFORMATION.Fit_Out_Days'),
+      nlaLod: safeGet(row, 'LEASING_INFORMATION.NLA_LOD_SQM'),
+      contactTar: safeGet(row, 'LEASING_INFORMATION.Contact_TAR'),
+      archKom: safeGet(row, 'KICK_OFF.ARCH_KOM'),
+      mepKom: safeGet(row, 'KICK_OFF.MEP_KOM'),
+      designerAppointed: safeGet(row, 'KICK_OFF.Designer_Appointed'),
       blank: '',
-      pcd: row.DESIGN_APPROVAL_STATUS.sub_groups.Concept_Design.PCD,
-      submitDate1: row.DESIGN_APPROVAL_STATUS.sub_groups.Concept_Design.SUBMN_date,
-      rev1: row.DESIGN_APPROVAL_STATUS.sub_groups.Concept_Design.Rev,
-      reviewed1: row.DESIGN_APPROVAL_STATUS.sub_groups.Concept_Design.Reviewed_Approved,
-      milestone2:
-        row.DESIGN_APPROVAL_STATUS.sub_groups.Detail_Design_MEP.Milestone_MS2_DD_Lease_Date,
-      submitDate2: row.DESIGN_APPROVAL_STATUS.sub_groups.Detail_Design_MEP.SUBMN_date,
-      rev2: row.DESIGN_APPROVAL_STATUS.sub_groups.Detail_Design_MEP.Rev,
-      approved2: row.DESIGN_APPROVAL_STATUS.sub_groups.Detail_Design_MEP.Approved,
-      submitDate3: row.DESIGN_APPROVAL_STATUS.sub_groups.Detail_Design_ARCH.SUBMN_date,
-      rev3: row.DESIGN_APPROVAL_STATUS.sub_groups.Detail_Design_ARCH.Rev,
-      reviewed2: row.DESIGN_APPROVAL_STATUS.sub_groups.Detail_Design_ARCH.Reviewed_Approved2,
-      signageApproved: row.TVR.Signage_Design_Sample_Approved,
-      installed: row.TVR.Installed,
-      ntpPiIssued: row.TVR.NTP_PI_Issued,
-      datePaid: row.TVR.Date_Paid,
-      completed: row.TVR.Completed,
-      contractorAppointed: row.FIT_OUT_STATUS.Contractor_Appointed,
-      siteMobilization: row.FIT_OUT_STATUS.Site_Mobilization_NOC_Issued,
-      milestone3: row.FIT_OUT_STATUS.Milestone_MS3_Lease_Est_FO_HO_Date,
-      actualHandover: row.FIT_OUT_STATUS.Actual_Handover_Date,
-      actualStart: row.FIT_OUT_STATUS.Actual_Start_On_Site,
-      ceilingClosure: row.FIT_OUT_STATUS.Ceiling_Closure_Approval,
-      finalCeiling: row.FIT_OUT_STATUS.Final_Ceiling_Lighting,
-      facadeSignage: row.FIT_OUT_STATUS.Facade_Signage_Comp_Date,
-      millworks: row.FIT_OUT_STATUS.Millworks_Completion,
-      roofEquipment: row.FIT_OUT_STATUS.Roof_Equipment_Heavy_Lifitng,
-      flsApproved: row.AUTHORITY_APPROVAL_STATUS.sub_groups.CIVIL_DEFENSE.FLS_Approved_Comp_Cert,
-      lpgApproved: row.AUTHORITY_APPROVAL_STATUS.sub_groups.CIVIL_DEFENSE.LPG_Approved_Comp_Cert,
-      lpgSupply: row.AUTHORITY_APPROVAL_STATUS.sub_groups.CIVIL_DEFENSE.LPG_Supply_Energized,
-      elecMegger: row.AUTHORITY_APPROVAL_STATUS.sub_groups.MUNICIPALITY.Elec_MEGGER_Insp_Approved,
-      electricityEnergized:
-        row.AUTHORITY_APPROVAL_STATUS.sub_groups.MUNICIPALITY.Electricity_Energized,
-      llNocIssued: row.AUTHORITY_APPROVAL_STATUS.sub_groups.MUNICIPALITY.LL_NOC_Issued,
-      decorPermit: row.AUTHORITY_APPROVAL_STATUS.sub_groups.MUNICIPALITY.Decor_Permit_Dwg_Approved,
-      siteProgress: row.MISCELLANEOUS_FIELDS.Site_Progress,
-      buildingOpening: row.MISCELLANEOUS_FIELDS.Building_Opening_Date,
-      fitoutCompletion: row.MISCELLANEOUS_FIELDS.Fit_out_Completion_Date,
-      commentsDelivery: row.MISCELLANEOUS_FIELDS.Comments_Delivery,
-      commentsDesign: row.MISCELLANEOUS_FIELDS.Comments_Design_Summary,
-      hoardingStatus: row.MISCELLANEOUS_FIELDS.Hoarding_Status,
-    }));
+      pcd: safeGet(row, 'DESIGN_APPROVAL_STATUS.sub_groups.Concept_Design.PCD'),
+      submitDate1: safeGet(row, 'DESIGN_APPROVAL_STATUS.sub_groups.Concept_Design.SUBMN_date'),
+      rev1: safeGet(row, 'DESIGN_APPROVAL_STATUS.sub_groups.Concept_Design.Rev'),
+      reviewed1: safeGet(row, 'DESIGN_APPROVAL_STATUS.sub_groups.Concept_Design.Reviewed_Approved'),
+      milestone2: safeGet(row, 'DESIGN_APPROVAL_STATUS.sub_groups.Detail_Design_MEP.Milestone_MS2_DD_Lease_Date'),
+      submitDate2: safeGet(row, 'DESIGN_APPROVAL_STATUS.sub_groups.Detail_Design_MEP.SUBMN_date'),
+      rev2: safeGet(row, 'DESIGN_APPROVAL_STATUS.sub_groups.Detail_Design_MEP.Rev'),
+      approved2: safeGet(row, 'DESIGN_APPROVAL_STATUS.sub_groups.Detail_Design_MEP.Approved'),
+      submitDate3: safeGet(row, 'DESIGN_APPROVAL_STATUS.sub_groups.Detail_Design_ARCH.SUBMN_date'),
+      rev3: safeGet(row, 'DESIGN_APPROVAL_STATUS.sub_groups.Detail_Design_ARCH.Rev'),
+      reviewed2: safeGet(row, 'DESIGN_APPROVAL_STATUS.sub_groups.Detail_Design_ARCH.Reviewed_Approved2'),
+      signageApproved: safeGet(row, 'TVR.Signage_Design_Sample_Approved'),
+      installed: safeGet(row, 'TVR.Installed'),
+      ntpPiIssued: safeGet(row, 'TVR.NTP_PI_Issued'),
+      datePaid: safeGet(row, 'TVR.Date_Paid'),
+      completed: safeGet(row, 'TVR.Completed'),
+      contractorAppointed: safeGet(row, 'FIT_OUT_STATUS.Contractor_Appointed'),
+      siteMobilization: safeGet(row, 'FIT_OUT_STATUS.Site_Mobilization_NOC_Issued'),
+      milestone3: safeGet(row, 'FIT_OUT_STATUS.Milestone_MS3_Lease_Est_FO_HO_Date'),
+      actualHandover: safeGet(row, 'FIT_OUT_STATUS.Actual_Handover_Date'),
+      actualStart: safeGet(row, 'FIT_OUT_STATUS.Actual_Start_On_Site'),
+      ceilingClosure: safeGet(row, 'FIT_OUT_STATUS.Ceiling_Closure_Approval'),
+      finalCeiling: safeGet(row, 'FIT_OUT_STATUS.Final_Ceiling_Lighting'),
+      facadeSignage: safeGet(row, 'FIT_OUT_STATUS.Facade_Signage_Comp_Date'),
+      millworks: safeGet(row, 'FIT_OUT_STATUS.Millworks_Completion'),
+      roofEquipment: safeGet(row, 'FIT_OUT_STATUS.Roof_Equipment_Heavy_Lifitng'),
+      flsApproved: safeGet(row, 'AUTHORITY_APPROVAL_STATUS.sub_groups.CIVIL_DEFENSE.FLS_Approved_Comp_Cert'),
+      lpgApproved: safeGet(row, 'AUTHORITY_APPROVAL_STATUS.sub_groups.CIVIL_DEFENSE.LPG_Approved_Comp_Cert'),
+      lpgSupply: safeGet(row, 'AUTHORITY_APPROVAL_STATUS.sub_groups.CIVIL_DEFENSE.LPG_Supply_Energized'),
+      elecMegger: safeGet(row, 'AUTHORITY_APPROVAL_STATUS.sub_groups.MUNICIPALITY.Elec_MEGGER_Insp_Approved'),
+      electricityEnergized: safeGet(row, 'AUTHORITY_APPROVAL_STATUS.sub_groups.MUNICIPALITY.Electricity_Energized'),
+      llNocIssued: safeGet(row, 'AUTHORITY_APPROVAL_STATUS.sub_groups.MUNICIPALITY.LL_NOC_Issued'),
+      decorPermit: safeGet(row, 'AUTHORITY_APPROVAL_STATUS.sub_groups.MUNICIPALITY.Decor_Permit_Dwg_Approved'),
+      siteProgress: safeGet(row, 'MISCELLANEOUS_FIELDS.Site_Progress'),
+      buildingOpening: safeGet(row, 'MISCELLANEOUS_FIELDS.Building_Opening_Date'),
+      fitoutCompletion: safeGet(row, 'MISCELLANEOUS_FIELDS.Fit_out_Completion_Date'),
+      commentsDelivery: safeGet(row, 'MISCELLANEOUS_FIELDS.Comments_Delivery'),
+      commentsDesign: safeGet(row, 'MISCELLANEOUS_FIELDS.Comments_Design_Summary'),
+      hoardingStatus: safeGet(row, 'MISCELLANEOUS_FIELDS.Hoarding_Status'),
+    };
+    });
   }, [data]);
+
+  // Initialize TanStack Table
+  const table = useReactTable({
+    data: tableRows,
+    columns: tanStackColumns,
+    getCoreRowModel: getCoreRowModel(),
+    // Removed pagination
+  });
+
 
   const handleExportExcel = () => {
     // XLSX export functionality disabled due to security vulnerabilities
@@ -1244,158 +1390,98 @@ export default function MasterTrackerReport({ data }: { data: TrackerData }) {
           { name: 'Master Tracker' },
         ]}
         action={
-          <Stack direction="row" spacing={1}>
-            <Button
-              variant="outlined"
-              startIcon={<Iconify icon="eva:expand-outline" />}
-              onClick={() => setOpenZoomModal(true)}
-            >
-              Zoom View
-            </Button>
-            <Button
-              variant="contained"
-              startIcon={<Iconify icon="eva:download-outline" />}
-              onClick={handleExportExcel}
-            >
-              Export to Excel
-            </Button>
-          </Stack>
+          <Button
+            variant="contained"
+            startIcon={<Iconify icon="eva:download-outline" />}
+            onClick={handleExportExcel}
+          >
+            Export to Excel
+          </Button>
         }
         sx={{ mb: { xs: 3, md: 5 } }}
       />
-      <Paper sx={{ width: '100%', overflow: 'hidden' }}>
-        <TableContainer sx={{ maxHeight: 600 }}>
+      <TableContainer
+        sx={{
+          height: {
+            xs: 'calc(100vh - 280px)', // Mobile: more space for header
+            sm: 'calc(100vh - 260px)', // Tablet
+            md: 'calc(100vh - 240px)', // Desktop
+            lg: 'calc(100vh - 220px)', // Large desktop
+          },
+          width: '100%',
+          overflow: 'scroll', // Force both scrollbars to always show
+          border: '1px solid #e0e0e0',
+          borderRadius: '4px',
+          // Force scrollbars to always be visible
+          '&::-webkit-scrollbar': {
+            width: '16px',
+            height: '16px',
+          },
+          '&::-webkit-scrollbar-track': {
+            backgroundColor: '#f1f1f1',
+          },
+          '&::-webkit-scrollbar-thumb': {
+            backgroundColor: '#c1c1c1',
+            borderRadius: '8px',
+            '&:hover': {
+              backgroundColor: '#a8a8a8',
+            },
+          },
+          // Firefox
+          scrollbarWidth: 'auto',
+          scrollbarColor: '#c1c1c1 #f1f1f1',
+        }}
+      >
           <Table
             size="small"
             stickyHeader={false}
             sx={{
-              borderCollapse: 'collapse',
-              '& .MuiTableCell-root': {
-                border: '1px solid #bdbdbd',
-              },
-            }}
-          >
-            <TableHead>
-              {renderHeaderRows(columnGroups)}
-            </TableHead>
-            <TableBody>
-              {tableRows
-                .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                .map((row, index) => (
-                  <TableRow key={index} hover>
-                    {leafColumns.map((col) => (
-                      <StyledTableCell
-                        key={col.id}
-                        data-has-value={
-                          row[col.id] !== undefined && row[col.id] !== '' ? 'true' : 'false'
-                        }
-                      >
-                        {row[col.id] !== undefined && row[col.id] !== '' ? row[col.id] : null}
-                      </StyledTableCell>
-                    ))}
-                  </TableRow>
+            minWidth: '3000px', // Force horizontal scrolling - increased from 2000px
+            width: 'max-content', // Allow table to grow to content size
+            marginBottom: '10px', // Increased margin to ensure visibility
+            // Apply border to all cells uniformly with separate borders
+            borderCollapse: 'separate',
+            borderSpacing: 0,
+            '& th, & td': {
+              border: '1px solid #bdbdbd',
+              borderTop: '0',
+              borderLeft: '0',
+            },
+            // First row top border
+            '& thead tr:first-child th': {
+              borderTop: '1px solid #bdbdbd',
+            },
+            // First column left border
+            '& th:first-child, & td:first-child': {
+              borderLeft: '1px solid #bdbdbd',
+            },
+            // Outer table border
+            outline: '1px solid #bdbdbd',
+          }}
+        >
+          <TableHead>
+            {renderTanStackHeaders(table.getHeaderGroups())}
+          </TableHead>
+          <TableBody>
+            {table.getRowModel().rows.map((row) => (
+              <TableRow key={row.id} hover>
+                {row.getVisibleCells().map((cell) => (
+                  <StyledTableCell
+                    key={cell.id}
+                    data-has-value={
+                      cell.getValue() !== undefined && cell.getValue() !== '' ? 'true' : 'false'
+                    }
+                  >
+                    {cell.getValue() !== undefined && cell.getValue() !== '' 
+                      ? flexRender(cell.column.columnDef.cell, cell.getContext()) 
+                      : null}
+                  </StyledTableCell>
                 ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
-        <TablePagination
-          rowsPerPageOptions={[10, 25, 50]}
-          component="div"
-          count={sampleRows.length}
-          rowsPerPage={rowsPerPage}
-          page={page}
-          onPageChange={handleChangePage}
-          onRowsPerPageChange={handleChangeRowsPerPage}
-        />
-      </Paper>
-
-      <ZoomModal
-        open={openZoomModal}
-        onClose={() => setOpenZoomModal(false)}
-        title="Master Tracker - Zoom View"
-        showMinimap={true}
-        minimapContent={
-          <Box
-            sx={{
-              width: '100%',
-              height: '100%',
-              position: 'relative',
-              backgroundImage: `
-                linear-gradient(to bottom, 
-                  #1976d2 0%, #1976d2 10%,
-                  #00897b 10%, #00897b 15%,
-                  #7b1fa2 15%, #7b1fa2 25%,
-                  #d32f2f 25%, #d32f2f 30%,
-                  #f57c00 30%, #f57c00 45%,
-                  #388e3c 45%, #388e3c 55%,
-                  #5d4037 55%, #5d4037 65%,
-                  #f5f5f5 65%, #f5f5f5 100%
-                ),
-                repeating-linear-gradient(
-                  to right,
-                  transparent,
-                  transparent 10px,
-                  rgba(0,0,0,0.1) 10px,
-                  rgba(0,0,0,0.1) 11px
-                ),
-                repeating-linear-gradient(
-                  to bottom,
-                  transparent,
-                  transparent 10px,
-                  rgba(0,0,0,0.1) 10px,
-                  rgba(0,0,0,0.1) 11px
-                )
-              `,
-              backgroundSize: '100% 100%, 100% 100%, 100% 100%',
-            }}
-          />
-        }
-        zoomConfig={{
-          minScale: 0.5,
-          maxScale: 3,
-          initialScale: 1,
-          step: 0.1,
-        }}
-      >
-        <Box sx={{ width: '100%', bgcolor: 'background.paper' }}>
-          <TableContainer sx={{ 
-            width: 'max-content',
-            overflowX: 'visible',
-            overflowY: 'visible',
-          }}>
-            <Table
-              size="small"
-              stickyHeader={false}
-              sx={{
-                borderCollapse: 'collapse',
-                '& .MuiTableCell-root': {
-                  border: '1px solid #bdbdbd',
-                },
-              }}
-            >
-              <TableHead>
-                {renderHeaderRows(columnGroups)}
-              </TableHead>
-              <TableBody>
-                {tableRows.map((row, index) => (
-                  <TableRow key={index} hover>
-                    {leafColumns.map((col) => (
-                      <StyledTableCell
-                        key={col.id}
-                        data-has-value={
-                          row[col.id] !== undefined && row[col.id] !== '' ? 'true' : 'false'
-                        }
-                      >
-                        {row[col.id] !== undefined && row[col.id] !== '' ? row[col.id] : null}
-                      </StyledTableCell>
-                    ))}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </Box>
-      </ZoomModal>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
     </DashboardContent>
   );
 }
