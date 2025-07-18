@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import { LazyLoadImage } from 'react-lazy-load-image-component';
+import LazyLoadImage from 'react-lazy-load-image-component';
 
 import Box from '@mui/material/Box';
 import { styled } from '@mui/material/styles';
@@ -62,8 +62,8 @@ export const Image = forwardRef<HTMLSpanElement, ImageProps>(
     },
     ref
   ) => {
-    const content = (
-      <LazyLoadImage
+    const content = {
+      /*<LazyLoadImage
         alt={alt}
         src={src}
         delayTime={delayTime}
@@ -91,8 +91,8 @@ export const Image = forwardRef<HTMLSpanElement, ImageProps>(
           ...(sx as React.CSSProperties),
         }}
         {...other}
-      />
-    );
+      />*/
+    };
 
     return (
       <ImageWrapper
@@ -104,7 +104,7 @@ export const Image = forwardRef<HTMLSpanElement, ImageProps>(
       >
         {slotProps?.overlay && <Overlay className={imageClasses.overlay} sx={slotProps?.overlay} />}
 
-        {content}
+        {/*{content}*/}
       </ImageWrapper>
     );
   }

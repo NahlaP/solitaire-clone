@@ -51,7 +51,8 @@ export default function NotesList() {
       setError(null);
       try {
         const res = await awsAxios.get(`/notes/user/${encodeURIComponent(user.userId)}`);
-        setNotesData(res.data || []);
+        setNotesData((res.data || []).map((note: any) => ({ ...note, id: note.noteId })));
+        console.log('Fetched notesData:', res.data);
       } catch (err: any) {
         setError('Failed to load notes');
       } finally {
@@ -73,7 +74,8 @@ export default function NotesList() {
           userId: user?.userId,
           unitId: note.unitId,
         });
-        setNotesData((prev) => [res.data, ...prev]);
+        const newNote = { ...res.data, id: res.data.noteId };
+        setNotesData((prev) => [newNote, ...prev]);
         addNotesList.onFalse();
       } catch (err: any) {
         setError('Failed to add note');
@@ -85,6 +87,7 @@ export default function NotesList() {
 
   // Update note
   const handleEditNote = (note: Partial<Note>) => {
+    console.log('Editing note:', note);
     (async () => {
       setLoading(true);
       setError(null);
@@ -95,10 +98,11 @@ export default function NotesList() {
           userId: user?.userId,
           unitId: note.unitId,
         });
-        setNotesData((prev) => [res.data, ...prev.filter((n) => n.id !== note.id)]);
+        const updatedNote = { ...res.data, id: res.data.noteId };
+        setNotesData((prev) => [updatedNote, ...prev.filter((n) => n.id !== note.id)]);
         addNotesList.onFalse();
         setCurrentNote(null);
-        setError(null); // Clear error after successful update
+        setError(null);
       } catch (err: any) {
         setError('Failed to update note');
       } finally {
@@ -126,7 +130,7 @@ export default function NotesList() {
 
   const handleOpenDialog = (note: Note | null = null) => {
     setCurrentNote(note);
-    setError(null); // Clear error when opening dialog
+    setError(null);
     addNotesList.onTrue();
   };
 
@@ -136,7 +140,6 @@ export default function NotesList() {
     }
   }, [currentNote]);
 
-  // Helper to strip HTML tags for preview
   const stripHtml = (html: string) => html.replace(/<[^>]+>/g, '');
 
   return (
@@ -206,7 +209,7 @@ export default function NotesList() {
         open={addNotesList.value}
         onClose={() => {
           addNotesList.onFalse();
-          setError(null); // Clear error when closing dialog
+          setError(null);
         }}
         onSave={currentNote ? handleEditNote : handleAddNote}
         onDelete={
@@ -214,7 +217,7 @@ export default function NotesList() {
             ? () => {
                 handleDeleteNote(currentNote.id);
                 addNotesList.onFalse();
-                setError(null); // Clear error when deleting and closing dialog
+                setError(null);
               }
             : undefined
         }
