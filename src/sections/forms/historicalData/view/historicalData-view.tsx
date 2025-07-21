@@ -88,7 +88,10 @@ const historicalDataHeaders: IHeaderLabel[] = [
   { id: 'id', label: '#' },
   { id: 'description', label: 'Description' },
   { id: 'status', label: 'Status' },
-  { id: 'date', label: 'Date' },
+  { id: 'submitter', label: 'Initiated by' },
+  { id: 'date', label: 'Submission Date' },
+  { id: 'reviewer', label: 'Reviewed/Approved by' },
+  { id: 'reviewDate', label: 'Review/Approval Date' },
 ];
 
 type Props = {
@@ -96,7 +99,15 @@ type Props = {
   unitId: string;
 };
 
-type versionData = { version: number; status: number; link: string; date: string };
+type versionData = {
+  version: number;
+  status: number;
+  link: string;
+  date: string;
+  submitter?: string;
+  reviewer?: string;
+  reviewDate?: string;
+};
 
 export function HistoricalDataView({ data, unitId }: Props) {
   const { categories, fetchCategories } = useCategoryStore();
@@ -165,6 +176,9 @@ export function HistoricalDataView({ data, unitId }: Props) {
                   item.dateCreated ||
                   (item.metaData && item.metaData.dateCreated) ||
                   '',
+                submitter: item.createdByName || '-',
+                reviewer: item.updatedByName || '-',
+                reviewDate: item.updatedAt || '-',
               }));
             } else {
               results[formNumber] = [];
@@ -291,7 +305,6 @@ export function HistoricalDataView({ data, unitId }: Props) {
           {formRows.map(({ number, title, formNumber }) => {
             const versions = allVersions[formNumber] || [];
             if (!versions.length) {
-              // If auto-approved, only show AWC if statusId === 2 (submitted and approved)
               if (AUTO_APPROVED_FORMS.includes(formNumber)) {
                 const baseStatus = baseStatuses[formNumber];
                 if (baseStatus === 2) {
@@ -300,36 +313,44 @@ export function HistoricalDataView({ data, unitId }: Props) {
                       <TableCell>{number}</TableCell>
                       <TableCell>{title}</TableCell>
                       <TableCell>{STATUSNAMES['2']}</TableCell>
-                      <TableCell colSpan={4}></TableCell>
+                      <TableCell>-</TableCell>
+                      <TableCell></TableCell>
+                      <TableCell>-</TableCell> {/* Reviewer */}
+                      <TableCell>-</TableCell> {/* Review Date */}
                     </TableRow>
                   );
                 } else if (baseStatus !== undefined) {
-                  // Not submitted or not approved
                   return (
                     <TableRow key={formNumber}>
                       <TableCell>{number}</TableCell>
                       <TableCell>{title}</TableCell>
-                      <TableCell colSpan={6} style={{ color: '#aaa' }}>
+                      <TableCell colSpan={2} style={{ color: '#aaa' }}>
                         Not started
                       </TableCell>
+                      <TableCell></TableCell>
+                      <TableCell></TableCell>
+                      <TableCell></TableCell>
                     </TableRow>
                   );
                 }
-                // While loading baseStatus, show nothing (or a loading row if you prefer)
+
                 return null;
               }
-              // Otherwise, show no versions
+
               return (
                 <TableRow key={formNumber}>
                   <TableCell>{number}</TableCell>
                   <TableCell>{title}</TableCell>
-                  <TableCell colSpan={6} style={{ color: '#aaa' }}>
+                  <TableCell colSpan={2} style={{ color: '#aaa' }}>
                     Not started
                   </TableCell>
+                  <TableCell></TableCell>
+                  <TableCell></TableCell>
+                  <TableCell></TableCell>
                 </TableRow>
               );
             }
-            // Sort versions so version 1 is first, then ascending
+
             const sortedVersions = [...versions].sort((a, b) => a.version - b.version);
             return sortedVersions.map((v, idx) => (
               <TableRow key={`${formNumber}-${v.version}`}>
@@ -340,7 +361,12 @@ export function HistoricalDataView({ data, unitId }: Props) {
                     v.status ||
                     v.version}
                 </TableCell>
+                <TableCell>{v.submitter || '-'}</TableCell>
                 <TableCell>{v.date ? fDate(v.date) : ''}</TableCell>
+                <TableCell>{v.reviewer || '-'}</TableCell>
+                <TableCell>
+                  {v.reviewDate && v.reviewDate !== '-' ? fDate(v.reviewDate) : '-'}
+                </TableCell>
               </TableRow>
             ));
           })}
