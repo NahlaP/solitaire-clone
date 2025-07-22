@@ -1,7 +1,9 @@
 import * as React from 'react';
 import { useState } from 'react';
 import { Tooltip } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 import { useRouter } from 'src/routes/hooks';
+import { getPhaseColor } from 'src/utils/phase-colors';
 
 interface UnitData {
   id: string;
@@ -9,6 +11,7 @@ interface UnitData {
   shop: string;
   estimatedTradeDate?: string;
   floor?: string;
+  phase?: string;
 }
 
 interface SecondFloorProps {
@@ -23,6 +26,7 @@ const SecondFloor: React.FC<SecondFloorProps> = ({
   setHighlightedFromFloorPlan,
 }) => {
   const router = useRouter();
+  const theme = useTheme();
   const [hoveredUnit, setHoveredUnit] = useState<string | null>(null);
 
   // Helper function to determine if a unit should be highlighted
@@ -45,6 +49,35 @@ const SecondFloor: React.FC<SecondFloorProps> = ({
       };
     }
     return {};
+  };
+
+  // Helper function to get unit fill color based on phase
+  const getUnitFillColor = (unitId: string) => {
+    if (isHighlighted(unitId)) {
+      return 'rgb(255, 200, 0)'; // Original yellow/gold highlight
+    }
+    
+    const unit = unitData[unitId];
+    if (unit && unit.phase) {
+      // Get the theme color and resolve it to actual color value
+      const themeColor = getPhaseColor(unit.phase);
+      
+      // Map MUI theme color paths to actual colors
+      switch (themeColor) {
+        case 'error.light':
+          return theme.palette.error.light;
+        case 'secondary.light':
+          return theme.palette.secondary.light;
+        case 'info.light':
+          return theme.palette.info.light;
+        case 'success.light':
+          return theme.palette.success.light;
+        default:
+          return 'white'; // Fallback
+      }
+    }
+    
+    return 'white'; // Default color when no phase data
   };
 
   // Helper function to get tooltip title
@@ -121,7 +154,7 @@ const SecondFloor: React.FC<SecondFloorProps> = ({
           <path
             d="M2504,2877L2504,2949L2477,2949L2477,2972L2458,2972L2458,3000L2455,3009L2456,3023L2460,3280L2746,3566L2833,3566L4398,3567L4578,3283L4701,3090L4701,2938L4870,2938L4866,3119L4997,3269L5345,3672L6190,3874L6213,3880L6628,3979L6628,3758L6758,3758L6758,3783L6824,3783L6824,3823L6799,3823L6799,3870L6800,3870L6800,3914L7100,3986L7269,3817L6896,3262L6874,3230L6867,3220L6466,2942L5965,2439L5321,2309L5172,2468L4840,2401L4385,2401L4011,2469L4014,2479L3899,2499L3887,2489L3873,2492L3552,2372L3103,2564L2845,2750L2504,2877"
             style={{
-              fill: isHighlighted('SF-20') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('SF-20'),
               fillRule: 'nonzero',
               stroke: isHighlighted('SF-20') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('SF-20') ? 5 : 3,
@@ -421,7 +454,7 @@ const SecondFloor: React.FC<SecondFloorProps> = ({
           <path
             d="M7575,3321L7549,3346L7667,3788L8112,3612L8139,3348L8085,3294L7952,3426L7888,3362L7860,3390L7684,3215L7577,3323L7575,3321"
             style={{
-              fill: isHighlighted('SF-12') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('SF-12'),
               fillRule: 'nonzero',
               stroke: isHighlighted('SF-12') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('SF-12') ? 5 : 3,
@@ -438,7 +471,7 @@ const SecondFloor: React.FC<SecondFloorProps> = ({
           <path
             d="M2068,2553L2068,2280L1814,2026L1814,1898L1403,1898L1403,2260L984,2243L674,2553L674,2721L800,2721L800,2810L822,2810L822,2876L811,2876L811,2915L800,2915L800,3206L641,3206L641,3432L652,3432L652,3470L664,3470L664,3537L658,3537L658,3701L647,3701L647,3932L2068,3932L2068,3568L1471,3568L1309,2978L2068,2835L2068,2802L2108,2802L2074,2553L2068,2553"
             style={{
-              fill: isHighlighted('SF-01') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('SF-01'),
               fillRule: 'nonzero',
               stroke: isHighlighted('SF-01') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('SF-01') ? 5 : 3,
@@ -455,7 +488,7 @@ const SecondFloor: React.FC<SecondFloorProps> = ({
           <path
             d="M3376,5142L4512,5142L4512,5139L4661,4990L4661,4969L4846,4969L4846,4595L4818,4595L4818,4567L4539,4567L4539,4193L4403,4156L4403,4183L4402,4183L4402,4369L4137,4369L4137,4182L4135,4182L4135,4165L4335,4165L4335,4086L3972,3988L3362,3988L3362,4364L3104,4364L3104,3989L2854,3989L2854,4003L2819,4003L2819,3988L2732,3988L2749,4431L2749,4468L2545,4468L2368,4536L2261,4223L2086,4266L2090,4283L2047,4293L2043,4277L1932,4305L1312,4781L1092,5361L1326,5361L1326,5409L1301,5409L1301,5476L1332,5476L1332,5534L1298,5534L1298,5492L1092,5492L1092,5474L1050,5474L1025,5540L1184,5737L1287,5737L1287,5708L1326,5708L1326,5737L1349,5737L1349,5780L1438,5780L1438,5806L1805,5806L1805,5801L1943,5346L2080,5209L2107,5181L2146,5142L3376,5142"
             style={{
-              fill: isHighlighted('SF-02') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('SF-02'),
               fillRule: 'nonzero',
               stroke: isHighlighted('SF-02') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('SF-02') ? 5 : 3,
@@ -472,7 +505,7 @@ const SecondFloor: React.FC<SecondFloorProps> = ({
           <path
             d="M5686,5169L5686,5008L5945,5008L5945,4938L5944,4938L5944,4681L5963,4681L5963,4654L5976,4654L5976,4580L5944,4580L5944,4539L5686,4539L5686,4762L5601,4762L5601,5169L5545,5169L5545,5486L5547,5486L5547,5526L4939,5381L4939,5349L4932,5349L4932,5323L4917,5323L4917,5104L4929,5104L4929,5074L4917,5074L4917,4877L4939,4877L4939,4526L5999,4415L6691,5107L6737,5378L6976,5486L6777,5685L6767,5762L6710,5756L6671,5754L6360,5722L5676,5558L5676,5532L5679,5532L5679,5364L5688,5364L5688,5341L5766,5341L5766,5169L5686,5169"
             style={{
-              fill: isHighlighted('SF-04') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('SF-04'),
               fillRule: 'nonzero',
               stroke: isHighlighted('SF-04') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('SF-04') ? 5 : 3,
@@ -489,7 +522,7 @@ const SecondFloor: React.FC<SecondFloorProps> = ({
           <path
             d="M6768,4092L6767,4089L6770,4065L6777,4012L6976,3813L6970,3806L7109,3714L7324,3872L7339,3886L7491,4071L7507,4087L7572,4140L7698,4259L7829,4477L7798,4508L7753,4463L7684,4532L7730,4578L7695,4614L7694,4613L7600,4708L7594,4702L7545,4751L7559,4765L7534,4790L7455,4491L7451,4487L7211,4370L7090,4126L6768,4092"
             style={{
-              fill: isHighlighted('SF-11') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('SF-11'),
               fillRule: 'nonzero',
               stroke: isHighlighted('SF-11') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('SF-11') ? 5 : 3,
@@ -506,7 +539,7 @@ const SecondFloor: React.FC<SecondFloorProps> = ({
           <path
             d="M7270,4273L7433,4111L7348,3792L7118,3680L7009,3460L6712,3448L6833,3793L6942,3863L7029,4003L7123,4043L7270,4273"
             style={{
-              fill: isHighlighted('SFT-11') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('SFT-11'),
               fillRule: 'nonzero',
               stroke: isHighlighted('SFT-11') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('SFT-11') ? 5 : 3,
@@ -523,7 +556,7 @@ const SecondFloor: React.FC<SecondFloorProps> = ({
           <path
             d="M6718,2270L6719,3015L7944,3014L7944,2748L8009,2748L8009,2684L8057,2684L8057,2651L8159,2651L8159,2670L8179,2670L8179,2684L8702,2684L8736,2650L8707,2621L8786,2542L8704,2460L8757,2407L8778,2428L8813,2392L8783,2362L8891,2254L8921,2284L8960,2246L8934,2221L8946,2209L8970,2233L9027,2176L8993,2142L9062,2073L9083,2095L9135,2043L9149,2057L9096,2110L9169,2182L9196,2155L9265,2224L9509,1980L8631,1100L8603,1158L8600,1157L8578,1208L8562,1243L8263,1913L8200,1973L7665,2179L7659,2164L7486,2256L7160,2376L6718,2270"
             style={{
-              fill: isHighlighted('SF-19') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('SF-19'),
               fillRule: 'nonzero',
               stroke: isHighlighted('SF-19') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('SF-19') ? 5 : 3,

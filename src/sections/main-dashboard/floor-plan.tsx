@@ -12,6 +12,7 @@ import { varAlpha } from 'src/theme/styles';
 import { useFloorPlanContext } from './floor-plan-context';
 import unitsData from 'src/_mock/_units/units.json';
 import { type IUnit } from 'src/types/unit';
+import { getAllPhases } from 'src/utils/phase-colors';
 
 const extractFloorFromUnitNumber = (unitNumber: string): string => {
   const prefix = unitNumber.split('#')[0];
@@ -240,73 +241,43 @@ export default function FloorPlan() {
     </Box>
   );
 
-  const renderLegend = () => (
-    <Box
-      sx={{
-        position: 'absolute',
-        top: 16,
-        right: 16,
-        zIndex: 1000,
-        bgcolor: 'background.paper',
-        borderRadius: 1,
-        boxShadow: 2,
-        p: 1.5,
-        opacity: 0.8,
-        minWidth: 180,
-      }}
-    >
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Box
-            sx={{
-              width: 12,
-              height: 12,
-              borderRadius: '50%',
-              bgcolor: 'error.main',
-              flexShrink: 0,
-            }}
-          />
-          <Box sx={{ fontSize: '12px', fontWeight: 500 }}>Pending Design</Box>
-        </Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Box
-            sx={{
-              width: 12,
-              height: 12,
-              borderRadius: '50%',
-              bgcolor: 'warning.main',
-              flexShrink: 0,
-            }}
-          />
-          <Box sx={{ fontSize: '12px', fontWeight: 500 }}>Under Design</Box>
-        </Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Box
-            sx={{
-              width: 12,
-              height: 12,
-              borderRadius: '50%',
-              bgcolor: 'success.main',
-              flexShrink: 0,
-            }}
-          />
-          <Box sx={{ fontSize: '12px', fontWeight: 500 }}>Approved Design</Box>
-        </Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Box
-            sx={{
-              width: 12,
-              height: 12,
-              borderRadius: '50%',
-              bgcolor: 'primary.main',
-              flexShrink: 0,
-            }}
-          />
-          <Box sx={{ fontSize: '12px', fontWeight: 500 }}>Unit Handed Over</Box>
+  const renderLegend = () => {
+    const phases = getAllPhases();
+    
+    return (
+      <Box
+        sx={{
+          position: 'absolute',
+          top: 16,
+          right: 16,
+          zIndex: 1000,
+          bgcolor: 'background.paper',
+          borderRadius: 1,
+          boxShadow: 2,
+          p: 1.5,
+          opacity: 0.8,
+          minWidth: 180,
+        }}
+      >
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+          {phases.map((phase) => (
+            <Box key={phase.id} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Box
+                sx={{
+                  width: 12,
+                  height: 12,
+                  borderRadius: '50%',
+                  bgcolor: phase.color,
+                  flexShrink: 0,
+                }}
+              />
+              <Box sx={{ fontSize: '12px', fontWeight: 500 }}>{phase.name}</Box>
+            </Box>
+          ))}
         </Box>
       </Box>
-    </Box>
-  );
+    );
+  };
 
   const svgWrapperStyle = {
     width: '100%',

@@ -19,19 +19,6 @@ export interface IUnitList {
 }
 
 export interface IUnitForm {
-  unitNumber: string; // e.g., "1F_02"
-  floor: string; // e.g., "1st floor"
-  zone: string; // e.g., "Zone 2"
-  area: number; // e.g., 217.75
-  categoryId: string; // e.g., "CATEGORY#1714587432102-f5g6h7j8k9"
-  categoryName: string; // e.g., "F&B"
-  subCategoryId: string; // e.g., "CATEGORY#1714587432103-a1b2c3d4e5"
-  subCategoryName: string; // e.g., "Café"
-  areaComment: string; // e.g., "Very Wide Area"
-  userId: string; // e.g., "USER#admin@example.com"
-}
-
-export interface IUnitForm {
   estimatedTradeDate: string; // e.g., "2025-06-15T00:00:00.000Z"
   GSIUnitsPK: string; // e.g., "UNITS"
   companyName: string; // e.g., "Test Company"
@@ -43,6 +30,14 @@ export interface IUnitForm {
   shopName: string; // e.g., ""
   parentCompanyName: string; // e.g., "Parent Company"
   floor: string; // e.g., "1st Floor"
+  area?: number; // e.g., 217.75
+  categoryId?: string; // e.g., "CATEGORY#1714587432102-f5g6h7j8k9"
+  categoryName?: string; // e.g., "F&B"
+  subCategoryId?: string; // e.g., "CATEGORY#1714587432103-a1b2c3d4e5"
+  subCategoryName?: string; // e.g., "Café"
+  areaComment?: string; // e.g., "Very Wide Area"
+  userId?: string; // e.g., "USER#admin@example.com"
+  phase?: string; // Unit phase (e.g., "Pending Design", "Under Design", "Approved Design", "Unit Handed Over")
 }
 
 export interface IUnit {
