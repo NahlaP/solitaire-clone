@@ -35,6 +35,7 @@ export interface UnitType {
   shop: string;
   estimatedTradeDate?: string;
   floor?: string;
+  phase?: string;
 }
 
 function toPascalCase(str: string) {
@@ -135,6 +136,7 @@ export default function UnitList() {
         shop: item.shopName,
         estimatedTradeDate: item.estimatedTradeDate,
         floor: item.floor,
+        phase: item.phase,
       }));
 
       // Create a unit data map for context

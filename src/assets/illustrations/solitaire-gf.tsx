@@ -1,7 +1,9 @@
 import * as React from 'react';
 import { useState } from 'react';
 import { Tooltip } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 import { useRouter } from 'src/routes/hooks';
+import { getPhaseColor } from 'src/utils/phase-colors';
 
 interface UnitData {
   id: string;
@@ -9,6 +11,7 @@ interface UnitData {
   shop: string;
   estimatedTradeDate?: string;
   floor?: string;
+  phase?: string;
 }
 
 interface GroundFloorProps {
@@ -23,6 +26,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
   setHighlightedFromFloorPlan,
 }) => {
   const router = useRouter();
+  const theme = useTheme();
   const [hoveredUnit, setHoveredUnit] = useState<string | null>(null);
 
   // Helper function to determine if a unit should be highlighted
@@ -45,6 +49,35 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
       };
     }
     return {};
+  };
+
+  // Helper function to get unit fill color based on phase
+  const getUnitFillColor = (unitId: string) => {
+    if (isHighlighted(unitId)) {
+      return 'rgb(255, 200, 0)'; // Original yellow/gold highlight
+    }
+    
+    const unit = unitData[unitId];
+    if (unit && unit.phase) {
+      // Get the theme color and resolve it to actual color value
+      const themeColor = getPhaseColor(unit.phase);
+      
+      // Map MUI theme color paths to actual colors
+      switch (themeColor) {
+        case 'error.light':
+          return theme.palette.error.light;
+        case 'secondary.light':
+          return theme.palette.secondary.light;
+        case 'info.light':
+          return theme.palette.info.light;
+        case 'success.light':
+          return theme.palette.success.light;
+        default:
+          return 'white'; // Fallback
+      }
+    }
+    
+    return 'white'; // Default color when no phase data
   };
 
   // Helper function to get tooltip title
@@ -553,7 +586,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M4629,2322L4366,2731L4416,2807L4994,2679L4994,2616L4721,2301L4629,2322"
             style={{
-              fill: isHighlighted('GFT-61A') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GFT-61A'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GFT-61A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GFT-61A') ? 9 : 7,
@@ -568,7 +601,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M5826,4555L5826,4552L5760,4552L5760,4529L5589,4529L5589,4525L5566,4525L5566,4563L5572,4563L5572,4607L5566,4607L5566,4621L5670,4621L5670,4792L5589,4792L5589,4900L5599,4900L5599,4939L5588,4939L5588,4977L5585,4977L5585,5013L5781,5060L5833,5073L5836,5062L5844,5064L5847,5049L5847,4555L5826,4555"
             style={{
-              fill: isHighlighted('GF-30') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-30'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-30') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-30') ? 9 : 7,
@@ -583,7 +616,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M1458,2266L1639,2266L1639,2245L1716,2245L1716,1513L1458,1513L1458,2266"
             style={{
-              fill: isHighlighted('GF-73') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-73'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-73') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-73') ? 9 : 7,
@@ -598,7 +631,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M5934,3517L5934,3574L5942,3574L5942,3635L6157,3635L6407,3386L6242,3222L6232,3231L6218,3218L5934,3517"
             style={{
-              fill: isHighlighted('GF-43') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-43'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-43') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-43') ? 9 : 7,
@@ -613,7 +646,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M5861,3336L5848,3386L5848,3843L5866,3843L5866,3871L5934,3871L6218,3572L6205,3558L6215,3548L6048,3381L5861,3336"
             style={{
-              fill: isHighlighted('GF-44') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-44'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-44') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-44') ? 9 : 7,
@@ -628,7 +661,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M1092,2798L1092,2852L1139,3263L1313,3231L1261,2776L1164,2776L1164,2798L1092,2798"
             style={{
-              fill: isHighlighted('GF-14C') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-14C'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-14C') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-14C') ? 9 : 7,
@@ -643,7 +676,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M7207,4266L7237,4236L7256,4255L7572,3939L7554,3921L7592,3884L7610,3901L7635,3876L7593,3834L7661,3766L7703,3808L7780,3730L7638,3507L7503,3642L7508,3646L7482,3672L7478,3667L7126,4021L7138,4036L7128,4045L7129,4047L7208,4266"
             style={{
-              fill: isHighlighted('GF-37') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-37'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-37') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-37') ? 9 : 7,
@@ -658,7 +691,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M6472,4597L6473,4956L6704,4781L6669,4576L6472,4576"
             style={{
-              fill: isHighlighted('GF-32A') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-32A'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-32A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-32A') ? 9 : 7,
@@ -673,7 +706,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M5847,4494L5847,4880L5844,4895L5852,4897L5849,4908L6050,4956L6057,4926L6057,4473L5922,4473L5922,4494L5847,4494"
             style={{
-              fill: isHighlighted('GF-31A') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-31A'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-31A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-31A') ? 9 : 7,
@@ -688,7 +721,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M2071,1970L1979,1970L1979,1513L1733,1513L1733,1525L1716,1525L1716,2245L1793,2245L1793,2266L2071,2266L2071,1970"
             style={{
-              fill: isHighlighted('GF-72') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-72'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-72') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-72') ? 9 : 7,
@@ -703,7 +736,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M1121,2266L1224,2266L1224,2255L1263,2255L1263,2266L1302,2266L1302,2242L1458,2242L1458,1513L1200,1513L1200,1813L1121,1813L1121,2266"
             style={{
-              fill: isHighlighted('GF-01') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-01'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-01') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-01') ? 9 : 7,
@@ -718,7 +751,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M3426,2266L3426,2244L3496,2244L3496,2266L3524,2266L3524,1989L3544,1989L3544,2008L3782,2008L3780,1523L3785,1494L3524,1449L3339,1449L3339,1483L3344,1483L3344,1522L3340,1522L3340,2158L3382,2158L3382,2266L3426,2266"
             style={{
-              fill: isHighlighted('GF-64') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-64'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-64') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-64') ? 9 : 7,
@@ -733,7 +766,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M5916,1790L5916,1943L5954,1943L5954,1954L6032,1954L6032,1933L6109,1933L6109,1954L6483,1954L6483,1277L6490,1248L6046,1141L6039,1171L6039,1790L5916,1790"
             style={{
-              fill: isHighlighted('GF-59') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-59'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-59') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-59') ? 9 : 7,
@@ -748,7 +781,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M7138,1238L7123,1199L7062,1222L6725,1141L6721,1155L6684,1146L6677,1173L6677,1469L6483,1469L6483,1791L6922,1791L6922,1774L6955,1774L6955,1768L7022,1768L7022,1791L7138,1791L7138,1238"
             style={{
-              fill: isHighlighted('GF-57') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-57'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-57') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-57') ? 9 : 7,
@@ -763,7 +796,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M7138,2008L7405,2008L7405,1985L7471,1985L7471,2008L7781,2008L7781,1748L7841,1748L7841,1184L7824,1141L7603,1227L7609,1241L7572,1255L7562,1228L7416,1284L7428,1315L7395,1327L7390,1314L7123,1416L7138,1455L7138,2008"
             style={{
-              fill: isHighlighted('GF-56') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-56'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-56') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-56') ? 9 : 7,
@@ -778,7 +811,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M7466,4064L7492,4039L7504,4051L7638,3916L7437,3752L7208,3981L7221,3994L7170,4045L7157,4032L6886,4303L7103,4424L7113,4415L7126,4430L7478,4077L7466,4064"
             style={{
-              fill: isHighlighted('GF-36') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-36'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-36') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-36') ? 9 : 7,
@@ -793,7 +826,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M2362,3613L2362,3637L2418,3637L2418,3650L2749,3650L2749,3282L2732,3265L2721,3276L2697,3253L2685,3266L2362,3266L2362,3585L2378,3585L2378,3613L2362,3613"
             style={{
-              fill: isHighlighted('GF-08') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-08'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-08') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-08') ? 9 : 7,
@@ -808,7 +841,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M497,2474L497,2435L507,2435L507,2368L486,2368L486,2088L983,2088L983,2296L942,2296L942,2338L852,2338L852,2474L497,2474"
             style={{
-              fill: isHighlighted('GF-03') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-03'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-03') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-03') ? 9 : 7,
@@ -823,7 +856,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M2938,5835L2938,4970L2917,4970L2917,4903L2938,4903L2938,4859L2927,4859L2927,4820L2938,4820L2938,4652L2944,4652L2944,4618L2574,4618L2608,5552L2891,5835L2938,5835"
             style={{
-              fill: isHighlighted('GF-18') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-18'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-18') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-18') ? 9 : 7,
@@ -838,7 +871,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M5324,5600L5408,5600L5371,5951L5287,5951L5324,5600"
             style={{
-              fill: isHighlighted('GFT-27A') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GFT-27A'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GFT-27A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GFT-27A') ? 9 : 7,
@@ -853,7 +886,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M5584,5467L5584,5383L5955,5344L6432,5821L6373,5880L5924,5431L5584,5467"
             style={{
-              fill: isHighlighted('GFT-33') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GFT-33'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GFT-33') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GFT-33') ? 9 : 7,
@@ -868,7 +901,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M2734,4873L2764,4873L2764,4901L2891,4901L2891,4820L2608,4537L2608,4693L2734,4822L2734,4873"
             style={{
-              fill: isHighlighted('GFT-18') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GFT-18'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GFT-18') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GFT-18') ? 9 : 7,
@@ -883,7 +916,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M2977,5397L3266,5397L3266,5201L3257,5201L3257,5179L3266,5179L3266,4618L2938,4618L2938,5382L2977,5382L2977,5397"
             style={{
-              fill: isHighlighted('GF-19') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-19'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-19') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-19') ? 9 : 7,
@@ -898,7 +931,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M4112,4446L4290,4446L4318,4418L4318,4222L4290,4194L4112,4194L4086,4222L4085,4418L4112,4446"
             style={{
-              fill: isHighlighted('GF-25') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-25'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-25') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-25') ? 9 : 7,
@@ -913,7 +946,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M1275,3330L1275,3566L1159,3566L1159,3655L1375,3655L1375,3634L1440,3634L1440,3655L1626,3655L1626,3344L1275,3330"
             style={{
-              fill: isHighlighted('GF-14D') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-14D'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-14D') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-14D') ? 9 : 7,
@@ -928,7 +961,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M3266,5835L3782,5835L3782,5219L3956,5219L3956,5143L3928,5143L3928,5076L3945,5076L3945,5038L3956,5038L3956,4694L3962,4694L3962,4640L3883,4618L3265,4618L3266,5056L3266,5617L3282,5617L3282,5644L3266,5644L3266,5835"
             style={{
-              fill: isHighlighted('GF-20') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-20'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-20') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-20') ? 9 : 7,
@@ -943,7 +976,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M692,2474L692,2545L486,2545L486,2665L983,2665L983,2474L692,2474"
             style={{
-              fill: isHighlighted('GF-05') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-05'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-05') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-05') ? 9 : 7,
@@ -958,7 +991,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M5264,2185L5487,2185L5487,2141L5559,2141L5559,1421L5569,1381L5083,1264L5073,1305L5073,2007L5264,2007L5264,2185"
             style={{
-              fill: isHighlighted('GF-61') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-61'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-61') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-61') ? 9 : 7,
@@ -973,7 +1006,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M1159,3660L1275,3660L1275,3424L1159,3419L1159,3660"
             style={{
-              fill: isHighlighted('GF-14D-B') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-14D-B'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-14D-B') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-14D-B') ? 9 : 7,
@@ -988,7 +1021,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M3851,3155L3851,2745L3847,2745L3847,2699L4407,2699L4561,2882L4561,2945L4557,2949L4541,2949L4541,2968L4545,2968L4545,3007L4557,3007L4557,3528L4278,3961L3849,3961L3849,3928L3863,3928L3863,3889L3856,3889L3856,3838L3851,3838L3851,3513L4227,3513L4227,3155L3851,3155"
             style={{
-              fill: isHighlighted('GF-13') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-13'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-13') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-13') ? 9 : 7,
@@ -1003,7 +1036,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M7257,3620L7633,3864L8006,3720L8107,3367L7961,3218L7784,3393L7746,3354L7725,3375L7627,3277L7648,3256L7602,3210L7256,3556L7262,3561L7235,3589L7265,3608L7257,3620"
             style={{
-              fill: isHighlighted('GF-38') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-38'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-38') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-38') ? 9 : 7,
@@ -1018,7 +1051,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M1313,3263L1509,3226L1473,2944L1577,2944L1558,2808L1439,2808L1439,2830L1372,2830L1372,2808L1261,2808L1313,3263"
             style={{
-              fill: isHighlighted('GF-14B') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-14B'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-14B') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-14B') ? 9 : 7,
@@ -1033,7 +1066,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M3782,5234L3980,5233L3980,5220L4020,5220L4020,4641L3956,4641L3956,4618L3782,4618L3782,5234"
             style={{
-              fill: isHighlighted('GF-21') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-21'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-21') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-21') ? 9 : 7,
@@ -1048,7 +1081,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M4298,5798L4298,5620L4319,5620L4319,5567L4298,5567L4298,5183L4326,5183L4326,5121L4298,5121L4298,5102L4305,5102L4305,4837L4081,4837L4081,4817L4023,4817L4023,4657L4017,4657L4017,4618L4588,4772L4588,5074L4574,5074L4574,5113L4588,5113L4588,5602L4577,5602L4577,5618L4588,5618L4588,5623L4414,5798L4298,5798"
             style={{
-              fill: isHighlighted('GF-24') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-24'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-24') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-24') ? 9 : 7,
@@ -1063,7 +1096,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M1563,2845L1577,2950L1473,2950L1509,3232L1677,3198L1630,2845L1563,2845"
             style={{
-              fill: isHighlighted('GF-14E') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-14E'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-14E') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-14E') ? 9 : 7,
@@ -1078,7 +1111,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M6490,1463L6483,1492L6483,1847L6677,1847L6677,1551L6687,1510L6490,1463"
             style={{
-              fill: isHighlighted('GF-58') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-58'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-58') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-58') ? 9 : 7,
@@ -1093,7 +1126,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M5036,5464L5039,5451L5077,5460L5081,5444L5081,5330L5172,5330L5172,4717L4782,4717L4782,5404L5036,5464"
             style={{
-              fill: isHighlighted('GF-27') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-27'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-27') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-27') ? 9 : 7,
@@ -1108,7 +1141,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M5331,5025L5503,5067L5503,5001L5499,5001L5499,4680L5493,4680L5493,4635L5499,4635L5499,4604L5331,4604L5331,5025"
             style={{
-              fill: isHighlighted('GF-28A') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-28A'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-28A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-28A') ? 9 : 7,
@@ -1123,7 +1156,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M6572,3131L7042,3244L7059,3227L7020,3188L7036,3172L7090,3225L7190,3125L7145,3080L7161,3065L7192,3096L7212,3075L7189,2719L6629,2160L6621,2167L6615,2161L6362,2405L6362,2521L6512,2521L6512,2499L6552,2499L6552,2582L6564,2582L6564,2621L6552,2621L6552,2862L6557,2862L6557,2907L6566,2907L6566,2920L6722,2920L6722,2962L6703,2962L6704,3044L6572,3044L6572,3131"
             style={{
-              fill: isHighlighted('GF-40') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-40'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-40') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-40') ? 9 : 7,
@@ -1138,7 +1171,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M4279,1549L4279,1532L3785,1449L3780,1478L3782,1963L3544,1963L3544,1972L3524,1972L3524,2221L3974,2221L3974,2209L4013,2209L4013,2199L4081,2199L4081,2221L4298,2221L4298,1549L4279,1549"
             style={{
-              fill: isHighlighted('GF-63') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-63'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-63') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-63') ? 9 : 7,
@@ -1153,7 +1186,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M4317,1512L5017,1449L5082,1465L5073,1505L5073,2200L4664,2200L4664,2178L4595,2178L4595,2200L4298,2200L4298,1527L4317,1527L4317,1512"
             style={{
-              fill: isHighlighted('GF-62') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-62'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-62') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-62') ? 9 : 7,
@@ -1168,7 +1201,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M1713,4264L1872,4264L1949,4012L1803,3968L1713,4264"
             style={{
-              fill: isHighlighted('GFT-15') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GFT-15'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GFT-15') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GFT-15') ? 9 : 7,
@@ -1183,7 +1216,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M1808,4595L1950,4639L1998,4483L1751,4236L1692,4295L1851,4454L1808,4595"
             style={{
-              fill: isHighlighted('GFT-16A') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GFT-16A'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GFT-16A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GFT-16A') ? 9 : 7,
@@ -1198,7 +1231,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M1056,4361L861,4114L917,3968L851,3968L792,4125L978,4361L1056,4361"
             style={{
-              fill: isHighlighted('GFT-15A') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GFT-15A'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GFT-15A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GFT-15A') ? 9 : 7,
@@ -1213,7 +1246,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M1340,4491L1283,4491L1283,4530L1300,4530L1300,4574L1695,4574L1695,4554L1725,4554L1725,4574L1750,4574L1795,4588L1800,4572L1811,4576L1851,4443L1685,4276L1541,4421L1468,4454L1441,4427L1376,4491L1340,4491"
             style={{
-              fill: isHighlighted('GF-16A') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-16A'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-16A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-16A') ? 9 : 7,
@@ -1228,7 +1261,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M1300,5057L1376,5057L1441,4993L1468,5020L1541,4987L1685,4842L1216,4373L1167,4411L959,4957L996,4957L996,4952L1272,4952L1272,4990L1300,4990L1300,5057"
             style={{
-              fill: isHighlighted('GF-16') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-16'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-16') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-16') ? 9 : 7,
@@ -1243,7 +1276,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M1300,4029L1300,4290L1713,4290L1806,3986L1750,3968L1725,3968L1725,3989L1695,3989L1695,3968L1339,3968L1339,4029L1300,4029"
             style={{
-              fill: isHighlighted('GF-15') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-15'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-15') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-15') ? 9 : 7,
@@ -1258,7 +1291,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M1196,4100L1196,4040L1060,4040L1060,4057L996,4057L996,4040L938,4040L938,3968L917,3968L861,4114L1056,4361L1300,4361L1300,4100L1196,4100"
             style={{
-              fill: isHighlighted('GF-15A') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-15A'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-15A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-15A') ? 9 : 7,
@@ -1273,7 +1306,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M5074,5006L5331,5067L5331,4646L5172,4646L5172,4862L5094,4862L5094,4915L5081,4915L5081,4976L5074,5006"
             style={{
-              fill: isHighlighted('GF-28B') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-28B'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-28B') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-28B') ? 9 : 7,
@@ -1288,7 +1321,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M6637,4743L6770,4823L7280,4312L7017,4127L6868,4218L6741,4399L6586,4554L6637,4743"
             style={{
-              fill: isHighlighted('GF-34') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-34'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-34') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-34') ? 9 : 7,
@@ -1303,7 +1336,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M6770,4390L6886,4638L7157,4367L7170,4380L7221,4329L7208,4316L7437,4087L7280,3879L6770,4389"
             style={{
-              fill: isHighlighted('GF-35') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-35'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-35') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-35') ? 9 : 7,
@@ -1318,7 +1351,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M4816,3265L4830,3265L4830,3305L4816,3305L4816,3685L5146,4066L5256,4066L5256,4013L5339,4013L5339,4030L5409,4030L5409,3931L5515,3931L5515,3687L5493,3687L5493,3608L5139,3608L5139,3479L5119,3479L5119,3429L5139,3429L5139,3256L5515,3256L5515,3244L5493,3244L5493,3171L5515,3171L5515,3095L5502,3095L5502,3079L5515,3079L5515,2967L5509,2967L5509,2923L5515,2923L5515,2891L5503,2891L5503,2852L5517,2852L5517,2809L5049,2696L4812,2985L4812,3106L4816,3106L4816,3265"
             style={{
-              fill: isHighlighted('GF-47') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-47'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-47') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-47') ? 9 : 7,
@@ -1333,7 +1366,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M5919,3467L6024,3467L6024,3446L6096,3446L6096,3467L6362,3467L6362,3352L6615,3108L6609,3102L6617,3095L6407,2884L6157,3133L5931,3133L5931,3172L5919,3172L5919,3467"
             style={{
-              fill: isHighlighted('GF-42') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-42'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-42') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-42') ? 9 : 7,
@@ -1348,7 +1381,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M5604,1318L5566,1309L5565,1309L5559,1336L5559,1809L5584,1809L5584,1825L5559,1825L5559,2037L5632,2037L5632,2059L6039,2059L6039,1440L6046,1410L5607,1305L5604,1318"
             style={{
-              fill: isHighlighted('GF-60') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-60'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-60') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-60') ? 9 : 7,
@@ -1363,7 +1396,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M2468,2253L2492,2253L2492,1527L2471,1527L2471,1513L1979,1513L1979,1970L2071,1970L2071,2244L2137,2244L2137,2266L2468,2266L2468,2253"
             style={{
-              fill: isHighlighted('GF-70') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-70'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-70') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-70') ? 9 : 7,
@@ -1378,7 +1411,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M7824,1510L7841,1552L7841,2116L7913,2116L7913,2105L7960,2105L7960,2116L8517,2116L8517,2093L8584,2093L8584,2116L8684,2116L8762,2038L8362,1638L8349,1651L8316,1618L8258,1676L8196,1614L8254,1556L8152,1454L8155,1451L8105,1401L7824,1510"
             style={{
-              fill: isHighlighted('GF-55') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-55'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-55') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-55') ? 9 : 7,
@@ -1393,7 +1426,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M3425,2901L3425,2834L3447,2834L3447,2699L3007,2699L3007,3380L3782,3380L3782,3303L3778,3303L3778,3258L3782,3258L3782,3163L3685,3163L3685,3198L3565,3198L3565,3163L3524,3163L3524,2958L3447,2958L3447,2901L3425,2901"
             style={{
-              fill: isHighlighted('GF-04') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-04'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-04') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-04') ? 9 : 7,
@@ -1408,7 +1441,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M5847,5659L5923,5659L5923,5774L5965,5793L6581,5793L6581,5782L6620,5782L6620,5793L6657,5793L6650,5749L5924,5023L5584,5059L5584,5103L5591,5103L5591,5209L5847,5209L5847,5221L5867,5221L5867,5249L5847,5249L5847,5323L5867,5323L5867,5351L5847,5351L5847,5659"
             style={{
-              fill: isHighlighted('GF-33') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-33'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-33') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-33') ? 9 : 7,
@@ -1423,7 +1456,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M8161,2024L8205,2066L8215,2056L8226,2068L8219,2076L8505,2360L8520,2344L8575,2399L8742,2232L8338,1828L8263,1795L8161,2024"
             style={{
-              fill: isHighlighted('GF-53B') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-53B'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-53B') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-53B') ? 9 : 7,
@@ -1438,7 +1471,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M8618,2594L8806,2406L8681,2281L8634,2328L8425,2119L8351,2086L8263,2281L8338,2314L8618,2594"
             style={{
-              fill: isHighlighted('GF-53A') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-53A'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-53A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-53A') ? 9 : 7,
@@ -1453,7 +1486,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M2231,5475L1985,5135L1985,5123L1987,5123L1987,4862L1976,4862L1922,4645L1810,4673L1580,4850L1593,4866L1566,4886L1553,4870L1433,4962L1802,5331L1812,5322L1840,5349L1830,5359L2012,5541L2231,5475"
             style={{
-              fill: isHighlighted('GF-17') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-17'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-17') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-17') ? 9 : 7,
@@ -1468,7 +1501,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M2482,5535L2203,4711L1922,4781L1976,4998L2045,4998L2045,5021L2069,5021L2069,5258L2045,5258L2045,5259L1985,5259L1985,5271L2231,5611L2482,5535"
             style={{
-              fill: isHighlighted('GF-17A') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-17A'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-17A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-17A') ? 9 : 7,
@@ -1483,7 +1516,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M5521,2582L6486,2814L6486,2748L6473,2748L6473,2734L6483,2734L6483,2611L6479,2611L6479,2566L6483,2566L6483,2322L6416,2322L6416,2294L5953,2294L5953,2305L5914,2305L5914,2294L5515,2294L5515,2551L5511,2566L5524,2569L5521,2582"
             style={{
-              fill: isHighlighted('GF-49') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-49'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-49') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-49') ? 9 : 7,
@@ -1498,7 +1531,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M6307.74,1991.46L6560.49,1991.46L6561.49,2174.57L6308.52,2175.55L6307.74,1991.46"
             style={{
-              fill: isHighlighted('GFT-58') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GFT-58'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GFT-58') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GFT-58') ? 9 : 7,
@@ -1513,7 +1546,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M4782,5752L5172,5752L5172,5693L5517,5693L5517,5503L5523,5503L5523,5464L4782,5542L4782,5752"
             style={{
-              fill: isHighlighted('GF-27A') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-27A'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-27A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-27A') ? 9 : 7,
@@ -1528,7 +1561,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M6050,4906L6260,4956L6267,4928L6267,4423L6184,4423L6184,4444L6117,4444L6117,4423L6057,4423L6057,4876L6050,4906"
             style={{
-              fill: isHighlighted('GF-31') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-31'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-31') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-31') ? 9 : 7,
@@ -1543,7 +1576,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M6260,4954L6267,4956L6473,4801L6473,4442L6406,4442L6406,4421L6267,4421L6267,4926L6260,4954"
             style={{
-              fill: isHighlighted('GF-32') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-32'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-32') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-32') ? 9 : 7,
@@ -1558,7 +1591,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M5146,2664L5256,2664L5256,2611L5339,2611L5339,2628L5409,2628L5409,2529L5515,2529L5515,2803L5508,2831L5232,2765L5146,2664"
             style={{
-              fill: isHighlighted('GF-47A') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-47A'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-47A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-47A') ? 9 : 7,
@@ -1573,7 +1606,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M1626,2886L1626,2976L1675,3347L1713,3340L1715,3354L2060,3286L2023,2996L2008,2998L1971,2998L1971,3015L1954,3015L1954,2980L1824,2980L1824,2886L1626,2886"
             style={{
-              fill: isHighlighted('GF-14A') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-14A'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-14A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-14A') ? 9 : 7,
@@ -1588,7 +1621,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M2512,1527L2493,1527L2493,2266L2645,2266L2645,2255L2684,2255L2684,2245L2751,2245L2751,2266L2936,2266L2936,2222L3269,2222L3269,2010L3191,2010L3191,1948L3009,1948L3009,1832L3267,1832L3267,1513L2512,1513L2512,1527"
             style={{
-              fill: isHighlighted('GF-69') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-69'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-69') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-69') ? 9 : 7,
@@ -1603,7 +1636,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M8425,1907L8363,1879L8379,1844L8367,1838L8506,1527L8679,1593L8681,1688L9383,2390L9324,2449L9314,2439L9299,2455L9308,2464L9196,2575L9145,2524L9129,2540L9041,2452L9052,2440L9039,2426L8987,2478L8999,2491L8862,2629L8845,2611L8798,2659L8945,2806L8898,2853L8890,2845L8863,2873L8871,2881L8811,2941L8559,2689L8742,2506L8618,2382L8806,2194L8681,2069L8634,2116L8425,1907"
             style={{
-              fill: isHighlighted('GF-54') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-54'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-54') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-54') ? 9 : 7,
@@ -1618,7 +1651,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M8226,2885L8351,2941L8506,2594L8341,2627L8226,2885L8351,2941"
             style={{
-              fill: isHighlighted('GFT-54') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GFT-54'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GFT-54') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GFT-54') ? 9 : 7,
@@ -1633,7 +1666,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M1940,3641L2005,3641L2005,3591L2019,3591L2019,3524L2017,3524L2017,3499L2000,3365L1897,3271L1626,3260L1626,3547L1824,3547L1824,3641L1940,3641"
             style={{
-              fill: isHighlighted('GF-14F') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-14F'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-14F') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-14F') ? 9 : 7,
@@ -1648,7 +1681,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M2418,2826L2418,2834L2375,2834L2375,2856L2364,2856L2364,3251L2493,3380L2730,3380L2730,3366L2768,3366L2768,3380L3007,3380L3007,2725L2941,2725L2941,2699L2749,2699L2749,2826L2418,2826"
             style={{
-              fill: isHighlighted('GF-06') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-06'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-06') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-06') ? 9 : 7,
@@ -1663,7 +1696,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M3550,3894L3522,3894L3522,3379L3774,3379L3773,3436L3778,3436L3778,3491L3782,3491L3782,3690L3771,3690L3771,3712L3782,3712L3782,3961L3550,3961L3550,3894L3522,3894L3522,3379"
             style={{
-              fill: isHighlighted('GF-10') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-10'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-10') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-10') ? 9 : 7,
@@ -1678,7 +1711,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M3201,3949L3240,3949L3240,3961L3447,3961L3447,3936L3522,3936L3522,3446L3201,3446L3201,3949"
             style={{
-              fill: isHighlighted('GF-09') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-09'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-09') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-09') ? 9 : 7,
@@ -1693,7 +1726,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M3016,3380L2869,3520L2892,3542L2883,3552L2945,3612L2793,3764L2749,3720L2749,3961L2912,3961L2912,3895L3201,3895L3201,3394L3162,3394L3162,3380L3016,3380"
             style={{
-              fill: isHighlighted('GF-08A') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-08A'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-08A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-08A') ? 9 : 7,
@@ -1708,7 +1741,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M4020,5233L4298,5234L4298,4619L4142,4618L4142,4641L4081,4641L4081,4618L4020,4618L4020,4780L4052,4780L4052,4796L4020,4796L4020,5233"
             style={{
-              fill: isHighlighted('GF-23') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-23'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-23') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-23') ? 9 : 7,
@@ -1723,7 +1756,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M5594,3367L5601,3339L5601,3329L5585,3329L5585,3285L5860,3351L5848,3401L5848,3804L5750,3804L5750,3937L5587,3937L5587,3894L5610,3894L5610,3853L5587,3853L5587,3568L5603,3568L5603,3539L5587,3539L5587,3449L5581,3449L5581,3428L5587,3428L5587,3383L5580,3383L5580,3367L5594,3367"
             style={{
-              fill: isHighlighted('GF-45') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-45'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-45') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-45') ? 9 : 7,
@@ -1738,7 +1771,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M763,2266L1121,2266L1121,2008L1200,2008L1200,1708L983,1708L983,1750L852,1750L852,2133L763,2133L763,2266"
             style={{
-              fill: isHighlighted('GF-02') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-02'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-02') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-02') ? 9 : 7,
@@ -1767,7 +1800,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M1067,3279L1067,3207L933,3207L933,3005L799,3000L520,3279L436,3673L478,3673L478,3647L570,3647L570,3673L625,3673L1114,3674L1092,3487L1092,3279L1067,3279"
             style={{
-              fill: isHighlighted('GF-07') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-07'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-07') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-07') ? 9 : 7,
@@ -1782,7 +1815,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M933,3669L1092,3669L1092,3642L1081,3642L1081,3603L1092,3603L1092,3474L933,3467L933,3669"
             style={{
-              fill: isHighlighted('GF-07A') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GF-07A'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GF-07A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GF-07A') ? 9 : 7,
@@ -1800,7 +1833,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M553.462,3526.88L803.071,3526.88L803.268,3596.18L470.22,3596.41L470.027,3528.53"
             style={{
-              fill: isHighlighted('GFT-07') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GFT-07'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GFT-07') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GFT-07') ? 9 : 7,
@@ -1815,7 +1848,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M2268.7,4601.75L2406.34,4601.75L2463.41,4771.12L2352.74,4850.17L2268.12,4600.93"
             style={{
-              fill: isHighlighted('GFT-17A') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GFT-17A'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GFT-17A') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GFT-17A') ? 9 : 7,
@@ -1830,7 +1863,7 @@ const GroundFloor: React.FC<GroundFloorProps> = ({
           <path
             d="M1114,2699L1579,2699L1470,2399L1114,2464L1114,2699"
             style={{
-              fill: isHighlighted('GFT-14E') ? 'rgb(255, 200, 0)' : 'white',
+              fill: getUnitFillColor('GFT-14E'),
               fillRule: 'nonzero',
               stroke: isHighlighted('GFT-14E') ? 'rgb(255, 150, 0)' : 'rgb(76,76,76)',
               strokeWidth: isHighlighted('GFT-14E') ? 9 : 7,
