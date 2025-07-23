@@ -69,7 +69,7 @@ export default function OfflineFileUpload({
   const { user } = useAuthContext();
   const methods = useForm({
     defaultValues: {
-      file: null,
+      files: [], // Change from 'file' to 'files' (array)
       description: '',
     },
   });
@@ -161,12 +161,12 @@ export default function OfflineFileUpload({
   };
 
   const handleSave = async () => {
-    const fileValue = methods.watch('file') as unknown;
+    const filesValue = methods.watch('files') as unknown;
     const description = methods.watch('description');
-    const files = Array.isArray(fileValue) ? fileValue : fileValue ? [fileValue as File] : [];
+    const files = Array.isArray(filesValue) ? filesValue : filesValue ? [filesValue as File] : [];
 
-    if (files.length === 0 || !description.trim()) {
-      toast.error('All fields are required');
+    if (files.length === 0) {
+      toast.error('Please select at least one file');
       return;
     }
 
@@ -183,38 +183,24 @@ export default function OfflineFileUpload({
       return;
     }
 
-    const file = validFiles[0];
     setUploading(true);
 
     try {
-      console.log('Attempting to request upload URL for:', {
-        unitId,
-        formId,
-        fileName: file.name,
-        fileSize: file.size,
-        userId: user?.PK,
-        userDisplayName: `${user?.firstName} ${user?.lastName}`,
-      });
-
-      // Step 1: Start upload flow - Request upload URLs
+      // Step 1: Request upload URLs for all files
       const { data: uploadFlowRes } = await awsAxios.post('/documents/upload', {
         unitId,
         formId,
-        files: [{ fileName: file.name, fileSize: file.size }],
+        files: validFiles.map((file) => ({ fileName: file.name, fileSize: file.size })),
         userId: user?.PK,
         userDisplayName: `${user?.firstName} ${user?.lastName}`,
       });
 
-      console.log('Upload flow response received:', uploadFlowRes);
-
-      // Check if upload flow was successful
       if (!uploadFlowRes.success) {
         toast.error(`Upload flow failed: ${uploadFlowRes.error || 'Unknown error'}`);
         setUploading(false);
         return;
       }
 
-      // Handle invalid files from API response
       if (uploadFlowRes.invalidFiles && uploadFlowRes.invalidFiles.length > 0) {
         const errorMessages = uploadFlowRes.invalidFiles.map((f: any) => f.error).join(', ');
         toast.error(`Upload failed: ${errorMessages}`);
@@ -222,46 +208,46 @@ export default function OfflineFileUpload({
         return;
       }
 
-      const uploadInfo = uploadFlowRes.uploadUrls?.[0];
-
-      if (!uploadInfo?.uploadUrl) {
-        throw new Error('No upload URL returned');
+      const uploadInfos = uploadFlowRes.uploadUrls || [];
+      if (uploadInfos.length !== validFiles.length) {
+        throw new Error('Mismatch between files and upload URLs');
       }
 
-      // Step 2: Upload file to S3 using presigned URL
-      await axios.put(uploadInfo.uploadUrl, file, {
-        headers: { 'Content-Type': uploadInfo.contentType },
-      });
+      // Step 2: Upload each file to S3 using its presigned URL
+      for (let i = 0; i < validFiles.length; i++) {
+        const file = validFiles[i];
+        const uploadInfo = uploadInfos[i];
+        await axios.put(uploadInfo.uploadUrl, file, {
+          headers: { 'Content-Type': uploadInfo.contentType },
+        });
+      }
 
-      // Step 3: Confirm uploads - Save metadata (PUT)
+      // Step 3: Confirm uploads - Save metadata for all files
       const { data: confirmRes } = await awsAxios.put('/documents/upload', {
         unitId,
         formId,
-        uploadedFiles: [
-          {
-            fileId: uploadInfo.fileId,
-            fileName: uploadInfo.fileName,
-            fileKey: uploadInfo.fileKey, // Use fileKey from API response
-            contentType: uploadInfo.contentType,
-            fileCategory: uploadInfo.fileCategory,
-            fileSize: file.size,
-            ...(description.trim() && { metadata: { description } }), // Include description if provided
-          },
-        ],
+        uploadedFiles: uploadInfos.map((uploadInfo: any, i: number) => ({
+          fileId: uploadInfo.fileId,
+          fileName: uploadInfo.fileName,
+          fileKey: uploadInfo.fileKey,
+          contentType: uploadInfo.contentType,
+          fileCategory: uploadInfo.fileCategory,
+          fileSize: validFiles[i].size,
+          ...(methods.watch('description').trim() && {
+            metadata: { description: methods.watch('description') },
+          }),
+        })),
         userId: user?.PK,
         userDisplayName: `${user?.firstName} ${user?.lastName}`,
       });
 
-      console.log('Confirm upload response:', confirmRes);
-
-      // Check if confirmation was successful
       if (!confirmRes.success) {
         toast.error(`Failed to confirm upload: ${confirmRes.error || 'Unknown error'}`);
         setUploading(false);
         return;
       }
 
-      toast.success(confirmRes.message || 'File uploaded and metadata saved successfully');
+      toast.success(confirmRes.message || 'Files uploaded and metadata saved successfully');
       methods.reset();
       await fetchDocuments();
     } catch (err: any) {
@@ -366,16 +352,47 @@ export default function OfflineFileUpload({
                     X-Api-Key, X-Amz-Security-Token
                   </Typography>
                 </Box>
-                <Box mb={2}>
+                {/* <Box mb={2}>
                   <Field.Text name="description" label="Description" />
-                </Box>
+                </Box> */}
                 <Box mb={2}>
                   <Field.Upload
-                    name="file"
+                    name="files"
                     maxSize={104857600}
                     // @ts-ignore
                     accept={getSupportedFileTypes()}
+                    multiple // Allow multiple file selection
                   />
+                </Box>
+
+                <Box mb={2}>
+                  {Array.isArray(methods.watch('files')) && methods.watch('files').length > 0 && (
+                    <Box>
+                      <Typography variant="subtitle2">Selected Files:</Typography>
+                      <ul style={{ margin: 0, paddingLeft: 20 }}>
+                        {methods.watch('files').map((file: File, idx: number) => (
+                          <li
+                            key={idx}
+                            style={{ display: 'flex', alignItems: 'center', marginBottom: 4 }}
+                          >
+                            <span style={{ flex: 1 }}>
+                              {file.name} ({(file.size / 1024 / 1024).toFixed(2)} MB)
+                            </span>
+                            <IconButton
+                              size="small"
+                              onClick={() => {
+                                const files = methods.watch('files').slice();
+                                files.splice(idx, 1);
+                                methods.setValue('files', files);
+                              }}
+                            >
+                              <Iconify icon="solar:trash-bin-trash-bold" width={16} />
+                            </IconButton>
+                          </li>
+                        ))}
+                      </ul>
+                    </Box>
+                  )}
                 </Box>
                 <Box display="flex" justifyContent="flex-end">
                   <LoadingButton onClick={handleSave} loading={uploading} variant="contained">
@@ -407,7 +424,6 @@ export default function OfflineFileUpload({
                   <TableHead>
                     <TableRow>
                       <TableCell>File Name</TableCell>
-                      <TableCell>Description</TableCell>
                       <TableCell>Uploaded By</TableCell>
                       <TableCell>Upload Date</TableCell>
                       <TableCell>Actions</TableCell>
@@ -416,7 +432,7 @@ export default function OfflineFileUpload({
                   <TableBody>
                     {allDocuments.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={5} align="center">
+                        <TableCell colSpan={4} align="center">
                           <Box display="flex" flexDirection="column" alignItems="center" py={4}>
                             <Iconify
                               icon="solar:document-broken"
@@ -437,7 +453,6 @@ export default function OfflineFileUpload({
                       allDocuments.map((doc, idx) => (
                         <TableRow key={idx}>
                           <TableCell>{doc.originalFilename}</TableCell>
-                          <TableCell>-</TableCell>
                           <TableCell>{doc.uploadedByName}</TableCell>
                           <TableCell>{formatDate(doc.uploadedAt)}</TableCell>
                           <TableCell>
@@ -474,7 +489,7 @@ export default function OfflineFileUpload({
           </Form>
         </Box>
       </DialogContent>
-      {/* Delete Confirmation Dialog */}
+
       <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
         <DialogTitle>Confirm Delete</DialogTitle>
         <DialogContent>

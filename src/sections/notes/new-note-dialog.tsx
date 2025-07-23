@@ -69,7 +69,7 @@ export default function NewNotesDialog({ open, onClose, onSave, onDelete, curren
               <Stack spacing={1.5}>
                 <Field.Text name="subject" label="Subject" required />
                 <Field.Editor name="body" sx={{ color: 'text.secondary', textAlign: 'justify' }} />
-                <Field.Text name="unitId" label="Unit ID (optional)" />
+                <Field.Text name="unitId" label="Unit number (optional)" />
               </Stack>
             </Stack>
           </DialogContent>

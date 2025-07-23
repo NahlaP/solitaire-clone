@@ -14,6 +14,7 @@ import RestartAlt from '@mui/icons-material/RestartAlt';
 
 import { Iconify } from '../../components/iconify';
 import { IconButton, Modal, Stack, Button } from '@mui/material';
+import Divider from '@mui/material/Divider';
 import SeperateFlow from './seperate-flow';
 import SvgViewer, { SvgViewerHandle } from './svg-viewer';
 import SvgComponent from 'src/assets/illustrations/rdd-svg-v6';
@@ -313,11 +314,19 @@ export default function RddFlowWidget({ formStatuses, id, isOffline }: Props) {
         ref={cardRef}
       >
         <CardHeader
-          title="Process"
+          title="Process Chart"
           sx={{ pb: 2, mb: 1 }}
           action={
-            <Stack direction="row" spacing={10}>
-              {/* Chronology Report button moved below */}
+            <Stack direction="row" spacing={2} alignItems="center">
+              {/*<Divider orientation="vertical" flexItem sx={{ borderColor: 'text.secondary' }} /> */}
+              <Button
+                variant="contained"
+                size="small"
+                onClick={() => router.push(`/forms/historicalData/${id}/view`)}
+              >
+                Chronology Report
+              </Button>
+              <Divider orientation="vertical" flexItem sx={{ borderColor: 'text.secondary' }} />
               <IconButton onClick={() => setOpen(true)}>
                 <Iconify icon="eva:expand-outline" width={20} />
               </IconButton>
@@ -346,22 +355,6 @@ export default function RddFlowWidget({ formStatuses, id, isOffline }: Props) {
                   </SvgViewer>
                 </TransformComponent>
 
-                <Box
-                  sx={{
-                    position: 'absolute',
-                    left: 16,
-                    bottom: 16,
-                    zIndex: 1000,
-                  }}
-                >
-                  <Button
-                    variant="contained"
-                    size="small"
-                    onClick={() => router.push(`/forms/historicalData/${id}/view`)}
-                  >
-                    Chronology Report
-                  </Button>
-                </Box>
                 {renderControls({ zoomIn, zoomOut, resetTransform })}
                 {renderMinimap()}
                 {renderLegend()}
