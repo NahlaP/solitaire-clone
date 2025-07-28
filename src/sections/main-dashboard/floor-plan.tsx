@@ -42,7 +42,8 @@ type ZoomControlsProps = {
 };
 
 export default function FloorPlan() {
-  const { selectedTab, setSelectedTab, highlightedUnit, setHighlightedFromFloorPlan, unitData } = useFloorPlanContext();
+  const { selectedTab, setSelectedTab, highlightedUnit, setHighlightedFromFloorPlan, unitData } =
+    useFloorPlanContext();
   const tabs = useTabs(selectedTab);
   const [transformState, setTransformState] = useState<ReactZoomPanPinchState>({
     scale: 1,
@@ -63,9 +64,11 @@ export default function FloorPlan() {
     realUnits.map((unit) => {
       // Use the floor field from the real data if available, otherwise extract from unit number
       if (unit.floor) {
-        if (unit.floor.toLowerCase().includes('ground') || unit.floor === 'Ground Floor') return 'gf';
+        if (unit.floor.toLowerCase().includes('ground') || unit.floor === 'Ground Floor')
+          return 'gf';
         if (unit.floor.toLowerCase().includes('first') || unit.floor === 'First Floor') return '1f';
-        if (unit.floor.toLowerCase().includes('second') || unit.floor === 'Second Floor') return '2f';
+        if (unit.floor.toLowerCase().includes('second') || unit.floor === 'Second Floor')
+          return '2f';
       }
       // Fallback to extracting from unit number
       return extractFloorFromUnitNumber(unit.unit || '');
@@ -89,9 +92,21 @@ export default function FloorPlan() {
   }, [floorsWithUnits, selectedTab, setSelectedTab, realUnits.length]);
 
   const TAB_OPTIONS = [
-    { value: 'gf', label: 'Ground Floor', disabled: realUnits.length > 0 && !floorsWithUnits.has('gf') },
-    { value: '1f', label: 'First Floor', disabled: realUnits.length > 0 && !floorsWithUnits.has('1f') },
-    { value: '2f', label: 'Second Floor', disabled: realUnits.length > 0 && !floorsWithUnits.has('2f') },
+    {
+      value: 'gf',
+      label: 'Ground Floor',
+      disabled: realUnits.length > 0 && !floorsWithUnits.has('gf'),
+    },
+    {
+      value: '1f',
+      label: 'First Floor',
+      disabled: realUnits.length > 0 && !floorsWithUnits.has('1f'),
+    },
+    {
+      value: '2f',
+      label: 'Second Floor',
+      disabled: realUnits.length > 0 && !floorsWithUnits.has('2f'),
+    },
   ];
 
   // Helper functions for minimap viewport calculations
@@ -116,8 +131,8 @@ export default function FloorPlan() {
   };
 
   const renderMinimap = (
-    FloorComponent: React.FC<{ 
-      highlightedUnit?: string | null; 
+    FloorComponent: React.FC<{
+      highlightedUnit?: string | null;
       unitData?: Record<string, any>;
       setHighlightedFromFloorPlan?: (unitId: string | null) => void;
     }>
@@ -150,10 +165,10 @@ export default function FloorPlan() {
             pointerEvents: 'none',
           }}
         >
-          <FloorComponent 
-            highlightedUnit={highlightedUnit} 
-            unitData={unitData} 
-            setHighlightedFromFloorPlan={() => {}} 
+          <FloorComponent
+            highlightedUnit={highlightedUnit}
+            unitData={unitData}
+            setHighlightedFromFloorPlan={() => {}}
           />
         </Box>
 
@@ -243,7 +258,7 @@ export default function FloorPlan() {
 
   const renderLegend = () => {
     const phases = getAllPhases();
-    
+
     return (
       <Box
         sx={{
@@ -296,7 +311,7 @@ export default function FloorPlan() {
 
   return (
     <Card sx={{ height: '100%', minHeight: 600, display: 'flex', flexDirection: 'column' }}>
-      <CardHeader title="Tenants Fit-Out Progress Status" />
+      <CardHeader title="Fit-Out Progress Status" />
       <Box
         sx={{
           flex: 1,
@@ -354,9 +369,9 @@ export default function FloorPlan() {
               {({ zoomIn, zoomOut, resetTransform }) => (
                 <Box sx={{ width: '100%', height: '100%', position: 'relative' }}>
                   <TransformComponent wrapperStyle={svgWrapperStyle} contentStyle={svgWrapperStyle}>
-                    <GroundFloor 
-                      highlightedUnit={highlightedUnit} 
-                      unitData={unitData} 
+                    <GroundFloor
+                      highlightedUnit={highlightedUnit}
+                      unitData={unitData}
                       setHighlightedFromFloorPlan={setHighlightedFromFloorPlan}
                     />
                   </TransformComponent>
@@ -381,9 +396,9 @@ export default function FloorPlan() {
               {({ zoomIn, zoomOut, resetTransform }) => (
                 <Box sx={{ width: '100%', height: '100%', position: 'relative' }}>
                   <TransformComponent wrapperStyle={svgWrapperStyle} contentStyle={svgWrapperStyle}>
-                    <FirstFloor 
-                      highlightedUnit={highlightedUnit} 
-                      unitData={unitData} 
+                    <FirstFloor
+                      highlightedUnit={highlightedUnit}
+                      unitData={unitData}
                       setHighlightedFromFloorPlan={setHighlightedFromFloorPlan}
                     />
                   </TransformComponent>
@@ -408,9 +423,9 @@ export default function FloorPlan() {
               {({ zoomIn, zoomOut, resetTransform }) => (
                 <Box sx={{ width: '100%', height: '100%', position: 'relative' }}>
                   <TransformComponent wrapperStyle={svgWrapperStyle} contentStyle={svgWrapperStyle}>
-                    <SecondFloor 
-                      highlightedUnit={highlightedUnit} 
-                      unitData={unitData} 
+                    <SecondFloor
+                      highlightedUnit={highlightedUnit}
+                      unitData={unitData}
                       setHighlightedFromFloorPlan={setHighlightedFromFloorPlan}
                     />
                   </TransformComponent>

@@ -23,6 +23,7 @@ import { toast } from 'sonner';
 import { useAuthContext } from 'src/auth/hooks';
 import { Scrollbar } from 'src/components/scrollbar';
 import { Iconify } from 'src/components/iconify';
+import IconButton from '@mui/material/IconButton';
 import { IUnitForm } from 'src/types/official/unit';
 import awsAxios from 'src/utils/aws-axios';
 import { useFloorPlanContext } from './floor-plan-context';
@@ -171,8 +172,8 @@ export default function UnitList() {
       // Initially filter by the determined floor
       setList(mapped);
     } catch (error) {
-      console.error('Error fetching unit list:', error);
-      toast.error('Error fetching unit list');
+      console.error('Error fetching Tenant List:', error);
+      toast.error('Error fetching Tenant List');
       setError(error as Error);
     } finally {
       setLoading(false);
@@ -295,7 +296,7 @@ export default function UnitList() {
   if (loading) {
     return (
       <Card sx={{ height: '100%', minHeight: 500 }}>
-        <CardHeader title="Unit List" />
+        <CardHeader title="Tenant List" />
         <Box sx={{ p: 3 }}>
           <Skeleton variant="rectangular" height={40} sx={{ mb: 2 }} />
           {[...Array(5)].map((_, index) => (
@@ -345,18 +346,13 @@ export default function UnitList() {
 
   return (
     <Card sx={{ height: '100%', minHeight: 500, display: 'flex', flexDirection: 'column' }}>
-      <CardHeader 
-        title="Tenant List" 
+      <CardHeader
+        title="Tenant List"
         action={
           user?.role === 'SMT' && (
-            <Button
-              size="small"
-              color="primary"
-              startIcon={<Iconify icon="mingcute:add-line" />}
-              onClick={() => router.push('/ptlf')}
-            >
-              Add PTLF
-            </Button>
+            <IconButton onClick={() => router.push('/ptlf')}>
+              <Iconify icon={'mingcute:add-line'} />
+            </IconButton>
           )
         }
       />
