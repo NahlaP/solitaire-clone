@@ -15,6 +15,8 @@ import SvgIcon from '@mui/material/SvgIcon';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import IconButton from '@mui/material/IconButton';
+import CircularProgress from '@mui/material/CircularProgress';
+import Alert from '@mui/material/Alert';
 
 import { useBoolean } from 'src/hooks/use-boolean';
 
@@ -28,7 +30,7 @@ import { NotificationItem } from './notification-item';
 
 import type { NotificationItemProps } from './notification-item';
 import { useNotificationStore } from 'src/store/useNotificationStore';
-import { INotification } from 'src/types/notification';
+import { INotification, INotificationFilters } from 'src/types/notification';
 
 // ----------------------------------------------------------------------
 
@@ -40,36 +42,51 @@ export type NotificationsDrawerProps = IconButtonProps & {
 
 export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDrawerProps) {
   const drawer = useBoolean();
-  const { notifications: mainNotfication, markRead } = useNotificationStore();
+  const { 
+    notifications: mainNotfication, 
+    counts,
+    loading,
+    error,
+    markAsRead,
+    markAllAsRead,
+    deleteNotification,
+    fetchNotifications
+  } = useNotificationStore();
   const tabsCount = useMemo(
     () => [
       {
         value: 'all',
         label: 'All',
-        count: mainNotfication.length,
+        count: counts.total,
       },
       {
         value: 'unread',
         label: 'Unread',
-        count: mainNotfication.filter((item) => item.isRead !== true).length,
+        count: counts.unread,
       },
     ],
-    [mainNotfication]
+    [counts]
   );
 
   const [currentTab, setCurrentTab] = useState('all');
 
   const handleChangeTab = useCallback((event: React.SyntheticEvent, newValue: string) => {
     setCurrentTab(newValue);
-  }, []);
+    
+    // Fetch notifications based on tab
+    const filters: INotificationFilters = {};
+    if (newValue === 'unread') {
+      filters.unreadOnly = true;
+    }
+    fetchNotifications(filters);
+  }, [fetchNotifications]);
 
   const [notifications, setNotifications] = useState(data);
 
-  const totalUnRead = mainNotfication.filter((item) => item.isRead !== true).length;
+  const totalUnRead = counts.unread;
 
   const handleMarkAllAsRead = () => {
-    // setNotifications(notifications.map((notification) => ({ ...notification, isUnRead: false })));
-    markRead();
+    markAllAsRead();
   };
 
   const renderHead = (
@@ -78,9 +95,15 @@ export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDr
         Notifications
       </Typography>
 
+      <Tooltip title="Refresh">
+        <IconButton onClick={() => fetchNotifications()} disabled={loading}>
+          <Iconify icon="solar:refresh-bold-duotone" />
+        </IconButton>
+      </Tooltip>
+
       {!!totalUnRead && (
         <Tooltip title="Mark all as read">
-          <IconButton color="primary" onClick={handleMarkAllAsRead}>
+          <IconButton color="primary" onClick={handleMarkAllAsRead} disabled={loading}>
             <Iconify icon="eva:done-all-fill" />
           </IconButton>
         </Tooltip>
@@ -121,14 +144,43 @@ export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDr
     </CustomTabs>
   );
 
+  const renderLoading = (
+    <Box display="flex" justifyContent="center" alignItems="center" sx={{ py: 4 }}>
+      <CircularProgress size={24} />
+      <Typography variant="body2" sx={{ ml: 2 }}>
+        Loading notifications...
+      </Typography>
+    </Box>
+  );
+
+  const renderError = (
+    <Box sx={{ p: 2 }}>
+      <Alert severity="error" variant="outlined">
+        {error}
+      </Alert>
+    </Box>
+  );
+
+  const renderEmptyList = (
+    <Box display="flex" justifyContent="center" alignItems="center" sx={{ py: 4 }}>
+      <Typography variant="body2" color="text.secondary">
+        No notifications found
+      </Typography>
+    </Box>
+  );
+
   const renderList = (
     <Scrollbar>
       <Box component="ul">
-        {mainNotfication?.map((notification) => (
-          <Box component="li" key={notification.notificationId} sx={{ display: 'flex' }}>
-            <NotificationItem notification={notification} />
-          </Box>
-        ))}
+        {mainNotfication?.length > 0 ? (
+          mainNotfication.map((notification) => (
+            <Box component="li" key={notification.notificationId} sx={{ display: 'flex' }}>
+              <NotificationItem notification={notification} />
+            </Box>
+          ))
+        ) : (
+          renderEmptyList
+        )}
       </Box>
     </Scrollbar>
   );
@@ -136,13 +188,17 @@ export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDr
   const renderUnreadList = (
     <Scrollbar>
       <Box component="ul">
-        {mainNotfication
-          .filter((item) => item.isRead !== true)
-          .map((notification) => (
-            <Box component="li" key={notification.notificationId} sx={{ display: 'flex' }}>
-              <NotificationItem notification={notification} />
-            </Box>
-          ))}
+        {mainNotfication?.filter((item) => item.isRead !== true).length > 0 ? (
+          mainNotfication
+            .filter((item) => item.isRead !== true)
+            .map((notification) => (
+              <Box component="li" key={notification.notificationId} sx={{ display: 'flex' }}>
+                <NotificationItem notification={notification} />
+              </Box>
+            ))
+        ) : (
+          renderEmptyList
+        )}
       </Box>
     </Scrollbar>
   );
@@ -185,7 +241,7 @@ export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDr
 
         {renderTabs}
 
-        {currentTab === 'all' ? renderList : renderUnreadList}
+        {loading ? renderLoading : error ? renderError : (currentTab === 'all' ? renderList : renderUnreadList)}
 
         {/* <Box sx={{ p: 1 }}>
           <Button fullWidth size="large">

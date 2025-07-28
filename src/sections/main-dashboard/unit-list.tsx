@@ -22,6 +22,7 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { useAuthContext } from 'src/auth/hooks';
 import { Scrollbar } from 'src/components/scrollbar';
+import { Iconify } from 'src/components/iconify';
 import { IUnitForm } from 'src/types/official/unit';
 import awsAxios from 'src/utils/aws-axios';
 import { useFloorPlanContext } from './floor-plan-context';
@@ -119,7 +120,7 @@ export default function UnitList() {
   >('floor');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
-  const {} = useAuthContext();
+  const { user } = useAuthContext();
   const { selectedTab, setSelectedTab, setHighlightedUnit, highlightedFromFloorPlan, setUnitData } =
     useFloorPlanContext();
 
@@ -309,7 +310,7 @@ export default function UnitList() {
   if (error) {
     return (
       <Card sx={{ height: '100%', minHeight: 500 }}>
-        <CardHeader title="Unit List" />
+        <CardHeader title="Tenant List" />
         <Box sx={{ p: 3, textAlign: 'center' }}>
           <Typography color="error" gutterBottom>
             Failed to load units
@@ -326,7 +327,7 @@ export default function UnitList() {
   if (list.length === 0 && !loading) {
     return (
       <Card sx={{ height: '100%', minHeight: 500 }}>
-        <CardHeader title="Unit List" />
+        <CardHeader title="Tenant List" />
         <Box position="relative">
           <Input
             onChange={inputListener}
@@ -344,7 +345,21 @@ export default function UnitList() {
 
   return (
     <Card sx={{ height: '100%', minHeight: 500, display: 'flex', flexDirection: 'column' }}>
-      <CardHeader title="Unit List" />
+      <CardHeader 
+        title="Tenant List" 
+        action={
+          user?.role === 'SMT' && (
+            <Button
+              size="small"
+              color="primary"
+              startIcon={<Iconify icon="mingcute:add-line" />}
+              onClick={() => router.push('/ptlf')}
+            >
+              Add PTLF
+            </Button>
+          )
+        }
+      />
       <Box position="relative">
         <Input
           onChange={inputListener}

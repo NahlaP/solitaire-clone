@@ -19,7 +19,7 @@ const StateWrapper: React.FC<{
   const { fetchCategories } = useCategoryStore();
   const { fetchComapanies } = useCompaniesStore();
   const { fetchFiles, fetchFileTypes } = useFileStore();
-  const { fetchNotifications } = useNotificationStore();
+  const { fetchNotifications, fetchCounts } = useNotificationStore();
 
   const fetchUser = async () => {
     try {
@@ -46,6 +46,7 @@ const StateWrapper: React.FC<{
   useEffect(() => {
     if (user) {
       fetchNotifications();
+      fetchCounts();
       fetchUser();
       fetchCategories();
       fetchComapanies();
