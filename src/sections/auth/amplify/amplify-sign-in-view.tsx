@@ -74,6 +74,8 @@ export function AmplifySignInView() {
 
   const onSubmit = handleSubmit(async (data) => {
     try {
+      // Sign out any existing user before signing in
+      await signOut();
       await signInWithPassword({ username: data.email, password: data.password });
       await checkUserSession?.();
 
