@@ -3,10 +3,20 @@ export const NOTIFICATION_API = '/notifications' as const;
 export type INotificationType =
   | 'FORM_SUBMISSION'
   | 'FORM_STATUS_CHANGE'
+  | 'PREREQUISITE_MET'
+  | 'AUTO_APPROVAL'
+  | 'PHASE_COMPLETE'
   | 'TICKET_ASSIGNED'
+  | 'TICKET_STATUS_CHANGE'
   | 'GENERAL';
 
-export type INotificationPriority = 'LOW' | 'MEDIUM' | 'HIGH';
+export type INotificationPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
+
+export type IActionType = 
+  | 'REVIEW_FORM'
+  | 'UPDATE_FORM'
+  | 'SUBMIT_FORM'
+  | 'UPDATE_TICKET';
 
 export interface INotificationActionData {
   unitId?: string;
@@ -40,7 +50,7 @@ export interface INotification {
   message: string;
   isRead: boolean;
   isActionable: boolean;
-  actionType: string | null;
+  actionType: IActionType | null;
   actionData: INotificationActionData | null;
   priority: INotificationPriority;
   createdAt: string;
@@ -57,6 +67,30 @@ export interface INotificationPagination {
 }
 
 export interface INotificationResponse {
-  notifications: Notification[];
+  notifications: INotification[];
   pagination: INotificationPagination;
+}
+
+export interface INotificationCountsResponse {
+  total: number;
+  unread: number;
+  actionable: number;
+}
+
+export interface IMarkReadResponse {
+  success: boolean;
+  message: string;
+}
+
+export interface IDeleteNotificationResponse {
+  success: boolean;
+  message: string;
+}
+
+export interface INotificationFilters {
+  limit?: number;
+  offset?: number;
+  unreadOnly?: boolean;
+  type?: INotificationType;
+  priority?: INotificationPriority;
 }

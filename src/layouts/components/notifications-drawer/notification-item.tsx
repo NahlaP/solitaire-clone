@@ -6,6 +6,8 @@ import Typography from '@mui/material/Typography';
 import ListItemText from '@mui/material/ListItemText';
 import ListItemAvatar from '@mui/material/ListItemAvatar';
 import ListItemButton from '@mui/material/ListItemButton';
+import IconButton from '@mui/material/IconButton';
+import Tooltip from '@mui/material/Tooltip';
 
 import { fToNow } from 'src/utils/format-time';
 
@@ -13,10 +15,12 @@ import { CONFIG } from 'src/config-global';
 
 import { Label } from 'src/components/label';
 import { FileThumbnail } from 'src/components/file-thumbnail';
+import { Iconify } from 'src/components/iconify';
 import { INotification } from 'src/types/notification';
 import { useRouter } from 'next/navigation';
 import { FORMFLOW } from 'src/types/forms/form-names';
 import { encode } from 'punycode';
+import { useNotificationStore } from 'src/store/useNotificationStore';
 
 // ----------------------------------------------------------------------
 
@@ -32,6 +36,19 @@ export type NotificationItemProps = {
 
 export function NotificationItem({ notification }: { notification: INotification }) {
   const router = useRouter();
+  const { markAsRead, deleteNotification } = useNotificationStore();
+
+  const handleMarkAsRead = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!notification.isRead) {
+      await markAsRead(notification.notificationId);
+    }
+  };
+
+  const handleDelete = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    await deleteNotification(notification.notificationId);
+  };
 
   const renderAvatar = (
     <ListItemAvatar>
@@ -247,6 +264,21 @@ export function NotificationItem({ notification }: { notification: INotification
         {notification.type === 'file' && fileAction}
         {notification.type === 'tags' && tagsAction}
         {notification.type === 'payment' && paymentAction} */}
+      </Stack>
+
+      <Stack direction="row" spacing={0.5} sx={{ ml: 1 }}>
+        {!notification.isRead && (
+          <Tooltip title="Mark as read">
+            <IconButton size="small" onClick={handleMarkAsRead}>
+              <Iconify icon="eva:done-all-fill" width={16} />
+            </IconButton>
+          </Tooltip>
+        )}
+        <Tooltip title="Delete">
+          <IconButton size="small" onClick={handleDelete} color="error">
+            <Iconify icon="solar:trash-bin-trash-bold" width={16} />
+          </IconButton>
+        </Tooltip>
       </Stack>
     </ListItemButton>
   );

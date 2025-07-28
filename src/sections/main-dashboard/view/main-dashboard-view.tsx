@@ -45,18 +45,6 @@ export function MainDashboardView() {
             </Grid>
           </Grid>
 
-        {user?.role === 'SMT' && (
-          <Box display="flex" justifyContent="flex-end">
-            <Button
-              variant="contained"
-              size="large"
-              color="primary"
-              onClick={() => router.push('/ptlf')}
-            >
-              Add PTLF
-            </Button>
-          </Box>
-          )}
         </Box>
       </FloorPlanProvider>
     </DashboardContent>
