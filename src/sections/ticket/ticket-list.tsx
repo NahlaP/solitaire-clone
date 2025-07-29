@@ -55,6 +55,7 @@ type Props = {
   currentUserRole: IRoles;
   canCreateOverride?: boolean;
   tab?: 'myTicket' | 'assignedTicket';
+  highlightTicketId?: string | null;
 };
 
 function LegendItem({
@@ -107,7 +108,7 @@ function LegendItem({
   );
 }
 
-export default function TicketList({ currentUserRole, canCreateOverride, tab }: Props) {
+export default function TicketList({ currentUserRole, canCreateOverride, tab, highlightTicketId }: Props) {
   const { user } = useAuthContext();
 
   const confirmDeleteRows = useBoolean();
@@ -503,9 +504,18 @@ export default function TicketList({ currentUserRole, canCreateOverride, tab }: 
         checkboxSelection
         disableRowSelectionOnClick
         pageSizeOptions={[5, 10, 25]}
+        getRowClassName={(params) => 
+          highlightTicketId && params.id === highlightTicketId ? 'highlighted-row' : ''
+        }
         sx={{
           '.MuiDataGrid-cell:focus, .MuiDataGrid-cell:focus-within': {
             outline: 'none',
+          },
+          '& .highlighted-row': {
+            backgroundColor: 'action.hover',
+            '&:hover': {
+              backgroundColor: 'action.selected',
+            },
           },
         }}
         onRowSelectionModelChange={(newSelectionMode) => {
