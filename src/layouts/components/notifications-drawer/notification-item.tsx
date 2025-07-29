@@ -252,6 +252,8 @@ export function NotificationItem({ notification }: { notification: INotification
               true
             )
           );
+        } else if (notification.actionData && notification.actionData.ticketId) {
+          router.push(`/tickets?ticketId=${encodeURIComponent(notification.actionData.ticketId)}`);
         } else if (notification.actionData && notification.actionData.unitId) {
           router.push(`/unit/${encodeURIComponent(notification.actionData.unitId)}`);
         }
