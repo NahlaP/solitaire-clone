@@ -190,7 +190,7 @@ export default function TicketNewEditForm({
         // files
         let existingFiles:{fileName:string}[] = [];
 
-        if (attachments.length > 0) {
+        if (attachments && attachments.length > 0) {
           existingFiles = attachments.map((file) => ({fileName: file.name}));
         }
 
@@ -208,7 +208,7 @@ export default function TicketNewEditForm({
           const uploadUrls = serverResponse.data.uploadUrls as IUploadUrl[];
 
           // Upload files to S3
-          if (uploadUrls.length > 0 && attachments.length > 0) {
+          if (uploadUrls.length > 0 && attachments && attachments.length > 0) {
             
             // run uploads in parallel
             const uploadPromises = uploadUrls.map((uploadUrl, index) => {
