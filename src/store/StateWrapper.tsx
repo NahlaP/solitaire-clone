@@ -44,9 +44,9 @@ const StateWrapper: React.FC<{
   };
 
   useEffect(() => {
-    if (user) {
-      fetchNotifications();
-      fetchCounts();
+    if (user?.userId) {
+      fetchNotifications(user.userId);
+      fetchCounts(user.userId);
       fetchUser();
       fetchCategories();
       fetchComapanies();

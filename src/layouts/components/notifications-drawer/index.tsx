@@ -31,6 +31,7 @@ import { NotificationItem } from './notification-item';
 import type { NotificationItemProps } from './notification-item';
 import { useNotificationStore } from 'src/store/useNotificationStore';
 import { INotification, INotificationFilters } from 'src/types/notification';
+import { useAuthContext } from 'src/auth/hooks';
 
 // ----------------------------------------------------------------------
 
@@ -42,6 +43,7 @@ export type NotificationsDrawerProps = IconButtonProps & {
 
 export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDrawerProps) {
   const drawer = useBoolean();
+  const { user } = useAuthContext();
   const { 
     notifications: mainNotfication, 
     counts,
@@ -73,20 +75,23 @@ export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDr
   const handleChangeTab = useCallback((event: React.SyntheticEvent, newValue: string) => {
     setCurrentTab(newValue);
     
+    if (!user?.userId) return;
+    
     // Fetch notifications based on tab
     const filters: INotificationFilters = {};
     if (newValue === 'unread') {
       filters.unreadOnly = true;
     }
-    fetchNotifications(filters);
-  }, [fetchNotifications]);
+    fetchNotifications(user.userId, filters);
+  }, [fetchNotifications, user?.userId]);
 
   const [notifications, setNotifications] = useState(data);
 
   const totalUnRead = counts.unread;
 
   const handleMarkAllAsRead = () => {
-    markAllAsRead();
+    if (!user?.userId) return;
+    markAllAsRead(user.userId);
   };
 
   const renderHead = (
@@ -96,7 +101,10 @@ export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDr
       </Typography>
 
       <Tooltip title="Refresh">
-        <IconButton onClick={() => fetchNotifications()} disabled={loading}>
+        <IconButton 
+          onClick={() => user?.userId && fetchNotifications(user.userId)} 
+          disabled={loading || !user?.userId}
+        >
           <Iconify icon="solar:refresh-bold-duotone" />
         </IconButton>
       </Tooltip>

@@ -21,6 +21,7 @@ import { useRouter } from 'next/navigation';
 import { FORMFLOW } from 'src/types/forms/form-names';
 import { encode } from 'punycode';
 import { useNotificationStore } from 'src/store/useNotificationStore';
+import { useAuthContext } from 'src/auth/hooks';
 
 // ----------------------------------------------------------------------
 
@@ -36,18 +37,21 @@ export type NotificationItemProps = {
 
 export function NotificationItem({ notification }: { notification: INotification }) {
   const router = useRouter();
+  const { user } = useAuthContext();
   const { markAsRead, deleteNotification } = useNotificationStore();
 
   const handleMarkAsRead = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!notification.isRead) {
-      await markAsRead(notification.notificationId);
+    if (!notification.isRead && user?.userId) {
+      await markAsRead(user.userId, notification.notificationId);
     }
   };
 
   const handleDelete = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    await deleteNotification(notification.notificationId);
+    if (user?.userId) {
+      await deleteNotification(user.userId, notification.notificationId);
+    }
   };
 
   const renderAvatar = (
