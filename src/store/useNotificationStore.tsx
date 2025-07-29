@@ -15,11 +15,11 @@ interface NotificationStore {
   counts: INotificationCountsResponse;
   loading: boolean;
   error: string | null;
-  fetchNotifications: (filters?: INotificationFilters) => Promise<void>;
-  fetchCounts: () => Promise<void>;
-  markAsRead: (notificationId: string) => Promise<void>;
-  markAllAsRead: () => Promise<void>;
-  deleteNotification: (notificationId: string) => Promise<void>;
+  fetchNotifications: (userId: string, filters?: INotificationFilters) => Promise<void>;
+  fetchCounts: (userId: string) => Promise<void>;
+  markAsRead: (userId: string, notificationId: string) => Promise<void>;
+  markAllAsRead: (userId: string) => Promise<void>;
+  deleteNotification: (userId: string, notificationId: string) => Promise<void>;
   setLoading: (loading: boolean) => void;
   setError: (error: string | null) => void;
 }
@@ -33,18 +33,19 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
   setLoading: (loading: boolean) => set({ loading }),
   setError: (error: string | null) => set({ error }),
 
-  fetchNotifications: async (filters?: INotificationFilters) => {
+  fetchNotifications: async (userId: string, filters?: INotificationFilters) => {
     try {
       set({ loading: true, error: null });
       
       const params = new URLSearchParams();
+      params.append('userId', userId);
       if (filters?.limit) params.append('limit', filters.limit.toString());
       if (filters?.offset) params.append('offset', filters.offset.toString());
       if (filters?.unreadOnly) params.append('unreadOnly', 'true');
       if (filters?.type) params.append('type', filters.type);
       if (filters?.priority) params.append('priority', filters.priority);
 
-      const url = params.toString() ? `${NOTIFICATION_API}?${params}` : NOTIFICATION_API;
+      const url = `${NOTIFICATION_API}?${params}`;
       const { data: response } = await awsAxios.get(url);
       const notificationResponse = response as INotificationResponse;
 
@@ -61,9 +62,11 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
     }
   },
 
-  fetchCounts: async () => {
+  fetchCounts: async (userId: string) => {
     try {
-      const { data: response } = await awsAxios.get(`${NOTIFICATION_API}/count`);
+      const params = new URLSearchParams();
+      params.append('userId', userId);
+      const { data: response } = await awsAxios.get(`${NOTIFICATION_API}/count?${params}`);
       const counts = response as INotificationCountsResponse;
       set({ counts });
     } catch (error) {
@@ -74,11 +77,13 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
     }
   },
 
-  markAsRead: async (notificationId: string) => {
+  markAsRead: async (userId: string, notificationId: string) => {
     try {
       set({ loading: true, error: null });
       
-      await awsAxios.put(`${NOTIFICATION_API}/${notificationId}/read`);
+      const params = new URLSearchParams();
+      params.append('userId', userId);
+      await awsAxios.put(`${NOTIFICATION_API}/${notificationId}/read?${params}`);
       
       set((state) => ({
         notifications: state.notifications.map((notification) => 
@@ -90,7 +95,7 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
       }));
 
       // Refresh counts after marking as read
-      get().fetchCounts();
+      get().fetchCounts(userId);
     } catch (error) {
       console.error('Error marking notification as read:', error);
       set({ 
@@ -100,11 +105,13 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
     }
   },
 
-  markAllAsRead: async () => {
+  markAllAsRead: async (userId: string) => {
     try {
       set({ loading: true, error: null });
       
-      await awsAxios.put(`${NOTIFICATION_API}/mark-all-read`);
+      const params = new URLSearchParams();
+      params.append('userId', userId);
+      await awsAxios.put(`${NOTIFICATION_API}/mark-all-read?${params}`);
       
       set((state) => ({
         notifications: state.notifications.map((notification) => ({
@@ -116,7 +123,7 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
       }));
 
       // Refresh counts after marking all as read
-      get().fetchCounts();
+      get().fetchCounts(userId);
     } catch (error) {
       console.error('Error marking all notifications as read:', error);
       set({ 
@@ -126,11 +133,13 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
     }
   },
 
-  deleteNotification: async (notificationId: string) => {
+  deleteNotification: async (userId: string, notificationId: string) => {
     try {
       set({ loading: true, error: null });
       
-      await awsAxios.delete(`${NOTIFICATION_API}/${notificationId}`);
+      const params = new URLSearchParams();
+      params.append('userId', userId);
+      await awsAxios.delete(`${NOTIFICATION_API}/${notificationId}?${params}`);
       
       set((state) => ({
         notifications: state.notifications.filter(
@@ -140,7 +149,7 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
       }));
 
       // Refresh counts after deletion
-      get().fetchCounts();
+      get().fetchCounts(userId);
     } catch (error) {
       console.error('Error deleting notification:', error);
       set({ 
