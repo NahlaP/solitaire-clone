@@ -38,14 +38,11 @@ export default function UnitInfo({ unitDetails }: UnitInfoProps) {
     <Card sx={{ minHeight: 300, overflow: 'hidden' }}>
       <CardHeader title="Unit Info" sx={{ pb: 2, mb: 1 }} />
       <Grid sx={{ mx: 1, mb: 3, overflow: 'hidden' }} container spacing={2}>
-        <Grid item xs={4}>
+        {/*<Grid item xs={4}>
           <UnitCard title="Development" description={unitDetails.development} />
-        </Grid>
+        </Grid> */}
         <Grid item xs={4}>
           <UnitCard title="Unit Number" description={unitDetails.unitNumber} />
-        </Grid>
-        <Grid item xs={4}>
-          <UnitCard title="Unit Category" description={unitDetails.unitCategory} />
         </Grid>
         <Grid item xs={4}>
           <UnitCard title="Unit Area(sqm)" description={unitDetails.unitArea} />
@@ -53,10 +50,13 @@ export default function UnitInfo({ unitDetails }: UnitInfoProps) {
         <Grid item xs={4}>
           <UnitCard title="Unit Floor" description={unitDetails.unitFloor} />
         </Grid>
-        <Grid item xs={4}>
+        {/*<Grid item xs={4}>
           <UnitCard title="Unit Zone" description={unitDetails.unitZone} />
+        </Grid> */}
+        <Grid item xs={4}>
+          <UnitCard title="Unit Category" description={unitDetails.unitCategory} />
         </Grid>
-        <Grid item xs={12}>
+        <Grid item xs={7}>
           <UnitCard title="Sub-Category" description={unitDetails.subCategory} />
         </Grid>
       </Grid>

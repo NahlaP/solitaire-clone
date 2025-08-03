@@ -81,7 +81,7 @@ export default function OfflineFileUpload({
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deletingDoc, setDeletingDoc] = useState<Document | null>(null);
 
-  const canUpload = user?.role === 'SMT';
+  const canUpload = user?.role === 'SMT' || 'LEAD' || 'DELIVERY' || 'DESIGNER' || 'MEP';
 
   const fetchDocuments = async () => {
     setLoading(true);

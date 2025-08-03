@@ -28,7 +28,7 @@ import { IPostPtlf } from 'src/types/ptlf';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import awsAxios from 'src/utils/aws-axios';
-import { UNITAPI } from 'src/types/official/unit';
+import { UNITAPI, IUnitList } from 'src/types/official/unit';
 import { IBaseForm, IResponseForm } from 'src/types/base';
 import { set, status } from 'nprogress';
 import { getFormInformation } from 'src/lib/api';
@@ -57,10 +57,34 @@ export default function MainDashboardView({
   const flowDialog = useBoolean();
   const processRef = useRef<HTMLDivElement | null>(null);
   const { user } = useAuthContext();
+  const [unitArea, setUnitArea] = useState<number | null>(null);
 
   useEffect(() => {
     router.refresh();
   }, []);
+
+  useEffect(() => {
+    const fetchUnitArea = async () => {
+      try {
+        const { data: unitData } = await awsAxios.get(UNITAPI);
+        const response = unitData as IUnitList[];
+
+        if (Array.isArray(response) && response.length > 0) {
+          const unit = response.find((item) => item.unitNumber === data.unitNumber);
+          if (unit) {
+            setUnitArea(unit.area);
+          }
+        }
+      } catch (err) {
+        console.error('Error fetching unit area:', err);
+        setUnitArea(null);
+      }
+    };
+
+    if (data.unitNumber) {
+      fetchUnitArea();
+    }
+  }, [data.unitNumber]);
 
   return (
     <>
@@ -75,10 +99,10 @@ export default function MainDashboardView({
       >
         <Container>
           <CustomBreadcrumbs
-            heading={`${data.shopName} - (#${data.unitNumber})`}
+            heading={`${data.shopName}  (#${data.unitNumber})`}
             links={[
               { name: 'Dashboard', href: '/dashboard' },
-              { name: `${data.shopName} - (#${data.unitNumber})` },
+              { name: `${data.shopName}  (#${data.unitNumber})` },
             ]}
             sx={{ mb: { xs: 3, md: 3 } }}
           />
@@ -92,7 +116,7 @@ export default function MainDashboardView({
                 development: data.shopName,
                 unitNumber: data.unitNumber,
                 unitCategory: data.categoryName,
-                unitArea: data.unitNumber,
+                unitArea: unitArea ? `${unitArea}` : 'N/A',
                 unitFloor: data.floor,
                 unitZone: data.zone,
                 subCategory: data.subcategoryName,
