@@ -119,6 +119,8 @@ export default function MainDashboardView({
                 unitArea: unitArea ? `${unitArea}` : 'N/A',
                 unitFloor: data.floor,
                 unitZone: data.zone,
+                parentCompany: data.parentCompanyName || 'N/A',
+                company: data.companyName || 'N/A',
                 subCategory: data.subcategoryName,
                 isOffline: data.isOffline || false,
               }}

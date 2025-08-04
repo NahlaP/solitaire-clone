@@ -11,6 +11,7 @@ import {
   FormControlLabel,
   Autocomplete,
 } from '@mui/material';
+import { LoadingButton } from '@mui/lab';
 import { z } from 'zod';
 import { toast } from 'sonner';
 import { COMPANYAPI, extractCompanyData } from 'src/types/official/company';
@@ -57,6 +58,7 @@ export default function CompanyDialog({
     isOrphan: false,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(false);
 
   // Initialize innerForm when the dialog opens
   useEffect(() => {
@@ -64,14 +66,16 @@ export default function CompanyDialog({
       // fetch data to insert into innerForm
       const fetchCompany = async () => {
         try {
-          const { data } = await awsAxios.get(`${COMPANYAPI}/${encodeURIComponent(currentCompany)}`);
-          if ("error" in data) {
+          const { data } = await awsAxios.get(
+            `${COMPANYAPI}/${encodeURIComponent(currentCompany)}`
+          );
+          if ('error' in data) {
             toast.error('Failed to fetch company data');
             onClose();
             return;
           }
 
-          if (data ) {
+          if (data) {
             const extractedData = extractCompanyData(data.GSI1SK);
             setInnerForm({
               id: data.PK,
@@ -85,10 +89,9 @@ export default function CompanyDialog({
           toast.error('Failed to fetch company data');
           onClose();
         }
-      }
+      };
 
       fetchCompany();
-      
     } else {
       setInnerForm({
         id: '',
@@ -117,40 +120,62 @@ export default function CompanyDialog({
       setErrors(fieldErrors);
       return;
     }
-    
+
     try {
+      setLoading(true);
 
       // handle save
       if (result.success && !editMode) {
-
         const { data } = await awsAxios.post(COMPANYAPI, {
           companyName: innerForm.name,
           isParentCompany: innerForm.isParentCompany,
-          parentCompanyId: innerForm.parentCompanyId || "",
+          parentCompanyId: innerForm.parentCompanyId || '',
           // TODO - ADD user id
-          userId: ""
+          userId: '',
         });
 
-        if ("error" in data) {
-          toast.error('Failed to save company');
-          return;
+        if ('error' in data) {
+          throw new Error(data.error);
         } else {
-          // handle success HERE
+          toast.success('Company created successfully');
+          onSave({
+            id: data.companyId,
+            name: innerForm.name!,
+            isParentCompany: innerForm.isParentCompany!,
+            parentCompanyId: innerForm.parentCompanyId || '',
+            isOrphan: isOrphan,
+          });
         }
-
-
       }
 
+      // handle edit
+      if (result.success && editMode) {
+        const { data } = await awsAxios.put(`${COMPANYAPI}/${encodeURIComponent(innerForm.id!)}`, {
+          companyName: innerForm.name,
+          isParentCompany: innerForm.isParentCompany,
+          parentCompanyId: innerForm.parentCompanyId || '',
+          // TODO - ADD user id
+          userId: '',
+        });
 
-    } catch (err) {
+        if ('error' in data) {
+          throw new Error(data.error);
+        } else {
+          toast.success('Company updated successfully');
+          onSave({
+            id: innerForm.id!,
+            name: innerForm.name!,
+            isParentCompany: innerForm.isParentCompany!,
+            parentCompanyId: innerForm.parentCompanyId || '',
+            isOrphan: isOrphan,
+          });
+        }
+      }
+    } catch (error) {
       toast.error('Failed to save company');
-      
     } finally {
-      onClose();
+      setLoading(false);
     }
-
-    // Pass the validated data to the onSave callback
-    // onSave(result.data as Company);
   };
 
   return (
@@ -208,9 +233,14 @@ export default function CompanyDialog({
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>Cancel</Button>
-        <Button onClick={handleSave} variant="contained">
+        <LoadingButton
+          onClick={handleSave}
+          variant="contained"
+          color="primary"
+          loading={loading} // Show loading spinner
+        >
           Save
-        </Button>
+        </LoadingButton>
       </DialogActions>
     </Dialog>
   );

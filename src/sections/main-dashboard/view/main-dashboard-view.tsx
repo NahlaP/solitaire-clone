@@ -39,13 +39,13 @@ export function MainDashboardView() {
         >
           <Grid container spacing={3} disableEqualOverflow sx={{ height: '100%', flex: 1 }}>
             <Grid xs={12} md={3} lg={2.5} sx={{ height: '100%' }}>
-              <Box sx={{ height: '800px', overflow: 'hidden' }}>
+              <Box sx={{ height: '600px', overflow: 'hidden' }}>
                 <UnitList />
               </Box>
             </Grid>
 
             <Grid xs={12} md={9} lg={9.5} sx={{ height: '100%' }}>
-              <Box sx={{ height: '800px', overflow: 'hidden' }}>
+              <Box sx={{ height: '600px', overflow: 'hidden' }}>
                 <FloorPlan />
               </Box>
             </Grid>
