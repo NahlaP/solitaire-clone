@@ -34,17 +34,22 @@ export function MainDashboardView() {
       /> */}
 
       <FloorPlanProvider>
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-          <Grid container spacing={3} disableEqualOverflow>
-            <Grid xs={12} md={3} lg={2.5}>
-              <UnitList />
+        <Box
+          sx={{ display: 'flex', flexDirection: 'column', gap: 3, height: 'calc(100vh - 200px)' }}
+        >
+          <Grid container spacing={3} disableEqualOverflow sx={{ height: '100%', flex: 1 }}>
+            <Grid xs={12} md={3} lg={2.5} sx={{ height: '100%' }}>
+              <Box sx={{ height: '600px', overflow: 'hidden' }}>
+                <UnitList />
+              </Box>
             </Grid>
 
-            <Grid xs={12} md={9} lg={9.5}>
-              <FloorPlan />
+            <Grid xs={12} md={9} lg={9.5} sx={{ height: '100%' }}>
+              <Box sx={{ height: '600px', overflow: 'hidden' }}>
+                <FloorPlan />
+              </Box>
             </Grid>
           </Grid>
-
         </Box>
       </FloorPlanProvider>
     </DashboardContent>

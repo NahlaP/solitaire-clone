@@ -76,13 +76,16 @@ export function Form01Template2View({ data }: { data: IPostPtlf }) {
       </Typography>
       <Divider sx={{ my: 2 }} />
 
-      <Grid container spacing={3}>
+      <Grid container spacing={3} sx={{ mb: 3 }}>
         <Grid item xs={12} md={6}>
           <Typography variant="subtitle2" color="text.secondary">
             Shop Name
           </Typography>
           <Typography>{data.shopName}</Typography>
         </Grid>
+      </Grid>
+
+      <Grid container spacing={3}>
         <Grid item xs={12} md={6}>
           <Typography variant="subtitle2" color="text.secondary">
             Unit Number
@@ -95,12 +98,12 @@ export function Form01Template2View({ data }: { data: IPostPtlf }) {
           </Typography>
           <Typography>{data.floor}</Typography>
         </Grid>
-        <Grid item xs={12} md={6}>
+        {/* <Grid item xs={12} md={6}>
           <Typography variant="subtitle2" color="text.secondary">
             Unit Zone
           </Typography>
           <Typography>{data.zone}</Typography>
-        </Grid>
+        </Grid> */}
         <Grid item xs={12} md={6}>
           <Typography variant="subtitle2" color="text.secondary">
             Unit Category

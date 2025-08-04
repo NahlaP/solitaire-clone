@@ -295,9 +295,9 @@ export default function UnitList() {
   // Loading state
   if (loading) {
     return (
-      <Card sx={{ height: '100%', minHeight: 500 }}>
+      <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
         <CardHeader title="Tenant List" />
-        <Box sx={{ p: 3 }}>
+        <Box sx={{ flex: 1, p: 3 }}>
           <Skeleton variant="rectangular" height={40} sx={{ mb: 2 }} />
           {[...Array(5)].map((_, index) => (
             <Skeleton key={index} height={60} sx={{ mb: 1 }} />
@@ -310,9 +310,18 @@ export default function UnitList() {
   // Error state
   if (error) {
     return (
-      <Card sx={{ height: '100%', minHeight: 500 }}>
+      <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
         <CardHeader title="Tenant List" />
-        <Box sx={{ p: 3, textAlign: 'center' }}>
+        <Box
+          sx={{
+            flex: 1,
+            p: 3,
+            textAlign: 'center',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+          }}
+        >
           <Typography color="error" gutterBottom>
             Failed to load units
           </Typography>
@@ -327,7 +336,7 @@ export default function UnitList() {
   // Empty state
   if (list.length === 0 && !loading) {
     return (
-      <Card sx={{ height: '100%', minHeight: 500 }}>
+      <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
         <CardHeader title="Tenant List" />
         <Box position="relative">
           <Input
@@ -337,7 +346,16 @@ export default function UnitList() {
             sx={{ py: 1, px: 2 }}
           />
         </Box>
-        <Box sx={{ p: 3, textAlign: 'center' }}>
+        <Box
+          sx={{
+            flex: 1,
+            p: 3,
+            textAlign: 'center',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+          }}
+        >
           <Typography color="text.secondary">No units found</Typography>
         </Box>
       </Card>
@@ -345,7 +363,7 @@ export default function UnitList() {
   }
 
   return (
-    <Card sx={{ height: '100%', minHeight: 500, display: 'flex', flexDirection: 'column' }}>
+    <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       <CardHeader
         title="Tenant List"
         action={
@@ -423,11 +441,8 @@ export default function UnitList() {
           </Card>
         </Popover>
       </Box>
-      <Scrollbar sx={{ flex: 1 }}>
-        <Stack
-          divider={<Divider sx={{ borderStyle: 'dashed' }} />}
-          sx={{ overflowY: 'auto', height: '100%' }}
-        >
+      <Box sx={{ flex: 1, overflow: 'auto', minHeight: 0 }}>
+        <Stack divider={<Divider sx={{ borderStyle: 'dashed' }} />}>
           {list.map((item) => {
             const isHighlightedFromFloorPlan =
               highlightedFromFloorPlan &&
@@ -468,7 +483,7 @@ export default function UnitList() {
             );
           })}
         </Stack>
-      </Scrollbar>
+      </Box>
     </Card>
   );
 }
