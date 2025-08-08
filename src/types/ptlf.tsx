@@ -4,6 +4,11 @@ import TenantList from 'src/sections/tenant/tenant-list';
 
 export const POSTPTLFAPI = '/forms' as const;
 
+export interface Note {
+  id: number;
+  text: string;
+}
+
 export interface IPostPtlf extends IBaseForm {
   formFields: {
     permittedUse: string;
@@ -29,13 +34,24 @@ export interface IPostPtlf extends IBaseForm {
     dateIssued: string;
     approvedLeasingName: string;
     // additional fields
+    contactPerson1Address: string;
     contactPerson1: string;
     contactPersons1Designation: string;
     contactPersons1Email: string;
     contactPersons1Number: string;
+    contactPerson2: string;
+    contactPersons2Designation: string;
+    contactPersons2Email: string;
+    contactPersons2Number: string;
+    contactPerson2Address: string;
+    contactPerson3: string;
+    contactPersons3Designation: string;
+    contactPersons3Email: string;
+    contactPersons3Number: string;
     tenantComments?: string;
     fitOutPeriodDays: number;
     Term: string;
+    notes?: Note[];
   };
   isOffline?: boolean; // Optional boolean to trigger offline process
 }
@@ -74,6 +90,14 @@ export const PostPtlfSchema = BaseFormSchema.merge(
         .email('Invalid email format')
         .min(1, 'Contact Person 1 Email is required'), // Non-empty string with email validation
       contactPersons1Number: z.string().min(1, 'Contact Person 1 Number is required'), // Non-empty string
+      notes: z
+        .array(
+          z.object({
+            id: z.number(),
+            text: z.string(),
+          })
+        )
+        .optional(), // Optional array of notes
     }),
     isOffline: z.boolean().optional(), // Optional boolean to trigger offline process
   })
