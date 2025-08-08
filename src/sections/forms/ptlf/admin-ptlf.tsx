@@ -15,6 +15,11 @@ import Stack from '@mui/material/Stack';
 import Divider from '@mui/material/Divider';
 import CardHeader from '@mui/material/CardHeader';
 import LoadingButton from '@mui/lab/LoadingButton';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableContainer from '@mui/material/TableContainer';
+import TableRow from '@mui/material/TableRow';
 
 import { Form, Field } from 'src/components/hook-form';
 
@@ -142,6 +147,20 @@ export default function AdminPtlf() {
   });
 
   const values = watch();
+
+  const formatDateForDisplay = (dateValue: any) => {
+    if (!dateValue) return 'TBD';
+    const date = new Date(dateValue);
+    if (isNaN(date.getTime())) return 'TBD';
+    return date.toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+  };
+
+  const buildingOpeningDate = formatDateForDisplay(values?.formFields?.buildingOpeningDate);
+  const handOverDate = formatDateForDisplay(values?.formFields?.handOverDate);
 
   useEffect(() => {
     if (values.unitId) {
@@ -301,7 +320,7 @@ export default function AdminPtlf() {
   const renderContactDetails = (
     <Card>
       <CardHeader
-        title="TENANT CONTACT DETAILS"
+        title="SECTION 2 - TENANT CONTACT DETAILS"
         subheader="Leasing and Tenant Contact Details"
         sx={{ mb: 3 }}
       />
@@ -325,7 +344,7 @@ export default function AdminPtlf() {
         <Field.Text name="tenantDetails.shop" label="Proposed Shop / Trade Name" /> */}
         <Field.Select
           name="parentCompanyId"
-          label="Parent Company/ Group"
+          label="2.1 Parent Company/ Group"
           placeholder="Select Parent Company"
         >
           {companies
@@ -338,7 +357,7 @@ export default function AdminPtlf() {
           <MenuItem value="N/A">N/A</MenuItem>
         </Field.Select>
 
-        <Field.Select name="companyId" label="Company" placeholder="Select Parent Company">
+        {/* <Field.Select name="companyId" label="Company" placeholder="Select Parent Company">
           {companies
             .filter((item) => !item.isParentCompany)
             .map((company) => (
@@ -346,9 +365,20 @@ export default function AdminPtlf() {
                 {company.name}
               </MenuItem>
             ))}
+        </Field.Select> */}
+
+        <Field.Select name="companyId" label="2.2 Company" placeholder="Select Company">
+          {companies.map((company) => (
+            <MenuItem key={company.id} value={company.id}>
+              {company.name}
+            </MenuItem>
+          ))}
         </Field.Select>
 
-        <Field.Text name="formFields.permittedUse" label="Permitted Use" multiline rows={4} />
+        <Field.Text name="formFields.permittedUse" label="2.4 Permitted Use" multiline rows={4} />
+
+        {/* Leassee Contact Details*/}
+        <Field.Text name="formFields.contactPerson1Address" label="2.5 Leassee Address" />
 
         <Box
           columnGap={2}
@@ -374,11 +404,48 @@ export default function AdminPtlf() {
               </MenuItem>
             ))}
           </Field.Select> */}
-          <Field.Text name="formFields.contactPerson1" label="Leasing Contact Person" />
+          <Field.Text name="formFields.contactPerson1" label="2.5 Leasing Contact Person" />
           <Field.Text name="formFields.contactPersons1Designation" label="Designation" />
           <Field.Text name="formFields.contactPersons1Email" label="Email" />
           <Field.Text name="formFields.contactPersons1Number" label="Telephone / Mobile Number" />
         </Box>
+
+        <Divider sx={{ borderStyle: 'dashed' }} />
+
+        <Box
+          columnGap={2}
+          rowGap={3}
+          display="grid"
+          gridTemplateColumns={{
+            xs: 'repeat(1, 1fr)',
+            md: 'repeat(2, 1fr)',
+          }}
+        >
+          <Field.Text name="formFields.contactPerson2" label="Leasing Contact Person" />
+          <Field.Text name="formFields.contactPersons2Designation" label="Designation" />
+          <Field.Text name="formFields.contactPersons2Email" label="Email" />
+          <Field.Text name="formFields.contactPersons2Number" label="Telephone / Mobile Number" />
+        </Box>
+
+        <Divider sx={{ borderStyle: 'dashed' }} />
+
+        {/* RDD Contact Details*/}
+        <Box
+          columnGap={2}
+          rowGap={3}
+          display="grid"
+          gridTemplateColumns={{
+            xs: 'repeat(1, 1fr)',
+            md: 'repeat(2, 1fr)',
+          }}
+        >
+          <Field.Text name="formFields.contactPerson3" label="2.7 RDD Contact Person" />
+          <Field.Text name="formFields.contactPersons3Designation" label="Designation" />
+          <Field.Text name="formFields.contactPersons3Email" label="Email" />
+          <Field.Text name="formFields.contactPersons3Number" label="Telephone / Mobile Number" />
+        </Box>
+
+        <Field.Text name="formFields.contactPerson2Address" label="2.8 Office Address" />
 
         {/* <Box
           columnGap={2}
@@ -396,7 +463,7 @@ export default function AdminPtlf() {
         </Box> */}
 
         {/* <Field.Text name="tenantDetails.officeAddress" label="Office Address" multiline rows={4} /> */}
-        <Field.Text name="tenantDetails.contactComments" label="Comments" multiline rows={4} />
+        <Field.Text name="tenantDetails.contactComments" label="2.9 Comments" multiline rows={2} />
       </Stack>
     </Card>
   );
@@ -404,7 +471,7 @@ export default function AdminPtlf() {
   const renderKeyDates = (
     <Card>
       <CardHeader
-        title="KEY DATES AS PER OFFER LETTER"
+        title="SECTION 3 - KEY DATES AS PER OFFER LETTER"
         subheader="Design, Handover and Fit Out Dates"
         sx={{ mb: 3 }}
       />
@@ -419,10 +486,10 @@ export default function AdminPtlf() {
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Text name="formFields.Term" type="string" label="Term" />
+          <Field.Text name="formFields.Term" type="string" label="3.1 Term" />
           <Field.Text
             name="formFields.fitOutPeriodDays"
-            label="Fit Out Period (Days)"
+            label="3.3 Fit Out Period (Days)"
             placeholder="0"
             type="number"
             InputLabelProps={{ shrink: true }}
@@ -440,42 +507,170 @@ export default function AdminPtlf() {
         >
           <Field.DatePicker
             name="formFields.commencementDate"
-            label="Estimated Fit Out Commencement Date"
+            label="3.2 Estimated Fit Out Commencement Date"
           />
           <Field.Text name="CommencementComment" label="Comment" />
 
-          <Field.DatePicker name="formFields.estimatedOpeningDate" label="Estimated Opening Date" />
+          <Field.DatePicker
+            name="formFields.estimatedOpeningDate"
+            label=" 3.4 Estimated Opening Date"
+          />
           <Field.Text name="formFields.estimatedOpeningComment" label="Comment" />
 
-          <Field.DatePicker name="formFields.leaseExpiryDate" label="Lease Expiry Date" />
+          <Field.DatePicker name="formFields.leaseExpiryDate" label="3.5 Lease Expiry Date" />
           <Field.Text name="formFields.leaseExpiryComment" label="Comment" />
 
-          <Field.DatePicker name="formFields.buildingOpeningDate" label="Building Opening Date" />
+          <Field.DatePicker
+            name="formFields.buildingOpeningDate"
+            label="3.6 Building Opening Date"
+          />
           <Field.Text name="formFields.buildingOpeningComment" label="Comment" />
 
-          <Field.DatePicker name="formFields.handOverDate" label="Date of Handover" />
+          <Field.DatePicker name="formFields.handOverDate" label="3.7 Date of Handover" />
           <Field.Text name="formFields.handoverComment" label="Comment" />
 
-          <Field.DatePicker name="formFields.conceptDesignDate" label="Concept Design Submission" />
+          <Field.DatePicker
+            name="formFields.conceptDesignDate"
+            label="3.8 Concept Design Submission"
+          />
           <Field.Text name="formFields.conceptDesignComment" label="Comment" />
 
           <Field.DatePicker
             name="formFields.detailedDesignDate"
-            label="Detailed Design Submission"
+            label="3.9 Detailed Design Submission"
           />
           <Field.Text name="formFields.detailedDesignComment" label="Comment" />
         </Box>
-        <Field.DatePicker name="estimatedTradeDate" label="Estimated Trade Date" />
+        {/* <Field.DatePicker name="estimatedTradeDate" label="Estimated Trade Date" /> */}
       </Stack>
     </Card>
   );
 
+  const staticNotes = [
+    {
+      id: 1,
+      text: 'The Lessee acknowledges, confirms and agrees that the Premises shall be in "shell and core".',
+    },
+    {
+      id: 2,
+      text: `The Lessee acknowledges, confirms and agrees that the proposed Building Opening Date of ${buildingOpeningDate} and the proposed Date of Handover of ${handOverDate} are tentative and non-binding and may be subject to variation(s). In such a case, the Lessor shall notify the Lessee of the likely variation and the revised Building Opening Date and the revised Date of Handover, respectively. The Lessor is entitled to give more than one notice of variation provided the total of such variations will not exceed three (3) months from the initially planned Building Opening Date and the initially planned Date of Handover, respectively. Any such variation(s) will not entail any liability on the part of the Lessor, however, in such an event, the Rent Commencement Date and the Lease Expiry Date will be revised accordingly.`,
+    },
+    {
+      id: 3,
+      text: 'The Lease Commencement Date shall be notified by the Lessor to the Lessee nine (9) months prior to planned Building Opening Date.',
+    },
+    {
+      id: 4,
+      text: 'The Lessee shall be solely responsible for any and all costs related to any modification or upgrade of the Premises, including any works carried out by the Lessor at the Premises at the request of the Lessee.',
+    },
+    {
+      id: 5,
+      text: 'All rates, fees, and other charges except for the Security Deposit are subject to Governmental Taxes in accordance to KSA laws.',
+    },
+    {
+      id: 6,
+      text: 'Any variations at the time of execution of the Lease Agreement shall be referred to specifically in Schedule 1 and in the event of any conflict or discrepancy between the body of this Agreement and Schedule 1, the provisions of Schedule 1 shall apply.',
+    },
+    {
+      id: 7,
+      text: "To take at the Lessee's expense all action and execute all documents, notices and instruments as may be necessary with Ejar registration or filing.",
+    },
+  ];
+
+  const [newNotes, setNewNotes] = useState<Array<{ id: number; text: string }>>([]);
+
+  const addNote = () => {
+    const newId = newNotes.length > 0 ? Math.max(...newNotes.map((note) => note.id), 7) + 1 : 8;
+    setNewNotes([...newNotes, { id: newId, text: '' }]);
+  };
+
+  const removeNote = (id: number) => {
+    setNewNotes(newNotes.filter((note) => note.id !== id));
+  };
+
+  const updateNote = (id: number, text: string) => {
+    setNewNotes(newNotes.map((note) => (note.id === id ? { ...note, text } : note)));
+  };
+
   const renderNotes = (
     <Card>
-      <CardHeader title="NOTES" subheader="Lessee Terms and Conditions" sx={{ mb: 3 }} />
+      <CardHeader
+        title="SECTION 4 - NOTES"
+        subheader="Lessee Terms and Conditions"
+        sx={{ mb: 3 }}
+      />
 
       <Stack spacing={3} sx={{ p: 3 }}>
-        <Field.Editor name="Notes" sx={{ color: 'text.secondary', textAlign: 'justify' }} />
+        <TableContainer>
+          <Table sx={{ minWidth: 650 }}>
+            <TableBody>
+              {staticNotes.map((note) => (
+                <TableRow key={note.id}>
+                  <TableCell
+                    sx={{
+                      width: '10%',
+                      fontWeight: 'bold',
+                    }}
+                  >
+                    {note.id}
+                  </TableCell>
+                  <TableCell>{note.text}</TableCell>
+                </TableRow>
+              ))}
+
+              {newNotes.map((note) => (
+                <TableRow key={note.id}>
+                  <TableCell
+                    sx={{
+                      width: '10%',
+                      fontWeight: 'bold',
+                    }}
+                  >
+                    {note.id}
+                  </TableCell>
+                  <TableCell>
+                    <Field.Text
+                      name={`notes.${note.id}`}
+                      value={note.text}
+                      onChange={(e) => updateNote(note.id, e.target.value)}
+                      multiline
+                      rows={2}
+                      sx={{
+                        '& .MuiInputBase-root': {
+                          border: 'none',
+                          backgroundColor: 'transparent',
+                          '&:hover': { backgroundColor: 'transparent' },
+                          '&.Mui-focused': { backgroundColor: 'transparent' },
+                        },
+                        '& .MuiInputBase-input': {
+                          padding: 0,
+                          fontSize: 'inherit',
+                          fontFamily: 'inherit',
+                        },
+                      }}
+                    />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+
+        <Box sx={{ display: 'flex', gap: 2, justifyContent: 'flex-end' }}>
+          <Button variant="outlined" onClick={addNote} sx={{ minWidth: 120 }}>
+            Add Note
+          </Button>
+          {newNotes.length > 0 && (
+            <Button
+              variant="outlined"
+              color="error"
+              onClick={() => removeNote(newNotes[newNotes.length - 1].id)}
+              sx={{ minWidth: 120 }}
+            >
+              Remove Last
+            </Button>
+          )}
+        </Box>
       </Stack>
     </Card>
   );
@@ -483,13 +678,13 @@ export default function AdminPtlf() {
   const renderNotificationToReleaseUnitDrawings = (
     <Card>
       <CardHeader
-        title="NOTIFICATION TO RELEASE UNIT DRAWINGS"
+        title="SECTION 5 - NOTIFICATION TO RELEASE UNIT DRAWINGS"
         subheader="Leasing Admin, Approved Leasing"
         sx={{ mb: 3 }}
       />
 
       <Stack spacing={3} sx={{ p: 3 }}>
-        <Field.Text name="formFields.leasingAdminName" label="Leasing Admin" />
+        <Field.Text name="formFields.leasingAdminName" label="5.1 Leasing Admin" />
         <Field.DatePicker name="formFields.dateIssued" label="Date Issued" />
         <Field.Text name="formFields.approvedLeasingName" label="Approved - Leasing" />
       </Stack>
@@ -535,10 +730,15 @@ export default function AdminPtlf() {
               edit
               unitList={units}
               categoryList={categories}
+              showSectionNumber
+              showFloorZoneSectionNumber
+              showUnitNumberSectionNumber
+              showUnitCategorySectionNumber
+              showAreaCommentSectionNumber
             />
             {renderContactDetails}
             {renderKeyDates}
-            {/* {renderNotes} */}
+            {renderNotes}
             {renderNotificationToReleaseUnitDrawings}
             {/* {renderNotifyKickOff} */}
             {renderActions}

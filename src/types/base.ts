@@ -97,7 +97,7 @@ export const BaseFormSchema = z.object({
   parentCompanyName: z.string().optional(), // Must be a non-empty string
   statusId: z.number().int().optional(), // Must be a positive integer
   createdBy: z.string().min(1, 'Created By is required'), // Must be a non-empty string
-  estimatedTradeDate: z.string().datetime({ offset: true }), // Must be a valid ISO date string
+  estimatedTradeDate: z.string().datetime({ offset: true }).optional(), // Optional ISO date string
   categoryId: z.string().min(1, 'Category ID is required'), // Must be a non-empty string
   categoryName: z.string().optional(), // Must be a non-empty string
   subcategoryId: z.string().min(1, 'Subcategory ID is required'), // Must be a non-empty string

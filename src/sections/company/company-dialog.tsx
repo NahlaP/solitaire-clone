@@ -105,10 +105,18 @@ export default function CompanyDialog({
   }, [currentCompany, open]);
 
   const handleSave = async () => {
-    const isOrphan = !innerForm.isParentCompany && !innerForm.parentCompanyId;
+    // A company is orphan if it's not a parent company AND has no parent company selected
+    const isOrphan =
+      !innerForm.isParentCompany &&
+      (!innerForm.parentCompanyId || innerForm.parentCompanyId === '');
 
     // Validate the form data
-    const result = CompanySchema.safeParse({ ...innerForm, isOrphan });
+    const result = CompanySchema.safeParse({
+      ...innerForm,
+      isOrphan,
+      // Ensure parentCompanyId is empty string if not provided
+      parentCompanyId: innerForm.parentCompanyId || '',
+    });
 
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
@@ -203,6 +211,8 @@ export default function CompanyDialog({
                     ...innerForm,
                     isParentCompany: e.target.checked,
                     parentCompanyId: '', // Clear parentCompanyId if it's a parent company
+                    // Update isOrphan - if it's a parent company, it's not an orphan
+                    isOrphan: !e.target.checked && !innerForm.parentCompanyId,
                   })
                 }
               />
@@ -215,7 +225,13 @@ export default function CompanyDialog({
               getOptionLabel={(option) => option.name}
               value={companies.find((company) => company.id === innerForm.parentCompanyId) || null}
               onChange={(event, newValue) => {
-                setInnerForm({ ...innerForm, parentCompanyId: newValue?.id || '' });
+                const newParentCompanyId = newValue?.id || '';
+                setInnerForm({
+                  ...innerForm,
+                  parentCompanyId: newParentCompanyId,
+                  // Update isOrphan based on whether a parent company is selected
+                  isOrphan: !innerForm.isParentCompany && !newParentCompanyId,
+                });
                 setErrors((prev) => ({ ...prev, parentCompanyId: '' }));
               }}
               renderInput={(params) => (

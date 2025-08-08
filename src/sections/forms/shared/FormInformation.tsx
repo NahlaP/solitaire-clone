@@ -12,13 +12,30 @@ const FormInformation: React.FC<{
   unitList?: Unit[];
   categoryList?: Category[];
   nonPtlf?: boolean;
-}> = ({ isApproved, description, edit, unitList, categoryList, nonPtlf }) => {
+  showSectionNumber?: boolean;
+  showFloorZoneSectionNumber?: boolean;
+  showUnitNumberSectionNumber?: boolean;
+  showUnitCategorySectionNumber?: boolean;
+  showAreaCommentSectionNumber?: boolean;
+}> = ({
+  isApproved,
+  description,
+  edit,
+  unitList,
+  categoryList,
+  nonPtlf,
+  showSectionNumber,
+  showFloorZoneSectionNumber,
+  showUnitNumberSectionNumber,
+  showUnitCategorySectionNumber,
+  showAreaCommentSectionNumber,
+}) => {
   const isMobile = useIsMobile();
 
   return (
     <Card>
       <CardHeader
-        title="TENANCY LOCATION"
+        title={showSectionNumber ? 'SECTION 1 - TENANCY LOCATION' : 'TENANCY LOCATION'}
         subheader={
           <Box>
             Development and Unit Information
@@ -30,27 +47,46 @@ const FormInformation: React.FC<{
       {/* <Divider /> */}
 
       <Stack spacing={3} sx={{ p: 3 }}>
-        {edit && unitList && (
-          <Field.Select
-            name="unitId"
-            label="Unit List"
-            disabled={isApproved || nonPtlf}
-            placeholder="Select Unit"
+        {edit && unitList ? (
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: { xs: 'column', md: 'row' },
+              gap: 2,
+            }}
           >
-            {unitList.map((unit) => (
-              <MenuItem key={unit.id} value={unit.id}>
-                {unit.unitNumber}
-              </MenuItem>
-            ))}
-          </Field.Select>
-        )}
+            <Field.Select
+              name="unitId"
+              label="Unit List"
+              disabled={isApproved || nonPtlf}
+              placeholder="Select Unit"
+              sx={{
+                maxWidth: { md: '120px' },
+                flex: { md: '0 0 auto' },
+              }}
+            >
+              {unitList.map((unit) => (
+                <MenuItem key={unit.id} value={unit.id}>
+                  {unit.unitNumber}
+                </MenuItem>
+              ))}
+            </Field.Select>
 
-        <Field.Text
-          name="shopName"
-          label="Proposed Shop Name"
-          disabled={nonPtlf}
-          key={nonPtlf ? `${Math.random()}` : undefined}
-        />
+            <Field.Text
+              name="shopName"
+              label="Proposed Shop Name"
+              disabled={nonPtlf}
+              key={nonPtlf ? `${Math.random()}` : undefined}
+            />
+          </Box>
+        ) : (
+          <Field.Text
+            name="shopName"
+            label="Proposed Shop Name"
+            disabled={nonPtlf}
+            key={nonPtlf ? `${Math.random()}` : undefined}
+          />
+        )}
 
         <Box
           columnGap={2}
@@ -64,8 +100,14 @@ const FormInformation: React.FC<{
           <Field.Text
             key={`${Math.random()}`}
             disabled={true}
+            name={nonPtlf ? 'floor' : 'unitDetails.floor'}
+            label={showFloorZoneSectionNumber ? '1.2 Floor/ Zone' : 'Floor/ Zone'}
+          />
+          <Field.Text
+            key={`${Math.random()}`}
+            disabled={true}
             name={nonPtlf ? 'unitNumber' : 'unitDetails.unitNumber'}
-            label="Unit Number"
+            label={showUnitNumberSectionNumber ? '1.3 Unit Number' : 'Unit Number'}
           />
           <Field.Text
             key={`${Math.random()}`}
@@ -73,12 +115,7 @@ const FormInformation: React.FC<{
             name={nonPtlf ? 'area' : 'unitDetails.area'}
             label="Unit Area(sqm)"
           />
-          <Field.Text
-            key={`${Math.random()}`}
-            disabled={true}
-            name={nonPtlf ? 'floor' : 'unitDetails.floor'}
-            label="Unit Floor"
-          />
+
           {/* <Field.Text
             key={`${Math.random()}`}
             disabled={true}
@@ -99,7 +136,7 @@ const FormInformation: React.FC<{
           <Field.Select
             placeholder="Select Category"
             name="categoryId"
-            label="Unit Category"
+            label={showUnitCategorySectionNumber ? '1.4 Unit Category' : 'Unit Category'}
             disabled={isApproved || nonPtlf}
             sx={{
               textTransform: 'capitalize',
@@ -131,7 +168,13 @@ const FormInformation: React.FC<{
           </Field.Select>
         </Box>
 
-        {/* <Field.Text disabled={isApproved} name="fields.areaComment" label="Area / Comment" multiline rows={4} /> */}
+        <Field.Text
+          disabled={isApproved}
+          name="fields.areaComment"
+          label={showAreaCommentSectionNumber ? '1.5 Area / Comment' : 'Area/ Comment'}
+          multiline
+          rows={2}
+        />
       </Stack>
     </Card>
   );
