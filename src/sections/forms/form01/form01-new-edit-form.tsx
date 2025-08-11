@@ -18,8 +18,10 @@ import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
 import TableContainer from '@mui/material/TableContainer';
 import TableRow from '@mui/material/TableRow';
+import IconButton from '@mui/material/IconButton';
 
 import { Form, Field } from 'src/components/hook-form';
+import { Iconify } from 'src/components/iconify';
 
 import { SetFormDefaultValues } from 'src/types/forms/form';
 import { type IForm01, Form01Schema, type Form01SchemaType } from 'src/types/forms/form01';
@@ -51,17 +53,34 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
 
   const { categories } = useCategoryStore();
 
+  // Check if secondary contact person was added (has any data)
+  const hasSecondaryContact = useMemo(() => {
+    if (!currentForm01) return false;
+    return !!(
+      currentForm01.formFields?.contactPerson2 ||
+      currentForm01.formFields?.contactPersons2Designation ||
+      currentForm01.formFields?.contactPersons2Email ||
+      currentForm01.formFields?.contactPersons2Number
+    );
+  }, [currentForm01]);
+
   const { companies } = useCompaniesStore();
 
   const [newNotes, setNewNotes] = useState<Array<{ id: number; text: string }>>([]);
 
   const addNote = () => {
-    const newId = newNotes.length > 0 ? Math.max(...newNotes.map((note) => note.id), 7) + 1 : 8;
+    const newId = newNotes.length + 8; // Always add the next sequential number starting from 8
     setNewNotes([...newNotes, { id: newId, text: '' }]);
   };
 
   const removeNote = (id: number) => {
-    setNewNotes(newNotes.filter((note) => note.id !== id));
+    const filteredNotes = newNotes.filter((note) => note.id !== id);
+    // Renumber the remaining notes to maintain sequential order
+    const renumberedNotes = filteredNotes.map((note, index) => ({
+      ...note,
+      id: index + 8, // Start from 8 since 1-7 are static
+    }));
+    setNewNotes(renumberedNotes);
   };
 
   const updateNote = (id: number, text: string) => {
@@ -141,26 +160,6 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
     {
       id: 2,
       text: `The Lessee acknowledges, confirms and agrees that the proposed Building Opening Date of ${buildingOpeningDate} and the proposed Date of Handover of ${handOverDate} are tentative and non-binding and may be subject to variation(s). In such a case, the Lessor shall notify the Lessee of the likely variation and the revised Building Opening Date and the revised Date of Handover, respectively. The Lessor is entitled to give more than one notice of variation provided the total of such variations will not exceed three (3) months from the initially planned Building Opening Date and the initially planned Date of Handover, respectively. Any such variation(s) will not entail any liability on the part of the Lessor, however, in such an event, the Rent Commencement Date and the Lease Expiry Date will be revised accordingly.`,
-    },
-    {
-      id: 3,
-      text: 'The Lease Commencement Date shall be notified by the Lessor to the Lessee nine (9) months prior to planned Building Opening Date.',
-    },
-    {
-      id: 4,
-      text: 'The Lessee shall be solely responsible for any and all costs related to any modification or upgrade of the Premises, including any works carried out by the Lessor at the Premises at the request of the Lessee.',
-    },
-    {
-      id: 5,
-      text: 'All rates, fees, and other charges except for the Security Deposit are subject to Governmental Taxes in accordance to KSA laws.',
-    },
-    {
-      id: 6,
-      text: 'Any variations at the time of execution of the Lease Agreement shall be referred to specifically in Schedule 1 and in the event of any conflict or discrepancy between the body of this Agreement and Schedule 1, the provisions of Schedule 1 shall apply.',
-    },
-    {
-      id: 7,
-      text: "To take at the Lessee's expense all action and execute all documents, notices and instruments as may be necessary with Ejar registration or filing.",
     },
   ];
 
@@ -414,34 +413,42 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
           />
         </Box>
 
-        <Divider sx={{ borderStyle: 'dashed' }} />
+        {hasSecondaryContact && (
+          <>
+            <Divider sx={{ borderStyle: 'dashed' }} />
 
-        <Box
-          columnGap={2}
-          rowGap={3}
-          display="grid"
-          gridTemplateColumns={{
-            xs: 'repeat(1, 1fr)',
-            md: 'repeat(2, 1fr)',
-          }}
-        >
-          <Field.Text
-            name="formFields.contactPerson2"
-            label="Leasing Contact Person"
-            disabled={isApproved}
-          />
-          <Field.Text
-            name="formFields.contactPersons2Designation"
-            label="Designation"
-            disabled={isApproved}
-          />
-          <Field.Text name="formFields.contactPersons2Email" label="Email" disabled={isApproved} />
-          <Field.Text
-            name="formFields.contactPersons2Number"
-            label="Telephone / Mobile Number"
-            disabled={isApproved}
-          />
-        </Box>
+            <Box
+              columnGap={2}
+              rowGap={3}
+              display="grid"
+              gridTemplateColumns={{
+                xs: 'repeat(1, 1fr)',
+                md: 'repeat(2, 1fr)',
+              }}
+            >
+              <Field.Text
+                name="formFields.contactPerson2"
+                label="Leasing Contact Person"
+                disabled={isApproved}
+              />
+              <Field.Text
+                name="formFields.contactPersons2Designation"
+                label="Designation"
+                disabled={isApproved}
+              />
+              <Field.Text
+                name="formFields.contactPersons2Email"
+                label="Email"
+                disabled={isApproved}
+              />
+              <Field.Text
+                name="formFields.contactPersons2Number"
+                label="Telephone / Mobile Number"
+                disabled={isApproved}
+              />
+            </Box>
+          </>
+        )}
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
@@ -657,28 +664,24 @@ export default function Form01NewEditForm({ unitId, currentForm01 }: Props) {
                       }}
                     />
                   </TableCell>
+                  <TableCell sx={{ width: '10%' }}>
+                    {!isApproved && (
+                      <IconButton onClick={() => removeNote(note.id)} color="error" size="small">
+                        <Iconify icon="eva:trash-2-fill" />
+                      </IconButton>
+                    )}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         </TableContainer>
 
-        {/* Add/Remove buttons */}
         {!isApproved && (
           <Box sx={{ display: 'flex', gap: 2, justifyContent: 'flex-end' }}>
             <Button variant="outlined" onClick={addNote} sx={{ minWidth: 120 }}>
               Add Note
             </Button>
-            {newNotes.length > 0 && (
-              <Button
-                variant="outlined"
-                color="error"
-                onClick={() => removeNote(newNotes[newNotes.length - 1].id)}
-                sx={{ minWidth: 120 }}
-              >
-                Remove Last
-              </Button>
-            )}
           </Box>
         )}
       </Stack>
