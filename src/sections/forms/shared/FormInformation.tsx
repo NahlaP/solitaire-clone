@@ -4,6 +4,48 @@ import useIsMobile from 'src/hooks/use-mobile';
 import { Category } from 'src/sections/category/view/category-list';
 import { Unit } from 'src/sections/unit-main/view/unit-list';
 import { useCategoryStore } from 'src/store/useCategories';
+import { Autocomplete, TextField } from '@mui/material';
+import { Controller, useFormContext } from 'react-hook-form';
+
+const AutocompleteField = ({
+  name,
+  label,
+  options,
+  getOptionLabel,
+  disabled,
+  sx,
+}: {
+  name: string;
+  label: string;
+  options: any[];
+  getOptionLabel: (option: any) => string;
+  disabled?: boolean;
+  sx?: any;
+}) => (
+  <Controller
+    name={name}
+    render={({ field, fieldState }) => (
+      <Autocomplete
+        options={options}
+        getOptionLabel={getOptionLabel}
+        value={options.find((option) => option.id === field.value) || null}
+        onChange={(_, newValue) => field.onChange(newValue ? newValue.id : '')}
+        disabled={disabled}
+        sx={sx}
+        isOptionEqualToValue={(option, value) => option.id === value.id}
+        renderInput={(params) => (
+          <TextField
+            {...params}
+            label={label}
+            error={!!fieldState.error}
+            helperText={fieldState.error?.message}
+            fullWidth
+          />
+        )}
+      />
+    )}
+  />
+);
 
 const FormInformation: React.FC<{
   isApproved: boolean;
@@ -31,6 +73,10 @@ const FormInformation: React.FC<{
   showAreaCommentSectionNumber,
 }) => {
   const isMobile = useIsMobile();
+  const { watch } = useFormContext();
+
+  // Watch the categoryId field to determine if subcategory should be enabled
+  const categoryId = watch('categoryId');
 
   return (
     <Card>
@@ -55,22 +101,14 @@ const FormInformation: React.FC<{
               gap: 2,
             }}
           >
-            <Field.Select
+            <AutocompleteField
               name="unitId"
               label="Unit List"
+              options={unitList}
+              getOptionLabel={(option) => option.unitNumber || ''}
               disabled={isApproved || nonPtlf}
-              placeholder="Select Unit"
-              sx={{
-                maxWidth: { md: '120px' },
-                flex: { md: '0 0 auto' },
-              }}
-            >
-              {unitList.map((unit) => (
-                <MenuItem key={unit.id} value={unit.id}>
-                  {unit.unitNumber}
-                </MenuItem>
-              ))}
-            </Field.Select>
+              sx={{ maxWidth: { md: '100px' }, width: '100%', flex: { md: '0 0 auto' } }}
+            />
 
             <Field.Text
               name="shopName"
@@ -133,39 +171,22 @@ const FormInformation: React.FC<{
             md: 'repeat(2, 1fr)',
           }}
         >
-          <Field.Select
-            placeholder="Select Category"
+          <AutocompleteField
             name="categoryId"
             label={showUnitCategorySectionNumber ? '1.4 Unit Category' : 'Unit Category'}
+            options={categoryList?.filter((item) => item.isParent) || []}
+            getOptionLabel={(option) => option.name.replace(/_/g, ' ')}
             disabled={isApproved || nonPtlf}
-            sx={{
-              textTransform: 'capitalize',
-            }}
-            key={nonPtlf ? `${Math.random()}` : undefined}
-          >
-            {categoryList
-              ?.filter((item) => item.isParent)
-              .map((unit) => (
-                <MenuItem key={unit.id} value={unit.id} sx={{ textTransform: 'capitalize' }}>
-                  {unit.name.replace(/_/g, ' ')}
-                </MenuItem>
-              ))}
-          </Field.Select>
-          <Field.Select
-            placeholder="Select Subcategory"
+            sx={{ textTransform: 'capitalize' }}
+          />
+          <AutocompleteField
             name="subcategoryId"
             label="Unit Subcategory"
-            disabled={isApproved || nonPtlf}
-            key={nonPtlf ? `${Math.random()}` : undefined}
-          >
-            {categoryList
-              ?.filter((item) => !item.isParent)
-              .map((unit) => (
-                <MenuItem key={unit.id} value={unit.id} sx={{ textTransform: 'capitalize' }}>
-                  {unit.name.replace(/_/g, ' ')}
-                </MenuItem>
-              ))}
-          </Field.Select>
+            options={categoryList?.filter((item) => !item.isParent) || []}
+            getOptionLabel={(option) => option.name.replace(/_/g, ' ')}
+            disabled={isApproved || nonPtlf || !categoryId}
+            sx={{ textTransform: 'capitalize' }}
+          />
         </Box>
 
         <Field.Text
