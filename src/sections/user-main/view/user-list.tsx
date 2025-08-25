@@ -1,37 +1,20 @@
+
+
+
+
+
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import {
-  Box,
-  Button,
-  Card,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Stack,
-  TextField,
-  Typography,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-} from '@mui/material';
-import {
-  DataGrid,
-  GridColDef,
-  GridToolbarContainer,
-  GridToolbarExport,
-  GridToolbarFilterButton,
-  GridToolbarColumnsButton,
-  GridActionsCellItem,
-} from '@mui/x-data-grid';
+import { Card, Button } from '@mui/material';
+import { GridColDef, GridActionsCellItem } from '@mui/x-data-grid';
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
 import UserDialog from './user-dialog';
 import { toast } from 'sonner';
 import awsAxios from 'src/utils/aws-axios';
 import { IUserList, USERAPI } from 'src/types/official/user';
+import AppDataGrid from 'src/components/table/AppDataGrid';
 
 export interface User {
   id: string;
@@ -54,7 +37,6 @@ export default function UserList() {
     const fetchUsers = async () => {
       try {
         const { data } = await awsAxios.get(USERAPI);
-
         const response = data as IUserList[];
 
         if (Array.isArray(response) && response.length > 0) {
@@ -67,6 +49,8 @@ export default function UserList() {
               role: item.role as User['role'],
             }))
           );
+        } else {
+          setUsers([]);
         }
       } catch (err) {
         toast.error('Error fetching users');
@@ -145,7 +129,7 @@ export default function UserList() {
       headerName: 'Role',
       flex: 1,
       minWidth: 150,
-      renderCell: (params) => params.value.replace(/-/g, ' ').toUpperCase(),
+      renderCell: (params) => String(params.value).replace(/-/g, ' ').toUpperCase(),
     },
     {
       field: 'actions',
@@ -172,43 +156,23 @@ export default function UserList() {
     },
   ];
 
-  const renderToolbar = () => (
-    <GridToolbarContainer>
-      <Stack
-        direction="row"
-        textAlign="center"
-        justifyContent="space-between"
-        spacing={1}
-        sx={{ flexGrow: 1 }}
-      >
-        <Typography variant="h6">User List</Typography>
-        <Stack direction="row" spacing={1}>
-          <Button size="small" startIcon={<Iconify icon="mingcute:add-line" />} onClick={handleAdd}>
-            Add
-          </Button>
-          <GridToolbarColumnsButton />
-          <GridToolbarFilterButton />
-          {/* <GridToolbarExport /> */}
-        </Stack>
-      </Stack>
-    </GridToolbarContainer>
-  );
-
   return (
     <>
       <Card>
-        <DataGrid
+        <AppDataGrid
+          title="User List"
+          addLabel="Add"
+          onAdd={handleAdd}
           columns={columns}
           rows={users}
           checkboxSelection
           disableRowSelectionOnClick
-          pageSizeOptions={[5, 10, 25]}
+          autoHeight
+          pageSize={50} 
           onRowSelectionModelChange={(newSelection) => setSelectedRowIds(newSelection as string[])}
-          slots={{
-            toolbar: renderToolbar,
-          }}
         />
       </Card>
+
       <ConfirmDialog
         title="Delete"
         open={confirmDeleteOpen}
@@ -224,6 +188,7 @@ export default function UserList() {
           </Button>
         }
       />
+
       <UserDialog
         open={dialogOpen}
         editMode={editMode}

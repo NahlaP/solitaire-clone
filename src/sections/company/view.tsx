@@ -1,36 +1,21 @@
+
+
+
+
+
+
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import {
-  Box,
-  Button,
-  Card,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Stack,
-  TextField,
-  Typography,
-  Checkbox,
-  FormControlLabel,
-  Autocomplete,
-} from '@mui/material';
-import {
-  DataGrid,
-  GridColDef,
-  GridToolbarContainer,
-  GridToolbarExport,
-  GridToolbarFilterButton,
-  GridToolbarColumnsButton,
-  GridActionsCellItem,
-} from '@mui/x-data-grid';
+import { Button, Card } from '@mui/material';
+import { GridColDef, GridActionsCellItem } from '@mui/x-data-grid';
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
 import CompanyDialog from './company-dialog';
 import { toast } from 'sonner';
 import awsAxios from 'src/utils/aws-axios';
-import { COMPANYAPI, extractCompanyData, ICompanyList } from 'src/types/official/company';
+import { COMPANYAPI, ICompanyList } from 'src/types/official/company';
+import AppDataGrid from 'src/components/table/AppDataGrid';
 
 export interface Company {
   id: string; // Unique identifier for the company
@@ -53,7 +38,6 @@ export default function CompanyList() {
     const fetchCompanies = async () => {
       try {
         const { data } = await awsAxios.get(COMPANYAPI);
-
         const response = data as ICompanyList[];
 
         if (Array.isArray(response) && response.length > 0) {
@@ -68,9 +52,13 @@ export default function CompanyList() {
           });
 
           setCompanies(transformedCompanies);
+        } else {
+
+          setCompanies([]);
         }
       } catch (error) {
         toast.error('Failed to fetch companies');
+        setCompanies([]);
       }
     };
 
@@ -112,7 +100,7 @@ export default function CompanyList() {
     setConfirmDeleteOpen(true);
   };
 
-  const columns: GridColDef[] = [
+  const columns: GridColDef<Company>[] = [
     {
       field: 'name',
       headerName: 'Name',
@@ -134,8 +122,9 @@ export default function CompanyList() {
       field: 'parentCompanyId',
       headerName: 'Parent Company',
       flex: 1,
+    
       renderCell: (params) =>
-        params.value ? companies.find((company) => company.name === params.value)?.name || '' : '',
+        params.value ? companies.find((company) => company.id === params.value)?.name || '' : '',
     },
     {
       field: 'actions',
@@ -159,43 +148,24 @@ export default function CompanyList() {
     },
   ];
 
-  const renderToolbar = () => (
-    <GridToolbarContainer>
-      <Stack
-        direction="row"
-        textAlign="center"
-        justifyContent="space-between"
-        spacing={1}
-        sx={{ flexGrow: 1 }}
-      >
-        <Typography variant="h6">Company List</Typography>
-        <Stack direction="row" spacing={1}>
-          <Button size="small" startIcon={<Iconify icon="mingcute:add-line" />} onClick={handleAdd}>
-            Add
-          </Button>
-          <GridToolbarColumnsButton />
-          <GridToolbarFilterButton />
-          {/* <GridToolbarExport /> */}
-        </Stack>
-      </Stack>
-    </GridToolbarContainer>
-  );
-
   return (
     <>
       <Card>
-        <DataGrid
+        <AppDataGrid
+          title="Company List"
+          addLabel="Add"
+          onAdd={handleAdd}
           columns={columns}
           rows={companies}
           checkboxSelection
           disableRowSelectionOnClick
-          pageSizeOptions={[5, 10, 25]}
+          autoHeight
+          pageSize={50} 
+          quickFilterPlaceholder="Search companies…" // 🔎 shared toolbar search
           onRowSelectionModelChange={(newSelection) => setSelectedRowIds(newSelection as string[])}
-          slots={{
-            toolbar: renderToolbar,
-          }}
         />
       </Card>
+
       <ConfirmDialog
         title="Delete"
         open={confirmDeleteOpen}
@@ -211,6 +181,7 @@ export default function CompanyList() {
           </Button>
         }
       />
+
       <CompanyDialog
         open={dialogOpen}
         editMode={editMode}

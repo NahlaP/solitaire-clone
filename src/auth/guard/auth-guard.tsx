@@ -81,3 +81,4 @@ export function AuthGuard({ children }: Props) {
 
   return <>{children}</>;
 }
+

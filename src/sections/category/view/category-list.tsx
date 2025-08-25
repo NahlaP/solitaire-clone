@@ -1,22 +1,18 @@
+
+
+
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Box, Button, Card, Stack, Typography } from '@mui/material';
-import {
-  DataGrid,
-  GridColDef,
-  GridToolbarContainer,
-  GridToolbarExport,
-  GridToolbarFilterButton,
-  GridToolbarColumnsButton,
-  GridActionsCellItem,
-} from '@mui/x-data-grid';
+import { Button, Card } from '@mui/material';
+import { GridColDef, GridActionsCellItem } from '@mui/x-data-grid';
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
 import awsAxios from 'src/utils/aws-axios';
 import { CATEGORYAPI, ICategoryListItem } from 'src/types/official/category';
 import CategoryDialog from './category-dialog';
 import { toast } from 'sonner';
+import AppDataGrid from 'src/components/table/AppDataGrid';
 
 export interface Category {
   id: string;
@@ -37,7 +33,6 @@ export default function CategoryList() {
   useEffect(() => {
     const fetchData = async () => {
       const { data } = await awsAxios.get(CATEGORYAPI);
-
       const response = data as ICategoryListItem[];
 
       if (Array.isArray(response) && response.length > 0) {
@@ -56,10 +51,13 @@ export default function CategoryList() {
               id: item.PK,
               name: name ? name.replace(/_/g, ' ') : '',
               isParent: parent === 'ROOT',
-              parentId: parentId,
+              parentId,
             };
           })
         );
+      } else {
+        
+        setCategories([]);
       }
     };
 
@@ -122,7 +120,7 @@ export default function CategoryList() {
     setConfirmDeleteOpen(true);
   };
 
-  const columns: GridColDef[] = [
+  const columns: GridColDef<Category>[] = [
     {
       field: 'name',
       headerName: 'Name',
@@ -166,53 +164,24 @@ export default function CategoryList() {
     },
   ];
 
-  const renderToolbar = () => (
-    <GridToolbarContainer>
-      <Stack
-        direction="row"
-        textAlign="center"
-        justifyContent="space-between"
-        spacing={1}
-        sx={{ flexGrow: 1 }}
-      >
-        <Typography variant="h6">Category List</Typography>
-        <Stack direction="row" spacing={1}>
-          <Button size="small" startIcon={<Iconify icon="mingcute:add-line" />} onClick={handleAdd}>
-            Add
-          </Button>
-          {/* {!!selectedRowIds.length && (
-            <Button
-              size="small"
-              startIcon={<Iconify icon="solar:trash-bin-trash-bold" />}
-              color="error"
-              onClick={() => setConfirmDeleteOpen(true)}
-            >
-              Delete ({selectedRowIds.length})
-            </Button>
-          )} */}
-          <GridToolbarColumnsButton />
-          <GridToolbarFilterButton />
-          {/* <GridToolbarExport /> */}
-        </Stack>
-      </Stack>
-    </GridToolbarContainer>
-  );
-
   return (
     <>
       <Card>
-        <DataGrid
+        <AppDataGrid
+          title="Category List"
+          addLabel="Add"
+          onAdd={handleAdd}
           columns={columns}
           rows={categories}
           checkboxSelection
           disableRowSelectionOnClick
-          pageSizeOptions={[5, 10, 25]}
-          onRowSelectionModelChange={(newSelection) => setSelectedRowIds(newSelection as string[])}
-          slots={{
-            toolbar: renderToolbar,
-          }}
+          autoHeight
+          pageSize={50}                         
+          quickFilterPlaceholder="Search categories…" 
+          onRowSelectionModelChange={(s) => setSelectedRowIds(s as string[])}
         />
       </Card>
+
       <ConfirmDialog
         title="Delete"
         open={confirmDeleteOpen}

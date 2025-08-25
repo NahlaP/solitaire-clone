@@ -1,32 +1,20 @@
+
+
+
+
+
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import {
-  Box,
-  Button,
-  Card,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Stack,
-  Typography,
-} from '@mui/material';
-import {
-  DataGrid,
-  GridColDef,
-  GridToolbarContainer,
-  GridToolbarExport,
-  GridToolbarFilterButton,
-  GridToolbarColumnsButton,
-  GridActionsCellItem,
-} from '@mui/x-data-grid';
+import { Card, Button } from '@mui/material';
+import { GridColDef, GridActionsCellItem } from '@mui/x-data-grid';
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
 import UnitDialog from './unit-dialog';
 import { toast } from 'sonner';
 import awsAxios from 'src/utils/aws-axios';
 import { IUnitList, UNITAPI } from 'src/types/official/unit';
+import AppDataGrid from 'src/components/table/AppDataGrid';
 
 export interface Unit {
   id: string;
@@ -34,6 +22,7 @@ export interface Unit {
   floor: string;
   zone: string;
   area: number;
+  categoryName?: string;
 }
 
 export default function UnitList() {
@@ -49,7 +38,6 @@ export default function UnitList() {
     const fetchUnits = async () => {
       try {
         const { data } = await awsAxios.get(UNITAPI);
-
         const response = data as IUnitList[];
 
         if (Array.isArray(response) && response.length > 0) {
@@ -59,10 +47,12 @@ export default function UnitList() {
               unitNumber: item.unitNumber,
               floor: item.floor,
               zone: item.zone,
-              area: item.area, // Placeholder, replace with actual area if available
-              categoryName: item.categoryName, // Placeholder, replace with actual category name if available
+              area: item.area,
+              categoryName: item.categoryName,
             }))
           );
+        } else {
+          setUnits([]);
         }
       } catch (err) {
         toast.error('Error fetching units');
@@ -118,24 +108,9 @@ export default function UnitList() {
   };
 
   const columns: GridColDef[] = [
-    {
-      field: 'unitNumber',
-      headerName: 'Unit Number',
-      flex: 1,
-      minWidth: 150,
-    },
-    {
-      field: 'floor',
-      headerName: 'Floor',
-      flex: 1,
-      minWidth: 150,
-    },
-    {
-      field: 'zone',
-      headerName: 'Zone',
-      flex: 1,
-      minWidth: 150,
-    },
+    { field: 'unitNumber', headerName: 'Unit Number', flex: 1, minWidth: 150 },
+    { field: 'floor', headerName: 'Floor', flex: 1, minWidth: 150 },
+    { field: 'zone', headerName: 'Zone', flex: 1, minWidth: 150 },
     {
       field: 'actions',
       type: 'actions',
@@ -161,48 +136,23 @@ export default function UnitList() {
     },
   ];
 
-  const renderToolbar = () => (
-    <GridToolbarContainer>
-      <Stack
-        direction="row"
-        textAlign="center"
-        justifyContent="space-between"
-        spacing={1}
-        sx={{ flexGrow: 1 }}
-      >
-        <Typography variant="h6">Unit List</Typography>
-        <Stack direction="row" spacing={1}>
-          <Button size="small" startIcon={<Iconify icon="mingcute:add-line" />} onClick={handleAdd}>
-            Add
-          </Button>
-          <GridToolbarColumnsButton />
-          <GridToolbarFilterButton />
-          {/* <GridToolbarExport /> */}
-        </Stack>
-      </Stack>
-    </GridToolbarContainer>
-  );
-
   return (
     <>
       <Card>
-        <DataGrid
+        <AppDataGrid
+          title="Unit List"
+          addLabel="Add"
+          onAdd={handleAdd}
           columns={columns}
           rows={units}
           checkboxSelection
           disableRowSelectionOnClick
-          pageSizeOptions={[5, 10, 25]}
+          autoHeight
+          pageSize={50} 
           onRowSelectionModelChange={(newSelection) => setSelectedRowIds(newSelection as string[])}
-          slots={{
-            toolbar: renderToolbar,
-          }}
-          slotProps={{
-            basePopper: {
-              placement: 'bottom-end',
-            },
-          }}
         />
       </Card>
+
       <ConfirmDialog
         title="Delete"
         open={confirmDeleteOpen}
@@ -218,6 +168,7 @@ export default function UnitList() {
           </Button>
         }
       />
+
       <UnitDialog
         open={dialogOpen}
         editMode={editMode}
