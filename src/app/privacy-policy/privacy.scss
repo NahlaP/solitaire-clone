@@ -1,0 +1,178 @@
+
+
+
+
+:root {
+  --primary: #272727;
+  --secondary: #7e7e7e;
+  --light: #ecf0f1;
+  --dark: #2c3e50;
+  --success: #27ae60;
+  --warning: #f39c12;
+  --danger: #e74c3c;
+
+ 
+  --side-pad: 20px;
+}
+
+
+html, body {
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.6;
+  color: #333;
+  margin: 0;
+  padding: 20px;                 
+  background-color: #ffffff !important;
+  max-width: 1200px;            
+  margin: 0 auto;
+  scroll-behavior: smooth;
+  overflow-x: hidden;            
+}
+
+/* Content area (flat white, centered) */
+.content {
+  background: #ffffff;
+  padding: 8px var(--side-pad) 20px;   /* 8px top to lift header a bit */
+  box-sizing: border-box;
+}
+
+header {
+  position: relative;                       /* for absolute back button */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 170px;
+  background: linear-gradient(90deg, #000000, #4a4a4a);
+  color: #fff;
+  padding: 20px;
+  border-radius: 15px;
+
+ 
+  margin: -6px calc(-1 * var(--side-pad)) 30px;
+
+  /* keep space at left for the round back button */
+  padding-left: calc(var(--side-pad) + 56px);
+  padding-right: var(--side-pad);
+}
+
+/* Back arrow (round) */
+header .back-row {
+  position: absolute;
+  top: 10px;
+  left: calc(var(--side-pad) - 4px);
+  z-index: 2;
+}
+header .back-row .back-btn {
+  width: 42px; height: 42px; border-radius: 9999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #fff; color: #5f6368;
+  border: 1px solid rgba(255,255,255,0.45);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  cursor: pointer; text-decoration: none;
+  transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+}
+header .back-row .back-btn:hover {
+  background: #f6f7f8;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+  transform: translateY(-1px);
+}
+header .back-row .back-btn svg { width: 22px; height: 22px; }
+
+header h1 { text-align: left; line-height: 1; margin: 0; }
+header p  { text-align: left; margin: 0 !important; }
+
+/* Headings */
+h1 { font-size: 2.2em; margin: 0; }
+h2 {
+  color: var(--primary);
+  border-bottom: 1px solid var(--secondary);
+  padding-bottom: 5px;
+  margin-top: 40px;
+}
+h3 { color: var(--primary); margin-top: 25px; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+table, th, td { border: 1px solid #ddd; }
+th, td { padding: 8px 12px; text-align: left; }
+th { background-color: var(--light); }
+
+/* Note box */
+.note-box {
+  background: #f1f1f1;
+  border-left: 4px solid #00000099;
+  padding: 10px 15px;
+  margin: 15px 0;
+}
+
+/* Feature card */
+.feature-card { padding: 15px; margin: 20px 0; }
+.feature-card li { display: flex; align-items: center; }
+.feature-card li div { width: 35px; height: 20px; margin-right: 5px; border-radius: 5px; }
+
+/* Images */
+.image_screen {
+  object-fit: contain; object-position: center;
+  width: 100%; height: auto; margin: 30px 0 0; border-radius: 15px;
+}
+
+/* Status badges */
+.status { display: inline-block; padding: 3px 8px; border-radius: 3px; font-size: .8em; font-weight: 700; margin-right: 5px; }
+.status-approved { background: #ade597; color: var(--success); }
+.status-rejected { background: #e86f6f; color: #943030; }
+.status-pending  { background: #f8d7cd; color: #8e6051; }
+.status-active   { background: #fff; color: var(--secondary); border: .5px solid #000; }
+.status-inactive { background: #e5e4dc; color: #666; }
+
+/* Scroll-to-top */
+.scroll-top {
+  position: fixed; bottom: 30px; right: 30px; z-index: 100;
+  background: var(--secondary); color: #fff;
+  width: 50px; height: 50px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.2);
+  opacity: 0; transition: all .3s;
+}
+.scroll-top.visible { opacity: 1; }
+.scroll-top:hover { background: var(--primary); }
+
+/* FAQ */
+.faq-section { margin: 40px 0; }
+.faq-item { margin-bottom: 15px; border: 1px solid #ddd; border-radius: 5px; overflow: hidden; background: #fff; }
+.faq-question {
+  padding: 15px 20px; background: #f5f5f5; cursor: pointer; font-weight: 600;
+  display: flex; justify-content: space-between; align-items: center; transition: background-color .3s;
+}
+.faq-question:hover { background: #e9e9e9; }
+.faq-question::after { content: '+'; font-size: 20px; transition: transform .3s; }
+.faq-question.active::after { content: '-'; }
+.faq-answer { padding: 0; max-height: 0; overflow: hidden; transition: max-height .3s ease-out, padding .3s ease; background: #fff; }
+.faq-answer-content { padding: 20px; }
+.faq-item.active .faq-answer { max-height: max-content; padding: 0; }
+
+/* Phases */
+.phase-list { list-style: none; padding-left: 0; }
+.phase-item { margin-bottom: 15px; }
+.phase-title { font-weight: bold; color: #2c3e50; margin-bottom: 5px; }
+.phase-forms { padding-left: 20px; margin-top: 5px; }
+.phase-forms li { margin-bottom: 5px; position: relative; padding-left: 15px; }
+.phase-forms li:before { content: '•'; position: absolute; left: 0; color: #3498db; }
+
+/* Highlight notes */
+.note-highlight { background: #fffde7; padding: 2px 5px; border-radius: 3px; font-style: italic; }
+
+/* Mobile tweaks */
+@media (max-width: 600px) {
+  :root { --side-pad: 16px; }
+  .content { padding: 8px var(--side-pad) 20px; }
+  header {
+    margin: -6px calc(-1 * var(--side-pad)) 24px;
+    padding-left: calc(var(--side-pad) + 52px);
+    padding-right: var(--side-pad);
+    min-height: 150px;
+  }
+  header h1 { font-size: 1.8rem; }
+  header .back-row { top: 8px; left: calc(var(--side-pad) - 2px); }
+  header .back-row .back-btn { width: 40px; height: 40px; }
+  header .back-row .back-btn svg { width: 20px; height: 20px; }
+}
